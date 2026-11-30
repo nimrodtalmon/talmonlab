@@ -94,5 +94,17 @@
       "GLP_PROGRAMS": "C:\\sites\\uiagents\\programs"
     },
     "start": "C:\\tools\\dart-sdk\\bin\\dart.exe bin\\server.dart 5601"
+  },
+  {
+    "name": "appbot",
+    "repo": "https://github.com/nimrodtalmon/GLP-nimrod.git",
+    "branch": "appbot-deploy",
+    "port": 5701,
+    "build": "build-appbot.ps1",
+    "workdir": "C:\\sites\\appbot\\servers\\appbot",
+    "env": {
+      "LIBSODIUM_PATH": "C:\\sites\\appbot\\servers\\appbot\\libsodium.dll"
+    },
+    "start": "C:\\tools\\dart-sdk\\bin\\dart.exe bin\\appbot.dart --programs C:\\sites\\appbot\\programs --data C:\\sites\\appbot-data --port 5701"
   }
 ]
