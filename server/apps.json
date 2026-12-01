@@ -105,6 +105,6 @@
     "env": {
       "LIBSODIUM_PATH": "C:\\sites\\appbot\\servers\\appbot\\libsodium.dll"
     },
-    "start": "C:\\tools\\dart-sdk\\bin\\dart.exe bin\\appbot.dart --programs C:\\sites\\appbot\\programs --data C:\\sites\\appbot-data4 --port 5701"
+    "start": "C:\\tools\\dart-sdk\\bin\\dart.exe bin\\appbot.dart --programs C:\\sites\\appbot\\programs --data C:\\sites\\appbot-data5 --port 5701"
   }
 ]
