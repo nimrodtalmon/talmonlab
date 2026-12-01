@@ -1,0 +1,117 @@
+%% boot.glp — Social graph agent-level plays
+%%
+%% Drives the agent (core/agent.glp) directly: unfriend, introductions and
+%% requested introductions.
+%% Types: from self.glp (ancestor scoping)
+%%
+%% Cross-module dependencies declared via imported procedures.
+%%
+%% Each play is given the keys of its agents by the goal that starts it: no
+%% clause here names a peer by an atom, an agent being its public key and a
+%% readable name a variable standing for a key (IGLP, Remark "Agent Names").
+
+%% Exported entry points (project-compilation spec §3.4: only exported
+%% root-level procedures alias). Each `exported procedure` declaration sits
+%% immediately above its clause, as the parser requires.
+
+%% =============================================================================
+%% IMPORTED PROCEDURES — Cross-module dependencies
+%% =============================================================================
+
+%% From core/, its self.glp forwarding to core/agent.glp (TGLP, Section
+%% "Module System": a qualifier names a child directory of the caller's,
+%% entered through its self.glp)
+imported procedure core#agent(Key?, UserInStream?, NetInStream?, OutputsList?).
+
+%% =============================================================================
+%% UNFRIEND — agent-level tests (GSG-only; the mediated UI path is UIVE's)
+%% =============================================================================
+
+%% Initiator: alice (friend of bob) unfriends bob.  Expect the teardown message
+%% msg(alice, bob, unfriend) written to the friend channel, and nothing to alice's
+%% own user output (one-way: the initiator does not notify itself).
+exported procedure play_unfriend_send(Key?, Key?).
+play_unfriend_send(A, B) :-
+    ground(A?), ground(B?) |
+    core # agent(A?, [msg(person, A?, unfriend(B?))], [],
+                  [friend_output(B?, ToBob), user_output(AliceOut)]),
+    send_to_user(ToBob?),
+    send_to_user(AliceOut?).
+
+%% Recipient: bob (friend of alice) receives an unfriend.  Expect bob to tear down
+%% his side and notify the user msg(agent, person, unfriended(alice)).
+exported procedure play_unfriend_recv(Key?, Key?).
+play_unfriend_recv(A, B) :-
+    ground(A?), ground(B?) |
+    core # agent(B?, [], [msg(A?, B?, unfriend)],
+                  [friend_output(A?, _), user_output(BobOut)]),
+    send_to_user(BobOut?).
+
+%% Idempotent: alice unfriends carol, who is not a friend.  send_friend and
+%% close_friend are no-ops; nothing is written and the friend(bob) entry is
+%% untouched.  Covers simultaneous unfriend (the second arrival finds no edge).
+exported procedure play_unfriend_absent(Key?, Key?, Key?).
+play_unfriend_absent(A, B, C) :-
+    ground(A?) |
+    core # agent(A?, [msg(person, A?, unfriend(C?))], [],
+                  [friend_output(B?, _), user_output(AliceOut)]),
+    send_to_user(AliceOut?).
+
+%% =============================================================================
+%% INTRODUCTION — the mutual friend's two friend channels (paper Section 5.2)
+%% =============================================================================
+
+%% report_intro(Tag, Stream): what reached a friend's channel, reported without
+%% the consents --- send_to_user prints a ground term and the consent variables
+%% the introducer mints are unbound at this end.  The recipient's own consent,
+%% which the clause holds, it binds to no, as a person who does not answer.
+procedure report_intro(Constant?, FriendStream?).
+report_intro(Tag, [msg(From, To, introduce_propose(Other, no, _)) | _]) :-
+    send_to_user([intro_sent(Tag?, From?, To?, Other?)]).
+report_intro(Tag, [msg(From, To, introduce_accept(Other, no, _)) | _]) :-
+    send_to_user([intro_sent(Tag?, From?, To?, Other?)]).
+report_intro(Tag, [_ | _]) :-
+    otherwise | send_to_user([other_msg(Tag?)]).
+report_intro(Tag, []) :-
+    send_to_user([no_intro(Tag?)]).
+
+%% Both introduced parties are friends of alice: the introduction goes out on
+%% both friend channels, each tagged with the other's identity.
+exported procedure play_introduce_both(Key?, Key?, Key?).
+play_introduce_both(A, B, C) :-
+    ground(A?), ground(B?), ground(C?) |
+    core # agent(A?, [msg(person, A?, introduce(B?, C?))], [],
+                  [friend_output(B?, ToBob), friend_output(C?, ToCarol),
+                   user_output(AliceOut)]),
+    report_intro(to_bob, ToBob?),
+    report_intro(to_carol, ToCarol?),
+    send_to_user(AliceOut?).
+
+%% Only bob is a friend: "the mutual friend vouches for the identities of both,
+%% having a friend channel to each", so no introduction is made and nothing is
+%% written on bob's channel.
+exported procedure play_introduce_one(Key?, Key?, Key?).
+play_introduce_one(A, B, C) :-
+    ground(A?), ground(B?) |
+    core # agent(A?, [msg(person, A?, introduce(B?, C?))], [],
+                  [friend_output(B?, ToBob), user_output(AliceOut)]),
+    report_intro(to_bob, ToBob?),
+    send_to_user(AliceOut?).
+
+%% Only carol is a friend: the same, and nothing is written on carol's channel.
+exported procedure play_introduce_other(Key?, Key?, Key?).
+play_introduce_other(A, B, C) :-
+    ground(A?), ground(C?) |
+    core # agent(A?, [msg(person, A?, introduce(B?, C?))], [],
+                  [friend_output(C?, ToCarol), user_output(AliceOut)]),
+    report_intro(to_carol, ToCarol?),
+    send_to_user(AliceOut?).
+
+%% Neither is a friend: no introduction, and dave's channel is untouched.
+exported procedure play_introduce_neither(Key?, Key?, Key?, Key?).
+play_introduce_neither(A, B, C, D) :-
+    ground(A?) |
+    core # agent(A?, [msg(person, A?, introduce(B?, C?))], [],
+                  [friend_output(D?, ToDave), user_output(AliceOut)]),
+    report_intro(to_dave, ToDave?),
+    send_to_user(AliceOut?).

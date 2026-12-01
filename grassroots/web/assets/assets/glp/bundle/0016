@@ -1,0 +1,60 @@
+%% credit_line.glp --- the credit line of Section 5 of "Grassroots Bonds", on
+%% the compiled bond agent and the escrow program, checked against the Credit
+%% Line proposition (prop:credit-line).
+%%
+%% Lender Alice, borrower Bob, and the escrow agent.  The agreement: limit 20,
+%% expiry day 25, coupon bonds maturing day 20.
+%%
+%%   1. establishment   Alice mints 20 coins and deposits them with the escrow
+%%                      agent; nothing is drawn
+%%   2. draw            Bob mints 8 bonds maturing day 25 (the principal) and 2
+%%                      maturing day 20 (the coupon bonds), and deposits both lots;
+%%                      once both are held the escrow agent releases the
+%%                      principal and the coupon bonds to Alice and 8 alice-coins to
+%%                      Bob --- the packaged exchange of Section 5; drawn 8
+%%   3. repayment       Bob redeems 3 alice-coins from Alice, taking back his
+%%                      principal bonds one by one, and Alice deposits the 3
+%%                      coins with the escrow agent; drawn 5.  Then 5 more, the
+%%                      same way; drawn 0
+%%   4. expiry          the escrow agent's date reaches 25, and it returns the
+%%                      20 undrawn coins to Alice
+%%
+%% Between the operations the escrow agent holds the undrawn coins, 20 less
+%% the amount drawn, and Alice holds Bob's principal bonds for the amount
+%% drawn; at expiry with nothing drawn Alice holds her 20 coins and no bond of
+%% Bob's maturing day 25.  Each party's holdings are on its screen after every
+%% change, so the proposition is read off the log.
+%%
+%% Entry point: run/0, exported by self.glp as credit_line/0.
+
+imported procedure village#day_one.
+imported procedure village#villager(Key?, Script?, Stream(Conversation(PeerMsg))?).
+imported procedure village#escrow_agent(Key?, Script?, Agreement?, Stream(Conversation(PeerMsg))?).
+
+exported procedure run.
+run :-
+    village # day_one,
+    village # villager(alice,
+        [issue(20), deposit(escrow, alice, now, 20, bob, agreed(credit_line)),
+         accept_transfer(escrow), accept_transfer(escrow),
+         await(presented(bob, now, bob, 25)), await(presented(bob, now, bob, 25)),
+         await(presented(bob, now, bob, 25)),
+         deposit(escrow, alice, now, 3, bob, agreed(credit_line)),
+         await(presented(bob, now, bob, 25)), await(presented(bob, now, bob, 25)),
+         await(presented(bob, now, bob, 25)), await(presented(bob, now, bob, 25)),
+         await(presented(bob, now, bob, 25)),
+         deposit(escrow, alice, now, 5, bob, agreed(credit_line)),
+         accept_transfer(escrow)],
+        [conversation(bob, ch(AB?, BA)), conversation(escrow, ch(AG?, GA))]),
+    village # villager(bob,
+        [issue(8, 25), issue(2, 20),
+         deposit(escrow, bob, 25, 8, alice, agreed(credit_line)), deposit(escrow, bob, 20, 2, alice, agreed(credit_line)),
+         accept_transfer(escrow),
+         redeem(alice, now, bob, 25), redeem(alice, now, bob, 25), redeem(alice, now, bob, 25),
+         redeem(alice, now, bob, 25), redeem(alice, now, bob, 25), redeem(alice, now, bob, 25),
+         redeem(alice, now, bob, 25), redeem(alice, now, bob, 25)],
+        [conversation(alice, ch(BA?, AB)), conversation(escrow, ch(BG?, GB))]),
+    village # escrow_agent(escrow,
+        [await(received_transfer(deposit, alice, [lot(alice, now, 5)])), advance(25)],
+        credit_line(alice, bob, 20, 25, 20, 0, 0, opening, 0),
+        [conversation(alice, ch(GA?, AG)), conversation(bob, ch(GB?, BG))]).
