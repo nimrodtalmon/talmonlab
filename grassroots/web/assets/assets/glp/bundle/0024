@@ -1,0 +1,94 @@
+%% loans.glp --- the balloon loan and the fixed-payment loan of Section 5 of
+%% "Grassroots Bonds", item 1, on the compiled bond agent and the packaged
+%% exchange of escrow.glp.
+%%
+%% Both are the packaged exchange: the lender gives one lot of its own coins,
+%% the borrower gives several lots of its own bonds, each party deposits its
+%% lots with the escrow agent one transfer per lot, and once every lot of both
+%% is held the agent releases them crosswise.  All the lots change hands or
+%% none do, and neither party holds the other's before both deposits are
+%% complete.
+%%
+%%   balloon        Alice lends 10 alice-coins; Bob gives coupon bonds 1
+%%                  maturing day 10 and 1 maturing day 20, and a principal bond
+%%                  of 10 maturing day 30 --- the principal repaid in one sum at
+%%                  the end, the interest along the way
+%%   fixed_payment  Alice lends 9 alice-coins; Bob gives 4 maturing day 10, 4
+%%                  maturing day 20 and 4 maturing day 30 --- equal payments,
+%%                  12 for 9, the interest spread through them
+%%
+%% Both conditions are ones the escrow agent sees --- the deposits it receives
+%% --- so neither needs the judgement that collateral and the guarantee do.
+%%
+%% Entry points: balloon/0 and fixed_payment/0, exported by self.glp.
+
+imported procedure village#day_one.
+imported procedure village#villager(Key?, Script?, Stream(Conversation(PeerMsg))?).
+imported procedure village#escrow_agent(Key?, Script?, Agreement?, Stream(Conversation(PeerMsg))?).
+
+exported procedure balloon.
+balloon :-
+    village # day_one,
+    village # villager(alice,
+        [issue(10), deposit(escrow, alice, now, 10, bob, agreed(exchange)),
+         accept_transfer(escrow), accept_transfer(escrow), accept_transfer(escrow)],
+        [conversation(bob, ch(AB?, BA)), conversation(escrow, ch(AG?, GA))]),
+    village # villager(bob,
+        [issue(1, 10), issue(1, 20), issue(10, 30),
+         deposit(escrow, bob, 10, 1, alice, agreed(exchange)), deposit(escrow, bob, 20, 1, alice, agreed(exchange)),
+         deposit(escrow, bob, 30, 10, alice, agreed(exchange)),
+         accept_transfer(escrow)],
+        [conversation(alice, ch(BA?, AB)), conversation(escrow, ch(BG?, GB))]),
+    village # escrow_agent(escrow, [],
+        packaged(alice, bob, [lot(alice, now, 10)],
+                 [lot(bob, 10, 1), lot(bob, 20, 1), lot(bob, 30, 10)], [], opening, 0),
+        [conversation(alice, ch(GA?, AG)), conversation(bob, ch(GB?, BG))]).
+
+exported procedure fixed_payment.
+fixed_payment :-
+    village # day_one,
+    village # villager(alice,
+        [issue(9), deposit(escrow, alice, now, 9, bob, agreed(exchange)),
+         accept_transfer(escrow), accept_transfer(escrow), accept_transfer(escrow)],
+        [conversation(bob, ch(AB?, BA)), conversation(escrow, ch(AG?, GA))]),
+    village # villager(bob,
+        [issue(4, 10), issue(4, 20), issue(4, 30),
+         deposit(escrow, bob, 10, 4, alice, agreed(exchange)), deposit(escrow, bob, 20, 4, alice, agreed(exchange)),
+         deposit(escrow, bob, 30, 4, alice, agreed(exchange)),
+         accept_transfer(escrow)],
+        [conversation(alice, ch(BA?, AB)), conversation(escrow, ch(BG?, GB))]),
+    village # escrow_agent(escrow, [],
+        packaged(alice, bob, [lot(alice, now, 9)],
+                 [lot(bob, 10, 4), lot(bob, 20, 4), lot(bob, 30, 4)], [], opening, 0),
+        [conversation(alice, ch(GA?, AG)), conversation(bob, ch(GB?, BG))]).
+
+%% The interest rate swap, Section 5 item 1(c): the same packaged exchange with
+%% several lots on BOTH sides.  Alice pays the fixed leg, 3 at each of days 10,
+%% 20 and 30; Bob pays the floating leg, 2, 4 and 5 at the same dates, the
+%% amounts a reference rate gives.
+%%
+%% The floating amounts are "attested by the interest-rate oracle", and an
+%% attestation is not an act of the contract (Udi, 2026-09-15): it reaches the
+%% parties outside it.  So the amounts are written into the agreement as the
+%% ones attested, and what runs is the exchange.  See collateral.glp.
+
+exported procedure interest_rate_swap.
+interest_rate_swap :-
+    village # day_one,
+    village # villager(alice,
+        [issue(3, 10), issue(3, 20), issue(3, 30),
+         deposit(escrow, alice, 10, 3, bob, agreed(exchange)), deposit(escrow, alice, 20, 3, bob, agreed(exchange)),
+         deposit(escrow, alice, 30, 3, bob, agreed(exchange)),
+         accept_transfer(escrow), accept_transfer(escrow), accept_transfer(escrow)],
+        [conversation(bob, ch(AB?, BA)), conversation(escrow, ch(AG?, GA))]),
+    village # villager(bob,
+        [issue(2, 10), issue(4, 20), issue(5, 30),
+         deposit(escrow, bob, 10, 2, alice, agreed(exchange)), deposit(escrow, bob, 20, 4, alice, agreed(exchange)),
+         deposit(escrow, bob, 30, 5, alice, agreed(exchange)),
+         accept_transfer(escrow), accept_transfer(escrow), accept_transfer(escrow)],
+        [conversation(alice, ch(BA?, AB)), conversation(escrow, ch(BG?, GB))]),
+    village # escrow_agent(escrow, [],
+        packaged(alice, bob,
+                 [lot(alice, 10, 3), lot(alice, 20, 3), lot(alice, 30, 3)],
+                 [lot(bob, 10, 2), lot(bob, 20, 4), lot(bob, 30, 5)], [], opening, 0),
+        [conversation(alice, ch(GA?, AG)), conversation(bob, ch(GB?, BG))]).
