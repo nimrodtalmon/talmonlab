@@ -106,5 +106,15 @@
       "LIBSODIUM_PATH": "C:\\sites\\appbot\\servers\\appbot\\libsodium.dll"
     },
     "start": "C:\\tools\\dart-sdk\\bin\\dart.exe bin\\appbot.dart --programs C:\\sites\\appbot\\programs --data C:\\sites\\appbot-data7 --port 5701"
+  },
+  {
+    "name": "baby",
+    "repo": "https://github.com/nimrodtalmon/talmonlab.git",
+    "port": 5801,
+    "workdir": "C:\\sites\\baby\\server\\baby",
+    "env": {
+      "DATA": "C:\\sites\\baby-data"
+    },
+    "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 5801"
   }
 ]

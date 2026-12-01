@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שמות לתנוקת 🎀</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#ff8fb8; --deep:#e0457b; --soft:#ffe3ee; --bg:#fff5f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font-family:'Varela Round', system-ui, sans-serif; color:#7a2d4c;
+         background-color: var(--bg);
+         background-image: radial-gradient(circle at 12% 8%, #ffd9e8 0 70px, transparent 71px),
+                           radial-gradient(circle at 92% 92%, #ffd9e8 0 110px, transparent 111px);
+         background-attachment: fixed; }
+  main { max-width:560px; margin:0 auto; padding:28px 18px 60px; text-align:center; }
+  h1 { font-size:2rem; margin:0 0 4px; color:var(--deep); }
+  .sub { margin:0 0 22px; opacity:.75; }
+  .who { display:inline-flex; background:#fff; border-radius:99px; padding:4px; box-shadow:0 2px 10px #ffb3cf55; margin-bottom:18px; }
+  .who button { border:0; background:none; font:inherit; color:inherit; padding:6px 16px; border-radius:99px; cursor:pointer; }
+  .who button.on { background:var(--pink); color:#fff; }
+  form { display:flex; gap:8px; margin-bottom:22px; }
+  input { flex:1; font:inherit; font-size:1.1rem; padding:12px 16px; border:2px solid var(--soft); border-radius:99px; outline:none; color:inherit; background:#fff; }
+  input:focus { border-color:var(--pink); }
+  form button { font:inherit; font-size:1.1rem; border:0; border-radius:99px; padding:0 20px; background:var(--deep); color:#fff; cursor:pointer; }
+  ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+  li { position:relative; background:#fff; border-radius:22px; padding:14px 22px 10px; min-width:110px;
+       box-shadow:0 3px 12px #ffb3cf66; cursor:pointer; user-select:none; transition:transform .12s; }
+  li:hover { transform:translateY(-2px) rotate(-1deg); }
+  li .n { font-size:1.45rem; }
+  li .h { font-size:.85rem; margin-top:4px; min-height:1.2em; letter-spacing:2px; }
+  li .x { position:absolute; top:4px; left:8px; border:0; background:none; color:#d9a3b8; font-size:1rem; cursor:pointer; padding:2px; display:none; }
+  li:hover .x { display:block; }
+  @media (hover:none) { li .x { display:block; } }
+  .hint { margin-top:22px; font-size:.85rem; opacity:.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>שמות לתנוקת 🎀</h1>
+  <p class="sub">של שרה ונמרוד</p>
+  <div class="who"><button data-w="שרה">אני שרה</button><button data-w="נמרוד">אני נמרוד</button></div>
+  <form id="f"><input id="i" placeholder="שם חדש…" autocomplete="off" maxlength="40"><button>הוספה</button></form>
+  <ul id="l"></ul>
+  <p class="hint">לחיצה על שם = 💗 ממך</p>
+</main>
+<script>
+const W = ['שרה','נמרוד'];
+let me = null; try { me = localStorage.getItem('me'); } catch (e) {}
+const whoBtns = document.querySelectorAll('.who button');
+function paintWho() { whoBtns.forEach(b => b.classList.toggle('on', b.dataset.w === me)); }
+whoBtns.forEach(b => b.onclick = () => { me = b.dataset.w; try { localStorage.setItem('me', me); } catch (e) {} paintWho(); });
+paintWho();
+
+const l = document.getElementById('l');
+function render(names) {
+  l.innerHTML = '';
+  for (const x of names) {
+    const li = document.createElement('li');
+    const loves = x.loves || [];
+    li.innerHTML = '<div class="n"></div><div class="h"></div><button class="x" title="הסרה">✕</button>';
+    li.querySelector('.n').textContent = x.name;
+    li.querySelector('.h').textContent = W.map(w => loves.includes(w) ? '💗' : '🤍').join('');
+    li.querySelector('.h').title = loves.length ? loves.join(' + ') : '';
+    li.onclick = () => {
+      if (!me) { alert('קודם לבחור: שרה או נמרוד 🙂'); return; }
+      api('love', { name: x.name, who: me });
+    };
+    li.querySelector('.x').onclick = e => {
+      e.stopPropagation();
+      if (confirm('להסיר את "' + x.name + '"?')) api('remove', { name: x.name });
+    };
+    l.appendChild(li);
+  }
+}
+async function api(op, body) {
+  const r = await fetch('api/' + op, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (r.ok) render(await r.json());
+}
+async function refresh() {
+  try { const r = await fetch('api/names', { cache:'no-store' }); if (r.ok) render(await r.json()); } catch (e) {}
+}
+document.getElementById('f').onsubmit = e => {
+  e.preventDefault();
+  const i = document.getElementById('i'); const name = i.value.trim();
+  if (name) { api('add', { name }); i.value = ''; }
+};
+refresh(); setInterval(refresh, 15000);
+</script>
+</body>
+</html>
