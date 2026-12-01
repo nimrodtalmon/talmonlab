@@ -114,6 +114,15 @@
      "kind": "questions"
     },
     {
+     "kind": "show",
+     "of": "me",
+     "pos": null,
+     "preds": [
+      "identity",
+      "person"
+     ]
+    },
+    {
      "kind": "list",
      "title": "Contacts",
      "items": {
@@ -384,6 +393,6 @@
   ]
  },
  "complete": true,
- "visible": false,
+ "visible": true,
  "warnings": []
 }

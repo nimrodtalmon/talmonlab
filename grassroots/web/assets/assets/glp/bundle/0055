@@ -153,6 +153,15 @@
      "kind": "questions"
     },
     {
+     "kind": "show",
+     "of": "me",
+     "pos": null,
+     "preds": [
+      "identity",
+      "person"
+     ]
+    },
+    {
      "kind": "list",
      "title": "Chats",
      "items": {
@@ -477,6 +486,6 @@
   ]
  },
  "complete": true,
- "visible": false,
+ "visible": true,
  "warnings": []
 }
