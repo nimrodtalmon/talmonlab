@@ -1,143 +1,39 @@
-%% play_ui_boot.glp — single-isolate social-graph scenario (live UI).
+%% person.glp --- the test mini-app's scripted person: miniapp_person/5, the
+%% super-app's second template at the mini-app's own types PingShown and AppUi (self.glp;
+%% GSG, 2026-10-13 18:52 UTC, O5, and 20:22 UTC, H).  The super-app's plays
+%% activate it from the mini-app's module value, as they activate the entry,
+%% and hold the screen it reports at Opaque.
 %%
-%% Bob is the live-UI agent: his UserCmd stream comes from the person through
-%% the Dart bridge (scenario/4's UserIn) and his UserNotify stream returns to
-%% the person through send_to_user.  Alice and Charlie are actors, each on the
-%% super-app's person interface (core # scripted_home/5), consenting on its
-%% cards: each
-%% cold-calls Bob and, once he accepts, messages him; Charlie then unfriends
-%% him, so Bob's screen shows the Integrate-unfriend path.  An in-heap crossbar
-%% routes '_net' cold calls by addressee; friend channels are in-heap.  The
-%% three are keys, which the person tells the agent (self.glp, agent/2): Bob's
-%% own, and the two peers he knows, the first playing Alice's part and the
-%% second Charlie's.  No clause here names a peer by an atom: an agent is its
-%% public key, and a readable name is a variable standing for a key (IGLP,
-%% Remark "Agent Names"; Implementation Notes, "Boot": "An agent learns the
-%% keys of its peers from its person").
-%%
-%% The play wires the canonical compiled pair of this platform — core/agent.glp
-%% and ui/mediator.glp — to the Dart bridge: the code that runs under the live UI
-%% is the code the fplays test.
+%% It reads what the mini-app draws on the person-side end of its person
+%% channel and reports on its screen each item of the output thread, construct
+%% 0, as it arrives: the newest item of each draw.  The mini-app asks its
+%% person nothing, so the person grants nothing; the person channel never
+%% ends (vGLP, Section 6.3; vGLP 2026-10-14 21:48 UTC), so the person reads
+%% the draws for good, passing its grant writer on, and suspends when none
+%% comes.  The role chooses the script:
+%%   greet  reports until the execution reports a greeting, and then stops
+%%          reporting, its screen closing: the plays that wait for the
+%%          greeting read the screen's close (../core/superapp_plays.glp);
+%%   watch  reports every item.
 
-%% =============================================================================
-%% IMPORTED PROCEDURES — Cross-module dependencies
-%% =============================================================================
+exported procedure miniapp_person(Key?, Constant?, List(Key)?, Channel(PersonOut(PingShown), PersonIn(PingShown))?, Stream(AppUi)).
+miniapp_person(_, Role, _, ch(Ds, Gs?), Screen?) :- watch(Role?, Ds?, Gs, Screen).
 
-%% From core/, its self.glp forwarding to core/agent.glp (TGLP, Section
-%% "Module System": a qualifier names a child directory of the caller's,
-%% entered through its self.glp)
-imported procedure core#agent(Key?, UserInStream?, NetInStream?, OutputsList?).
-%% The notices core # scripted_home/5 gives an actor's script, declared here
-%% as core/self.glp declares them (Notice), structurally: types are not
-%% exported (TGLP, "Cross-module type checking").
-ActorNoticeContent ::= befriend(Key)
-                     ; befriend_intro(Key, Key)
-                     ; invitation(SignedTerm)
-                     ; verify(String)
-                     ; listed(String)
-                     ; connected(Key)
-                     ; rejected
-                     ; rejected(Constant)
-                     ; unfriended(Constant)
-                     ; received(Key, Constant)
-                     ; invited(Key, Constant)
-                     ; not_a_friend(Key)
-                     ; nearby(List(Key)).
-ActorNotice ::= msg(Constant, Constant, ActorNoticeContent).
-imported procedure core#scripted_home(Key?, AgentToUserStream?, Stream(ActorNotice), UserInStream?, UserInStream).
+%% watch(Role, Ds, Gs, Screen): each draw of the output thread read for its
+%% newest item; any other draw passed over.
+procedure watch(Constant?, PersonOut(PingShown)?, PersonIn(PingShown), Stream(AppUi)).
+watch(Role, [draw(0, _, output(Es)) | Ds], Gs?, Screen?) :- newest(Role?, Es?, Ds?, Gs, Screen).
+watch(Role, [_ | Ds], Gs?, Screen?) :- otherwise | watch(Role?, Ds?, Gs, Screen).
 
-%% From ui/, its self.glp forwarding to ui/mediator.glp
-imported procedure ui#ui_mediator(Key?, AgentChannel?, UserChannel?, PendingList?, Integer?).
+%% newest(Role, Es, Ds, Gs, Screen): the newest item of the thread drawn, Es,
+%% onto the screen; the draw with no item is none.  Under the role greet, a
+%% greeting is the last item reported, and the draws are then read for good.
+procedure newest(Constant?, Stream(AppUi)?, PersonOut(PingShown)?, PersonIn(PingShown), Stream(AppUi)).
+newest(Role, [], Ds, Gs?, Screen?) :- watch(Role?, Ds?, Gs, Screen).
+newest(greet, [greeted(W)], Ds, Gs?, [greeted(W?)]) :- drain(Ds?, Gs).
+newest(Role, [U], Ds, Gs?, [U? | Screen?]) :- otherwise | watch(Role?, Ds?, Gs, Screen).
+newest(Role, [_, U1 | Us], Ds, Gs?, Screen?) :- newest(Role?, [U1? | Us?], Ds?, Gs, Screen).
 
-%% =============================================================================
-%% IN-HEAP CROSSBAR — route '_net' cold calls by addressee
-%% =============================================================================
-
-procedure crossbar(Key?, Key?, Key?, NetOutStream?, NetOutStream?, NetOutStream?,
-                   NetInStream, NetInStream, NetInStream).
-crossbar(A, B, C, AOut, BOut, COut, AIn?, BIn?, CIn?) :-
-    merge(AOut?, BOut?, AB),
-    merge(AB?, COut?, All),
-    route(A?, B?, C?, All?, AIn, BIn, CIn).
-
-%% Each message to the agent its destination names, by key.
-procedure route(Key?, Key?, Key?, NetOutStream?, NetInStream, NetInStream, NetInStream).
-route(A, B, C, [msg(D, M) | Rest], [msg(D?, M?) | As?], Bs?, Cs?) :-
-    D? =?= A? | route(A?, B?, C?, Rest?, As, Bs, Cs).
-route(A, B, C, [msg(D, M) | Rest], As?, [msg(D?, M?) | Bs?], Cs?) :-
-    D? =?= B? | route(A?, B?, C?, Rest?, As, Bs, Cs).
-route(A, B, C, [msg(D, M) | Rest], As?, Bs?, [msg(D?, M?) | Cs?]) :-
-    D? =?= C? | route(A?, B?, C?, Rest?, As, Bs, Cs).
-route(_, _, _, [], [], [], []).
-
-%% =============================================================================
-%% ACTORS — cold-call Bob; consent on their super-apps' cards
-%% =============================================================================
-
-%% Alice and Charlie each run the super-app's person interface (home.vglp)
-%% through core # scripted_home/5: a friend's request to connect and an
-%% introduction raise home's cards, on which each consents; their scripts
-%% read the notices, which inform, and answer none (GSG, 2026-10-14 11:38
-%% UTC).
-
-%% Alice, Me: cold-call Bob, B; once connected, message him.
-procedure ui_alice(Key?, Key?, Stream(ActorNotice)?, UserInStream).
-ui_alice(Me, B, Ns, [msg(person, Me?, connect(B?)) | Cs?]) :-
-    ground(Me?), ground(B?) | ui_alice_run(Me?, B?, Ns?, Cs).
-
-procedure ui_alice_run(Key?, Key?, Stream(ActorNotice)?, UserInStream).
-ui_alice_run(Me, B, [msg(agent, person, connected(F)) | Ns], [msg(person, Me?, send(B?, hello)) | Cs?]) :-
-    F? =?= B? |
-    ui_drain(Me?, so_nice_to_hear_from_you_bob, Ns?, Cs).
-ui_alice_run(Me, B, [_ | Ns], Cs?) :- otherwise | ui_alice_run(Me?, B?, Ns?, Cs).
-ui_alice_run(_, _, [], []).
-
-%% Charlie, Me: cold-call Bob, B; once connected, message him and then
-%% unfriend him (End friend at the peer; Bob's screen shows unfriended(Me)
-%% via the Integrate-unfriend path).
-procedure ui_charlie(Key?, Key?, Stream(ActorNotice)?, UserInStream).
-ui_charlie(Me, B, Ns, [msg(person, Me?, connect(B?)) | Cs?]) :-
-    ground(Me?), ground(B?) | ui_charlie_run(Me?, B?, Ns?, Cs).
-
-procedure ui_charlie_run(Key?, Key?, Stream(ActorNotice)?, UserInStream).
-ui_charlie_run(Me, B, [msg(agent, person, connected(F)) | Ns],
-               [msg(person, Me?, send(B?, hi)), msg(person, Me?, unfriend(B?)) | Cs?]) :-
-    F? =?= B? |
-    ui_drain(Me?, cheers_bob, Ns?, Cs).
-ui_charlie_run(Me, B, [_ | Ns], Cs?) :- otherwise | ui_charlie_run(Me?, B?, Ns?, Cs).
-ui_charlie_run(_, _, [], []).
-
-%% Steady state: answer Bob's chat messages with the actor's reply R and
-%% ignore the rest; friend requests and introductions are consented to on
-%% home's cards.
-procedure ui_drain(Key?, Constant?, Stream(ActorNotice)?, UserInStream).
-ui_drain(Me, R, [msg(agent, person, received(From, _)) | Ns], [msg(person, Me?, send(From?, R?)) | Cs?]) :-
-    ground(Me?), ground(R?), ground(From?) |
-    ui_drain(Me?, R?, Ns?, Cs).
-ui_drain(Me, R, [_ | Ns], Cs?) :- ground(Me?), otherwise | ui_drain(Me?, R?, Ns?, Cs).
-ui_drain(_, _, [], []).
-
-%% =============================================================================
-%% SCENARIO BOOT (entered from agent/2, self.glp's, with Bob's key, the keys
-%% of the two peers he knows and his person's acts after the first)
-%% =============================================================================
-
-exported procedure scenario(Key?, List(Key)?, UserCmdStream?, NetInStream?).
-scenario(B, [A, C], UserIn, _) :-
-    ground(B?), ground(A?), ground(C?) |
-    core # agent(B?, BAgentIn?, BNetIn?,
-          [user_output(BA2U), net_output(BNetOut)]),
-    ui # ui_mediator(B?, ch(BA2U?, BAgentIn),
-                ch(UserIn?, BUserOut), [], 1),
-    send_to_user(BUserOut?),
-    core # agent(A?, AAgentIn?, ANetIn?,
-          [user_output(AA2U), net_output(ANetOut)]),
-    core # scripted_home(A?, AA2U?, ANotices, ACmds?, AAgentIn),
-    ui_alice(A?, B?, ANotices?, ACmds),
-    core # agent(C?, CAgentIn?, CNetIn?,
-          [user_output(CA2U), net_output(CNetOut)]),
-    core # scripted_home(C?, CA2U?, CNotices, CCmds?, CAgentIn),
-    ui_charlie(C?, B?, CNotices?, CCmds),
-    crossbar(A?, B?, C?, ANetOut?, BNetOut?, CNetOut?, ANetIn, BNetIn, CNetIn).
-%% A list of peers other than two starts nothing.
-scenario(_, _, _, _) :- otherwise | true.
+%% drain(Ds, Gs): the draws read for good, the grant writer passed on.
+procedure drain(PersonOut(PingShown)?, PersonIn(PingShown)).
+drain([_ | Ds], Gs?) :- drain(Ds?, Gs).

@@ -1,1061 +1,543 @@
-GLPW	glp-isa-3datedΩ«ActPlace ::= place(String, Integer, List(Integer), List(GroupAt), List(ItemAt), List(Integer), List(FormWord)).
+GLPW	glp-isa-3currency¢ÓActPlace ::= place(String, Integer, List(Integer), List(GroupAt), List(ItemAt), List(Integer), List(FormWord)).
 ActPlace__ ::= place(String, Integer, List__(Integer), List__(GroupAt__), List__(ItemAt__), List__(Integer), List__(FormWord__)).
-Agreement ::= none ; dated_escrow(Key, Key, Lot, Integer, Phase, Integer) ; credit_line(Key, Key, Integer, Integer, Integer, Integer, Integer, Phase, Integer) ; packaged(Key, Key, Stream(Lot), Stream(Lot), Stream(Lot), Phase, Integer) ; agreements(Agreements).
-Agreements ::= [] ; [Agreement | Agreements].
 Amount ::= Integer.
-Amount__currencies_bonds ::= Integer.
+Amount__currencies_coins ::= Integer.
 AppToSg__ ::= invite(Key__).
-Beneficiary ::= Key.
-Beneficiary__currencies_bonds ::= Key__.
 ButtonValue ::= Constant ; [] ; label(String, ButtonValue).
 ButtonValue__ ::= Constant__ ; [] ; label(String, ButtonValue__).
 Channel(In, Out) ::= ch(In, Out?).
 Channel__(In, Out) ::= ch(In, Out?).
+Coin ::= coin(Issuer, Serial).
+Coin__currencies_coins ::= coin(Issuer__currencies_coins, Serial__currencies_coins).
 CondAt ::= at(Integer) ; grp(Integer, Integer) ; any.
 CondAt__ ::= at(Integer) ; grp(Integer, Integer) ; any.
-Condition ::= day(Date) ; agreed(Constant).
-Condition__currencies_bonds ::= day(Date__currencies_bonds) ; agreed(Constant__).
 Constant ::= Number ; String ; Module.
 Constant__ ::= Number__ ; String ; Module.
 Conversation(T) ::= conversation(Key, RootChannel(T)).
 Conversation__(T) ::= conversation(Key__, RootChannel__(T)).
-Date ::= Integer.
-Date__currencies_bonds ::= Integer.
-DatedAct ::= bonds(Key).
-DatedGrants ::= [] ; [Input(Drawn) | DatedGrants].
-DatedIn ::= [] ; [DatedAct | DatedGrants].
-DatedNet ::= Stream(NetMsg(PeerMsg)).
-Depositor ::= Key.
-Depositor__currencies_bonds ::= Key__.
 Draw(T) ::= draw(Integer, Widget(T), T) ; withdraw(Integer).
 Draw__(T) ::= draw(Integer, Widget__(T), T) ; withdraw(Integer).
-Drawn ::= swapCard_w(View_swapCard) ; transferCard_w(View_transferCard) ; stream_request_r(View_stream_request_r) ; output(List(Output)) ; YesNo ; Request.
-Drawn__currencies_bonds_dated ::= swapCard_w(View_swapCard__currencies_bonds_dated) ; transferCard_w(View_transferCard__currencies_bonds_dated) ; stream_request_r(View_stream_request_r__currencies_bonds_dated) ; output(List__(Output__currencies_bonds)) ; YesNo__currencies_bonds ; Request__currencies_bonds.
-Due ::= Constant.
-Due__currencies_bonds ::= Constant__.
-EscrowAgent ::= Key.
-EscrowAgent__currencies_bonds ::= Key__.
-EscrowLot ::= in_escrow(Issuer, Due, Amount, Depositor, Beneficiary, Condition).
-EscrowLot__currencies_bonds ::= in_escrow(Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds, Depositor__currencies_bonds, Beneficiary__currencies_bonds, Condition__currencies_bonds).
-EscrowLots ::= List(EscrowLot).
-EscrowLots__currencies_bonds ::= List__(EscrowLot__currencies_bonds).
+Drawn ::= approval_w(View_approval) ; stream_request_r(View_stream_request_r) ; output(List(Output)) ; YesNo ; Request.
+Drawn__currencies_coins_currency ::= approval_w(View_approval__currencies_coins_currency) ; stream_request_r(View_stream_request_r__currencies_coins_currency) ; output(List__(Output__currencies_coins)) ; YesNo__currencies_coins ; Request__currencies_coins.
 FormWord ::= say(String) ; at(Integer).
 FormWord__ ::= say(String) ; at(Integer).
 Friend ::= Key.
-Friend__currencies_bonds ::= Key__.
+Friend__currencies_coins ::= Key__.
 From ::= Key.
-From__currencies_bonds ::= Key__.
+From__currencies_coins ::= Key__.
 GiveAmount ::= Integer.
-GiveAmount__currencies_bonds ::= Integer.
-GiveDue ::= Constant.
-GiveDue__currencies_bonds ::= Constant__.
-GiveIssuer ::= Key.
-GiveIssuer__currencies_bonds ::= Key__.
-Given ::= List(Instrument).
-Given__currencies_bonds ::= List__(Instrument__currencies_bonds).
+GiveAmount__currencies_coins ::= Integer.
+GiveCoin ::= Key.
+GiveCoin__currencies_coins ::= Key__.
 GlobalName__ ::= _r(Key__, Integer, Integer) ; _w(Key__, Integer, Integer).
 GroupAt ::= group(Integer, Integer).
 GroupAt__ ::= group(Integer, Integer).
 Holdings ::= List(Lot).
-Holdings__currencies_bonds ::= List__(Lot__currencies_bonds).
+Holdings__currencies_coins ::= List__(Lot__currencies_coins).
 Input(T) ::= input(Integer, Path, T) ; refresh.
 Input__(T) ::= input(Integer, Path__, T) ; refresh.
-Instrument ::= coin(Issuer, Serial) ; bond(Issuer, Maturity, Serial) ; escrow_coin(Issuer, Serial, Depositor, Beneficiary, Condition) ; escrow_bond(Issuer, Maturity, Serial, Depositor, Beneficiary, Condition).
-Instrument__currencies_bonds ::= coin(Issuer__currencies_bonds, Serial__currencies_bonds) ; bond(Issuer__currencies_bonds, Maturity__currencies_bonds, Serial__currencies_bonds) ; escrow_coin(Issuer__currencies_bonds, Serial__currencies_bonds, Depositor__currencies_bonds, Beneficiary__currencies_bonds, Condition__currencies_bonds) ; escrow_bond(Issuer__currencies_bonds, Maturity__currencies_bonds, Serial__currencies_bonds, Depositor__currencies_bonds, Beneficiary__currencies_bonds, Condition__currencies_bonds).
 Issuer ::= Key.
-Issuer__currencies_bonds ::= Key__.
+Issuer__currencies_coins ::= Key__.
+Issuers ::= List(Issuer).
+Issuers__currencies_coins ::= List__(Issuer__currencies_coins).
 ItemAt ::= item(Integer, Constant) ; pick(Integer, Constant) ; atom(Constant, List(Integer)) ; req(Constant, List(CondAt)) ; forb(Constant, List(CondAt)) ; unless(Constant, List(CondAt)) ; proved(Constant, List(Constant), Constant, List(CondAt)) ; same(Integer, Integer) ; field(Integer).
 ItemAt__ ::= item(Integer, Constant__) ; pick(Integer, Constant__) ; atom(Constant__, List__(Integer)) ; req(Constant__, List__(CondAt__)) ; forb(Constant__, List__(CondAt__)) ; unless(Constant__, List__(CondAt__)) ; proved(Constant__, List__(Constant__), Constant__, List__(CondAt__)) ; same(Integer, Integer) ; field(Integer).
 Key ::= String.
 Key__ ::= String.
-Kind ::= deposit ; release ; return ; pay.
-Kind__currencies_bonds ::= deposit ; release ; return ; pay.
 List(X) ::= [] ; [X | List(X)].
 List__(X) ::= [] ; [X | List__(X)].
-Lot ::= lot(Issuer, Due, Amount).
-Lot__currencies_bonds ::= lot(Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds).
-Lots ::= List(Lot).
-Lots__currencies_bonds ::= List__(Lot__currencies_bonds).
-Maturity ::= Integer.
-Maturity__currencies_bonds ::= Integer.
-Menu ::= List(Lot).
-Menu__currencies_bonds ::= List__(Lot__currencies_bonds).
-NetMsg(X) ::= msg(Key, X).
+Lot ::= lot(Issuer, Amount).
+Lot__currencies_coins ::= lot(Issuer__currencies_coins, Amount__currencies_coins).
 Number ::= Integer ; Real.
 Number__ ::= Integer ; Real.
-Offered ::= List(Instrument).
-Offered__currencies_bonds ::= List__(Instrument__currencies_bonds).
+Offer ::= offer(From, Want, Offered).
+Offer__currencies_coins ::= offer(From__currencies_coins, Want__currencies_coins, Offered__currencies_coins).
+Offered ::= List(Coin).
+Offered__currencies_coins ::= List__(Coin__currencies_coins).
 Output ::= ScreenContent.
-Output__currencies_bonds ::= ScreenContent__currencies_bonds.
+Output__currencies_coins ::= ScreenContent__currencies_coins.
 Path ::= [] ; [Integer | Path].
 Path__ ::= [] ; [Integer | Path__].
-PayResponse ::= pay_taken ; pay_returned(Stream(Instrument)).
-PayResponse__currencies_bonds ::= pay_taken ; pay_returned(Stream__(Instrument__currencies_bonds)).
-PeerContent ::= pay(Stream(Instrument), PayResponse?) ; swap(Lot, Stream(Instrument), SwapResponse?) ; redeem(Instrument, Key, Constant, RedeemResponse?) ; transfer(Kind, Terms, Stream(Instrument), TransferResponse?).
-PeerContent__currencies_bonds ::= pay(Stream__(Instrument__currencies_bonds), PayResponse__currencies_bonds?) ; swap(Lot__currencies_bonds, Stream__(Instrument__currencies_bonds), SwapResponse__currencies_bonds?) ; redeem(Instrument__currencies_bonds, Key__, Constant__, RedeemResponse__currencies_bonds?) ; transfer(Kind__currencies_bonds, Terms__currencies_bonds, Stream__(Instrument__currencies_bonds), TransferResponse__currencies_bonds?).
+PeerContent ::= pay(Stream(Coin)) ; swap(Lot, Stream(Coin), SwapResponse?) ; redeem(Coin, Key, RedeemResponse?) ; return(Stream(Coin)).
+PeerContent__currencies_coins ::= pay(Stream__(Coin__currencies_coins)) ; swap(Lot__currencies_coins, Stream__(Coin__currencies_coins), SwapResponse__currencies_coins?) ; redeem(Coin__currencies_coins, Key__, RedeemResponse__currencies_coins?) ; return(Stream__(Coin__currencies_coins)).
 PeerMsg ::= msg(Key, Key, PeerContent).
-PeerMsg__currencies_bonds ::= msg(Key__, Key__, PeerContent__currencies_bonds).
+PeerMsg__currencies_coins ::= msg(Key__, Key__, PeerContent__currencies_coins).
 PersonChannel(T) ::= Channel(PersonIn(T), PersonOut(T)).
 PersonChannel__(T) ::= Channel__(PersonIn__(T), PersonOut__(T)).
 PersonIn(T) ::= [Input(T) | PersonIn(T)].
 PersonIn__(T) ::= [Input__(T) | PersonIn__(T)].
 PersonOut(T) ::= [Draw(T) | PersonOut(T)].
 PersonOut__(T) ::= [Draw__(T) | PersonOut__(T)].
-Phase ::= awaiting ; deposited ; released ; opening ; open ; closed.
 Questioned(S) ::= S ; input(Path).
-Questioned__currencies_bonds_dated(S) ::= S ; input(Path__).
-RedeemResponse ::= redeem_give(Instrument) ; redeem_menu(Instrument, Stream(Lot)) ; redeem_not_mature(Instrument) ; redeem_declined(Instrument).
-RedeemResponse__currencies_bonds ::= redeem_give(Instrument__currencies_bonds) ; redeem_menu(Instrument__currencies_bonds, Stream__(Lot__currencies_bonds)) ; redeem_not_mature(Instrument__currencies_bonds) ; redeem_declined(Instrument__currencies_bonds).
-Request ::= issue(Amount) ; issue(Amount, Maturity) ; swap(Friend, GiveIssuer, GiveDue, GiveAmount, WantIssuer, WantDue, WantAmount) ; pay_issuer(Friend, Amount) ; pay(Friend, Issuer, Due, Amount) ; redeem(Friend, GiveDue, WantIssuer, WantDue) ; deposit(EscrowAgent, Issuer, Due, Amount, Beneficiary, Condition) ; release(Beneficiary, Issuer, Due, Amount, Depositor, Condition) ; return(Depositor, Issuer, Due, Amount, Beneficiary, Condition).
-Request__currencies_bonds ::= issue(Amount__currencies_bonds) ; issue(Amount__currencies_bonds, Maturity__currencies_bonds) ; swap(Friend__currencies_bonds, GiveIssuer__currencies_bonds, GiveDue__currencies_bonds, GiveAmount__currencies_bonds, WantIssuer__currencies_bonds, WantDue__currencies_bonds, WantAmount__currencies_bonds) ; pay_issuer(Friend__currencies_bonds, Amount__currencies_bonds) ; pay(Friend__currencies_bonds, Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds) ; redeem(Friend__currencies_bonds, GiveDue__currencies_bonds, WantIssuer__currencies_bonds, WantDue__currencies_bonds) ; deposit(EscrowAgent__currencies_bonds, Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds, Beneficiary__currencies_bonds, Condition__currencies_bonds) ; release(Beneficiary__currencies_bonds, Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds, Depositor__currencies_bonds, Condition__currencies_bonds) ; return(Depositor__currencies_bonds, Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds, Beneficiary__currencies_bonds, Condition__currencies_bonds).
+Questioned__currencies_coins_currency(S) ::= S ; input(Path__).
+RedeemResponse ::= redeem_give(Coin) ; redeem_menu(Coin, Stream(Key)) ; redeem_declined(Coin).
+RedeemResponse__currencies_coins ::= redeem_give(Coin__currencies_coins) ; redeem_menu(Coin__currencies_coins, Stream__(Key__)) ; redeem_declined(Coin__currencies_coins).
+Request ::= mint(Amount) ; swap(Friend, GiveCoin, GiveAmount, WantCoin, WantAmount) ; pay(Friend, Amount) ; redeem(Friend, WantCoin).
+Request__currencies_coins ::= mint(Amount__currencies_coins) ; swap(Friend__currencies_coins, GiveCoin__currencies_coins, GiveAmount__currencies_coins, WantCoin__currencies_coins, WantAmount__currencies_coins) ; pay(Friend__currencies_coins, Amount__currencies_coins) ; redeem(Friend__currencies_coins, WantCoin__currencies_coins).
 RootChannel(T) ::= ch(Stream(T), Stream(T)?).
 RootChannel__(T) ::= ch(Stream__(T), Stream__(T)?).
-ScreenContent ::= holdings(Holdings) ; opened(Friend) ; issued(Amount, Due) ; not_later(Maturity, Date) ; paying(Friend, Amount) ; paid(Friend, Amount) ; not_accepted(Friend, Amount) ; received(From, Amount) ; refused_payment(From, Amount) ; swap_done(Friend) ; swap_declined(Friend) ; swap_failed(From) ; declined(From) ; swap_same(Friend, GiveIssuer, GiveDue, GiveAmount) ; redeemed(Friend, GiveDue, WantIssuer, WantDue) ; menu(Friend, Menu) ; refused(Friend) ; redeem_same(Friend, GiveDue) ; presented(From, GiveDue, WantIssuer, WantDue) ; unfulfilled(From, WantIssuer, WantDue) ; not_mature(Friend, Maturity) ; not_mature_for(From, Maturity) ; offered_transfer(Kind, Friend, Lot) ; transferred(Kind, Friend) ; transfer_declined(Kind, Friend) ; received_transfer(Kind, From, Lots) ; escrowed(EscrowLots) ; declined_transfer(Kind, From) ; lacking(Issuer, Due, Amount) ; no_conversation(Friend) ; date(Date).
-ScreenContent__currencies_bonds ::= holdings(Holdings__currencies_bonds) ; opened(Friend__currencies_bonds) ; issued(Amount__currencies_bonds, Due__currencies_bonds) ; not_later(Maturity__currencies_bonds, Date__currencies_bonds) ; paying(Friend__currencies_bonds, Amount__currencies_bonds) ; paid(Friend__currencies_bonds, Amount__currencies_bonds) ; not_accepted(Friend__currencies_bonds, Amount__currencies_bonds) ; received(From__currencies_bonds, Amount__currencies_bonds) ; refused_payment(From__currencies_bonds, Amount__currencies_bonds) ; swap_done(Friend__currencies_bonds) ; swap_declined(Friend__currencies_bonds) ; swap_failed(From__currencies_bonds) ; declined(From__currencies_bonds) ; swap_same(Friend__currencies_bonds, GiveIssuer__currencies_bonds, GiveDue__currencies_bonds, GiveAmount__currencies_bonds) ; redeemed(Friend__currencies_bonds, GiveDue__currencies_bonds, WantIssuer__currencies_bonds, WantDue__currencies_bonds) ; menu(Friend__currencies_bonds, Menu__currencies_bonds) ; refused(Friend__currencies_bonds) ; redeem_same(Friend__currencies_bonds, GiveDue__currencies_bonds) ; presented(From__currencies_bonds, GiveDue__currencies_bonds, WantIssuer__currencies_bonds, WantDue__currencies_bonds) ; unfulfilled(From__currencies_bonds, WantIssuer__currencies_bonds, WantDue__currencies_bonds) ; not_mature(Friend__currencies_bonds, Maturity__currencies_bonds) ; not_mature_for(From__currencies_bonds, Maturity__currencies_bonds) ; offered_transfer(Kind__currencies_bonds, Friend__currencies_bonds, Lot__currencies_bonds) ; transferred(Kind__currencies_bonds, Friend__currencies_bonds) ; transfer_declined(Kind__currencies_bonds, Friend__currencies_bonds) ; received_transfer(Kind__currencies_bonds, From__currencies_bonds, Lots__currencies_bonds) ; escrowed(EscrowLots__currencies_bonds) ; declined_transfer(Kind__currencies_bonds, From__currencies_bonds) ; lacking(Issuer__currencies_bonds, Due__currencies_bonds, Amount__currencies_bonds) ; no_conversation(Friend__currencies_bonds) ; date(Date__currencies_bonds).
+ScreenContent ::= holdings(Holdings) ; opened(Friend) ; minted(Amount) ; paid(Friend, Amount) ; received(From, Amount) ; returned(From, Amount) ; swap_done(Friend) ; swap_declined(Friend) ; swap_failed(From) ; declined(From) ; swap_same(Friend, GiveCoin, GiveAmount) ; redeemed(Friend, WantCoin) ; menu(Friend, Issuers) ; presented(From, WantCoin) ; unfulfilled(From, WantCoin) ; refused(Friend) ; redeem_same(Friend) ; lacking(Issuer, Amount) ; no_conversation(Friend).
+ScreenContent__currencies_coins ::= holdings(Holdings__currencies_coins) ; opened(Friend__currencies_coins) ; minted(Amount__currencies_coins) ; paid(Friend__currencies_coins, Amount__currencies_coins) ; received(From__currencies_coins, Amount__currencies_coins) ; returned(From__currencies_coins, Amount__currencies_coins) ; swap_done(Friend__currencies_coins) ; swap_declined(Friend__currencies_coins) ; swap_failed(From__currencies_coins) ; declined(From__currencies_coins) ; swap_same(Friend__currencies_coins, GiveCoin__currencies_coins, GiveAmount__currencies_coins) ; redeemed(Friend__currencies_coins, WantCoin__currencies_coins) ; menu(Friend__currencies_coins, Issuers__currencies_coins) ; presented(From__currencies_coins, WantCoin__currencies_coins) ; unfulfilled(From__currencies_coins, WantCoin__currencies_coins) ; refused(Friend__currencies_coins) ; redeem_same(Friend__currencies_coins) ; lacking(Issuer__currencies_coins, Amount__currencies_coins) ; no_conversation(Friend__currencies_coins).
 Script ::= [] ; [Step | Script].
 Serial ::= Integer.
-Serial__currencies_bonds ::= Integer.
+Serial__currencies_coins ::= Integer.
 SgChannel__(T) ::= ch(Stream__(SgToApp__(T)), Stream__(AppToSg__)?).
 SgToApp__(T) ::= Conversation__(T) ; held(GlobalName__, Key__) ; declined(Key__).
-Step ::= issue(Integer) ; issue(Integer, Integer) ; clock(Integer) ; advance(Integer) ; swap(Key, Key, Constant, Integer, Key, Constant, Integer) ; pay_issuer(Key, Integer) ; pay(Key, Key, Constant, Integer) ; redeem(Key, Constant, Key, Constant) ; deposit(Key, Key, Constant, Integer, Key, Condition) ; release(Key, Key, Constant, Integer, Key, Condition) ; return(Key, Key, Constant, Integer, Key, Condition) ; accept(Key) ; accept_transfer(Key) ; decline_transfer(Key) ; await(ScreenContent).
+Step ::= mint(Integer) ; swap(Key, Key, Integer, Key, Integer) ; pay(Key, Integer) ; redeem(Key, Key) ; accept(Key) ; await(ScreenContent).
 Stream(X) ::= [] ; [X | Stream(X)].
 Stream__(X) ::= [] ; [X | Stream__(X)].
-SwapOffer ::= offer(From, Want, Offered).
-SwapOffer__currencies_bonds ::= offer(From__currencies_bonds, Want__currencies_bonds, Offered__currencies_bonds).
-SwapResponse ::= swap_accept(Stream(Instrument)) ; swap_decline(Stream(Instrument)).
-SwapResponse__currencies_bonds ::= swap_accept(Stream__(Instrument__currencies_bonds)) ; swap_decline(Stream__(Instrument__currencies_bonds)).
-Terms ::= terms(Depositor, Beneficiary, Condition) ; none.
-Terms__currencies_bonds ::= terms(Depositor__currencies_bonds, Beneficiary__currencies_bonds, Condition__currencies_bonds) ; none.
-TransferOffer ::= offer_transfer(Kind, From, Terms, Given).
-TransferOffer__currencies_bonds ::= offer_transfer(Kind__currencies_bonds, From__currencies_bonds, Terms__currencies_bonds, Given__currencies_bonds).
-TransferResponse ::= transfer_accept ; transfer_decline(Stream(Instrument)).
-TransferResponse__currencies_bonds ::= transfer_accept ; transfer_decline(Stream__(Instrument__currencies_bonds)).
+SwapResponse ::= swap_accept(Stream(Coin)) ; swap_decline(Stream(Coin)).
+SwapResponse__currencies_coins ::= swap_accept(Stream__(Coin__currencies_coins)) ; swap_decline(Stream__(Coin__currencies_coins)).
+View_approval ::= approval(Offer, Questioned(YesNo)).
+View_approval__currencies_coins_currency ::= approval(Offer__currencies_coins, Questioned__currencies_coins_currency(YesNo__currencies_coins)).
 View_stream_request_r ::= Stream(Request) ; input(Path).
-View_stream_request_r__currencies_bonds_dated ::= Stream__(Request__currencies_bonds) ; input(Path__).
-View_swapCard ::= card(SwapOffer, Questioned(YesNo)).
-View_swapCard__currencies_bonds_dated ::= card(SwapOffer__currencies_bonds, Questioned__currencies_bonds_dated(YesNo__currencies_bonds)).
-View_transferCard ::= card(TransferOffer, Questioned(YesNo)).
-View_transferCard__currencies_bonds_dated ::= card(TransferOffer__currencies_bonds, Questioned__currencies_bonds_dated(YesNo__currencies_bonds)).
+View_stream_request_r__currencies_coins_currency ::= Stream__(Request__currencies_coins) ; input(Path__).
 Want ::= Lot.
 WantAmount ::= Integer.
-WantAmount__currencies_bonds ::= Integer.
-WantDue ::= Constant.
-WantDue__currencies_bonds ::= Constant__.
-WantIssuer ::= Key.
-WantIssuer__currencies_bonds ::= Key__.
-Want__currencies_bonds ::= Lot__currencies_bonds.
+WantAmount__currencies_coins ::= Integer.
+WantCoin ::= Key.
+WantCoin__currencies_coins ::= Key__.
+Want__currencies_coins ::= Lot__currencies_coins.
 Widget(T) ::= button(ButtonValue) ; buttons(List(ButtonValue)) ; text ; number ; peer ; form(String, List(WidgetField(T))) ; menu(List(Widget(T))) ; shown ; picker ; input_box(Widget(T)) ; input_list(Widget(T)) ; thread ; thread(Widget(T)) ; rec(String, Widget(T)) ; ref(String) ; named(T, Widget(T)) ; label(String, Widget(T)) ; act(ActPlace, Widget(T)).
 WidgetField(T) ::= field(String, Widget(T)) ; question(String, Widget(T)).
 WidgetField__(T) ::= field(String, Widget__(T)) ; question(String, Widget__(T)).
 Widget__(T) ::= button(ButtonValue__) ; buttons(List__(ButtonValue__)) ; text ; number ; peer ; form(String, List__(WidgetField__(T))) ; menu(List__(Widget__(T))) ; shown ; picker ; input_box(Widget__(T)) ; input_list(Widget__(T)) ; thread ; thread(Widget__(T)) ; rec(String, Widget__(T)) ; ref(String) ; named(T, Widget__(T)) ; label(String, Widget__(T)) ; act(ActPlace__, Widget__(T)).
 YesNo ::= yes ; no.
-YesNo__currencies_bonds ::= yes ; no.
-bondsVexported procedure bonds(Key?, PersonChannel(Drawn)?, Stream(Conversation(PeerMsg))?).miniappÄƒexported procedure miniapp(Key__?, PersonChannel__(Drawn__currencies_bonds_dated)?, SgChannel__(PeerMsg__currencies_bonds)?).
-procedure(D, T) miniapp(Key__?, PersonChannel__(D)?, SgChannel__(T)?).personpexported procedure person(Key?, PersonOut(Drawn)?, PersonIn(Drawn), Script?, Agreement?, Stream(ScreenContent)).miniapp_personÅRexported procedure miniapp_person(Key__?, Constant__?, List__(Key__)?, Channel__(PersonOut__(Drawn__currencies_bonds_dated), PersonIn__(Drawn__currencies_bonds_dated))?, Stream__(ScreenContent__currencies_bonds)).
-procedure(D, S) miniapp_person(Key__?, Constant__?, List__(Key__)?, Channel__(PersonOut__(D), PersonIn__(D))?, Stream__(S)).	play_mint4exported procedure play_mint(Stream(ScreenContent)).	play_swapKexported procedure play_swap(Stream(ScreenContent), Stream(ScreenContent)).	play_sameKexported procedure play_same(Stream(ScreenContent), Stream(ScreenContent)).agent\exported procedure agent(Channel(DatedIn, PersonOut(Drawn))?, Channel(DatedNet, DatedNet)?).Ä˘/currencies/bonds/dated/bonds_agent:respond_swap  ^0currencies/bonds/dated/bonds_agent:respond_swap1 ^d.currencies/bonds/dated/bonds_agent:decide_swap Ä¬h3currencies/bonds/dated/bonds_agent:respond_transfer Å*f4currencies/bonds/dated/bonds_agent:respond_transfer1 ÅêÄÇ2currencies/bonds/dated/bonds_agent:decide_transfer Çx(currencies/bonds/dated/bonds_agent:agent ÇäÄå)currencies/bonds/dated/bonds_agent:agent1	 ÉO(currencies/bonds/dated/bonds_agent:serve	 Éeò/.currencies/bonds/dated/bonds_agent:issue_bonds õîÅC.currencies/bonds/dated/bonds_agent:deposit_for ú◊ÅU)currencies/bonds/dated/bonds_agent:on_act û,ÇO+currencies/bonds/dated/bonds_agent:names_me †{ÄÀ0currencies/bonds/dated/bonds_agent:pose_transfer °FÅY/currencies/bonds/dated/bonds_agent:take_payment ¢üÅ_)currencies/bonds/dated/bonds_agent:fulfil £˛Å⁄.currencies/bonds/dated/bonds_agent:fulfil_bond •ÿÅÇ'currencies/bonds/dated/bonds_agent:give ßZÅx,currencies/bonds/dated/bonds_agent:fill_swap ®“ÅB/currencies/bonds/dated/bonds_agent:propose_swap ™Å1,currencies/bonds/dated/bonds_agent:send_swap ´EÅ83currencies/bonds/dated/bonds_agent:propose_transfer ¨}ÅP+currencies/bonds/dated/bonds_agent:put_back ≠ÕÄ»0currencies/bonds/dated/bonds_agent:send_transfer ÆïÅì)currencies/bonds/dated/bonds_agent:do_pay ∞(Å+currencies/bonds/dated/bonds_agent:send_pay ±DÅT,currencies/bonds/dated/bonds_agent:do_redeem ≤òÅ+.currencies/bonds/dated/bonds_agent:send_redeem ≥√Å_/currencies/bonds/dated/bonds_agent:after_change	 µ"z/currencies/bonds/dated/bonds_agent:after_escrow	 µúÄ£-currencies/bonds/dated/bonds_agent:after_sent
- ∂?Å`+currencies/bonds/dated/bonds_agent:dispatch ∑üÄô.currencies/bonds/dated/bonds_agent:merge_draws ∏8f/currencies/bonds/dated/bonds_agent:merge_draws_ ∏ûf/currencies/bonds/dated/bonds_agent:split_grants πÄë'currencies/bonds/dated/bonds_agent:fair πïÇ—*currencies/bonds/dated/bonds_agent:serve_1 ºfÇ~.currencies/bonds/dated/bonds_agent:route_grant æ‰Ä“1currencies/bonds/dated/bonds_agent:refresh_routes ø∂e/currencies/bonds/dated/bonds_agent:remove_route ¿ @ÄØ*currencies/bonds/dated/bonds_agent:run_end ¿ @ ,'currencies/bonds/dated/bonds_agent:path ¿ @ˆ@.currencies/bonds/dated/bonds_agent:form_string ¿ A6</currencies/bonds/dated/bonds_agent:form_integer ¿ Ar<0currencies/bonds/dated/bonds_agent:form_constant ¿ AÆ<+currencies/bonds/dated/bonds_agent:dispatch ¿ AÍé•-currencies/bonds/dated/bonds_agent:constructs ¿ PèF,currencies/bonds/dated/bonds_agent:construct ¿ P’ëÿ)currencies/bonds/dated/bonds_agent:output ¿ b≠\.currencies/bonds/dated/bonds_agent:output_more ¿ c	ÄÙ.currencies/bonds/dated/bonds_agent:output_draw ¿ c˝e-currencies/bonds/dated/bonds_agent:output_end ¿ dbÄ™-currencies/bonds/dated/bonds_agent:output_add ¿ e@-currencies/bonds/dated/bonds_agent:form_yesNo ¿ eLF/currencies/bonds/dated/bonds_agent:answer_yesNo ¿ eíÄ∂-currencies/bonds/dated/bonds_agent:take_yesNo ¿ fHq3currencies/bonds/dated/bonds_agent:present_swapCard ¿ fπÄì1currencies/bonds/dated/bonds_agent:run_swapCard_w ¿ gLÄ¥6currencies/bonds/dated/bonds_agent:run_swapCard_w_more ¿ h Ç6currencies/bonds/dated/bonds_agent:run_swapCard_w_last ¿ jÅ18currencies/bonds/dated/bonds_agent:run_swapCard_w_grants ¿ k6s7currencies/bonds/dated/bonds_agent:present_transferCard ¿ k©Äì5currencies/bonds/dated/bonds_agent:run_transferCard_w ¿ l<Ä∏:currencies/bonds/dated/bonds_agent:run_transferCard_w_more ¿ lÙÇ:currencies/bonds/dated/bonds_agent:run_transferCard_w_last ¿ oÅ5<currencies/bonds/dated/bonds_agent:run_transferCard_w_grants ¿ p6s7currencies/bonds/dated/bonds_agent:join_request_issue_1 ¿ p©F7currencies/bonds/dated/bonds_agent:join_request_issue_2 ¿ pÔw6currencies/bonds/dated/bonds_agent:join_request_swap_7 ¿ qfÅ„<currencies/bonds/dated/bonds_agent:join_request_pay_issuer_2 ¿ sI|5currencies/bonds/dated/bonds_agent:join_request_pay_4 ¿ s≈ÄÔ8currencies/bonds/dated/bonds_agent:join_request_redeem_4 ¿ t¥ÄÚ7currencies/bonds/dated/bonds_agent:join_condition_day_1 ¿ u¶D:currencies/bonds/dated/bonds_agent:join_condition_agreed_1 ¿ uÍG1currencies/bonds/dated/bonds_agent:form_condition ¿ v1e9currencies/bonds/dated/bonds_agent:join_request_deposit_6 ¿ vñÅç9currencies/bonds/dated/bonds_agent:join_request_release_6 ¿ x#Åç8currencies/bonds/dated/bonds_agent:join_request_return_6 ¿ y∞Åå/currencies/bonds/dated/bonds_agent:form_request ¿ {<Éó8currencies/bonds/dated/bonds_agent:answer_stream_request ¿ ~”Ä∂6currencies/bonds/dated/bonds_agent:take_stream_request ¿ âÄã7currencies/bonds/dated/bonds_agent:run_stream_request_r ¿ ÄÄ∫<currencies/bonds/dated/bonds_agent:run_stream_request_r_more ¿ ÄŒÇ<currencies/bonds/dated/bonds_agent:run_stream_request_r_last ¿ ÇﬂÅ7>currencies/bonds/dated/bonds_agent:run_stream_request_r_grants ¿ Ñs%currencies/bonds/dated/escrow:accepts ¿ ÑâÉ¥+currencies/bonds/dated/escrow:accepts_first ¿ à=ÄÄ*currencies/bonds/dated/escrow:accepts_next ¿ àΩw*currencies/bonds/dated/escrow:line_accepts ¿ â4Åü#currencies/bonds/dated/escrow:react ¿ ä”Ö5*currencies/bonds/dated/escrow:take_deposit ¿ êu*currencies/bonds/dated/escrow:take_or_pass ¿ ê}Äú'currencies/bonds/dated/escrow:react_all ¿ ëf(currencies/bonds/dated/escrow:join_steps ¿ ë:)currencies/bonds/dated/escrow:dated_check ¿ ëπÄÒ,currencies/bonds/dated/escrow:line_deposited ¿ í™ÇŸ(currencies/bonds/dated/escrow:draw_steps ¿ ïÉÄˆ)currencies/bonds/dated/escrow:line_expire
- ¿ ñyÅ.currencies/bonds/dated/escrow:packaged_accepts ¿ óîÄª"currencies/bonds/dated/escrow:owed ¿ òOH$currencies/bonds/dated/escrow:negate ¿ òó!&currencies/bonds/dated/escrow:same_lot ¿ ò∏a(currencies/bonds/dated/escrow:lot_member ¿ ôJ)currencies/bonds/dated/escrow:member_step ¿ ôc>%currencies/bonds/dated/escrow:add_lot ¿ ô°@,currencies/bonds/dated/escrow:packaged_check	 ¿ ô·{$currencies/bonds/dated/escrow:all_in ¿ ö\K)currencies/bonds/dated/escrow:all_in_step ¿ öß=.currencies/bonds/dated/escrow:packaged_release ¿ ö‰Ä÷)currencies/bonds/dated/escrow:release_all ¿ õ∫Äù$currencies/bonds/dated/miniapp:bonds ¿ úWe*currencies/bonds/dated/miniapp:show_screen ¿ úº$currencies/bonds/dated/miniapp:relay ¿ ú⁄=&currencies/bonds/dated/miniapp:miniapp ¿ ù6/currencies/bonds/dated/miniapp:sg_conversations ¿ ùMÄ“$currencies/bonds/dated/person:person ¿ û_$currencies/bonds/dated/person:events ¿ û~Ç$currencies/bonds/dated/person:newest ¿ †ôÄó%currencies/bonds/dated/person:path_of ¿ °0@$currencies/bonds/dated/person:person ¿ °pÑó+currencies/bonds/dated/person:read_transfer ¿ ¶r%currencies/bonds/dated/person:kind_of ¿ ¶y[$currencies/bonds/dated/person:key_of ¿ ¶‘ ,currencies/bonds/dated/person:instruments_of ¿ ¶ÙÅ™.currencies/bonds/dated/person:answer_transfers ¿ ®ûÄº&currencies/bonds/dated/person:on_offer ¿ ©ZÄÍ'currencies/bonds/dated/person:then_step ¿ ™Do*currencies/bonds/dated/person:append_steps ¿ ™≥:"currencies/bonds/dated/person:note ¿ ™ÌA+currencies/bonds/dated/person:settle_awaits ¿ ´.r*currencies/bonds/dated/person:settle_found ¿ ´†f'currencies/bonds/dated/person:take_seen ¿ ¨h,currencies/bonds/dated/person:settle_pending ¿ ¨nÅ !currencies/bonds/dated/person:pop ¿ ≠nG"currencies/bonds/dated/person:done ¿ ≠µÖ„&currencies/bonds/dated/person:try_step ¿ ≥òÇ+"currencies/bonds/dated/person:pick ¿ µ√Ñ‹$currencies/bonds/dated/person:refuse ¿ ∫üj(currencies/bonds/dated/person:find_offer ¿ ª	Äí+currencies/bonds/dated/person:find_transfer ¿ ªõÄô!currencies/bonds/dated/person:act ¿ º4ÇL%currencies/bonds/dated/person:forward ¿ æÄÅ#currencies/bonds/dated/person:dated ¿ øëÄ∆&currencies/bonds/dated/plays:play_mint ¿ ¿WÄ´&currencies/bonds/dated/plays:play_swap ¿ ¡Åﬁ&currencies/bonds/dated/plays:play_same ¿ ¬‡ÇT+currencies/bonds/dated/plays:miniapp_person ¿ ≈4Écurrencies/bonds/dated:bonds ¿ »Ncurrencies/bonds/dated:miniapp ¿ »mcurrencies/bonds/dated:person ¿ »å7%currencies/bonds/dated:miniapp_person ¿ »√0 currencies/bonds/dated:play_mint ¿ »Û currencies/bonds/dated:play_swap ¿ … currencies/bonds/dated:play_same ¿ …currencies/bonds/dated:agent ¿ …3."currencies/bonds/dated:dated_start ¿ …ai!currencies/bonds/dated:hold_draws ¿ … =$currencies/bonds/dated:person_grants ¿  K"currencies/bonds/dated:hold_grants ¿  R=currencies/bonds:create_coins ¿  èÄücurrencies/bonds:create_bonds ¿ À.ÄÆ#currencies/bonds:append_instruments ¿ À‹;#currencies/bonds:select_instruments ¿ ÃÅ˚ currencies/bonds:take_instrument ¿ ŒÅ	currencies/bonds:own_coins ¿ œa"currencies/bonds:count_instruments ¿ œ|Mcurrencies/bonds:tally ¿ œ…Å:currencies/bonds:escrow_tally ¿ —Ådcurrencies/bonds:escrow_add ¿ “gÅ5currencies/bonds:to_escrow ¿ ”úÅBcurrencies/bonds:select_escrow
- ¿ ‘ﬁÇçcurrencies/bonds:today ¿ ◊k3currencies/bonds:tally_add ¿ ◊ûÄœcurrencies/bonds:menu_of ¿ ÿmÅÿcurrencies/bonds:has_peer ¿ ⁄EÄ£currencies/bonds:adopt ¿ ⁄ËJ#currencies/bonds:inject_swap_result ¿ €2Ä∆"currencies/bonds:inject_pay_result ¿ €¯ÄÕ%currencies/bonds:inject_redeem_result ¿ ‹≈Åø'currencies/bonds:inject_transfer_result ¿ ﬁÑÄ˝currencies/bonds:accept_answer ¿ ﬂÅ<currencies/bonds:decline_answer ¿ ﬂΩ6'currencies/bonds:accept_transfer_answer ¿ ﬂÛG(currencies/bonds:decline_transfer_answer ¿ ‡:Acurrencies/bonds:decline ¿ ‡{currencies/bonds:take_transfer ¿ ‡ñ&currencies/bonds:decline_transfer_resp ¿ ‡≠currencies/bonds:show ¿ ‡Ã7%social/graph/routing/output:send_user ¿ ·Äè'social/graph/routing/output:send_friend ¿ ·íÄ¨-social/graph/routing/output:add_friend_output ¿ ‚>5:= ¿ ‚s:new_channel ¿ ‚:merge ¿ ‚õu::= ¿ „à∂:now ¿ Î∆
-:set_clock ¿ Î÷:self_module ¿ ÎÓ:run ¿ Î˛$
-:find_type ¿ Ï"	:self_key ¿ Ï<bonds ¿ ÏL miniapp ¿ Ïl person ¿ Ïå8miniapp_person ¿ Ïƒ0	play_mint ¿ ÏÙ	play_swap ¿ Ì	play_same ¿ Ìagent ¿ Ì4<=:==<=?==?\=>>=_abs_acos_add_asin_atan_ceil_cos_div_exp
-_find_type_floor_idiv_integer_ln_log10_mod_mul_now_pow_real_round_run	_self_key_self_module
-_set_clock_sin_sqrt_sub_tanconstantintegernumberstring¿ ÌL   .$
-#ask!SwapCard$#
-swapCard_w %  %
+YesNo__currencies_coins ::= yes ; no.
+coinsVexported procedure coins(Key?, PersonChannel(Drawn)?, Stream(Conversation(PeerMsg))?).miniappÄ«exported procedure miniapp(Key__?, PersonChannel__(Drawn__currencies_coins_currency)?, SgChannel__(PeerMsg__currencies_coins)?).
+procedure(D, T) miniapp(Key__?, PersonChannel__(D)?, SgChannel__(T)?).persondexported procedure person(Key?, PersonOut(Drawn)?, PersonIn(Drawn), Script?, Stream(ScreenContent)).miniapp_personÅXexported procedure miniapp_person(Key__?, Constant__?, List__(Key__)?, Channel__(PersonOut__(Drawn__currencies_coins_currency), PersonIn__(Drawn__currencies_coins_currency))?, Stream__(ScreenContent__currencies_coins)).
+procedure(D, S) miniapp_person(Key__?, Constant__?, List__(Key__)?, Channel__(PersonOut__(D), PersonIn__(D))?, Stream__(S)).	play_mint4exported procedure play_mint(Stream(ScreenContent)).	play_swapKexported procedure play_swap(Stream(ScreenContent), Stream(ScreenContent)).	play_sameKexported procedure play_same(Stream(ScreenContent), Stream(ScreenContent)).Äô2currencies/coins/currency/coins_agent:respond_swap  ^3currencies/coins/currency/coins_agent:respond_swap1 ^h1currencies/coins/currency/coins_agent:decide_swap Ä∆f+currencies/coins/currency/coins_agent:agent Å,Äå,currencies/coins/currency/coins_agent:agent1	 Å∏O+currencies/coins/currency/coins_agent:serve	 Çã,currencies/coins/currency/coins_agent:on_act çÇ<2currencies/coins/currency/coins_agent:take_payment èSÅ',currencies/coins/currency/coins_agent:fulfil êzÅB*currencies/coins/currency/coins_agent:give ëºÅ[/currencies/coins/currency/coins_agent:fill_swap ìÅ>2currencies/coins/currency/coins_agent:propose_swap îUÅ(/currencies/coins/currency/coins_agent:send_swap ï}Å4,currencies/coins/currency/coins_agent:do_pay ñ±Å.currencies/coins/currency/coins_agent:send_pay óƒÅ3/currencies/coins/currency/coins_agent:do_redeem ò˜Å1currencies/coins/currency/coins_agent:send_redeem öÅ<2currencies/coins/currency/coins_agent:after_change	 õAx.currencies/coins/currency/coins_agent:dispatch õπÄô1currencies/coins/currency/coins_agent:merge_draws úRf2currencies/coins/currency/coins_agent:merge_draws_ ú∏f2currencies/coins/currency/coins_agent:split_grants ùÄë*currencies/coins/currency/coins_agent:fair ùØÇ»-currencies/coins/currency/coins_agent:serve_1 †wÇ|1currencies/coins/currency/coins_agent:route_grant ¢ÛÄ“4currencies/coins/currency/coins_agent:refresh_routes £≈e2currencies/coins/currency/coins_agent:remove_route §*ÄØ-currencies/coins/currency/coins_agent:run_end §Ÿ,*currencies/coins/currency/coins_agent:path •@1currencies/coins/currency/coins_agent:form_string •E;2currencies/coins/currency/coins_agent:form_integer •Ä;.currencies/coins/currency/coins_agent:dispatch •ªÜ,0currencies/coins/currency/coins_agent:constructs ´ÁF/currencies/coins/currency/coins_agent:construct ¨-É—,currencies/coins/currency/coins_agent:output Ø˛\1currencies/coins/currency/coins_agent:output_more ∞ZÄÙ1currencies/coins/currency/coins_agent:output_draw ±Ne0currencies/coins/currency/coins_agent:output_end ±≥Ä™0currencies/coins/currency/coins_agent:output_add ≤]@0currencies/coins/currency/coins_agent:form_yesNo ≤ùF2currencies/coins/currency/coins_agent:answer_yesNo ≤„Ä∂0currencies/coins/currency/coins_agent:take_yesNo ≥ôq6currencies/coins/currency/coins_agent:present_approval ¥
+Äõ4currencies/coins/currency/coins_agent:run_approval_w ¥•Ä¥9currencies/coins/currency/coins_agent:run_approval_w_more µYÇ9currencies/coins/currency/coins_agent:run_approval_w_last ∑^Å1;currencies/coins/currency/coins_agent:run_approval_w_grants ∏ès9currencies/coins/currency/coins_agent:join_request_mint_1 πE9currencies/coins/currency/coins_agent:join_request_swap_5 πGÅ98currencies/coins/currency/coins_agent:join_request_pay_2 ∫Äu;currencies/coins/currency/coins_agent:join_request_redeem_2 ∫ıx2currencies/coins/currency/coins_agent:form_request ªmÅ!;currencies/coins/currency/coins_agent:answer_stream_request ºéÄ∂9currencies/coins/currency/coins_agent:take_stream_request ΩDÄã:currencies/coins/currency/coins_agent:run_stream_request_r ΩœÄ∫?currencies/coins/currency/coins_agent:run_stream_request_r_more æâÇ?currencies/coins/currency/coins_agent:run_stream_request_r_last ¿ @öÅ7Acurrencies/coins/currency/coins_agent:run_stream_request_r_grants ¿ A—s'currencies/coins/currency/miniapp:coins ¿ BDe-currencies/coins/currency/miniapp:show_screen ¿ B©'currencies/coins/currency/miniapp:relay ¿ B«=)currencies/coins/currency/miniapp:miniapp ¿ C62currencies/coins/currency/miniapp:sg_conversations ¿ C:Ä“'currencies/coins/currency/person:person ¿ DQ'currencies/coins/currency/person:events ¿ D]Å∑'currencies/coins/currency/person:newest ¿ FÄó(currencies/coins/currency/person:path_of ¿ F´?'currencies/coins/currency/person:person ¿ FÍÇÛ%currencies/coins/currency/person:done ¿ I›Å~(currencies/coins/currency/person:advance
+ ¿ K[Ä≠)currencies/coins/currency/person:try_step ¿ LÅ%currencies/coins/currency/person:pick ¿ MÅà+currencies/coins/currency/person:find_offer ¿ N§Äë$currencies/coins/currency/person:act ¿ O5Ä√)currencies/coins/currency/plays:play_mint ¿ O¯Ä¢)currencies/coins/currency/plays:play_swap ¿ PöÅô)currencies/coins/currency/plays:play_same ¿ R3ÅÁ.currencies/coins/currency/plays:miniapp_person ¿ TÉÍcurrencies/coins/currency:coins ¿ X!currencies/coins/currency:miniapp ¿ X# currencies/coins/currency:person ¿ XB/(currencies/coins/currency:miniapp_person ¿ Xq/#currencies/coins/currency:play_mint ¿ X†#currencies/coins/currency:play_swap ¿ XØ#currencies/coins/currency:play_same ¿ X∆currencies/coins:create_coins ¿ X›Äõcurrencies/coins:append_coins ¿ Yx:currencies/coins:select_coins ¿ Y≤Å'currencies/coins:take_coin ¿ ZŸÄïcurrencies/coins:own_coins ¿ [npcurrencies/coins:count_coins ¿ [ﬁKcurrencies/coins:tally ¿ \)Tcurrencies/coins:tally_add ¿ \}Ä±currencies/coins:menu_of ¿ ].Äücurrencies/coins:menu_add ¿ ]Õacurrencies/coins:has_peer ¿ ^.Ä¢currencies/coins:adopt ¿ ^–H#currencies/coins:inject_swap_result ¿ _Ä≈%currencies/coins:inject_redeem_result ¿ _›Åcurrencies/coins:accept_answer ¿ `˜<currencies/coins:decline_answer ¿ a36currencies/coins:decline ¿ aicurrencies/coins:show ¿ aÑ6%social/graph/routing/output:send_user ¿ a∫Äé'social/graph/routing/output:send_friend ¿ bHÄ´-social/graph/routing/output:add_friend_output ¿ bÛ5:= ¿ c(:merge ¿ c4s::= ¿ cßà|:self_module ¿ l#:run ¿ l3$
+:find_type ¿ lWcoins ¿ lqminiapp ¿ lêperson ¿ lØ/miniapp_person ¿ lﬁ/	play_mint ¿ m	play_swap ¿ m	play_same ¿ m3=:==?==?\=>>=_abs_acos_add_asin_atan_ceil_cos_div_exp
+_find_type_floor_idiv_integer_ln_log10_mod_mul_pow_real_round_run_self_module_sin_sqrt_sub_tanintegernumberstring¿ mJ   .$
+#ask!Approval$#
+approval_w %  %
   
- 0  0 0 0 0 Poffer        card$
+ 0  0 0 0 0 Poffer        approval$
 #offer    %
   
-  A AA0 0 000 0 Pyes     0  000 0 PÄ¥no    
- 0  00 0 PÄµ   .$
-#ask!TransferCard$#transferCard_w %  %
-  
- 0  0 0 0 0 Poffer_transfer          card$
-#offer_transfer     %
-  
-  A AAA0 0 0000 0 Pyes      0  0000 0 PÄ∂no     
- 0  000 0 PÄ∑         .$
+  A AA0 0 000 0 Pyes     0  000 0 Pcno    
+ 0  00 0 Pd         .$
 #ask!Stream(Request)?$#stream_request_r  %  %
   
- 0  00000000 P	          0 0 0000000 P	     .$#msg      %       	 
+ 0  00000000 P	          0 0 0000000 P	     .$#msg      %       	 
 EA0 000 00000	0
 	0 
-P     ."      AF0  00000000 P	      .$#conversation    %       	
-AA0 000 00 PÄØ4opened  00 PÄª0  0000000	0 
-P	    .$#accept_swap  $#lot      %     %     	 
-   AAAA0 @Äˆ0 0000 0 0 PÄ¢0 000 0000 00		0
-
-000 P    .$#decline_swap     %        	 
-AA0  0PÄ∏4declined  00 PÄª0  000000	0
-0 P	    .$#swap_accepted    %         	
-AAA0 00 PÄ°4	swap_done  00 PÄª0  0000000	0 
-P	    .$#swap_declined_by    %         	
-AAA0 00 PÄ°4swap_declined  00 PÄª0  0000000	0 
-P	    .$#pay_taken_by    %         	
-AA0 @Äˆ4paid   00 PÄª0  0000000	0 
-P	    .$#pay_returned_by    %         	
-AAA0 00 PÄ°0 9        0 PÄ•4not_accepted   00 PÄª0  0000000	0 
-P	    .$#redeem_given          %      	 
-  AAAAAA0 4. ! 0 PÄ°4redeemed     0
-0 PÄª0  0000	0000 P	    .$#redeem_menu_from      %        	 
-AAAA0	 4. ! 0 PÄ°4menu   00 PÄª0  0000000
-0 P	    .$#redeem_not_mature_by  $#bond      %  %       	 
- AAA0 @Äˆ0 @Äˆ0
- 4.4bond555! 0 PÄ°4
-not_mature   0	0 PÄª0  00000000 P	    .$#redeem_declined_by    %         	
-AAA0 4. ! 0 PÄ°4refused  00 PÄª0  0000000	0 
-P	    .$#accept_transfer!deposit  $#terms"    %     %      	 
-  AAAAA0  PÄπ0 0000 PÄ©0 00 PÄ°0 :0 PÄ¶4received_transfer !deposit  0
-0 PÄª0  0000	0000 P	    .$#accept_transfer    "   %       	 
- AA0 9deposit@Ä’AA0  PÄπ0
- 00 PÄ°0 :0 PÄ¶4received_transfer    0	0 PÄª0  00000000 P	    .$#decline_transfer       %       	 
- AAA0  0PÄ∫4declined_transfer   0	0 PÄª0  000000
-00 P	    .$#transfer_accepted    %         	
-AAA4transferred   00 PÄª0  0000000	0 
-P	    .$#transfer_declined_by!deposit  "  %         	
-AAA0 00 PÄ°4transfer_declined !deposit 00 PÄª0  0000000	0 
-P	    .$#transfer_declined_by!pay  !none  %         	
-AAA0 00 PÄ°4transfer_declined !pay 00 PÄª0  0000000	0 
-P	    .$#transfer_declined_by    $#terms      %    %     	 
-   AA0 9deposit@Ä’AAAAA0 0000 PÄ©0 00 PÄ°4transfer_declined   00 PÄª0  000	0
-0000 P	    ."       AF0  00000000 P	. $#issue   %           	A0  @Äˆ0  9       @Ä◊0 0 00 
-PÄü0  4+   PÄ¬0 0
-0 PÄ°4issued   !now00 PÄª0 00000000 	P	. $#issue     %           	
-A0  @Äˆ0  9       @Ä◊0 @Äˆ0  PÄ´0 0 00000000	0	
-0 
-P	. $#swap               %      	 
-    AA AA0 @Äˆ0 9       @Ä◊AA0 @Äˆ0 9       @Ä◊4lot    4lot   @Ä’0 0000 0 0 PÄ¢0 00 4lot   4lot   0000	0
-	0
-000 P. $#swap               %      	 
-    AA AA0 @Äˆ0 9       @Ä◊AA0 @Äˆ0 9       @Ä◊4lot    4lot   @Ä‘4	swap_same      00 PÄª0 00	0
-00000 P	. $#
-pay_issuer     %           	
-AA 0 @Äˆ0 9       @Ä◊0  9now000 0 0 PÄ¢0 00 0000000	0
+P     ."      AF0  00000000 P	      .$#conversation    %       	
+AA0 000 00 P`4opened  00 Pf0  0000000	0 
+P	    .$#accept_swap  $#lot    %     %      	 
+  AAA0 @Äñ0 000 0 0 PW0 000 0000 00	0	
+0
+00 P
+    .$#decline_swap     %        	 
+AA0  0Pe4declined  00 Pf0  000000	0
+0 P	    .$#swap_accepted    %         	
+AAA0 00 PV4	swap_done  00 Pf0  0000000	0 
+P	    .$#swap_declined_by    %         	
+AAA0 00 PV4swap_declined  00 Pf0  0000000	0 
+P	    .$#redeem_given  $#coin    %  %        	 
+AAAA0	 4.4coin55! 0 PV4redeemed   00 Pf0  0000000
+0 P	    .$#redeem_menu_from      %        	 
+AAAA0	 4. ! 0 PV4menu   00 Pf0  0000000
+0 P	    .$#redeem_declined_by    %         	
+AAA0 4. ! 0 PV4refused  00 Pf0  0000000	0 
+P	    ."       AF0  00000000 P	. $#mint   %           	A0  @Äñ0  9       @{0 0 00 
+PU0  4+   Pl0 0
+0 PV4minted   00 Pf0 00000000 	P	. $#swap           %        	 
+  AA A0 @Äñ0 9       @{A0 @Äñ0 9       @{4lot   4lot  @y0 000 0 0 PW0 00 4lot  4lot  00000	0	
+0
+00 P. $#swap           %        	 
+  AA A0 @Äñ0 9       @{A0 @Äñ0 9       @{4lot   4lot  @x4	swap_same     0
+0 Pf0 0000	0000 P	. $#pay     %           	
+AA 0 @Äñ0 9       @{0  000 0 0 PW0 00 0000000	0
 0	0 
-P. $#redeem         %         	 
- AA AAA4lot    !       4lot  !       @Ä’0  00
-0 0 PÄ£0 00 0000000	0
-0	00 P. $#redeem         %         	 
- AA AAA4lot    !       4lot  !       @Ä‘4redeem_same    0	0 PÄª0 000000
-00 P	. $#pay         %         	 
- AA AA0 @Äˆ0 9       @Ä◊0 000
-0 0 0 PÄ¢0 9pay9none00 4lot   0000	0
-00	00 P. $#deposit             %       	 
-   AA AA0 @Äˆ0 9       @Ä◊AA0 00 0 PÄÆ0 0 00000000	0	
-0
-0000 P
-. $#release             %       	 
-   AA AA0 @Äˆ0 9       @Ä◊AA0 0000 000 0 0 	PÄ™
-0 9release4terms    00 4lot   0000	0	
-0
-000 P. $#return             %       	 
-   AA AA0 @Äˆ0 9       @Ä◊AA0 000 0000 0 0 	PÄ™
-0 9return4terms    00 4lot   0000	0	
-0
-000 P            		 
+P. $#redeem     %           	
+AA A0  0@y0  00 0 PX0 00 0000000	0	
+0 
+P. $#redeem     %           	
+AA AE 4redeem_same   00 Pf0 0000000	0 
+P	pay             		
 
-0 0 @Ä÷0 000
-0 PÄ†0  4+ 
- PÄ¬0	 00 PÄ°4issued   00 PÄª0 00000000 P	            	 	
-
-0 0 @Ä”4	not_later    00 PÄª0 0000000	0 
-P	yes           	 	
- 
-   0 0000 0 0 PÄ¢0 9deposit4terms   00 4lot   0000	0	
-0
-000 Pno           	 
-    	4no_conversation   00 
-PÄª0 00000
-000 	P	pay             	 
-	
-A 0 0 0 PÄ§0 000 0 00000	0	
-0
-0 Predeem               	 
-  	
-A AA0  000 000000		0
-
-000 Pswap              	 
+A 0 0 0 PY0 000 000000	0	
+0 
+Predeem              	 
  	
-A A4offer     0 0 0 P 0 00 PÄ¡0 00000	0
-00 P	0 00 PÄ¡transfer               	 
-  	
-A AAAA0  0000 P0 0 000 00000	0	
-0
-000 Pdeposit terms   ""  
-yesE release terms"   " 
- yesE return terms   "" 
- yesE pay none 
- yes 
-    noFyes          	 	
- 
-  4offer_transfer      0 0 0 P0 00 PÄ¡0 0000	0
-000 P	0 00 PÄ¡no     transfer_decline      	 
-  	 
-4declined_transfer    00 PÄª0 000000	0
-0 P	yes     	pay_taken     	 
- 	
-A0 00 PÄ°0 9        0 PÄ•4received   00 PÄª0 0 000000	0 
-P	no     pay_returned      	 
- 	
-A0 9        0 PÄ•4refused_payment   00 PÄª0 0 000000	0 
-P	coin             	 
+A A0  00 0000000		0
+
+00 Pswap              	 
+ 	
+A A4offer     0 0 0 P 0 00 Pk0 00000	0
+00 P	0 00 Pkreturn             		
+
+A 0 0 0 PV0  9        0 PZ4returned   00 Pf0 0000000	0 
+P	yes           	 	
+
+A0 00 PV0 9        0 PZ4received   00 Pf0 0 000000	0 
+P	no           	 	
+
+0 4msg   4return500 Ph0 0 000000	0 
+P	coin             	 
 	 
-  E 0 000 0 PÄ£0 4coin   9now000 0000	0	
-0
-0000 Pbond              	 
- 	 
-  E 0  PÄ´0 0 00000 000	0	
-0
-00000 P     redeem_declined        	 
-  	
-F4refused  00 PÄª0 0000000	0 
-P	           		 
+ E 0 00 0 PX0 4coin   00 000000		0
 
-     0 0 @Ä”0 000 0 PÄ£0 4bond   0000 000	0
-	0
-00000 P        redeem_not_mature$#bond   %     	 
-  	 
-  0 0 @Ä÷4not_mature_for   0
-0 PÄª0 0000	0000 P	found        redeem_give      	 	
+000 P	coin       redeem_declined$#coin   %         	 	
  
-   0 4. ! 0 PÄ°4	presented     00 PÄª0 000	0
-0000 P		not_found      redeem_menu       	 
+F4refused  00 Pf0 000000	0
+0 P	found      redeem_give        	 	
+ 
+ 0
+ 4. ! 0 PV4	presented   0	0 Pf0 00000000 P		not_found    redeem_menu         	 	
+ 
+ A
+0 0
+:0 P]4unfulfilled   0	0 Pf0 000000
+00 P	ok    swap_accept       	 
  	 
-  A0 0:0 PÄ≠4unfulfilled    0
-0 PÄª0 0000	0000 P	ok    swap_accept       	 
+0 00 PV4	swap_done  0	0 Pf0 0 000000
+0 P	fail    swap_decline       	 
  	 
-0 00 PÄ°4	swap_done  0	0 PÄª0 0 000000
-0 P	fail    swap_decline       	 
+0 00 PV4swap_failed  0	0 Pf0 0 000000
+0 P	ok           	 
  	 
-0 00 PÄ°4swap_failed  0	0 PÄª0 0 000000
-0 P	ok           	 
- 	 
-AAA0 0	0 0 PÄÆ0 0 00000000	0
+AAA0 0	0 0 P_0 0 00000000	0
 0
-0 Pfail    lot            	 	
+0 Pfail    lot          	 
+ 	 
+0 00 PV4lacking   0	0 Pf0 0 000000
+0 P	yes           	 	
  
- 0 00 PÄ°4lacking    0
-0 PÄª0 0 000	0000 P	yes           	 	
- 
-A0 4msg   4swap555 0	0 PÄΩ0 000 PÄ∞0 0 000000
-0 P	no           	 
+A0 4msg   4swap555 0	0 Ph0 000 Pa0 0 000000
+0 P	no           	 
  	
-0 00 PÄ°4no_conversation  00 PÄª0 0 000000	0 
-P	ok           	 	
+0 00 PV4no_conversation  00 Pf0 0 000000	0 
+P	ok           	 	
  
-  A AAAA0 00 0 PÄÆ0 0 00000000	0	
+A0 0	0 0 P_0 0 00000000	0
 0
-000 Pfail      lot          		 
-
-   A A0  0000 P4lacking    00 PÄª0 00	0
-00000 P	deposit  
-   0  00 PÄ°pay  
-   0  00 PÄ°   terms        0  9deposit@Ä’0  9pay@Ä’0 0000 PÄ©0 00 PÄ°yes           	 	
+0 Pfail           	 	
  
-  A AA0 4msg  4transfer5 555 00 PÄΩ0 0 0000 PÄ≥4offered_transfer     00 PÄª0  0000	0
-0000 	P
-no           	 
- 	 
- A A0  0000 P4no_conversation  0
-0 PÄª0 0000	0000 P	ok           	 	
+0 00 PV4lacking   0	0 Pf0 0 000000
+0 P	yes           	 	
  
-A0 0	0 0 PÄÆ0 0 00000000	0
-0
-0 Pfail           	 	
- 
-0 00 PÄ°4lacking  !now 0	0 PÄª0 0 000000
-0 P	yes           	 	
- 
-A0 4msg   4pay55 0	0 PÄΩ0 0000 PÄ±4paying   00 PÄª0 0 000000
-0 P	no           	 
+A0 4msg   4pay50	0 Ph4paid   00 Pf0 0 000000
+0 P	no           	 
  	
-0 00 PÄ°4no_conversation  00 PÄª0 0 000000	0 
-P	found             		 
+0 00 PV4no_conversation  00 Pf0 0 000000	0 
+P	found             		 
 
-  A0 00 0 PÄÆ0 000000 000	0	
+A0 0	0 0 P_0 0000 00000	0
 0
-000 P	not_found           	 
-  	
-4lacking   !       00 PÄª0 0 000000	0 
-P	yes           	 	
+0 P	not_found           	 
+	4lacking  !       00 
+Pf0 0 0000
+000 	P	yes           	 	
  
-  A0 4msg   4redeem5555 00 PÄΩ0 000000 PÄ≤0 0 00	0
-0000 P	no           	 
-   	
-0 4. ! 0 PÄ°4no_conversation  00 PÄª0 0 000000	0 
-P	          A0 :0 	PÄ¶4holdings  	00 
-PÄª0  00000
-000 P	          A0 :0 	PÄ¶4holdings  	00 
-PÄª0 :0 PÄß4escrowed  0
-0 PÄª0  00000000 P	deposit          	0  00000000 P	pay          	0  00000000 P	release          	0  00000000 P	return          	0  00000000 P	   ch    0 0 0 P"0 00 P 9ask 0 00	0 
-P#0
- 0 	0 4.4route6        5 ! :9       0 P$.       .   0 00 P!   .    .  0  00 P     .       .   0 00 P    .    .  0  00 P!    . $
+A0 4msg   4redeem555 0	0 Ph0 000 Pb0 0 000000
+0 P	no           	 
+ 	
+0 4. ! 0 PV4no_conversation  00 Pf0 0 000000	0 
+P	          A0 :0 	P[4holdings  	00 
+Pf0  00000
+000 P	   ch    0 0 0 P0 00 P9ask 0 00	0 
+P0
+ 0 	0 4.4route6        5 ! :9       0 P.       .   0 00 P   .    .  0  00 P    .       .   0 00 P   .    .  0  00 P    . $
 #input       %
   
-  .$#input    %   0 0 0 P". !refresh   .!refresh 0  0 0 P"ask .       0  4.   PÄø9grant 0000 P#grant   .     0  4.  PÄø9draw 0 000 P#draw    .    0  4.  PÄø9ask 0 000 P#ask   .     0  4.  PÄø9draw 0 000 P#grant    .    0  4.  PÄø9ask 0 000 P#draw .       0  4.   PÄø9grant 0000 P#ask    .    0  4.  PÄø9ask 0 000 P#grant .       0  4.   PÄø9grant 0000 P#draw   .     0  4.  PÄø9draw 0 000 P#. $#ask"   %       .$#spawn      %   	A0 0
-0 PÄ¡0  4+ !       PÄ¬0 0 
-0 4.4route55  000 	P$. $#input       %       	4input     00 
-P%0 0 0 0
-000 	P$. !refresh      0 0 P&0  0 0 0000 P$. $
+  .$#input    %   0 0 0 P. !refresh   .!refresh 0  0 0 Pask .       0  4.   Pj9grant 0000 Pgrant   .     0  4.  Pj9draw 0 000 Pdraw    .    0  4.  Pj9ask 0 000 Pask   .     0  4.  Pj9draw 0 000 Pgrant    .    0  4.  Pj9ask 0 000 Pdraw .       0  4.   Pj9grant 0000 Pask    .    0  4.  Pj9ask 0 000 Pgrant .       0  4.   Pj9grant 0000 Pdraw   .     0  4.  Pj9draw 0 000 P. $#ask"   %       .$#spawn      %   	A0 0
+0 Pk0  4+ !       Pl0 0 
+0 4.4route55  000 	P. $#input       %       	4input     00 
+P0 0 0 0
+000 	P. !refresh      0 0 P0  0 0 0000 P. $
 #draw       %
   
-  .$#draw    %      	0 0 0 0000 	P$. $
+  .$#draw    %      	0 0 0 0000 	P. $
 #withdraw   %
   
-  .$#withdraw  %      A 0  00 00 	P'0 0 0 00	00 P$input        .$
+  .$#withdraw  %      A 0  00 00 	P0 0 0 00	00 Pinput        .$
 #route  $#.$#input    %   %  %
   
   .$#route   %   E    .$
 #route   %
   
-  .$#route   %   F0  00 P% 
+  .$#route   %   F0  00 P 
  . $
 #route   $#.!refresh %  %
   
-  .$#route    %   0 0 P&    .$
+  .$#route    %   0 0 P    .$
 #route   %
   
    .   E    .$
 #route   %
   
-  .$#route   %    F0  00 00 P' 
+  .$#route   %    F0  00 00 P 
        done.$
 #withdraw  %
   
-! .       .   0 00 P)   .  !    0  @Ä¯0  4formed  PÄø 
- refusedF   0  @Äˆ0  4formed  PÄø 
- refusedF   0  @Äı0  4formed  PÄø 
- refusedF    ch   0  00 00 0 P4thread 4menu
-4.4form6holdings4.4field6Holdings4thread4form6lot4.4field6Issuer6shown4.4field6Due6shown4.4field6Amount6shown6 6 4.4form6opened4.4field6Friend6shown6 4.4form6issued4.4field6Amount6shown4.4field 6Due6shown6 4.!4form"6	not_later4.#4field$6Maturity6shown4.%4field&6Date6shown6 4.'4form(6paying4.)4field*6Friend6shown4.+4field,6Amount6shown6 4.-4form.6paid4./4field06Friend6shown4.14field26Amount6shown6 4.34form46not_accepted4.54field66Friend6shown4.74field86Amount6shown6 4.94form:6received4.;4field<6From6shown4.=4field>6Amount6shown6 4.?4form@6refused_payment4.A4fieldB6From6shown4.C4fieldD6Amount6shown6 4.E4formF6	swap_done4.G4fieldH6Friend6shown6 4.I4formJ6swap_declined4.K4fieldL6Friend6shown6 4.M4formN6swap_failed4.O4fieldP6From6shown6 4.Q4formR6declined4.S4fieldT6From6shown6 4.U4formV6	swap_same4.W4fieldX6Friend6shown4.Y4fieldZ6
-GiveIssuer6shown4.[4field\6GiveDue6shown4.]4field^6
-GiveAmount6shown6 4._4form`6redeemed4.a4fieldb6Friend6shown4.c4fieldd6GiveDue6shown4.e4fieldf6
-WantIssuer6shown4.g4fieldh6WantDue6shown6 4.i4formj6menu4.k4fieldl6Friend6shown4.m4fieldn6Menu4threado4formp6lot4.q4fieldr6Issuer6shown4.s4fieldt6Due6shown4.u4fieldv6Amount6shown6 6 4.w4formx6refused4.y4fieldz6Friend6shown6 4.{4form|6redeem_same4.}4field~6Friend6shown4.4fieldÄÄ6GiveDue6shown6 4.ÄÅ4formÄÇ6	presented4.ÄÉ4fieldÄÑ6From6shown4.ÄÖ4fieldÄÜ6GiveDue6shown4.Äá4fieldÄà6
-WantIssuer6shown4.Äâ4fieldÄä6WantDue6shown6 4.Äã4formÄå6unfulfilled4.Äç4fieldÄé6From6shown4.Äè4fieldÄê6
-WantIssuer6shown4.Äë4fieldÄí6WantDue6shown6 4.Äì4formÄî6
-not_mature4.Äï4fieldÄñ6Friend6shown4.Äó4fieldÄò6Maturity6shown6 4.Äô4formÄö6not_mature_for4.Äõ4fieldÄú6From6shown4.Äù4fieldÄû6Maturity6shown6 4.Äü4formÄ†6offered_transfer4.Ä°4fieldÄ¢6Kind6shown4.Ä£4fieldÄ§6Friend6shown4.Ä•4fieldÄ¶6Lot4formÄß6lot4.Ä®4fieldÄ©6Issuer6shown4.Ä™4fieldÄ´6Due6shown4.Ä¨4fieldÄ≠6Amount6shown6 6 4.ÄÆ4formÄØ6transferred4.Ä∞4fieldÄ±6Kind6shown4.Ä≤4fieldÄ≥6Friend6shown6 4.Ä¥4formÄµ6transfer_declined4.Ä∂4fieldÄ∑6Kind6shown4.Ä∏4fieldÄπ6Friend6shown6 4.Ä∫4formÄª6received_transfer4.Äº4fieldÄΩ6Kind6shown4.Äæ4fieldÄø6From6shown4.Ä¿4fieldÄ¡6Lots4threadÄ¬4formÄ√6lot4.Äƒ4fieldÄ≈6Issuer6shown4.Ä∆4fieldÄ«6Due6shown4.Ä»4fieldÄ…6Amount6shown6 6 4.Ä 4formÄÀ6escrowed4.ÄÃ4fieldÄÕ6
-EscrowLots4threadÄŒ4formÄœ6	in_escrow4.Ä–4fieldÄ—6Issuer6shown4.Ä“4fieldÄ”6Due6shown4.Ä‘4fieldÄ’6Amount6shown4.Ä÷4fieldÄ◊6	Depositor6shown4.Äÿ4fieldÄŸ6Beneficiary6shown4.Ä⁄4fieldÄ€6	Condition4menuÄ‹4.Ä›4formÄﬁ6day4.Äﬂ4fieldÄ‡6Date6shown6 4.Ä·4formÄ‚6agreed4.Ä„4fieldÄ‰6Constant6shown6 6 6 6 4.ÄÂ4formÄÊ6declined_transfer4.ÄÁ4fieldÄË6Kind6shown4.ÄÈ4fieldÄÍ6From6shown6 4.ÄÎ4formÄÏ6lacking4.ÄÌ4fieldÄÓ6Issuer6shown4.ÄÔ4fieldÄ6Due6shown4.ÄÒ4fieldÄÚ6Amount6shown6 4.ÄÛ4formÄÙ6no_conversation4.Äı4fieldÄˆ6Friend6shown6 4.Ä˜4formÄ¯6date4.Ä˘4fieldÄ˙6Date6shown6 6 000 P00 P.. $
+! .       .   0 00 P   .  !    0  @Äò0  4formed  Pj 
+ refusedF   0  @Äñ0  4formed  Pj 
+ refusedF    ch   0  00 00 0 P4thread 4menu
+4.4form6holdings4.4field6Holdings4thread4form6lot4.4field6Issuer6shown4.4field6Amount6shown6 6 4.4form6opened4.4field6Friend6shown6 4.4form6minted4.4field6Amount6shown6 4.4form6paid4.4field 6Friend6shown4.!4field"6Amount6shown6 4.#4form$6received4.%4field&6From6shown4.'4field(6Amount6shown6 4.)4form*6returned4.+4field,6From6shown4.-4field.6Amount6shown6 4./4form06	swap_done4.14field26Friend6shown6 4.34form46swap_declined4.54field66Friend6shown6 4.74form86swap_failed4.94field:6From6shown6 4.;4form<6declined4.=4field>6From6shown6 4.?4form@6	swap_same4.A4fieldB6Friend6shown4.C4fieldD6GiveCoin6shown4.E4fieldF6
+GiveAmount6shown6 4.G4formH6redeemed4.I4fieldJ6Friend6shown4.K4fieldL6WantCoin6shown6 4.M4formN6menu4.O4fieldP6Friend6shown4.Q4fieldR6Issuers6thread6 4.S4formT6	presented4.U4fieldV6From6shown4.W4fieldX6WantCoin6shown6 4.Y4formZ6unfulfilled4.[4field\6From6shown4.]4field^6WantCoin6shown6 4._4form`6refused4.a4fieldb6Friend6shown6 4.c4formd6redeem_same4.e4fieldf6Friend6shown6 4.g4formh6lacking4.i4fieldj6Issuer6shown4.k4fieldl6Amount6shown6 4.m4formn6no_conversation4.o4fieldp6Friend6shown6 6 000 P"0 P . $
 #spawn        %
   
-  0  000 P/0 P.    
-swapCard_w   : 000 
-0 0 P80  4form!card4.4field6	SwapOffer4form6offer4.4field6From6shown4.4field6Want4form6lot4.4field6Issuer6shown4.4field6Due6shown4.4field6Amount6shown6 4.4field6Offered4thread4menu4.4form6coin4.4field 6Issuer6shown4.!4field"6Serial6shown6 4.#4form$6bond4.%4field&6Issuer6shown4.'4field(6Maturity6shown4.)4field*6Serial6shown6 4.+4form,6escrow_coin4.-4field.6Issuer6shown4./4field06Serial6shown4.14field26	Depositor6shown4.34field46Beneficiary6shown4.54field66	Condition4menu74.84form96day4.:4field;6Date6shown6 4.<4form=6agreed4.>4field?6Constant6shown6 6 6 4.@4formA6escrow_bond4.B4fieldC6Issuer6shown4.D4fieldE6Maturity6shown4.F4fieldG6Serial6shown4.H4fieldI6	Depositor6shown4.J4fieldK6Beneficiary6shown4.L4fieldM6	Condition4menuN4.O4formP6day4.Q4fieldR6Date6shown6 4.S4formT6agreed4.U4fieldV6Constant6shown6 6 6 6 6 4.W4fieldX6YesNo4buttonsY4.Z6yes4.[6no6 6 0000 0 P9   transferCard_w   : 000 
-0 0 P=0  4form!card4.4field6TransferOffer4form6offer_transfer4.4field6Kind6shown4.4field6From6shown4.4field6Terms4menu4.4form6terms4.4field6	Depositor6shown4.4field6Beneficiary6shown4.4field6	Condition4menu4.4form6day4. 4field!6Date6shown6 4."4form#6agreed4.$4field%6Constant6shown6 6 6 4.&6shown6 4.'4field(6Given4thread)4menu*4.+4form,6coin4.-4field.6Issuer6shown4./4field06Serial6shown6 4.14form26bond4.34field46Issuer6shown4.54field66Maturity6shown4.74field86Serial6shown6 4.94form:6escrow_coin4.;4field<6Issuer6shown4.=4field>6Serial6shown4.?4field@6	Depositor6shown4.A4fieldB6Beneficiary6shown4.C4fieldD6	Condition4menuE4.F4formG6day4.H4fieldI6Date6shown6 4.J4formK6agreed4.L4fieldM6Constant6shown6 6 6 4.N4formO6escrow_bond4.P4fieldQ6Issuer6shown4.R4fieldS6Maturity6shown4.T4fieldU6Serial6shown4.V4fieldW6	Depositor6shown4.X4fieldY6Beneficiary6shown4.Z4field[6	Condition4menu\4.]4form^6day4._4field`6Date6shown6 4.a4formb6agreed4.c4fieldd6Constant6shown6 6 6 6 6 4.e4fieldf6YesNo4buttonsg4.h6yes4.i6no6 6 0000 0 P>   stream_request_r  : 0 00 
-0 PO0  4	input_box4menu4.4form6issue4.4field6Amount6number6 4.4form6issue4.4field6Amount6number4.4field6Maturity6number6 4.4form6swap4.4field6Friend6peer4.4field6
-GiveIssuer6peer4.4field6GiveDue6text4.4field6
-GiveAmount6number4. 4field!6
-WantIssuer6peer4."4field#6WantDue6text4.$4field%6
-WantAmount6number6 4.&4form'6
-pay_issuer4.(4field)6Friend6peer4.*4field+6Amount6number6 4.,4form-6pay4..4field/6Friend6peer4.04field16Issuer6peer4.24field36Due6text4.44field56Amount6number6 4.64form76redeem4.84field96Friend6peer4.:4field;6GiveDue6text4.<4field=6
-WantIssuer6peer4.>4field?6WantDue6text6 4.@4formA6deposit4.B4fieldC6EscrowAgent6peer4.D4fieldE6Issuer6peer4.F4fieldG6Due6text4.H4fieldI6Amount6number4.J4fieldK6Beneficiary6peer4.L4fieldM6	Condition4menuN4.O4formP6day4.Q4fieldR6Date6number6 4.S4formT6agreed4.U4fieldV6Constant6text6 6 6 4.W4formX6release4.Y4fieldZ6Beneficiary6peer4.[4field\6Issuer6peer4.]4field^6Due6text4._4field`6Amount6number4.a4fieldb6	Depositor6peer4.c4fieldd6	Condition4menue4.f4formg6day4.h4fieldi6Date6number6 4.j4formk6agreed4.l4fieldm6Constant6text6 6 6 4.n4formo6return4.p4fieldq6	Depositor6peer4.r4fields6Issuer6peer4.t4fieldu6Due6text4.v4fieldw6Amount6number4.x4fieldy6Beneficiary6peer4.z4field{6	Condition4menu|4.}4form~6day4.4fieldÄÄ6Date6number6 4.ÄÅ4formÄÇ6agreed4.ÄÉ4fieldÄÑ6Constant6text6 6 6 6 4.4inputÄÖ6 ! 000 0 PQ     .$
+  0  000 P!0 P     
+approval_w   : 000 
+0 0 P*0  4form!approval4.4field6Offer4form6offer4.4field6From6shown4.4field6Want4form6lot4.4field6Issuer6shown4.4field6Amount6shown6 4.4field6Offered4thread4form6coin4.4field6Issuer6shown4.4field6Serial6shown6 6 4.4field 6YesNo4buttons!4."6yes4.#6no6 6 0000 0 P+   stream_request_r  : 0 00 
+0 P40  4	input_box4menu4.4form6mint4.4field6Amount6number6 4.4form6swap4.4field6Friend6peer4.4field6GiveCoin6peer4.4field6
+GiveAmount6number4.4field6WantCoin6peer4.4field6
+WantAmount6number6 4.4form6pay4.4field6Friend6peer4. 4field!6Amount6number6 4."4form#6redeem4.$4field%6Friend6peer4.&4field'6WantCoin6peer6 6 4.4input(6 ! 000 0 P6     .$
 #draw!          $#output! %  %
   
- A 0  0:00 P1   .      AA0 00 P40  0000 P2     .!refresh  0  0000 P2     .$
+ A 0  0:00 P#   .      AA0 00 P&0  0000 P$     .!refresh  0  0000 P$     .$
 #input"""%
   
-  0  0000 P1     0  000 P3      .$
+  0  0000 P#     0  000 P%      .$
 #draw!          $#output %  %
   
- A A0  0000 P1    .!refresh  .$
+ A A0  0000 P#    .!refresh  .$
 #draw!          $#output %  %
   
- A A0  000 P3    .$
+ A A0  000 P%    .$
 #input"""%
   
-  0  000 P3.       .   0 00 P4   .  ! yes formed!yesno formed!no 
+  0  000 P%.       .   0 00 P&   .  ! yes formed!yesno formed!no 
  refusedF   .$
 #input      %
   
-  E A0 0 P50 0 0 4input   00 0 P7   .    F9refused 0 0 000 0 P7formed     
-   donerefused     .  0  0 00 0 P6   card    .$
-#card $#input %  %
+  E A0 0 P'0 0 0 4input   00 0 P)   .    F9refused 0 0 000 0 P)formed     
+   donerefused     .  0  0 00 0 P(   approval    .$
+#approval $#input %  %
   
-! A A0  9       0 P)0  9       0 P)0 0 00 0 P6    .      .$
+! A A0  9       0 P0  9       0 P0 0 00 0 P(    .      .$
 #draw   $#
-swapCard_w %  %
+approval_w %  %
   
- AA0  000000 0 P:    
-  0 0 P<0  00 P(    
+ AA0  000000 0 P,    
+  0 0 P.0  00 P    
   done .$#withdraw  %  !      
 .      .$#draw   $#
-swapCard_w %  %   AA0  000000 0 P:       .!refresh  .$
+approval_w %  %   AA0  000000 0 P,       .!refresh  .$
 #draw   $#
-swapCard_w %  %
+approval_w %  %
   
- AA0  000000 0 P:       .$#input      %    .$#input   %   	
+ AA0  000000 0 P,       .$#input      %    .$#input   %   	
 0  000000 	0 
-P:       0  00000 0 P;    
+P,       0  00000 0 P-    
  done .$#withdraw  %  !       .!refresh  .$
 #draw   $#
-swapCard_w %  %
+approval_w %  %
   
- AA0  00000 0 P;      .$
+ AA0  00000 0 P-      .$
 #input      %
   
-  .$#input   %   	0  00000 0 	P;. $
+  .$#input   %   	0  00000 0 	P-. $
 #input       %
   
-  .$#input    %   0 0 P<. !refresh   0  0 P<   card    .$
-#card $#input %  %
+  .$#input    %   0 0 P.. !refresh   0  0 P.formed    formed$
+#mint  %
   
-! A A0  9       0 P)0  9       0 P)0 0 00 0 P6    .      .$
-#draw   $#transferCard_w %  %
+refused refusedformed    formed  formed  formed  formed  formed$
+#swap      %
   
- AA0  000000 0 P?    
-  0 0 PA0  00 P(    
-  done .$#withdraw  %  !      
-.      .$#draw   $#transferCard_w %  %   AA0  000000 0 P?       .!refresh  .$
-#draw   $#transferCard_w %  %
-  
- AA0  000000 0 P?       .$#input      %    .$#input   %   	
-0  000000 	0 
-P?       0  00000 0 P@    
- done .$#withdraw  %  !       .!refresh  .$
-#draw   $#transferCard_w %  %
-  
- AA0  00000 0 P@      .$
-#input      %
-  
-  .$#input   %   	0  00000 0 	P@. $
-#input       %
-  
-  .$#input    %   0 0 PA. !refresh   0  0 PAformed    formed$
-#issue  %
-  
-refused refusedformed    formed  formed$
-#issue   %
+refused  
+   refused 
+ refused   refused 
+  refused  refused 
+   refused refused 
+    refusedrefusedformed    formed  formed$
+#pay   %
   
 refused  
 refused 
- refusedrefusedformed    formed  formed  formed  formed  formed  formed  formed$
-#swap        %
-  
-refused  
-     refused 
- refused     refused 
-  refused    refused 
-   refused   refused 
-    refused  refused 
-     refused refused 
-      refusedrefusedformed    formed  formed$
-#
-pay_issuer   %
+ refusedrefusedformed    formed  formed$
+#redeem   %
   
 refused  
 refused 
- refusedrefusedformed    formed  formed  formed  formed$
-#pay     %
-  
-refused  
-  refused 
- refused  refused 
-  refused refused 
-   refusedrefusedformed    formed  formed  formed  formed$
-#redeem     %
-  
-refused  
-  refused 
- refused  refused 
-  refused refused 
-   refusedrefusedformed    formed$
-#day  %
-  
-refused refusedformed    formed$
-#agreed  %
-  
-refused refusedday    0  0 P+0 0 PHagreed    0  0 P,0 0 PI 
- refusedFformed    formed  formed  formed  formed  formed  formed$
-#deposit       %
-  
-refused  
-    refused 
- refused    refused 
-  refused   refused 
-   refused  refused 
-    refused refused 
-     refusedrefusedformed    formed  formed  formed  formed  formed  formed$
-#release       %
-  
-refused  
-    refused 
- refused    refused 
-  refused   refused 
-   refused  refused 
-    refused refused 
-     refusedrefusedformed    formed  formed  formed  formed  formed  formed$
-#return       %
-  
-refused  
-    refused 
- refused    refused 
-  refused   refused 
-   refused  refused 
-    refused refused 
-     refusedrefusedissue    0  0 P+0 0 PBissue      0  0 P+0 0 P+0 00 PCswap                0  0 P*0 0 	P*0 0 
-P,0 0 P+0 0 P*0 0 P,0 0 P+0 0	0
-00000 PD
-pay_issuer      0  0 P*0 0 P+0 00 PEpay          0  0 P*0 0 P*0 0 P,0 0 P+0 0000 PFredeem          0  0 P*0 0 P,0 0 P*0 0 P,0 0000 PGdeposit              0  0 P*0 0 P*0 0 	P,0 0 
-P+0 0 P*0 0 PJ0 00	0
-000 PKrelease              0  0 P*0 0 P*0 0 	P,0 0 
-P+0 0 P*0 0 PJ0 00	0
-000 PLreturn              0  0 P*0 0 P*0 0 	P,0 0 
-P+0 0 P*0 0 PJ0 00	0
-000 PM 
+ refusedrefusedmint    0  0 P0 0 P/swap            0  0 P0 0 P0 0 P0 0 	P0 0 
+P0 000	0
+0 P0pay      0  0 P0 0 P0 00 P1redeem      0  0 P0 0 P0 00 P2 
  refusedF   .$
 #input      %
   
-  E A0 0 PN0 0 0 4input   00 0 PP   .    F9refused 0 0 000 0 PPformed     .    
- 0 0 00 0 POrefused     .  0  0 00 0 PO    .      .$
+  E A0 0 P30 0 0 4input   00 0 P5   .    F9refused 0 0 000 0 P5formed     .    
+ 0 0 00 0 P4refused     .  0  0 00 0 P4    .      .$
 #draw   $#stream_request_r %  %
   
- AA0  000000 0 PR    
-  0 0 PT0  00 P(    
+ AA0  000000 0 P7    
+  0 0 P90  00 P    
   done .$#withdraw  %  !      
-.      .$#draw   $#stream_request_r %  %   AA0  000000 0 PR       .!refresh  .$
+.      .$#draw   $#stream_request_r %  %   AA0  000000 0 P7       .!refresh  .$
 #draw   $#stream_request_r %  %
   
- AA0  000000 0 PR       .$#input      %    .$#input   %   	
+ AA0  000000 0 P7       .$#input      %    .$#input   %   	
 0  000000 	0 
-PR       0  00000 0 PS    
+P7       0  00000 0 P8    
  done .$#withdraw  %  !       .!refresh  .$
 #draw   $#stream_request_r %  %
   
- AA0  00000 0 PS      .$
+ AA0  00000 0 P8      .$
 #input      %
   
-  .$#input   %   	0  00000 0 	PS. $
+  .$#input   %   	0  00000 0 	P8. $
 #input       %
   
-  .$#input    %   0 0 PT. !refresh   0  0 PTnone  
-  keepnonedated_escrow      $#lot      %    !awaiting  deposit .$#lot    	  
-%  ! yesdated_escrow   $#lot   %   !awaiting E EE	0 0
-@Ä“dated_escrow               
-  nodated_escrow       Fcredit_line	                    deposit 	.$#lot  
-    %  ! credit_line	          A	A
-A0 @Äˆ0  00000000	0
-	0
-00 PXcredit_line	                     
-  nocredit_line	          Fpackaged                deposit .  ! 	packaged        AAAAA0  0000000 	Pbpackaged                 
-  nopackaged        F
-agreements       
-agreements 0  0000 0 PV.         AAA0  0000 0 PU0 000000 0 PW  
-  noyes     
-  yes.    
-       .   F0 0000 0 PV         opening  	now
- yesE E 0 0@Ä“         open  	now
- yesE E 0 0@Ä”                open  	 
- yesE E E4+   0@Ä”         open  	 
- yesE E E0 9        @Ä÷           	 
- noFnone  
-nonedated_escrow      $#lot      %    !awaiting  received_transfer!deposit  $#.$#lot    	  
-%  ! %  E EE	0 0
-@Ä“0 00 04lot   9	deposited0 0 P^dated_escrow            "date  0 @Äˆ0 00 0000 0 P^dated_escrow               
-dated_escrow       Fcredit_line	                    received_transfer!deposit  	$#.$#lot  
-    %  ! %  A	A
-A0 @Äˆ0  000000000		0
-
-000 0 P_credit_line	                !open"date  	0 0@Ä◊0  00000000 0 		Pa
-credit_line	                  "date  credit_line	          Fcredit_line	                     
-credit_line	          Fpackaged                received_transfer!deposit  $#.  ! %  	
-AA0 00 Ph0  0000000 	0 
-Pi	packaged                 
-packaged        F
-agreements    received_transfer!deposit    
-agreements AA0  000 0 PZ
-agreements     
-agreements F0  00 0 P\.        AA0  9deposit000 0 PU0 00000 0 P[  
- yes      .  0  4received_transfer!deposit  0 0 PY 
-      .   F0 000 0 PZ.       .  A0  00 0 PY0 00 0 P\0 00 P]  
-.       .   0 00 P]          lot      	deposited.$
-#release     $#day %  %
-  
-! dated_escrow  $#lot   %   !released  0  0@Ä◊        dated_escrow       F         opening  	 
-now credit_line	      !        !        !open E E 0 0@Ä“         open  	 	
-now 
-credit_line	        !open E E 	0
- 0@Ä”0  4-  
-PÄ¬                open  	 
- 	 
-credit_line	        
-!open EEE	4+  
- 0@Ä”         open  	 	
- 
- credit_line	       !        !open EE	E
-0 9        @Ä÷0  4+  PÄ¬0  000000 P`            	 
-  credit_line	          F        .$
-#release      $#agreed!credit_line%  %
-  
-$#.$#release      $#agreed!credit_line%  %  $#.$#release   !now   $#agreed!credit_line%  %  ! %  %            .$
-#return    !now  $#agreed!credit_line%  %
-  
-! credit_line		        !closed 0 0@Ä—0  4-  PÄ¬          credit_line		        !closed 0 0@Ä◊    
-     E A0 00 Pf0 000 Pc 
-        E A0 00 Pf0 000 Pc 
-       noFno  
- noyes    0  00 Pf0 0 Pdyes nono yeslot        lot      yesE E0 0@Ä“lot """lot"""noF   .    A 0  00 Pe0 0 00 Pg 
- noyes  
- yesno    0  00 Pf   .    .  0  00 Ph   .  !          AAA0 00 	Pj0 00 
-Pj0	 0
-0 0000000 	0 
-Pl.       A0  00 Pf0 000 Pk  
-yesno  
- noyes    0  00 Pjyes yes        	packaged
-      !released AA0 0 0:0 Pm0  0000 Pm           	packaged
-        F    .$
-#lot      %
-  
-   .$#release      $#agreed!exchange%  %   0  0000 Pm 
-          A 0  ::04.4user_output
-5 ! :9       0 P0 00 P-0 0Poch "   0 0  Pp. $
+  .$#input    %   0 0 P9. !refresh   0  0 P9     A 0  ::04.4user_output
+5 ! :9       0 P0 00 P0 0P;ch "   0 0  P<. $
 #msg""   %
   
-  .   0 0 Pp     ch   0 0 0 Pr0  00Pn. $
+  .   0 0 P<     ch   0 0 0 P>0  00P:. $
 #conversation     %
   
-  .$#conversation   %   0 0 0 Pr. $
+  .$#conversation   %   0 0 0 P>. $
 #held""%
   
-   0  0 0 Pr. $
+   0  0 0 P>. $
 #declined"%
   
-   0  0 0 Pr       A 0 0 Pt0  00 0:9no_form::9idle0	:
-0 Pw. $
+   0  0 0 P>      A 0 0 P@0  00 09no_form:9idle0 PC. $
 #draw!        $#thread"%  $#output   %  %
   
-  0  00 Pu. $
+  0  00 PA. $
 #draw     $#
-swapCard_w  %  %
+approval_w  %  %
   
-  .$#draw    %   0 0 Pt. $
-#draw     $#transferCard_w  %  %
-  
-  .$#draw    %   0 0 Pt. $
+  .$#draw    %   0 0 P@. $
 #draw     $#stream_request_r  %  %
   
-  .$#draw    %   0 0 Pt. $
+  .$#draw    %   0 0 P@. $
 #withdraw   %
   
-  .$#withdraw  %   0 0 Pt. $
+  .$#withdraw  %   0 0 P@. $
 #draw       %
   
-  .$#draw    %   F0 0 Pt   0  0 Pt.    !  .$
+  .$#draw    %   F0 0 P@   0  0 P@.    !  .$
 #msg!agent!person  %
   
- 0 0 Pt. "$
+ 0 0 P@. "$
 #.     %
   
- 4.    00 Pu.      0  @Äˆ0  4.   PÄø0 0 Pv    .$#draw  "$#input  %  %          	 
-	 
-AA0 0 Pv0  00 004form  000	0
-	0
-0 PÄá   .$#draw  "$#card$#offer  ""%  $#input  %  %  %        	 
-  	 
-AAA0 0 Pv0  00 0004.4
-open_offer555 	0
-00	0
-0 PÄá   .$#draw  "$#card$#offer_transfer    "  %  $#input  %  %  %      	 
-    	 
-AAAAA0 00000 Px0 4.  0 0 0 0 P|0 0 000	0
-0000	0
-0 P~   .$#draw"""%           		 
-
-F0  00 0000000		0
-
-0 Pw   .$#withdraw"%           		 
-
-0  00 0000000		0
-
-0 PÄá   .$#msg""  %          	 
-	 
-.  A0
- 00 0 PY0 00 P0 00 0 0 0 P|0 00 PÄÄ0	 0000 0 0 PÄÑ0 00 0 PÄÅ0 0 00000000	0
-0 P~       open_transfer     0 0 Pv0  0 Py0 0 Pz0 0 	P{0	 :0 PÄ¶deposit depositrelease releasereturn returnpay pay   0  @Ä¯0  0 PÄø. $
-#coin     %
+ 4.    00 PA.      0  @Äñ0  4.   Pj0 0 PB    .$
+#draw  "$#input  %  %
   
-  .  0  @Ä¯0 @Äˆ0  4coin   PÄø0 0 P{. $
-#bond       %
+      AA0 0 	PB0  00 04form  	000 PF   .$#draw  "$#approval$#offer  ""%  $#input  %  %  %        	
+AAA0 0 PB0  00 004.4
+open_offer555 0	0 
+PF   .$
+#draw"""%
   
-  .  0  @Ä¯0 @Äˆ0 @Äˆ0  4bond    PÄø0 0 P{. $
-#escrow_coin     """%
+      F0  00 00000 PC   .$
+#withdraw"%
   
-  .  0  @Ä¯0 @Äˆ0  4coin   PÄø0 0 P{. $
-#escrow_bond       """%
+      0  00 00000 PF   .$#msg""  %    .       .  	AA0 00 
+PD0
+ 0 00 000000 		PE
+   .$
+#msg""  %
   
-  .  0  @Ä¯0 @Äˆ0 @Äˆ0  4bond    PÄø0 0 P{    .$#open_transfer          %    	
-AAAAA0  0000 0 PU0 0000000 0 0 		0
-0 
-P}   tail   yes        .$#input   !yes%   	 
-0 00 0 0 0 P|         .	$#open_transfer      %    	
-
-F0	 00 0 0 0 
-P|tail            		 
-
-0 00  0000000		0
-
-0 PÄá.       .   0 00 P       .    .  0  00 PÄÄ   .  ! . $
-#await   %
+     .  A0  00 :0000 PCmint    minted  yes0  0@wswap    """"	swap_done  yesE swap    """"	swap_same  ""yesE pay      paid    yesE 0 0@wredeem      redeemed    yesE Eredeem    "redeem_same  yesE accept    	swap_done  yesE await     yesE  
+  noFyes     
+    	0  00 0009idle0 PFno         	0  00 4.  0000 PC       0  00 :0000 PC    .      sent0  00 4.  009sent0 PC    .      idleAAA0 000 0 	PG0 0 00 4.  00	0 PImint    form     grant  $
+#mint  %
   
-   A A0  00 0 PÄÉ0 0 000 0 PÄÇ     Fyes  
-   0  00 0 PÄÅno     .$
-#await  %
+swap            form     grant  $
+#swap      %
   
-    .    yesE    .    .  F0  00 0 PÄÉ 
- noidle  
-    idlesent !script  .     A0 0 0 PÄÜ0 004sent!script0 0 PÄÖsent !todo   .    A0 0 0 PÄÜ0 004sent!todo0 0 PÄÖyes  
-    idleno     .   issue    issued    yes0  0@Ä“0 9now@Ä‘issue      issued    yes0  0@Ä“Eissue "   	not_later  "yes0  0@Ä“swap    """"""	swap_done  yesE swap    """"""swap_declined  yesE swap    """"""	swap_same  """yesE 
-pay_issuer      paid    yesE 0 0@Ä“
-pay_issuer      not_accepted    yesE 0 0@Ä“pay    """transferred!pay  yesE pay    """transfer_declined!pay  yesE redeem          redeemed        yesE EEEredeem      ""redeem_same    yesE Eredeem      ""
-not_mature    yesE Eredeem    """refused  yesE redeem    """menu  "yesE deposit    """""transferred!deposit  yesE deposit    """""transfer_declined!deposit  yesE release    """""transferred!release  yesE release    """""transfer_declined!release  yesE return    """""transferred!return  yesE return    """""transfer_declined!return  yesE accept    	swap_done  yesE accept_transfer    received_transfer"  "yesE decline_transfer    declined_transfer"  yesE  
- lacking"""yes 
- no_conversation"yes 
-  noF         sent   		 
-
-0  00 000004sent 0		0
-
-0 Pw     .       idle 		 
-
-AAAA0 0000 0 0 PÄà0 9todo0 00 04.  000	0	
-0
-0 PÄå    .       idle 	 	
-
-AAAA0 0000 0 0 PÄà0 9script0 00 4.  :000	0
-0	0 
-PÄå       idle 	 
-0  00 ::0009idle0	0
-0 Pwissue    form      grant  $
-#issue  %
+pay      form     grant  $
+#pay   %
   
-issue      form      grant  $
-#issue   %
+redeem      form     grant  $
+#redeem   %
   
-swap                form     	 
-grant  $#swap        %  	
-
-pay_issuer      form      grant  $
-#
-pay_issuer   %
-  
-pay          form      grant  $
-#pay     %
-  
-redeem          form      grant  $
-#redeem     %
-  
-deposit              form      	grant  $
-#deposit       %
-  
-	release              form      	grant  $
-#release       %
-  
-	return              form      	grant  $
-#return       %
-  
-	clock     
-  clock  advance     
-  advance  accept     
-  A 0  00 0 PÄäaccept_transfer     
-  A 0  00 0 PÄãdecline_transfer     
-  A 0  00 0 PÄã0 0 PÄâ 
-     wait Fgrant      "grant   !nowait waitclock "waitadvance "wait   .$
+accept     
+ A 0  00 0 PH 
+    wait F   .$
 #
 open_offer      %
   
-  grant  !yesE    .    .  F0  00 0 PÄä 
- wait   .$
-#open_transfer"  "    %
+  grant  !yesE    .    .  F0  00 0 PH 
+ waitgrant          .$
+#input    %
   
-  grant  !yesE    .    .  F0  00 0 PÄã 
- waitgrant           .$#input    %      	 
- 	 
- 0 00 000	0
-04sent 0	0
-0 Pwclock    script  ."      	 	
- 
-0  @Äˆ0  4*  ! \&    PÄ¬0 PÄƒ0  000 000000		0
-
-0 PÄéadvance    script  ."      	 	
- 
-0  @Äˆ0  PÄ´0 0 000 00000	0	
-0
-0 PÄçwait          	 
- 	
-0  00 000009idle0	0	
-0 
-Pw           		 
-
- 0  0@Ä—0  4* ! \&    PÄ¬0 PÄƒ0 000 00000	0
-	0
-0 PÄé           		 
-
- 0  0@Ä◊0  000 00000	0
-	0
-0 PÄé           		 
-
-.$#date  %   0  @Äˆ0	 4date  0 0 PY0 00 P0 0
-0 0 PÄÅ0 00 000009idle0	0
-0 PÄá  0  PÄ≈4/ !currencies/bonds/dated:bonds!       0 PÄ«4bonds !alice4ch
-55 ! 00PÄ∆9alice 00 4.4issue6       ! 9none0  Ps  0  PÄ≈4/ !currencies/bonds/dated:bonds!       0 PÄ«4bonds !alice4ch
-55 4.4conversation6bob4ch55 6 00PÄ∆9alice 00 4.4issue6       4.4swap6bob6alice6now6       6bob6       6       6 9none0  Ps4bonds !bob4ch55 	4.4conversation6alice4ch55 6 00PÄ∆9bob 0	0 4.4clock6       4.4issue6       6       4.4accept6alice6 9none0 Ps  0  PÄ≈4/ !currencies/bonds/dated:bonds!       0 PÄ«4bonds !alice4ch
-55 4.4conversation6bob4ch55 6 00PÄ∆9alice 00 4.4issue6       4.4swap6bob6alice6now6       6bob6       6       4.4redeem6bob6       6bob6       4.4swap6bob6bob6       6       6bob6       6       6 9none0  Ps4bonds !bob4ch55 	4.4conversation6alice4ch55 6 00PÄ∆9bob 0	0 4.4clock6       4.4issue6       6       4.4accept6alice6 9none0 Ps   alice.  ! ch   A A0  00 4.4await
-4opened54.4issue6       4.4swap55 6now6       56       6       6 9none0 Ps   bob.  ! ch   0  00 4.4clock
-6       4.4await4opened54.4issue6       6       4.4accept56 9none0 Ps   same.  ! ch   A A0  00 4.4await
-4opened54.4issue6       4.4swap55 6now6       56       6       4.4redeem56       56       4.4swap556       6       56       6       6 9none0 Ps   mint 
-ch   A 0  00 4.4issue6       ! 9none0 Ps    
- ch   F0  00 :9none0 Ps     0  00Pn     0  00Pq      0  00 000 Ps      0  0000 PÄí  0   PÄè  0   0 PÄê  0   0 PÄëch     ch"! 0 
- PÄ»0  0 PÄõ. $
-#bonds   %
-  
-  0 0 PÄù0  4ch   :PÄì  0  0 PÄ¿0 00  PÄúch $
-#."   %
-  
-  4ch     00 PÄú.      .   0 0 PÄù  0  0 PÄ¿0 00  PÄûch $
-#."   %
-  
-  4ch     00 PÄû     .$
+    	0 00 0009sent0 	PCwait       0  00 0009idle0 PC  0  Pm4/ !currencies/coins/currency:coins!       0 Po4coins !alice4ch
+55 ! 00Pn9alice 00 4.4mint6       ! 0  P?  0  Pm4/ !currencies/coins/currency:coins!       0 Po4coins !alice4ch
+55 4.4conversation6bob4ch55 6 00Pn9alice 00 4.4mint6       4.4swap6bob6alice6       6bob6       6 0  P?4coins !bob4ch55 	4.4conversation6alice4ch55 6 00Pn9bob 0	0 4.4mint6       4.4accept6alice6 0 P?  0  Pm4/ !currencies/coins/currency:coins!       0 Po4coins !alice4ch
+55 4.4conversation6bob4ch55 6 00Pn9alice 00 4.4mint6       4.4swap6bob6alice6       6bob6       4.4redeem6bob6bob4.4swap6bob6bob6       6bob6       6 0  P?4coins !bob4ch55 	4.4conversation6alice4ch55 6 00Pn9bob 0	0 4.4mint6       4.4accept6alice6 0 P?   alice.  ! ch   A A0  00 4.4await
+4opened54.4mint6       4.4swap55 6       56       6 0 P?   bob.  ! ch   0  00 4.4await
+4opened54.4mint6       4.4accept56 0 P?   same.  ! ch   A A0  00 4.4await
+4opened54.4mint6       4.4swap55 6       56       4.4redeem554.4swap556       56       6 0 P?   ui_alice.  ! ch   A A0  00 4.4await
+4opened54.4mint6       4.4swap55 6       56       4.4accept56 0 P?   ui_bob.  ! ch   A A0  00 4.4await
+4opened54.4mint6       4.4accept54.4swap556       5 6       6 0 P?   mint 
+ch   A 0  00 4.4mint6       ! 0 P?    
+ ch   F0  00 :0 P?     0  00P:     0  00P=     0  00 00 P?      0  0000 PM  0   PJ  0   0 PK  0   0 PL     .$
 #coin   %
   
- 0 9        @Ä÷0  4- !       PÄ¬0  4+ !       PÄ¬0  000 PÄü 
-                .$
-#bond    %
-  
- 0 9        @Ä÷0  4- !       PÄ¬0  4+ !       PÄ¬0  0000 PÄ† 
-           .       .   0 00 PÄ°     
-            ok      .$
-#coin    %
-  
-  .$#coin  %   0 9        @Ä÷E 0 9now@Ä‘0 	 4- !       PÄ¬0  00	00 0 0 PÄ¢     .$#bond      %    .$#bond   %   	0 9        @Ä÷E E0 
- 4- !       PÄ¬0  00
-00 0 0 	PÄ¢     .    .  F0  0000 0 0 PÄ¢ 
-    fail0  9        @Ä÷    .$
+ 0 9        @z0  4- !       Pl0  4+ !       Pl0  000 PU 
+          .       .   0 00 PV     
+           ok     .$
 #coin    %
   
-  found$#coin  %  E 0 9now@Ä‘    .$
-#bond      %
+  .$#coin  %   0 9        @zE 0  4- !       Pl0  000 0 0 PW    .    .  F0  000 0 0 PW 
+   fail0  9        @z   .$
+#coin    %
   
-  found$#bond   %  E E    .    .  F0  000 0 PÄ£ 
-  	not_found   .$
+  found$#coin  %  E    .    .  F0  00 0 PX 
+ 	not_found   .$
 #coin  "%
   
-  E 0  00 PÄ§ 
- .""noF 
- yes. "    0  4+ !       PÄ¬0  00 PÄ•    . $
+  E 0  00 PY 
+ .$#coin""%  "noF 
+ yes. "    0  4+ !       Pl0  00 PZ    . $
 #coin   "%
   
-   A 0  9now00 PÄ¨0 00 PÄ¶. $
-#bond     "%
+   A 0  00 P\0 00 P[       .$
+#lot    %
   
-   A 0 @Äˆ0  000 PÄ¨0 00 PÄ¶. $
-#escrow_coin"""""%
-  
-    0  00 PÄ¶. $
-#escrow_bond""""""%
-  
-    0  00 PÄ¶    . $
-#escrow_coin   "      %
-  
-   A AAA0  9now00000 PÄ®0 00 PÄß. $
-#escrow_bond     "      %
-  
-   A 0 @ÄˆAAA0  000000 PÄ®0 00 PÄß. $
-#coin""%
-  
-    0  00 PÄß. $
-#bond"""%
-  
-    0  00 PÄß           .$#	in_escrow          	  
-%    .$#	in_escrow     	 
-%   E EEE	E
-0  4+ !       PÄ¬       .    .  F0  000000 PÄ®       .$
-#	in_escrow   !          %
-  
-! . $
-#coin     %
-  
-     .$#escrow_coin      %   AAA0 0000 PÄ©. $
-#bond       %
-  
-     .$#escrow_bond       %   AAA0 0000 PÄ©.         .   F0 0000 PÄ©  
-   
-               ok 	        .$#escrow_coin        	  
-%    .$#coin  %   	0 9        @Ä÷E 0 9now@Ä‘EE	E
-0  4- !       PÄ¬0  0000000 0 0 	PÄ™
-        .$#escrow_bond        	  
-  %    .$#bond   %   	0 9        @Ä÷E EE	E
-E0  4- !       PÄ¬0  0000000 0 0 	PÄ™
-        .    	.	  
-F0  0000000 0 	0 
-	PÄ™
- 
-       fail	0  9        @Ä÷  0  PÄ√0   4floor4/
-56 \&    PÄ¬    .$
-#lot      %
-  
-  .$#lot   %   E E0  4+ !       PÄ¬    .    .  F0  000 PÄ¨    .$
-#lot   !       %
+  .$#lot  %   E 0  4+ !       Pl   .    .  F0  00 P\   .$
+#lot  !       %
   
 !    .$
 #coin  "%
   
-   E 0  000 PÄ≠   .$
-#bond  ""%
-  
-   E 0  000 PÄ≠   .$
-#escrow_coin"""""%
-  
-   0  000 PÄ≠   .$
-#escrow_bond""""""%
-  
-   0  000 PÄ≠   .$
+   E 0  000 P]   .$
 #coin  "%
   
-   F0 9now00 PÄ¨0  000 PÄ≠   .$
-#bond    "%
-  
-   F0 000 PÄ¨0  000 PÄ≠ 
-       .$
+   F0 00 P^0  000 P] 
+       .    .  E    .    .  F0  00 P^   .  !    .$
 #friend_output   %
   
-  .$#friend_output   %   yesE    .    .  F0  00 0 PÄÆ 
- no   ch     A 0  0 00 PÄæ0 00 PÄ¡swap_accept      .$
+  .$#friend_output   %   yesE    .    .  F0  00 0 P_ 
+ no   ch     A 0  0 00 Pi0 00 Pkswap_accept      .$
 #swap_accepted   %
   
  AA swap_decline      .$
 #swap_declined_by   %
   
- AA     .    .  0  000 PÄ∞	pay_taken     .$
-#pay_taken_by   %
+ AA     .    .  0  000 Paredeem_give      .$
+#redeem_given   %
   
- A pay_returned      
- .$#pay_returned_by   %   AA      .    .  0  0000 PÄ±redeem_give         .$
-#redeem_given      %
+ AA redeem_menu        .$
+#redeem_menu_from    %
   
- AA redeem_menu        
-   .$#redeem_menu_from    %   AA Aredeem_not_mature      
-   .$#redeem_not_mature_by   %   AA redeem_declined      
-   .$#redeem_declined_by   %   AA        .    .  0  000000 PÄ≤transfer_accept     
- .$#transfer_accepted   %   A Atransfer_decline        .$
-#transfer_declined_by     %
+ AA Aredeem_declined      .$
+#redeem_declined_by   %
   
- AAAA       .    .  0  00000 PÄ≥     .$
+ AA     .    .  0  000 Pb     .$
 #accept_swap      %
   
 !     .$
 #decline_swap     %
   
-!       .$
-#accept_transfer       %
-  
-!      .$
-#decline_transfer      %
-  
-! swap_decline     transfer_accept transfer_decline         4msg !agent!person  00 PÄº   .$
+! swap_decline         4msg !agent!person  00 Pg   .$
 #user_output$#.   %  %
   
-  .$#user_output  %      .    .  F0  00 PÄº 
+  .$#user_output  %      .    .  F0  00 Pg 
      .$
 #friend_output  $#.  %  %
   
-  .$#friend_output   %   E     .    .  F0  000 PÄΩ 
+  .$#friend_output   %   E     .    .  F0  000 Ph 
       .$
 #friend_output    %
   
-     ch     ch    .       .   0 00 PÄ¡   .    .  0  00 PÄ¡           0 @Ä˜0   0PÄø  +    0 @Ä˜0 @Ä˜0 00  PÄ⁄  +    F0  0PÄ¬0  0PÄ¬0   4+  PÄ¬  -    0 @Ä˜0 @Ä˜0 00  PÄÛ  -    F0  0PÄ¬0  0PÄ¬0   4-  PÄ¬  *    0 @Ä˜0 @Ä˜0 00  PÄË  *    F0  0PÄ¬0  0PÄ¬0   4*  PÄ¬  /    0 @Ä˜0 @Ä˜0 00  PÄﬂ  /    F0  0PÄ¬0  0PÄ¬0   4/  PÄ¬  //    0 @Ä˜0 @Ä˜0 00  PÄ„  //    F0  0PÄ¬0  0PÄ¬0   4//  PÄ¬  mod    0 @Ä˜0 @Ä˜0 00  PÄÁ  mod    F0  0PÄ¬0  0PÄ¬0   4mod  PÄ¬  abs  0 @Ä˜0 0  PÄÿ  abs  F0  0PÄ¬0   4abs PÄ¬  sqrt  0 @Ä˜0 0  PÄÚ  sqrt  F0  0PÄ¬0   4sqrt PÄ¬  sin  0 @Ä˜0 0  PÄÒ  sin  F0  0PÄ¬0   4sin PÄ¬  cos  0 @Ä˜0 0  PÄﬁ  cos  F0  0PÄ¬0   4cos PÄ¬  tan  0 @Ä˜0 0  PÄÙ  tan  F0  0PÄ¬0   4tan PÄ¬  exp  0 @Ä˜0 0  PÄ‡  exp  F0  0PÄ¬0   4exp PÄ¬  ln  0 @Ä˜0 0  PÄÂ  ln  F0  0PÄ¬0   4ln PÄ¬  log  0 @Ä˜0 0  PÄÊ  log  F0  0PÄ¬0   4log PÄ¬  pow    0 @Ä˜0 @Ä˜0 00  PÄÍ  pow    F0  0PÄ¬0  0PÄ¬0   4pow  PÄ¬  asin  0 @Ä˜0 0  PÄ€  asin  F0  0PÄ¬0   4asin PÄ¬  acos  0 @Ä˜0 0  PÄŸ  acos  F0  0PÄ¬0   4acos PÄ¬  atan  0 @Ä˜0 0  PÄ‹  atan  F0  0PÄ¬0   4atan PÄ¬  integer  0 @Ä˜0 0  PÄ‰  integer  F0  0PÄ¬0   4integer PÄ¬  real  0 @Ä˜0 0  PÄÎ  real  F0  0PÄ¬0   4real PÄ¬  round  0 @Ä˜0 0  PÄÏ  round  F0  0PÄ¬0   4round PÄ¬  floor  0 @Ä˜0 0  PÄ‚  floor  F0  0PÄ¬0   4floor PÄ¬  ceil  0 @Ä˜0 0  PÄ›  ceil  F0  0PÄ¬0   4ceil PÄ¬  0   PÄÈ   0  @Äˆ0  PÄ  0   PÄÔ     BB0  00PÄÌ   A 0  0 PÄ·  0   PÄÓ     0  00PÄì     0  00PÄî      0  00 000 PÄï      0  0000 PÄñ  0   PÄó  0   0 PÄò  0   0 PÄô    0  0PÄö ]D∆’4√§ßoçkå„™h˜VJ3Hêñ‰†§≤Îé<ö§Gõ_¸˛@#ˇk)ÁÈŸ5‡€€+,wÁU±õJƒnãÙéˇá¬_›|è‘È¢à>5¸b◊+ø–˙ÕÙ@[&á@GœwgOPòâç§£ñ=C=˙2˚KˇhŸ'œ– X)T\√IDﬂàË8Qƒ±êUÿå]6˘†Vúñ|på
+     .       .   0 00 Pk   .    .  0  00 Pk           0 @Äó0   0Pj  +    0 @Äó0 @Äó0 00  P~  +    F0  0Pl0  0Pl0   4+  Pl  -    0 @Äó0 @Äó0 00  PÄî  -    F0  0Pl0  0Pl0   4-  Pl  *    0 @Äó0 @Äó0 00  PÄå  *    F0  0Pl0  0Pl0   4*  Pl  /    0 @Äó0 @Äó0 00  PÄÉ  /    F0  0Pl0  0Pl0   4/  Pl  //    0 @Äó0 @Äó0 00  PÄá  //    F0  0Pl0  0Pl0   4//  Pl  mod    0 @Äó0 @Äó0 00  PÄã  mod    F0  0Pl0  0Pl0   4mod  Pl  abs  0 @Äó0 0  P|  abs  F0  0Pl0   4abs Pl  sqrt  0 @Äó0 0  PÄì  sqrt  F0  0Pl0   4sqrt Pl  sin  0 @Äó0 0  PÄí  sin  F0  0Pl0   4sin Pl  cos  0 @Äó0 0  PÄÇ  cos  F0  0Pl0   4cos Pl  tan  0 @Äó0 0  PÄï  tan  F0  0Pl0   4tan Pl  exp  0 @Äó0 0  PÄÑ  exp  F0  0Pl0   4exp Pl  ln  0 @Äó0 0  PÄâ  ln  F0  0Pl0   4ln Pl  log  0 @Äó0 0  PÄä  log  F0  0Pl0   4log Pl  pow    0 @Äó0 @Äó0 00  PÄç  pow    F0  0Pl0  0Pl0   4pow  Pl  asin  0 @Äó0 0  P  asin  F0  0Pl0   4asin Pl  acos  0 @Äó0 0  P}  acos  F0  0Pl0   4acos Pl  atan  0 @Äó0 0  PÄÄ  atan  F0  0Pl0   4atan Pl  integer  0 @Äó0 0  PÄà  integer  F0  0Pl0   4integer Pl  real  0 @Äó0 0  PÄé  real  F0  0Pl0   4real Pl  round  0 @Äó0 0  PÄè  round  F0  0Pl0   4round Pl  floor  0 @Äó0 0  PÄÜ  floor  F0  0Pl0   4floor Pl  ceil  0 @Äó0 0  PÄÅ  ceil  F0  0Pl0   4ceil Pl  0   PÄë     BB0  00PÄê   A 0  0 PÄÖ     0  00PN     0  00PO     0  00 00 PP      0  0000 PQ  0   PR  0   0 PS  0   0 PT m8ø¿‡U÷{e¿QÃ§ø¯tP˜bˆÌw∞%Mà ﬁaI∑Ít≠wåHÿñÛ#Öæ†ÌZ†X|a˙òa‹WMK¡)_/Û0h"n•JíùóK%ª)-5NiÆ -yC^@ã]ß≤à6¬ëÖP÷Åî∏£·\KÓ¯üMRà¬•ó·PŒ-£|èHaÏƒ¸Dôﬁà∫À(¡%¥™® å

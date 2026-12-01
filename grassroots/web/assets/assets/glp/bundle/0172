@@ -1,15 +1,140 @@
+%% play_ui_boot.glp — the social-graph scenario (live UI), one smartphone per
+%% person.
+%%
+%% Bob is the live-UI agent: his UserCmd stream comes from the person through
+%% the Dart bridge (scenario/4's UserIn) and his UserNotify stream returns to
+%% the person through send_to_user.  Alice and Charlie are actors, each on
+%% the super-app's person interface (core # scripted_home/5), consenting on
+%% its cards: each asks Bob to befriend them and, once he accepts, messages
+%% him; Charlie then unfriends him, so Bob's screen shows the
+%% Integrate-unfriend path.  Each runs on its own smartphone, its agent under
+%% the operating system as Section SG's plays run it (core # scripted_os/5;
+%% core/place.glp, os_phone/8): the three know each other at the start, Bob
+%% knowing the two and each of them Bob, the operating system with the smaller
+%% key makes the channel between two who know each other, each peer attested,
+%% and connect(B) reaches Bob over it as Befriend (GSA paper, Section 4;
+%% Appendix "The Operating System", "The channel to a person one knows";
+%% GSA, 2026-12-01 10:10 UTC).  The three are keys, which the person tells
+%% the agent (self.glp, agent/2): Bob's own and the two peers he knows, the
+%% first playing Alice's part and the second Charlie's; and an actor's own,
+%% its part and Bob's.  No clause here names a peer by an atom: an agent is
+%% its public key, and a readable name a variable standing for a key (IGLP,
+%% Remark "Agent Names"; Implementation Notes, "Boot": "An agent learns the
+%% keys of its peers from its person").
+%%
+%% The play wires the canonical compiled pair of this platform — core/agent.glp
+%% and ui/mediator.glp — to the Dart bridge: the code that runs under the live UI
+%% is the code the plays test.
 
-%% Response-injection router (A5 Stage B): the answer to an agent's own cold
-%% call, injected into its input stream as response(Target, Response), the
-%% agent called and its answer --- an alternative of the input message type in
-%% its own right, never a msg(person, Id, ...), whose first argument is the
-%% role tag.  Generalised over the injected value type R and the agent input
-%% stream type S, both inferred at each call.  The clause constructs
-%% response(_, _) into the S stream, so per-instantiation checking verifies
-%% that S carries that shape at each instantiation.
+%% =============================================================================
+%% IMPORTED PROCEDURES — Cross-module dependencies
+%% =============================================================================
 
-exported procedure(R, S) inject_msg(R?, Key?, Stream(S)?, Stream(S)).
-inject_msg(Resp, Target, Ys, [response(Target?, Resp?)|Ys?]) :-
-    known(Resp?) | true.
-inject_msg(Resp, Target, [Y|Ys], [Y?|Ys1?]) :-
-    inject_msg(Resp?, Target?, Ys?, Ys1).
+%% From core/, its self.glp forwarding to core/agent.glp (TGLP, Section
+%% "Module System": a qualifier names a child directory of the caller's,
+%% entered through its self.glp)
+imported procedure core#scripted_os(Key?, List(Key)?, NetInStream?, UserInStream?, AgentToUserStream).
+%% The notices core # scripted_home/5 gives an actor's script, declared here
+%% as core/self.glp declares them (Notice), structurally: types are not
+%% exported (TGLP, "Cross-module type checking").
+ActorNoticeContent ::= befriend(Key)
+                     ; acquaint(Key)
+                     ; known(Key)
+                     ; befriend_intro(Key, Key)
+                     ; invitation(SignedTerm)
+                     ; verify(String)
+                     ; listed(String)
+                     ; connected(Key)
+                     ; rejected
+                     ; rejected(Constant)
+                     ; unfriended(Constant)
+                     ; received(Key, Constant)
+                     ; invited(Key, Constant)
+                     ; not_a_friend(Key)
+                     ; nearby(List(Key)).
+ActorNotice ::= msg(Constant, Constant, ActorNoticeContent).
+imported procedure core#scripted_home(Key?, AgentToUserStream?, Stream(ActorNotice), UserInStream?, UserInStream).
+
+%% From ui/, its self.glp forwarding to ui/mediator.glp
+imported procedure ui#ui_mediator(Key?, AgentChannel?, UserChannel?, PendingList?, Integer?).
+
+%% =============================================================================
+%% ACTORS — ask Bob to befriend them; consent on their super-apps' cards
+%% =============================================================================
+
+%% Alice and Charlie each run the super-app's person interface (home.vglp)
+%% through core # scripted_home/5: a friend's request to connect and an
+%% introduction raise home's cards, on which each consents; their scripts
+%% read the notices, which inform, and answer none (GSG, 2026-10-14 11:38
+%% UTC).
+
+%% Alice, Me: ask Bob, B, to befriend her; once connected, message him.
+procedure ui_alice(Key?, Key?, Stream(ActorNotice)?, UserInStream).
+ui_alice(Me, B, Ns, [msg(person, Me?, connect(B?)) | Cs?]) :-
+    ground(Me?), ground(B?) | ui_alice_run(Me?, B?, Ns?, Cs).
+
+procedure ui_alice_run(Key?, Key?, Stream(ActorNotice)?, UserInStream).
+ui_alice_run(Me, B, [msg(agent, person, connected(F)) | Ns], [msg(person, Me?, send(B?, hello)) | Cs?]) :-
+    F? =?= B? |
+    ui_drain(Me?, so_nice_to_hear_from_you_bob, Ns?, Cs).
+ui_alice_run(Me, B, [_ | Ns], Cs?) :- otherwise | ui_alice_run(Me?, B?, Ns?, Cs).
+ui_alice_run(_, _, [], []).
+
+%% Charlie, Me: ask Bob, B, to befriend him; once connected, message him and then
+%% unfriend him (End friend at the peer; Bob's screen shows unfriended(Me)
+%% via the Integrate-unfriend path).
+procedure ui_charlie(Key?, Key?, Stream(ActorNotice)?, UserInStream).
+ui_charlie(Me, B, Ns, [msg(person, Me?, connect(B?)) | Cs?]) :-
+    ground(Me?), ground(B?) | ui_charlie_run(Me?, B?, Ns?, Cs).
+
+procedure ui_charlie_run(Key?, Key?, Stream(ActorNotice)?, UserInStream).
+ui_charlie_run(Me, B, [msg(agent, person, connected(F)) | Ns],
+               [msg(person, Me?, send(B?, hi)), msg(person, Me?, unfriend(B?)) | Cs?]) :-
+    F? =?= B? |
+    ui_drain(Me?, cheers_bob, Ns?, Cs).
+ui_charlie_run(Me, B, [_ | Ns], Cs?) :- otherwise | ui_charlie_run(Me?, B?, Ns?, Cs).
+ui_charlie_run(_, _, [], []).
+
+%% Steady state: answer Bob's chat messages with the actor's reply R and
+%% ignore the rest; friend requests and introductions are consented to on
+%% home's cards.
+procedure ui_drain(Key?, Constant?, Stream(ActorNotice)?, UserInStream).
+ui_drain(Me, R, [msg(agent, person, received(From, _)) | Ns], [msg(person, Me?, send(From?, R?)) | Cs?]) :-
+    ground(Me?), ground(R?), ground(From?) |
+    ui_drain(Me?, R?, Ns?, Cs).
+ui_drain(Me, R, [_ | Ns], Cs?) :- ground(Me?), otherwise | ui_drain(Me?, R?, Ns?, Cs).
+ui_drain(_, _, [], []).
+
+%% =============================================================================
+%% THE SMARTPHONES (entered from agent/2, self.glp's, with the keys the
+%% person tells the agent in the first act and the person's acts after it)
+%% =============================================================================
+
+%% Bob's smartphone: his agent under the operating system, knowing the two,
+%% A playing Alice's part and C Charlie's, his person live through the
+%% mediator.
+exported procedure scenario(Key?, List(Key)?, UserCmdStream?, NetInStream?).
+scenario(B, [A, C], UserIn, NetIn) :-
+    ground(B?), ground(A?), ground(C?) |
+    core # scripted_os(B?, [A?, C?], NetIn?, BAgentIn?, BA2U),
+    ui # ui_mediator(B?, ch(BA2U?, BAgentIn),
+                ch(UserIn?, BUserOut), [], 1),
+    send_to_user(BUserOut?).
+%% A list of peers other than two starts nothing.
+scenario(_, _, _, _) :- otherwise | true.
+
+%% An actor's smartphone: its agent under the operating system, knowing Bob,
+%% B, its person scripted by its part on the super-app's person interface.
+exported procedure actor(Constant?, Key?, List(Key)?, NetInStream?).
+actor(alice, A, [B], NetIn) :-
+    ground(A?), ground(B?) |
+    core # scripted_os(A?, [B?], NetIn?, In?, Out),
+    core # scripted_home(A?, Out?, Notices, Cmds?, In),
+    ui_alice(A?, B?, Notices?, Cmds).
+actor(charlie, C, [B], NetIn) :-
+    ground(C?), ground(B?) |
+    core # scripted_os(C?, [B?], NetIn?, In?, Out),
+    core # scripted_home(C?, Out?, Notices, Cmds?, In),
+    ui_charlie(C?, B?, Notices?, Cmds).
+%% Another part, or a list of peers other than Bob alone, starts nothing.
+actor(_, _, _, _) :- otherwise | true.

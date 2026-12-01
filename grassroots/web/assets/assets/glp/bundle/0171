@@ -1,65 +1,56 @@
+%% pingapp/self.glp --- the test mini-app of the super-app as a certified
+%% program of its own.  The REPL's :artefact writes its certified artefact,
+%% pingapp.glpw, into ../core, where the super-app's agent reads it with
+%% load_file/2, verifies its two certifications, installs it, and activates it
+%% by run/3 (GSG paper, Section 3).
+%%
+%% Its entry is the super-app's entry template miniapp/3, declared once in
+%% the root programs/self.glp, at its own two types, PingShown what it draws
+%% for its person and PingMsg its root channels' messages (vGLP, 2026-10-14
+%% 13:21 UTC, S2: a hand-written mini-app chooses both), and its scripted
+%% person the second template miniapp_person/5 at PingShown and its screen's
+%% type AppUi (vGLP 2026-10-16 11:25 UTC, item 4) (TGLP modules.tex,
+%% Dynamic Activation, "Opaque types": "A guest declares its entry as the
+%% template's instance at its own type"; GSG, 2026-10-13 18:52 UTC, O5, and
+%% 20:22 UTC, H).  The super-app holds no declaration of these types: it
+%% holds the mini-app's ends at Opaque and passes them on.
 
-%% Cross-lib dependency: the output routers (exposed at the root for platforms,
-%% but a sibling lib module is reached by explicit import + qualified call).
-imported procedure(M, Ent) output#send_user(M?, Stream(Ent)?, Stream(Ent)).
-imported procedure(M, Ent) output#add_friend_output(Key?, Stream(M), Stream(Ent)?, Stream(Ent)).
+%% The root channel's messages between two executions: a greeting, and the
+%% probe of a held link, which carries the writer of the probe's value.
+PingMsg     ::= hello(Key) ; probe(ProbeValue?).
+%% The probe's value (miniapp.glp): what the far side assigns, or
+%% unreachable, which the sender writes where the probe reaches nobody.
+ProbeValue  ::= value(String) ; unreachable.
 
-%% The friend channel of a befriending without a setup channel (GSG paper,
-%% Sections 5.1 and 5.2, app:code).  The agent with the smaller identity, on
-%% reading the other's consent, tests already_friend and conveys: convey/7
-%% binds the conveyance to already_friends, or to friend(Ch) with a fresh
-%% friend channel, which it installs at once --- so it mints at most one
-%% channel per pair, whatever else is under way.  The agent with the larger
-%% identity, on reading friend(Ch), installs it by adopt/6.  Parameters,
-%% inferred at each call:
-%%   F   --- the friend channel's type, over the caller's own friend
-%%           messages, so that the channel minted is the caller's (CSSN
-%%           Section 8.4 befriends children through this routing).
-%%   Ent --- the output-entry union (must have friend_output and the agent
-%%           message used by connected/1).
-%%   NIM --- the network-input alphabet.  The friend channel's read side is
-%%           merged into NetIn (Stream(NIM)), which the checker admits where
-%%           the friend messages are a subtype of NIM, per instantiation.
-%% send_user / add_friend_output resolve from lib/routing/output (exposed at
-%% the root); merge / new_channel from root self.glp.
+%% What the mini-app shows its person, one item at a time.
+AppUi       ::= opened(Key) ; greeted(Key) ; got(String)
+              ; probed(Key) ; forwarded(Key) ; answered ; held_link(Key)
+              ; no_conv(Key).
 
-%% Decision is the answer of already_friend, read by convey.
-Decision ::= yes ; no.
+%% What the mini-app draws for its person, the template's first parameter:
+%% its output thread, construct 0, wrapped in output(...) (vGLP, 2026-10-14
+%% 11:36 UTC, Udi: yes to (b)); the items of that thread, AppUi, are what its
+%% scripted person reports it sees.  Its root channels' messages, PingMsg,
+%% are the second.
+PingShown ::= output(Stream(AppUi)).
 
-%% Walk Outs, binding Decision to yes iff friend(Other) is already present.
-exported procedure(Ent) already_friend(Key?, Stream(Ent)?, Stream(Ent), Decision).
-already_friend(Other, [friend_output(O, Out?)|Rest], [friend_output(O?, Out)|Rest?], yes) :-
-    Other? =?= O? | true.
-already_friend(Other, [E|Rest], [E?|Rest1?], Decision?) :-
-    otherwise | already_friend(Other?, Rest?, Rest1, Decision).
-already_friend(_, [], [], no).
+%% The relay's bookkeeping (miniapp.glp): the events of its conversations,
+%% their write ends, and probes held for a conversation.
+EvMsg    ::= greeted(Key, Key) ; probe_from(Key, ProbeValue?) ; got(String).
+EvStream ::= [] ; [EvMsg | EvStream].
+ConvEnd  ::= conv(Key, Stream(PingMsg)?).
+ConvList ::= [] ; [ConvEnd | ConvList].
+HeldProbe ::= held(ProbeValue?).
+HeldList  ::= [] ; [HeldProbe | HeldList].
 
-%% Remove a friend_output by friend id (no-op if absent).  Exported: platforms'
-%% unfriend handlers call it.
-exported procedure(Ent) close_friend(Key?, Stream(Ent)?, Stream(Ent)).
-close_friend(_, [], []).
-close_friend(Name, [friend_output(K, [])|Rest], Rest?) :-
-    Name? =?= K? | true.
-close_friend(Name, [E|Rest], [E?|Rest1?]) :-
-    otherwise | close_friend(Name?, Rest?, Rest1).
+%% What became of a probe (miniapp.glp, probe_on/5 and report/3): sent on the
+%% conversation with the friend, or none, there being no such conversation.
+ProbeStatus ::= sent ; none.
 
-%% The proposer's conveyance.  Already a friend: convey already_friends, mint
-%% nothing, merge nothing.  Not yet a friend: mint a fresh friend channel,
-%% convey its peer end, install the local end (add_friend_output), tell the
-%% person, and merge its read side into NetIn.
-exported procedure(Ent, NIM, F) convey(Decision?, Key?, Conveyance(F), Stream(Ent)?, Stream(Ent), Stream(NIM)?, Stream(NIM)).
-convey(yes, _, already_friends, Outs, Outs?, NetIn, NetIn?).
-convey(no, Other, friend(PeerEnd?), Outs, Outs2?, NetIn, NetIn1?) :-
-    ground(Other?), new_channel(PeerEnd, ch(FIn, FOut?)) |
-    output # add_friend_output(Other?, FOut, Outs?, Outs1),
-    output # send_user(msg(agent, person, connected(Other?)), Outs1?, Outs2),
-    merge(NetIn?, FIn?, NetIn1).
+imported procedure miniapp#miniapp(Key?, PersonChannel(PingShown)?, SgChannel(PingMsg)?).
+exported procedure miniapp(Key?, PersonChannel(PingShown)?, SgChannel(PingMsg)?).
+miniapp(Id, Ui, Sg) :- miniapp # miniapp(Id?, Ui?, Sg?).
 
-%% The acceptor's adoption of the friend channel conveyed: install its write
-%% end, tell the person, and merge its read side into NetIn.
-exported procedure(Ent, NIM, F) adopt(Key?, F?, Stream(Ent)?, Stream(Ent), Stream(NIM)?, Stream(NIM)).
-adopt(Other, ch(FIn, FOut?), Outs, Outs2?, NetIn, NetIn1?) :-
-    ground(Other?) |
-    output # add_friend_output(Other?, FOut, Outs?, Outs1),
-    output # send_user(msg(agent, person, connected(Other?)), Outs1?, Outs2),
-    merge(NetIn?, FIn?, NetIn1).
+imported procedure person#miniapp_person(Key?, Constant?, List(Key)?, Channel(PersonOut(PingShown), PersonIn(PingShown))?, Stream(AppUi)).
+exported procedure miniapp_person(Key?, Constant?, List(Key)?, Channel(PersonOut(PingShown), PersonIn(PingShown))?, Stream(AppUi)).
+miniapp_person(Id, Role, Ps, PEnd, Screen?) :- person # miniapp_person(Id?, Role?, Ps?, PEnd?, Screen).
