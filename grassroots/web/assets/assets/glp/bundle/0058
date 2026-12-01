@@ -421,7 +421,8 @@
      "important": false
     }
    ],
-   "look": null
+   "look": null,
+   "mark": null
   },
   "Chat": {
    "about": {
@@ -617,7 +618,8 @@
      "important": false
     }
    ],
-   "look": null
+   "look": null,
+   "mark": null
   },
   "Group": {
    "about": {
@@ -760,7 +762,8 @@
      "important": false
     }
    ],
-   "look": null
+   "look": null,
+   "mark": null
   }
  },
  "personPos": {
