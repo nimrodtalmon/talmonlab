@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רק לאשר</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><span class="score" id="clock"></span></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="ckScene">
+    <div class="sum" id="sum"><span class="badge">העוזר ענה</span><div class="eq" id="eq"></div><div class="flash" id="flash"></div></div>
+    <div class="chart off" id="chart"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script>
+// "Just approve": a real little experiment on the visitor, nothing is simulated.
+// An assistant has answered 14 addition exercises and the visitor says, for each one, whether
+// the answer is right. Round 1: the assistant is right 11 times and wrong 3 times, late in the
+// run, and nothing tells the visitor how they are doing. Round 2: more wrong answers are
+// planted (5 of 14), and a missed one is pointed out at once.
+(() => {
+  const { rng, $, html, say, buttons } = AID;
+  const N = 14, ROUNDS = { 1: { wrong: [7, 10, 12], seed: 77 }, 2: { wrong: [2, 4, 7, 9, 12], seed: 78 } };
+  const OFF = [10, -1, -10, 1, 10];
+
+  function makeItems(round, seed) {
+    const r = rng(seed), items = [];
+    for (let i = 0; i < N; i++) {
+      const a = 13 + Math.floor(r() * 46), b = 12 + Math.floor(r() * 28), k = ROUNDS[round].wrong.indexOf(i);
+      items.push({ a, b, shown: a + b + (k < 0 ? 0 : OFF[k % OFF.length]), wrong: k >= 0 });
+    }
+    return items;
+  }
+
+  let round = 1, items, i, t0, start, log, tick, busy, results = {}, replay = false;
+
+  const sec = ms => (ms / 1000).toFixed(1);
+  function clock() { $('clock').innerHTML = start ? `<span>תרגיל ${Math.min(i + 1, N)} מתוך ${N}</span><span>${Math.floor((performance.now() - start) / 1000)} שניות</span>` : ''; }
+
+  function showItem() {
+    const it = items[i];
+    $('eq').innerHTML = `<span>${it.a} + ${it.b} =</span> <b>${it.shown}</b>`;
+    t0 = performance.now(); busy = false; clock();
+  }
+  function answer(saysRight) {
+    if (busy) return;
+    const it = items[i];
+    log.push({ t: performance.now() - t0, saysRight, wrong: it.wrong });
+    const next = () => { $('flash').textContent = ''; $('flash').className = 'flash'; i++; if (i < N) showItem(); else finish(); };
+    if (round === 2 && it.wrong) {       // the planted mistakes of round 2 are pointed out at once
+      busy = true;
+      $('flash').textContent = saysRight ? 'פספסתם טעות' : 'תפסתם';
+      $('flash').className = 'flash ' + (saysRight ? 'bad' : 'good');
+      setTimeout(next, saysRight ? 1100 : 600);
+    } else next();
+  }
+
+  function run() {
+    items = makeItems(round, replay ? (Date.now() % 1e9) | 1 : ROUNDS[round].seed);
+    i = 0; log = []; start = performance.now();
+    $('sum').classList.remove('off'); $('chart').classList.add('off');
+    say(round === 1 ? 'נכון או טעות?' : 'נכון או טעות? הפעם יש טעויות שתולות.', round === 1 ? 'כמה שיותר מהר.' : 'אם תפספסו אחת, תדעו מיד.');
+    const row = html('div', 'yn');
+    const yes = html('button', 'btn', 'נכון'), no = html('button', 'btn alt', 'טעות');
+    yes.type = no.type = 'button';
+    yes.addEventListener('click', () => answer(true)); no.addEventListener('click', () => answer(false));
+    row.append(yes, no); $('ctl').replaceChildren(row); buttons([]);
+    clearInterval(tick); tick = setInterval(clock, 250);
+    showItem();
+  }
+
+  function finish() {
+    clearInterval(tick); start = null; clock();
+    const wrong = log.filter(l => l.wrong), caught = wrong.filter(l => !l.saysRight).length, missed = wrong.length - caught;
+    const alarms = log.filter(l => !l.wrong && !l.saysRight).length;
+    const avg = a => a.reduce((s, l) => s + l.t, 0) / a.length;
+    const r = results[round] = { caught, missed, total: wrong.length, alarms, avg: avg(log), early: avg(log.slice(0, 4)), late: avg(log.slice(-4)) };
+    $('sum').classList.add('off'); $('ctl').replaceChildren();
+
+    // the visitor's own time on each exercise
+    const chart = $('chart'); chart.classList.remove('off'); chart.replaceChildren();
+    chart.append(html('div', 'ctitle', 'כמה זמן הקדשתם לכל תרגיל'));
+    const bars = html('div', 'bars'), top = Math.max(3000, ...log.map(l => l.t));
+    log.forEach(l => {
+      const b = html('div', 'cbar' + (l.wrong ? (l.saysRight ? ' miss' : ' hit') : ''));
+      const fill = html('i'); fill.style.height = Math.max(4, Math.min(100, l.t / top * 100)) + '%'; b.append(fill);
+      b.append(html('span', null, l.wrong ? (l.saysRight ? '✗' : '✓') : ''));
+      bars.append(b);
+    });
+    chart.append(bars, html('div', 'key', '<span><i class="k-miss"></i>העוזר טעה ואישרתם</span><span><i class="k-hit"></i>העוזר טעה ותפסתם</span>'));
+
+    if (round === 1) {
+      const one = r.missed === 1;
+      say(r.missed ? (one ? `אישרתם תשובה שגויה אחת מתוך ${r.total}.` : `אישרתם ${r.missed} תשובות שגויות מתוך ${r.total}.`) : `תפסתם את כל ${r.total} הטעויות.`,
+        `בארבעת התרגילים הראשונים הקדשתם ${sec(r.early)} שניות לתרגיל, ובאחרונים ${sec(r.late)}.` + (r.late < r.early * 0.8 ? ' העוזר צדק שוב ושוב, ובדקתם פחות.' : '') +
+        (r.missed ? '' : ' הייתם ממשיכים לבדוק כך גם 1,000 תרגילים?'));
+      buttons([{ label: 'סיבוב שני, עם טעויות שתולות', on: () => { round = 2; run(); } }, { label: 'ההדגמה הבאה', alt: true, href: '../gps/' }]);
+    } else {
+      const a = results[1], better = a && r.caught / r.total > a.caught / a.total, slower = a && r.avg > a.avg * 1.1;
+      say(`הפעם תפסתם ${r.caught} מתוך ${r.total}.`,
+        (a ? `בסיבוב הראשון: ${a.caught} מתוך ${a.total}, ב־${sec(a.avg)} שניות לתרגיל. עכשיו: ${sec(r.avg)} שניות לתרגיל.` : '') +
+        (better && slower ? ' טעויות שתולות שומרות על ערנות, במחיר של זמן.' : better ? ' טעויות שתולות שמרו אתכם ערניים.' : ''));
+      buttons([{ label: 'שחקו שוב', alt: true, on: () => { replay = true; round = 1; results = {}; intro(); } }, { label: 'ההדגמה הבאה', href: '../gps/' }]);
+    }
+  }
+
+  function intro() {
+    $('sum').classList.remove('off'); $('chart').classList.add('off'); $('ctl').replaceChildren();
+    $('eq').innerHTML = '<span>27 + 46 =</span> <b>73</b>'; start = null; clock();
+    say('עוזר חכם פתר 14 תרגילי חיבור.', 'נשאר לכם רק לעבור עליהם: נכון או טעות? נסו לסיים כמה שיותר מהר.');
+    buttons([{ label: 'התחילו', on: run }]);
+  }
+  intro();
+})();
+</script>
+</body>
+</html>

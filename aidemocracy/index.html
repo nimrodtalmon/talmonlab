@@ -10,44 +10,90 @@
 <body class="hub">
 <main>
   <h1>בינה מלאכותית ודמוקרטיה</h1>
-  <p class="lead">מה קורה כשכולם שואלים את אותה מכונה? משחקים קצרים, שתי דקות כל אחד.</p>
+  <p class="lead">מה קורה כשכולם נשענים על אותה מכונה? חמישה משחקים קצרים, כל אחד על דבר אחר.</p>
   <div class="grid">
-    <a class="tile t-jar" href="jar/">
+    <a class="tile wide t-jar" href="jar/">
       <div class="art"><svg id="artJar" aria-hidden="true"></svg></div>
       <div class="txt">
         <h2>הצנצנת</h2>
-        <p>כמה כדורים יש בצנצנת? נחשו, ואז תראו מה 100 אנשים ואפליקציה אחת עושים לניחוש.</p>
+        <p>כמה כדורים יש בצנצנת? נחשו, ואז תראו מה אפליקציה אחת עושה ל־100 ניחושים.</p>
         <div class="go"><span>נחשו</span></div>
       </div>
     </a>
-    <a class="tile t-maj" href="majority/">
-      <div class="art"><svg id="artMaj" aria-hidden="true"></svg></div>
+    <a class="tile wide t-street" href="street/">
+      <div class="art"><svg id="artStreet" aria-hidden="true"></svg></div>
       <div class="txt">
-        <h2>הרוב קובע</h2>
-        <p>באיזו צנצנת יש יותר? 101 אנשים מצביעים, ואז כולם מקבלים את אותה אפליקציה.</p>
-        <div class="go"><span>שחקו</span></div>
+        <h2>הרחוב</h2>
+        <p>בחרו צבע לבית שלכם. ואז עוזר עיצוב מציע לכל הרחוב את אותו הצבע.</p>
+        <div class="go"><span>צבעו</span></div>
       </div>
     </a>
-    <div class="tile soon"><div class="txt"><h2>בעוד עשר שנים</h2><p>בקרוב</p></div></div>
-    <div class="tile soon"><div class="txt"><h2>מצאו את הטעות השתולה</h2><p>בקרוב</p></div></div>
+    <a class="tile t-check" href="check/">
+      <div class="art"><div class="eq">27 + 46 = <b>83</b></div></div>
+      <div class="txt">
+        <h2>רק לאשר</h2>
+        <p>עוזר חכם פתר 14 תרגילים. נשאר לכם רק לאשר.</p>
+        <div class="go"><span>בדקו</span></div>
+      </div>
+    </a>
+    <a class="tile t-gps" href="gps/">
+      <div class="art"><div class="arrows" id="artGps"></div></div>
+      <div class="txt">
+        <h2>בלי GPS</h2>
+        <p>דרך אחת עם GPS, דרך אחת בלי. איזו מהן תזכרו?</p>
+        <div class="go"><span>סעו</span></div>
+      </div>
+    </a>
+    <a class="tile t-copy" href="copy/">
+      <div class="art"><div class="copies" id="artCopy"></div></div>
+      <div class="txt">
+        <h2>צילום של צילום</h2>
+        <p>ציירו משהו, ותנו למכונות ללמוד זו מזו.</p>
+        <div class="go"><span>ציירו</span></div>
+      </div>
+    </a>
   </div>
 </main>
 <script src="lib.js"></script>
+<script src="street/model.js"></script>
+<script src="copy/model.js"></script>
 <script>
 (() => {
   const { el, rng, drawJar } = AID;
   drawJar(document.getElementById('artJar'), 368, rng(77), true);
 
-  // the majority tile: two jars, a small pile of voters under one and a big violet pile under the other
-  const svg = document.getElementById('artMaj'), r = rng(3);
-  svg.setAttribute('viewBox', '0 0 300 184');
-  [[90, 47, 14, 0], [210, 52, 87, 72]].forEach(([cx, balls, voters, asked]) => {
-    const jar = el('svg', { x: cx - 36, y: 8, width: 72, height: 72 });
-    drawJar(jar, balls * 5, r, true); svg.append(jar);
-    for (let i = 0; i < voters; i++) {
-      const x = cx - 49.5 + (i % 11 + 0.5) * 9, y = 92 + Math.floor(i / 11) * 9;
-      svg.append(el('circle', { cx: x, cy: y, r: 3.3, fill: i < asked ? 'var(--machine)' : 'var(--soft)' }));
-    }
+  // the street tile: two rows of houses, nearly all of them in the suggested colour
+  const st = document.getElementById('artStreet'), C = StreetModel.COLORS;
+  st.setAttribute('viewBox', '0 0 300 184');
+  const paint = [0, 0, 5, 0, 0, 0, 0, 2, 0, 0, 0, 7];
+  paint.forEach((k, i) => {
+    const cx = 37 + (i % 6) * 45, ground = 84 + Math.floor(i / 6) * 76, s = 30;
+    st.append(el('rect', { x: cx - s / 2, y: ground - s * 0.62, width: s, height: s * 0.62, fill: C[k].hex }));
+    st.append(el('path', { d: `M${cx - s * 0.62} ${ground - s * 0.62} L${cx} ${ground - s * 1.06} L${cx + s * 0.62} ${ground - s * 0.62} Z`, fill: 'var(--ink)' }));
+    st.append(el('rect', { x: cx - s * 0.11, y: ground - s * 0.34, width: s * 0.22, height: s * 0.34, rx: 2, fill: 'var(--surface)' }));
+  });
+
+  // the GPS tile: three turns, one of them lit
+  const dirs = ['M19 12H6M11 6l-6 6 6 6', 'M12 19V6M6 11l6-6 6 6', 'M5 12h13M13 6l6 6-6 6'];
+  document.getElementById('artGps').innerHTML = dirs.map((d, k) => `<span${k === 2 ? ' class="hint"' : ''}><svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`).join('');
+
+  // the copy tile: a small face, and what machines 3 and 8 make of it
+  const G = CopyModel.G, face = new Float32Array(G * G);
+  const dab = (x, y, r) => { for (let yy = Math.floor(y - r - 1); yy <= y + r + 1; yy++) for (let xx = Math.floor(x - r - 1); xx <= x + r + 1; xx++) { if (xx < 0 || yy < 0 || xx >= G || yy >= G) continue; const d = Math.hypot(xx - x, yy - y); face[yy * G + xx] = Math.max(face[yy * G + xx], d <= r ? 1 : d < r + 1 ? r + 1 - d : 0); } };
+  for (let t = 0; t < Math.PI * 2; t += 0.02) dab(28 + 19 * Math.cos(t), 28 + 19 * Math.sin(t), 1.1);
+  dab(21, 23, 1.8); dab(35, 23, 1.8);
+  for (let t = 0.2; t < Math.PI - 0.2; t += 0.03) dab(28 + 10 * Math.cos(t), 31 + 8 * Math.sin(t), 1.0);
+  const gens = CopyModel.run(face, CopyModel.noises(rng(5), 8), 0);
+  const ink = (getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#16213a').replace('#', '');
+  const rgb = [0, 2, 4].map(k => parseInt(ink.substr(k, 2), 16));
+  [face, gens[2], gens[7]].forEach(g => {
+    const small = document.createElement('canvas'); small.width = small.height = G;
+    const sc = small.getContext('2d'), img = sc.createImageData(G, G);
+    for (let i = 0; i < g.length; i++) { img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = Math.round(g[i] * 255); }
+    sc.putImageData(img, 0, 0);
+    const c = document.createElement('canvas'); c.width = c.height = 148;
+    c.getContext('2d').drawImage(small, 0, 0, 148, 148);
+    document.getElementById('artCopy').append(c);
   });
 })();
 </script>

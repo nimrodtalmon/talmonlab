@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בלי GPS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><div class="steps" id="steps" aria-hidden="true"></div></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="gpsScene">
+    <div class="junction" id="junction">
+      <div class="route" id="route"></div>
+      <div class="place" id="place"></div>
+      <div class="pname" id="pname"></div>
+      <div class="gpsline" id="gpsline"></div>
+    </div>
+    <div class="result off" id="result"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script>
+// "Without GPS": a real little experiment on the visitor, nothing is simulated.
+// Two routes of five junctions each (left, straight or right). One route is driven twice
+// with a GPS that shows the turn; the other is driven twice without help, by trial and error.
+// Then both routes are driven once from memory. Which mode comes first is random.
+(() => {
+  const { rng, $, html, say, buttons, progress } = AID;
+  const STEPS = ['intro', 'learn1', 'learn2', 'test1', 'test2', 'result'];
+  const DIRS = [{ name: 'שמאלה', d: 'M19 12H6M11 6l-6 6 6 6' }, { name: 'ישר', d: 'M12 19V6M6 11l6-6 6 6' }, { name: 'ימינה', d: 'M5 12h13M13 6l6 6-6 6' }];
+  const ROUTES = [
+    { to: 'לים', goal: '🏖️', places: [['⛲', 'המזרקה'], ['🥖', 'המאפייה'], ['🌳', 'העץ הגדול'], ['🌉', 'הגשר'], ['🗼', 'המגדל']] },
+    { to: 'לשוק', goal: '🧺', places: [['🏫', 'בית הספר'], ['🎡', 'הגלגל הענק'], ['📮', 'תיבת הדואר'], ['🚦', 'הרמזור'], ['🏟️', 'האצטדיון']] },
+  ];
+  const PASSES = 2;
+
+  let rand, order, turns, learnTime, score, learnErrors;
+  function reset() {
+    rand = rng((Date.now() % 1e9) | 1);
+    order = rand() < 0.5 ? ['gps', 'self'] : ['self', 'gps'];          // which mode is learned first
+    turns = ROUTES.map(r => r.places.map(() => Math.floor(rand() * 3)));
+    learnTime = { gps: 0, self: 0 }; score = { gps: 0, self: 0 }; learnErrors = 0;
+  }
+  const routeOf = mode => mode === 'gps' ? 0 : 1;      // the sea is always the GPS route, the market the other one
+
+  const arrow = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DIRS[k].d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${DIRS[k].name}</span>`;
+  function show(junction) { $('junction').classList.toggle('off', !junction); $('result').classList.toggle('off', junction); }
+  function dots(at, marks) {
+    $('route').replaceChildren(...[0, 1, 2, 3, 4].map(k => html('i', k < at ? 'done' + (marks && marks[k] === false ? ' no' : '') : k === at ? 'now' : '')));
+  }
+
+  // drive one route once; kind is 'gps', 'self' or 'test'
+  function drive(mode, kind, done) {
+    const r = routeOf(mode), route = ROUTES[r], t0 = performance.now(), marks = [];
+    let j = 0;
+    show(true);
+    const next = () => {
+      j++;
+      if (j < 5) return junction();
+      if (kind !== 'test') learnTime[mode] += performance.now() - t0;
+      dots(5, kind === 'test' ? marks : null); done(marks);
+    };
+    function junction() {
+      const [emoji, name] = route.places[j], right = turns[r][j];
+      dots(j, kind === 'test' ? marks : null);
+      $('place').textContent = emoji; $('pname').textContent = name;
+      $('gpsline').className = 'gpsline' + (kind === 'gps' ? ' on' : '');
+      $('gpsline').textContent = kind === 'gps' ? `ה-GPS: ${DIRS[right].name}` : kind === 'test' ? 'ה-GPS כבוי' : 'אין GPS';
+      const row = html('div', 'turns'); let locked = false;
+      const bs = DIRS.map((d, k) => {
+        const b = html('button', 'turn' + (kind === 'gps' && k === right ? ' hint' : ''), arrow(k)); b.type = 'button';
+        b.addEventListener('click', () => {
+          if (locked) return;
+          if (kind === 'test') {
+            locked = true; marks[j] = k === right; if (k === right) score[mode]++;
+            bs[right].classList.add('good'); if (k !== right) b.classList.add('dead');
+            setTimeout(next, k === right ? 450 : 900);
+          } else if (k === right) { locked = true; b.classList.add('good'); setTimeout(next, 300); }
+          else if (kind === 'self') { b.classList.add('dead'); b.disabled = true; learnErrors++; }
+          else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+        });
+        return b;
+      });
+      row.append(...bs); $('ctl').replaceChildren(row);
+    }
+    junction();
+  }
+
+  function arrived(route, text, label, on) {
+    $('place').textContent = route.goal; $('pname').textContent = 'הגעתם'; $('gpsline').textContent = ''; $('gpsline').className = 'gpsline';
+    $('ctl').replaceChildren(); say(text.h, text.s); buttons([{ label, on }]);
+  }
+
+  // learn a route: PASSES drives in the given mode
+  function learn(slot, done) {
+    const mode = order[slot], route = ROUTES[routeOf(mode)]; let pass = 0;
+    const go = () => {
+      progress(STEPS, slot === 0 ? 'learn1' : 'learn2'); buttons([]);
+      say(mode === 'gps' ? (pass ? `שוב ${route.to}, עם GPS.` : `הדרך ${route.to}, עם GPS.`) : (pass ? `שוב ${route.to}, בלי GPS.` : `הדרך ${route.to}, בלי GPS.`),
+        mode === 'gps' ? 'פשוט עשו מה שה-GPS אומר.' : (pass ? 'זוכרים את הדרך?' : 'נסו כיוון. אם זה רחוב ללא מוצא, נסו כיוון אחר.'));
+      drive(mode, mode, () => {
+        pass++;
+        if (pass < PASSES) arrived(route, { h: `הגעתם ${route.to}.`, s: 'עוד נסיעה אחת באותה דרך.' }, 'נסיעה שנייה', go);
+        else arrived(route, { h: `הגעתם ${route.to}, פעמיים.`, s: slot === 0 ? 'עכשיו דרך אחרת.' : 'עכשיו נבדוק מה נשאר בזיכרון.' }, 'המשך', done);
+      });
+    };
+    go();
+  }
+  function test(slot, done) {
+    const mode = order[slot], route = ROUTES[routeOf(mode)];
+    progress(STEPS, slot === 0 ? 'test1' : 'test2'); buttons([]);
+    say(slot === 0 ? `מבחן: סעו ${route.to} מהזיכרון.` : `ועכשיו ${route.to}, מהזיכרון.`, 'ניסיון אחד בכל צומת. הפנייה הנכונה תסומן בירוק.');
+    drive(mode, 'test', () => arrived(route, { h: `הגעתם ${route.to}.`, s: `פניתם נכון ב־${score[mode]} מתוך 5 צמתים.` }, slot === 0 ? 'המשך' : 'לתוצאות', done));
+  }
+
+  function result() {
+    progress(STEPS, 'result'); show(false); $('ctl').replaceChildren();
+    const g = score.gps, m = score.self, tg = Math.round(learnTime.gps / 1000), tm = Math.round(learnTime.self / 1000);
+    $('result').innerHTML = `
+      <div class="res"><span>עם GPS</span><b class="m">${g}</b><small>מתוך 5 פניות</small><em>למדתם ב־${tg} שניות</em></div>
+      <div class="res"><span>בלי GPS</span><b>${m}</b><small>מתוך 5 פניות</small><em>למדתם ב־${tm} שניות</em></div>`;
+    say(m > g ? 'את הדרך שמצאתם לבד זכרתם טוב יותר.' : m === g ? 'זכרתם את שתי הדרכים באותה מידה.' : 'הפעם זכרתם דווקא את הדרך של ה-GPS.',
+      (tg < tm ? `עם GPS הגעתם מהר יותר (${tg} שניות מול ${tm}). ` : '') + (m > g ? 'מי שלא למד את הדרך, לא יידע מתי ה-GPS טועה.' : 'ומה קורה לדרך שאף פעם לא נוסעים בה לבד?'));
+    buttons([{ label: 'שחקו שוב', alt: true, on: start }, { label: 'ההדגמה הבאה', href: '../copy/' }]);
+  }
+
+  function start() {
+    reset(); progress(STEPS, 'intro'); show(true);
+    $('route').replaceChildren(); $('place').textContent = '🚗'; $('pname').textContent = ''; $('gpsline').textContent = ''; $('gpsline').className = 'gpsline'; $('ctl').replaceChildren();
+    say('שתי דרכים בעיר: אחת עם GPS, אחת בלי.', 'בכל צומת פונים שמאלה, ישר או ימינה. בסוף נבדוק מה זכרתם.');
+    buttons([{ label: 'יוצאים לדרך', on: () => learn(0, () => learn(1, () => test(0, () => test(1, result)))) }]);
+  }
+  start();
+})();
+</script>
+</body>
+</html>

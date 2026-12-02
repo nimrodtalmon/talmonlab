@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>צילום של צילום</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><div class="steps" id="steps" aria-hidden="true"></div></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="cpScene">
+    <canvas id="pad" width="560" height="560" aria-label="לוח ציור"></canvas>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script src="model.js"></script>
+<script>
+(() => {
+  const { rng, $, html, say, buttons, progress, slider } = AID, M = CopyModel, G = M.G, GENS = 8;
+  const STEPS = ['draw', 'run', 'play'];
+  const pad = $('pad'), ctx = pad.getContext('2d'), SIZE = pad.width;
+  const small = document.createElement('canvas'); small.width = small.height = G;
+  const sctx = small.getContext('2d', { willReadFrequently: true });
+  const noise = M.noises(rng(5), GENS);
+
+  let step = 'draw', original = null, gens = [], keep = 0, viewing = 0, timer = null;
+  const ink = () => getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#16213a';
+  const rgb = () => { const c = ink().replace('#', ''); return [0, 2, 4].map(k => parseInt(c.substr(k, 2), 16)); };
+
+  // ---------- drawing ----------
+  let down = false, last = null;
+  const at = e => { const b = pad.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * SIZE, y: (e.clientY - b.top) / b.height * SIZE }; };
+  function stroke(a, b) {
+    ctx.strokeStyle = ink(); ctx.lineWidth = SIZE / G * 2.3; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y + 0.01); ctx.stroke();
+  }
+  pad.addEventListener('pointerdown', e => { if (step !== 'draw') return; down = true; pad.setPointerCapture(e.pointerId); last = at(e); stroke(last, last); check(); });
+  pad.addEventListener('pointermove', e => { if (!down) return; const p = at(e); stroke(last, p); last = p; });
+  const up = () => { if (down) { down = false; check(); } };
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+
+  // the drawing as a grid of ink values
+  function grid() {
+    sctx.clearRect(0, 0, G, G); sctx.drawImage(pad, 0, 0, G, G);
+    const d = sctx.getImageData(0, 0, G, G).data, g = new Float32Array(G * G);
+    for (let i = 0; i < g.length; i++) g[i] = d[i * 4 + 3] / 255;
+    return g;
+  }
+  const inkAmount = g => g.reduce((a, b) => a + b, 0);
+  function check() { const b = $('done'); if (b) b.disabled = inkAmount(grid()) < 25; }
+
+  // paint a grid onto a canvas
+  function paint(canvas, g) {
+    const [r, gg, b] = rgb(), img = sctx.createImageData(G, G);
+    for (let i = 0; i < g.length; i++) { img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = Math.round(g[i] * 255); }
+    sctx.putImageData(img, 0, 0);
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(small, 0, 0, canvas.width, canvas.height);
+  }
+
+  // ---------- the row of small pictures: you, then machine 1..8 ----------
+  function thumbs(upTo) {
+    const row = $('thumbs'); row.replaceChildren();
+    [original, ...gens].forEach((g, k) => {
+      const b = html('button', 'thumb' + (k === viewing ? ' on' : '')); b.type = 'button';
+      const c = document.createElement('canvas'); c.width = c.height = 112;
+      if (k <= upTo) paint(c, g); else b.disabled = true;
+      b.append(c, html('span', null, k ? String(k) : 'אתם'));
+      b.setAttribute('aria-label', k ? `מכונה ${k}` : 'הציור שלכם');
+      b.addEventListener('click', () => { if (step === 'play') { viewing = k; paint(pad, g); thumbs(GENS); } });
+      row.append(b);
+    });
+  }
+  const compute = () => { gens = M.run(original, noise, keep); };
+
+  function go(next) {
+    step = next; progress(STEPS, step); clearInterval(timer); $('ctl').replaceChildren();
+    pad.classList.toggle('drawing', step === 'draw');
+
+    if (step === 'draw') {
+      ctx.clearRect(0, 0, SIZE, SIZE); original = null; gens = []; keep = 0; $('thumbs').replaceChildren();
+      say('ציירו משהו.', 'פרצוף, בית, מילה. מה שבא לכם.');
+      buttons([{ label: 'סיימתי', id: 'done', off: true, on: () => go('run') }, { label: 'מחיקה', alt: true, on: () => { ctx.clearRect(0, 0, SIZE, SIZE); check(); } }]);
+    }
+    if (step === 'run') {
+      original = grid(); compute(); viewing = 0;
+      say('מכונה לומדת מהציור שלכם, ומציירת אותו מחדש.', 'ואז מכונה שנייה לומדת מהראשונה, וכך הלאה.');
+      buttons([{ label: 'המשך', id: 'next', off: true, on: () => go('play') }]);
+      thumbs(0);
+      let k = 0;
+      const tick = () => {
+        k++; viewing = k; paint(pad, gens[k - 1]); thumbs(k);
+        if (k > 1) say(`מכונה ${k} לומדת ממכונה ${k - 1}.`, 'כל אחת רואה רק את הציור של קודמתה.');
+        if (k === GENS) {
+          clearInterval(timer);
+          say(`אחרי ${GENS} מכונות, זה מה שנשאר.`, 'כל מכונה למדה רק מקודמתה. הפרטים הקטנים נעלמו ראשונים.');
+          $('next').disabled = false;
+        }
+      };
+      timer = setInterval(tick, AID.reduce ? 60 : 900);
+    }
+    if (step === 'play') {
+      say('ואם משאירים קצת מהמקור?', 'מכונות לומדות ממה שאנשים יוצרים. כשאנשים מפסיקים, הן לומדות זו מזו.');
+      const s = slider(0, 50, Math.round(keep * 100), 'var(--you)', 'כמה מהציור המקורי כל מכונה רואה');
+      const lbl = html('div', 'lbl', '');
+      const show = () => { compute(); viewing = GENS; paint(pad, gens[GENS - 1]); thumbs(GENS); lbl.innerHTML = `<span>כמה מהציור שלכם כל מכונה רואה</span><b>${Math.round(keep * 100)}%</b>`; };
+      s.input.addEventListener('input', () => { keep = s.input.value / 100; show(); });
+      $('ctl').append(lbl, s.wrap); show();
+      buttons([{ label: 'ציירו שוב', alt: true, on: () => go('draw') }, { label: 'כל ההדגמות', href: '../' }]);
+    }
+  }
+  go('draw');
+})();
+</script>
+</body>
+</html>

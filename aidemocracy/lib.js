@@ -86,6 +86,37 @@ const AID = (() => {
   }
   function jarCapacity() { return jarSlots(4.4).reduce((a, r) => a + r.length, 0); }
 
-  return { el, rng, gauss, tween, timeline, ease, clamp01, reduce, drawJar, jarCapacity, BALLS };
+  // ---- the page frame every exhibit shares: a heading, a line under it, buttons, progress ----
+  const $ = id => document.getElementById(id);
+  function html(tag, cls, inner) { const e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; return e; }
+  // short sentences in a heading stay whole, so a line never ends with one stray word
+  function say(h, s) {
+    const parts = h.split(/(?<=[.!?:]) /);
+    $('h').replaceChildren(...parts.flatMap((t, n) => { const e = document.createElement('span'); e.textContent = t; if (t.length <= 30) e.className = 'keep'; return n ? [' ', e] : [e]; }));
+    $('s').innerHTML = s || '';
+  }
+  function buttons(list) {
+    const act = $('act'); act.replaceChildren();
+    for (const b of list) {
+      const e = b.href ? html('a', 'btn' + (b.alt ? ' alt' : ''), b.label) : html('button', 'btn' + (b.alt ? ' alt' : ''), b.label);
+      if (b.href) e.href = b.href; else { e.type = 'button'; e.addEventListener('click', b.on); if (b.off) e.disabled = true; }
+      if (b.id) e.id = b.id;
+      act.append(e);
+    }
+  }
+  function progress(steps, step) {
+    const s = $('steps'); if (!s) return; s.replaceChildren();
+    steps.forEach((k, i) => { const d = document.createElement('i'); if (i <= steps.indexOf(step)) d.className = 'on'; s.append(d); });
+  }
+  function slider(min, max, value, knob, label) {
+    const wrap = html('div', 'slide'), input = document.createElement('input');
+    input.type = 'range'; input.min = min; input.max = max; input.step = 1; input.value = value;
+    if (knob) input.style.setProperty('--knob', knob);
+    if (label) input.setAttribute('aria-label', label);
+    wrap.append(input);
+    return { wrap, input };
+  }
+
+  return { el, rng, gauss, tween, timeline, ease, clamp01, reduce, drawJar, jarCapacity, BALLS, $, html, say, buttons, progress, slider };
 })();
 if (typeof module !== 'undefined') module.exports = AID;
