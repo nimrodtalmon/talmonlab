@@ -17,14 +17,29 @@ const AID = (() => {
   }
   function gauss(rand) { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); }
 
+  const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const clamp01 = t => Math.min(1, Math.max(0, t));
+
   // run step(t) with t going 0..1 (eased); with reduced motion, jump to the end
   function tween(ms, step, done) {
     if (reduce || typeof requestAnimationFrame !== 'function') { step(1); if (done) done(); return; }
     const t0 = performance.now();
     const frame = now => {
       const t = Math.min(1, (now - t0) / ms);
-      step(t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      step(ease(t));
       if (t < 1) requestAnimationFrame(frame); else if (done) done();
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // run step(elapsedMs) until `ms` have passed; with reduced motion, jump to the end
+  function timeline(ms, step, done) {
+    if (reduce || typeof requestAnimationFrame !== 'function') { step(ms); if (done) done(); return; }
+    const t0 = performance.now();
+    const frame = now => {
+      const e = Math.min(ms, now - t0);
+      step(e);
+      if (e < ms) requestAnimationFrame(frame); else if (done) done();
     };
     requestAnimationFrame(frame);
   }
@@ -71,21 +86,6 @@ const AID = (() => {
   }
   function jarCapacity() { return jarSlots(4.4).reduce((a, r) => a + r.length, 0); }
 
-  // ---- the four answer shapes of the audience game ----
-  const SHAPES = [
-    { key: 'circle', name: 'עיגול', color: '#257de0' },
-    { key: 'triangle', name: 'משולש', color: '#f2a600' },
-    { key: 'square', name: 'ריבוע', color: '#00b894' },
-    { key: 'diamond', name: 'מעוין', color: '#ee7fac' },
-  ];
-  function shape(k, cx, cy, s) {
-    const fill = SHAPES[k].color;
-    if (k === 0) return el('circle', { cx, cy, r: s, fill });
-    if (k === 1) return el('path', { d: `M${cx} ${cy - s * 1.15} L${cx + s * 1.1} ${cy + s * 0.85} L${cx - s * 1.1} ${cy + s * 0.85} Z`, fill });
-    if (k === 2) return el('rect', { x: cx - s * 0.9, y: cy - s * 0.9, width: s * 1.8, height: s * 1.8, fill });
-    return el('path', { d: `M${cx} ${cy - s * 1.25} L${cx + s * 1.05} ${cy} L${cx} ${cy + s * 1.25} L${cx - s * 1.05} ${cy} Z`, fill });
-  }
-
-  return { el, rng, gauss, tween, reduce, drawJar, jarCapacity, SHAPES, shape, BALLS };
+  return { el, rng, gauss, tween, timeline, ease, clamp01, reduce, drawJar, jarCapacity, BALLS };
 })();
 if (typeof module !== 'undefined') module.exports = AID;

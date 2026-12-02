@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הרוב קובע</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><div class="steps" id="steps" aria-hidden="true"></div></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="mScene">
+    <svg id="q" role="img" aria-label="שתי צנצנות, ומתחת לכל אחת האנשים שבחרו בה"></svg>
+    <div id="board" class="board off"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div id="extra"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script src="model.js"></script>
+<script>
+(() => {
+  const { el, rng, timeline, BALLS } = AID, M = MajorityModel;
+  const $ = id => document.getElementById(id);
+  const STEPS = ['pick', 'crowd', 'reveal', 'board1', 'bet', 'app1', 'app1r', 'app2', 'app2r', 'board2', 'play'];
+  const SHARE = 0.7, SIDE = ['השמאלית', 'הימנית'], IN = ['בשמאלית', 'בימנית'];
+  const html = (tag, cls, inner) => { const e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; return e; };
+
+  // ---------- the first run is the same for every visitor: a typical one ----------
+  const rand = rng(31), fresh = rng((Date.now() % 1e9) | 1);
+  const find = pred => { for (;;) { const q = M.question(rand); if (pred(q)) return q; } };
+  const findTen = pred => { for (;;) { const qs = []; for (let i = 0; i < 10; i++) qs.push(M.question(rand)); if (pred(qs)) return qs; } };
+  const count = (qs, f) => qs.filter(f).length;
+  const q1 = find(q => { const o = M.outcome(q, 0); return o.majorityRight && o.tally[q.side] >= 58 && o.tally[q.side] <= 64; });
+  const ten1 = findTen(qs => qs.every(q => M.outcome(q, 0).majorityRight) && count(qs, q => M.outcome(q, 0).personRight(0)) === 6);
+  const qa = find(q => M.outcome(q, SHARE).appRight);
+  const qb = find(q => { const o = M.outcome(q, SHARE); const eyes = o.vote.filter((v, i) => !o.asked[i]); return !o.appRight && !o.majorityRight && count(eyes, v => v === q.side) > eyes.length / 2 + 2; });
+  const ten2 = findTen(qs => count(qs, q => M.outcome(q, SHARE).appRight) === 8 && qs.every(q => { const o = M.outcome(q, SHARE); return o.majorityRight === o.appRight; }) && count(qs, q => M.outcome(q, SHARE).personRight(0)) === 7);
+
+  let step = 'pick', pick = null, bet = null, share = SHARE, playQ = qb;
+
+  // short sentences in a heading stay whole, so a line never ends with one stray word
+  const say = (h, s) => {
+    const parts = h.split(/(?<=[.!?:]) /);
+    $('h').replaceChildren(...parts.flatMap((t, n) => { const e = document.createElement('span'); e.textContent = t; if (t.length <= 30) e.className = 'keep'; return n ? [' ', e] : [e]; }));
+    $('s').innerHTML = s || '';
+  };
+  function buttons(list) {
+    const act = $('act'); act.replaceChildren();
+    for (const b of list) {
+      const e = b.href ? html('a', 'btn' + (b.alt ? ' alt' : ''), b.label) : html('button', 'btn' + (b.alt ? ' alt' : ''), b.label);
+      if (b.href) e.href = b.href; else { e.type = 'button'; e.addEventListener('click', b.on); if (b.off) e.disabled = true; }
+      if (b.id) e.id = b.id;
+      act.append(e);
+    }
+  }
+  const wait = (label, to) => { buttons([{ label, id: 'next', off: true, on: () => go(to) }]); return () => { const b = $('next'); if (b) b.disabled = false; }; };
+  function progress() {
+    const s = $('steps'); s.replaceChildren();
+    STEPS.forEach((k, i) => { const d = document.createElement('i'); if (i <= STEPS.indexOf(step)) d.className = 'on'; s.append(d); });
+  }
+  const key = app => $('ctl').append(html('div', 'key', app ? '<span><i></i>הצביעו לפי העין</span><span><i class="ap round"></i>שאלו את האפליקציה</span>' : '<span><i></i>כל עיגול הוא אדם אחד</span>'));
+
+  // balls scattered in a jar (in the jar's own 300 x 300 box)
+  function scatter(qn) {
+    if (qn.balls) return qn.balls;
+    const r = rng(Math.floor(qn.machine * 1e9) | 1);
+    qn.balls = qn.counts.map(n => {
+      const pts = [];
+      for (let tries = 0; pts.length < n && tries < 20000; tries++) {
+        const x = 64 + r() * 172, y = 92 + r() * 176;
+        if (y > 250 && Math.abs(x - 150) > 78) continue;
+        if (pts.some(p => (p.x - x) ** 2 + (p.y - y) ** 2 < 17.5 * 17.5)) continue;
+        pts.push({ x, y, c: BALLS[Math.floor(r() * BALLS.length)] });
+      }
+      return pts;
+    });
+    return qn.balls;
+  }
+
+  // ---------- a question: two jars, and under each jar the people who chose it ----------
+  // opts: sh (share asking the app), people (show them), stream (let them arrive), tag (show the
+  // app's choice), mine (show the visitor's choice), reveal, onPick, done
+  let run = 0;
+  function drawQ(qn, opts) {
+    const svg = $('q'), box = svg.getBoundingClientRect(), w = box.width, h = box.height;
+    if (w < 50) return;
+    const my = ++run, live = () => my === run;
+    svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const o = M.outcome(qn, opts.sh || 0), balls = scatter(qn);
+    const jw = Math.min(118, w * 0.3), off = Math.min(w * 0.23, 140), cx = [w / 2 - off, w / 2 + off], top = 30;
+    const sp = Math.min(10.5, jw / 11), per = 11;
+
+    for (const side of [0, 1]) {
+      const j = el('svg', { x: cx[side] - jw / 2, y: top, width: jw, height: jw, viewBox: '0 0 300 300' });
+      j.append(el('path', { class: 'glass', d: 'M105 16 H195 V30 C195 50 250 52 250 78 V256 Q250 282 224 282 H76 Q50 282 50 256 V78 C50 52 105 50 105 30 Z' }));
+      for (const b of balls[side]) j.append(el('circle', { cx: b.x.toFixed(1), cy: b.y.toFixed(1), r: 8.5, fill: b.c }));
+      j.append(el('rect', { class: 'lid', x: 98, y: 6, width: 104, height: 14, rx: 5 }));
+      svg.append(j);
+      const pill = (text, color, width) => {
+        svg.append(el('rect', { x: cx[side] - width / 2, y: 4, width, height: 21, rx: 10.5, fill: color }));
+        svg.append(el('text', { class: 'pill', x: cx[side], y: 19, 'text-anchor': 'middle' }, text));
+      };
+      if (opts.mine && pick === side) pill('הבחירה שלכם', 'var(--you)', 96);
+      if (opts.tag && o.appSide === side) pill('האפליקציה', 'var(--machine)', 84);
+      if (opts.reveal) {
+        const good = side === qn.side;
+        svg.append(el('circle', { cx: cx[side] + jw * 0.36, cy: top + jw * 0.2, r: 12, fill: good ? 'var(--good)' : 'var(--bad)', stroke: 'var(--surface)', 'stroke-width': 3 }));
+        svg.append(el('text', { class: 'pill', x: cx[side] + jw * 0.36, y: top + jw * 0.2 + 5, 'text-anchor': 'middle', 'font-size': 15 }, good ? '✓' : '✗'));
+        svg.append(el('text', { class: 'balls', x: cx[side], y: top + jw + 9, 'text-anchor': 'middle' }, '\u202B' + `${qn.counts[side]} כדורים` + '\u202C'));
+      }
+      if (opts.onPick) {
+        const hit = el('rect', { class: 'hit', x: cx[side] - jw * 0.62, y: 0, width: jw * 1.24, height: top + jw + 8, rx: 16, tabindex: 0, role: 'button', 'aria-label': 'הצנצנת ' + SIDE[side] });
+        hit.addEventListener('click', () => opts.onPick(side));
+        hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') opts.onPick(side); });
+        svg.append(hit);
+      }
+    }
+    if (!opts.people) { if (opts.done) opts.done(o); return; }
+
+    // each person takes the next free place under the jar they chose
+    const y0 = top + jw + 46, seat = [0, 0], marks = [], labels = [0, 1].map(side => el('text', { class: 'tally', x: cx[side], y: top + jw + 34, 'text-anchor': 'middle' }, ''));
+    for (const i of qn.order) {
+      const side = o.vote[i], k = seat[side]++;
+      const m = el('circle', { class: o.asked[i] ? 'ph' : 'p', cx: cx[side] - (per * sp) / 2 + (k % per + 0.5) * sp, cy: y0 + Math.floor(k / per) * sp, r: sp * 0.38 });
+      marks.push({ m, side }); svg.append(m);
+    }
+    labels.forEach(l => svg.append(l));
+    const show = n => {
+      const t = [0, 0];
+      marks.forEach((p, k) => { p.m.setAttribute('opacity', k < n ? 1 : 0); if (k < n) t[p.side]++; });
+      labels.forEach((l, side) => { l.textContent = n ? t[side] : ''; });
+    };
+    if (!opts.stream) { show(M.N); if (opts.done) opts.done(o); return; }
+    // three people one at a time, then everybody else
+    const at = k => k < 3 ? 300 + k * 600 : 2300 + ((k - 3) / (M.N - 3)) * 2000;
+    show(0);
+    timeline(4500, e => { if (live()) show(marks.filter((p, k) => at(k) <= e).length); }, () => { if (live()) { show(M.N); if (opts.done) opts.done(o); } });
+  }
+
+  // ---------- a scoreboard: who was right in each of ten questions ----------
+  function drawBoard(rows, done) {
+    const b = $('board'), my = ++run; b.replaceChildren();
+    const cells = rows.map(r => {
+      const row = html('div', 'brow'); row.append(html('span', 'bl' + (r.cls ? ' ' + r.cls : ''), r.label));
+      const marks = html('span', 'bm');
+      const is = r.marks.map(ok => { const i = html('i', ok ? 'ok' : 'no', ok ? '✓' : '✗'); i.style.visibility = 'hidden'; marks.append(i); return i; });
+      const total = html('span', 'bt', `${r.marks.filter(Boolean).length} מתוך 10`); total.style.visibility = 'hidden';
+      row.append(marks, total); b.append(row);
+      return { is, total };
+    });
+    timeline(done ? 10 * 230 + 300 : 0, e => {
+      if (my !== run) return;
+      cells.forEach(c => c.is.forEach((i, k) => { i.style.visibility = !done || e >= k * 230 ? 'visible' : 'hidden'; }));
+    }, () => { if (my === run) { cells.forEach(c => { c.total.style.visibility = 'visible'; }); if (done) done(); } });
+  }
+  const board1 = () => [{ label: 'אדם אחד', marks: ten1.map(q => M.outcome(q, 0).personRight(0)) }, { label: 'הרוב', marks: ten1.map(q => M.outcome(q, 0).majorityRight) }];
+  const board2 = () => [{ label: 'האפליקציה', cls: 'app', marks: ten2.map(q => M.outcome(q, SHARE).appRight) }, { label: 'הרוב', marks: ten2.map(q => M.outcome(q, SHARE).majorityRight) }, { label: 'אדם אחד', marks: ten2.map(q => M.outcome(q, SHARE).personRight(0)) }];
+
+  const pct = v => Math.round(v * 100) + '%';
+  function table() {
+    $('extra').innerHTML = `<table class="cmp"><tr><th></th><th>בלי האפליקציה</th><th>עם האפליקציה</th></tr>
+      <tr><td>אדם אחד צודק</td><td class="n">${pct(M.person(0))}</td><td class="n m">${pct(M.person(share))}</td></tr>
+      <tr><td>הרוב צודק</td><td class="n">${pct(M.majority(0))}</td><td class="n m">${pct(M.majority(share))}</td></tr></table>
+      <p class="note">האנשים והאפליקציה מדומים: אדם צודק לבדו ב־6 מכל 10 שאלות, האפליקציה ב־8.</p>`;
+  }
+
+  // ---------- the steps ----------
+  function still() {   // the current step's picture, without animation (after a resize)
+    if (step === 'pick') drawQ(q1, { onPick: choose });
+    else if (step === 'crowd') drawQ(q1, { people: true, mine: true });
+    else if (step === 'reveal') drawQ(q1, { people: true, mine: true, reveal: true });
+    else if (step === 'app1') drawQ(qa, { sh: SHARE, people: true, tag: true });
+    else if (step === 'app1r') drawQ(qa, { sh: SHARE, people: true, tag: true, reveal: true });
+    else if (step === 'app2') drawQ(qb, { sh: SHARE, people: true, tag: true });
+    else if (step === 'app2r') drawQ(qb, { sh: SHARE, people: true, tag: true, reveal: true });
+    else if (step === 'play') drawQ(playQ, { sh: share, people: true, tag: true, reveal: true });
+    const b = $('next'); if (b) b.disabled = false;
+  }
+  const choose = side => { pick = side; go('crowd'); };
+
+  function go(next) {
+    step = next; progress();
+    const onBoard = step === 'board1' || step === 'bet' || step === 'board2';
+    $('q').classList.toggle('off', onBoard); $('board').classList.toggle('off', !onBoard);
+    $('ctl').replaceChildren(); if (step !== 'play') $('extra').replaceChildren();
+
+    if (step === 'pick') {
+      say('באיזו צנצנת יש יותר כדורים?', 'קשה לספור. לחצו על הצנצנת שנראית לכם מלאה יותר.');
+      drawQ(q1, { onPick: choose }); buttons([]);
+    }
+    if (step === 'crowd') {
+      say('101 אנשים וירטואליים הצביעו גם הם, לפי העין.', 'כל עיגול הוא אדם אחד, מתחת לצנצנת שבחר.');
+      key(false);
+      const ready = wait('מי צדק?', 'reveal');
+      drawQ(q1, { people: true, stream: true, mine: true, done: o => { $('s').innerHTML = `<b>${o.tally[1]}</b> בחרו בימנית, <b>${o.tally[0]}</b> בשמאלית.`; ready(); } });
+    }
+    if (step === 'reveal') {
+      const o = M.outcome(q1, 0), wrong = o.tally[1 - q1.side];
+      say('הרוב צדק.', (pick === q1.side ? `גם אתם צדקתם. אבל ${wrong} מתוך 101 טעו.` : `אתם טעיתם, וכמוכם ${wrong} מתוך 101.`) + ' ובכל זאת, הרוב בחר נכון.');
+      key(false); drawQ(q1, { people: true, mine: true, reveal: true });
+      buttons([{ label: 'ואם ננסה עוד 10 שאלות?', on: () => go('board1') }]);
+    }
+    if (step === 'board1') {
+      say('אותם 101 אנשים, עוד 10 שאלות.', 'מי צדק בכל שאלה?');
+      const ready = wait('המשך', 'bet');
+      drawBoard(board1(), () => { say('אדם אחד צדק ב־6 מתוך 10. הרוב: 10 מתוך 10.', 'כל אדם טועה לפעמים, אבל לא כולם טועים באותה שאלה. לכן הרוב כמעט תמיד צודק.'); ready(); });
+    }
+    if (step === 'bet') {
+      say('עכשיו לכולם יש אפליקציה שסופרת כדורים.', 'היא צודקת ב־8 מכל 10 שאלות: יותר מכל אדם. מה יקרה לרוב?');
+      drawBoard(board1());
+      buttons([{ label: 'יצדק יותר', on: () => { bet = 'more'; go('app1'); } }, { label: 'יצדק פחות', on: () => { bet = 'less'; go('app1'); } }]);
+    }
+    const appQuestion = (qn, title, to) => {
+      say(title, 'הסגולים שאלו את האפליקציה והצביעו כמוה. האפורים הצביעו לפי העין.');
+      key(true);
+      const ready = wait('מי צדק?', to);
+      drawQ(qn, { sh: SHARE, people: true, stream: true, tag: true, done: o => { say(`${Math.max(...o.tally)} מול ${Math.min(...o.tally)}. ` + (to === 'app1r' ? 'הרוב נראה בטוח מתמיד.' : 'שוב רוב גדול.'), 'הסגולים שאלו את האפליקציה והצביעו כמוה. האפורים הצביעו לפי העין.'); ready(); } });
+    };
+    if (step === 'app1') appQuestion(qa, 'שאלה חדשה. רוב האנשים שואלים את האפליקציה.', 'app1r');
+    if (step === 'app1r') {
+      say('האפליקציה צדקה, ולכן גם הרוב.', 'עד כאן נראה שהאפליקציה רק עוזרת.');
+      key(true); drawQ(qa, { sh: SHARE, people: true, tag: true, reveal: true });
+      buttons([{ label: 'שאלה נוספת', on: () => go('app2') }]);
+    }
+    if (step === 'app2') appQuestion(qb, 'עוד שאלה.', 'app2r');
+    if (step === 'app2r') {
+      const o = M.outcome(qb, SHARE);
+      say('הפעם האפליקציה טעתה, והרוב טעה איתה.', `${o.askers} אנשים קיבלו את אותה תשובה שגויה. האפורים נטו לצד הנכון, אבל הם כבר מיעוט.`);
+      key(true); drawQ(qb, { sh: SHARE, people: true, tag: true, reveal: true });
+      buttons([{ label: 'ואיך זה נראה ב־10 שאלות?', on: () => go('board2') }]);
+    }
+    if (step === 'board2') {
+      say('10 שאלות, הפעם עם האפליקציה.', 'מי צדק בכל שאלה?');
+      const ready = wait('המשך', 'play');
+      drawBoard(board2(), () => { say('הרוב צדק ב־8 מתוך 10: בדיוק כמו האפליקציה.', (bet === 'less' ? 'כמו שחשבתם. ' : '') + 'אדם אחד השתפר: 7 במקום 6. הרוב נחלש: 8 במקום 10.'); ready(); });
+    }
+    if (step === 'play') {
+      say('כל אחד צודק יותר. הרוב צודק פחות.', 'נסו בעצמכם: כמה מהאנשים שואלים את האפליקציה?');
+      const wrap = html('div', 'slide'), input = document.createElement('input');
+      input.type = 'range'; input.min = 0; input.max = 100; input.step = 1; input.value = Math.round(share * 100);
+      input.style.setProperty('--knob', 'var(--machine)'); input.setAttribute('aria-label', 'כמה מהאנשים שואלים את האפליקציה');
+      wrap.append(input, html('div', 'ends', '<span>אף אחד</span><span>כולם</span>'));
+      input.addEventListener('input', () => { share = input.value / 100; still(); table(); });
+      $('ctl').append(wrap);
+      still(); table();
+      buttons([{ label: 'שאלה חדשה', alt: true, on: () => { playQ = M.question(fresh); still(); } }, { label: 'כל ההדגמות', href: '../' }]);
+    }
+  }
+
+  let lastW = 0;
+  new ResizeObserver(() => {
+    const w = $('mScene').getBoundingClientRect().width;
+    if (Math.abs(w - lastW) < 2) return;
+    const first = lastW === 0; lastW = w;
+    if (!first && !$('q').classList.contains('off')) still();
+  }).observe($('mScene'));
+  go('pick');
+})();
+</script>
+</body>
+</html>

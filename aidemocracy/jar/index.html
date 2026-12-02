@@ -13,7 +13,7 @@
   <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
   <div class="scene" id="jarScene">
     <svg id="jar" role="img" aria-label="צנצנת מלאה בכדורים צבעוניים"></svg>
-    <svg id="line" class="off" role="img" aria-label="הניחושים על ציר מספרים"></svg>
+    <svg id="line" class="off" role="img" aria-label="הניחושים על סרגל מספרים"></svg>
     <div class="big off" id="big"></div>
     <div class="appsays off" id="appsays"><small>האפליקציה</small><b id="appnum"></b></div>
   </div>
@@ -26,9 +26,9 @@
 <script src="model.js"></script>
 <script>
 (() => {
-  const { el, rng, gauss, tween } = AID, M = JarModel;
+  const { el, rng, gauss, tween, timeline, ease, clamp01 } = AID, M = JarModel;
   const $ = id => document.getElementById(id);
-  const STEPS = ['guess', 'app', 'truth', 'alone', 'bet', 'after', 'play'];
+  const STEPS = ['guess', 'app', 'me', 'few', 'avg', 'bet', 'after', 'play'];
   const html = (tag, cls, inner) => { const e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; return e; };
 
   // The first jar is the same for every visitor: a typical case, so the story can be told once.
@@ -40,7 +40,7 @@
   // short sentences in a heading stay whole, so a line never ends with one stray word
   const say = (h, s) => {
     const parts = h.split(/(?<=[.!?:]) /);
-    $('h').replaceChildren(...parts.map((t, n) => { const e = document.createElement('span'); e.textContent = t + (n < parts.length - 1 ? ' ' : ''); if (t.length <= 30) e.className = 'keep'; return e; }));
+    $('h').replaceChildren(...parts.flatMap((t, n) => { const e = document.createElement('span'); e.textContent = t; if (t.length <= 30) e.className = 'keep'; return n ? [' ', e] : [e]; }));
     $('s').innerHTML = s || '';
   };
   function buttons(list) {
@@ -64,101 +64,156 @@
     wrap.append(input);
     return { wrap, input };
   }
+  const rtl = t => '\u202B' + t + '\u202C';   // keeps a Hebrew phrase that starts with a number in reading order
+  const sides = (values, T) => ({ below: values.filter(v => v < T).length, above: values.filter(v => v > T).length });
 
-  // ---------- the number line ----------
-  let anim = 0;   // bumps on every redraw, so a running animation knows it is stale
-  function drawLine(stage, animate) {
+  // ---------- the ruler ----------
+  // stage: 'me' (your guess and the truth), 'few' (the others arrive), 'avg' (their average),
+  // 'after' (everybody after the app), 'play'. `animate` plays the arrival of that stage's new part.
+  let run = 0;   // bumps on every redraw, so a running animation knows it is stale
+  function drawLine(stage, animate, done) {
     const svg = $('line'), box = svg.getBoundingClientRect(), w = box.width, h = box.height;
     if (w < 50) return;
-    const my = ++anim;
+    const my = ++run, live = () => my === run;
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const T = world.truth, A = world.app, own = world.own, aft = M.after(world, level);
     const me = showMe && g0 != null;
     const hi = Math.max(1.9 * T, ...own, me ? g0 : 0, me ? g1 : 0, A);
     const maxX = Math.ceil(hi / 100) * 100, padL = 16, padR = 16;
     const x = v => padL + Math.min(v, maxX) / maxX * (w - padL - padR);
-    const base2 = h - 44, base1 = Math.round(base2 * 0.43);
-    const two = stage === 'after' || stage === 'play';   // the lower row appears only once the app enters the story
-    const r0 = w < 420 ? 3 : 3.6;
+    const base2 = h - 26, base1 = Math.round(base2 * 0.43);
+    const r = w < 420 ? 3 : 3.6, bw = 2 * r + 0.7;
+    const people = stage !== 'me', hasAvg = people && stage !== 'few', two = stage === 'after' || stage === 'play';
+    const add = (name, attrs, text) => { const e = el(name, attrs, text); svg.append(e); return e; };
 
-    // axis
-    svg.append(el('line', { class: 'axis', x1: padL, x2: w - padR, y1: base1, y2: base1 }));
-    const tick = maxX <= 600 ? 100 : 200;
-    for (let v = 0; v <= maxX; v += tick) svg.append(el('text', { x: x(v), y: h - 6, 'text-anchor': 'middle' }, v));
-    svg.append(el('text', { class: 'row', x: padL, y: 40 }, 'כל אחד לבד'));
-    if (two) {
-      svg.append(el('line', { class: 'axis', x1: padL, x2: w - padR, y1: base2, y2: base2 }));
-      svg.append(el('text', { class: 'row', x: padL, y: base1 + 44 }, 'אחרי האפליקציה'));
-      // the app's number, on the lower row
-      svg.append(el('line', { class: 'appline', x1: x(A), x2: x(A), y1: base1 + 32, y2: base2 }));
-      const roomRight = x(A) + 112 < w - padR;
-      svg.append(el('text', { class: 'applabel avglabel', x: x(A) + (roomRight ? 7 : -7), y: base1 + 44, 'text-anchor': roomRight ? 'start' : 'end', style: 'fill:var(--machine)' }, `האפליקציה: ${A}`));
-    }
-
-    // dots stack upward from their row
-    function swarm(values, base, avail) {
-      const r = r0, bw = 2 * r + 0.7, rows = Math.max(1, Math.floor(avail / bw)), stacks = new Map();
-      const pos = values.map(v => {
-        const b0 = Math.round(x(v) / bw);
-        let b = b0;
-        for (let d = 0; d < 200; d++) {           // nearest column that still has room
+    // dots pile upward from their row; a full column spills into its neighbours
+    function pile(values, base, avail) {
+      const rows = Math.max(1, Math.floor(avail / bw)), stacks = new Map();
+      return values.map(v => {
+        const b0 = Math.round(x(v) / bw); let b = b0;
+        for (let d = 0; d < 200; d++) {
           if ((stacks.get(b0 + d) || 0) < rows) { b = b0 + d; break; }
           if ((stacks.get(b0 - d) || 0) < rows) { b = b0 - d; break; }
         }
         const k = stacks.get(b) || 0; stacks.set(b, k + 1);
         return { x: b * bw, y: base - r - 1 - k * bw };
       });
-      return { pos, r };
     }
-    const people = stage !== 'truth';
-    const v1 = (people ? own : []).concat(me ? [g0] : []);
-    const v2 = two ? aft.concat(me ? [g1] : []) : [];
-    const s1 = swarm(v1, base1, base1 - 48), s2 = swarm(v2, base2, base2 - base1 - 56);
-    const dot = (p, r, isMe) => el('circle', { class: isMe ? 'me' : 'dot', cx: p.x, cy: p.y, r: isMe ? r + 2 : r });
-    const row1 = v1.map((v, i) => dot(s1.pos[i], s1.r, me && i === v1.length - 1));
-    const row2 = v2.map((v, i) => dot(s2.pos[i], s2.r, me && i === v2.length - 1));
+    const v1 = (me ? [g0] : []).concat(people ? own : []);        // you first: you sit on the row itself
+    const v2 = two ? (me ? [g1] : []).concat(aft) : [];
+    const p1 = pile(v1, base1, base1 - 50), p2 = pile(v2, base2, base2 - base1 - 76);
+    const dot = (p, isMe) => el('circle', { class: isMe ? 'me' : 'dot', cx: p.x, cy: p.y, r: isMe ? r + 2 : r });
 
-    const avgMark = (values, base) => {
-      const a = Math.round(M.mean(values)), ax2 = x(a), g = el('g', {});
-      const right = a >= T;
-      g.append(el('path', { class: 'avg', d: `M${ax2} ${base + 4} L${ax2 - 7} ${base + 15} L${ax2 + 7} ${base + 15} Z` }));
-      g.append(el('text', { class: 'avglabel', x: ax2 + (right ? 12 : -12), y: base + 16, 'text-anchor': right ? 'start' : 'end' }, `ממוצע: ${a}`));
+    add('line', { class: 'axis', x1: padL, x2: w - padR, y1: base1, y2: base1 });
+    if (!hasAvg) {   // while the ruler is new, it carries numbers
+      const tick = maxX <= 600 ? 100 : 200;
+      for (let v = 0; v <= maxX; v += tick) add('text', { x: x(v), y: base1 + 17, 'text-anchor': 'middle' }, v);
+    }
+    if (hasAvg) add('text', { class: 'row', x: padL, y: base1 + 16 }, 'כל אחד לבד');
+    if (two) {
+      add('line', { class: 'axis', x1: padL, x2: w - padR, y1: base2, y2: base2 });
+      add('text', { class: 'row', x: padL, y: base2 + 16 }, 'אחרי האפליקציה');
+    }
+    const appParts = [];
+    if (two) {
+      const roomRight = x(A) + 112 < w - padR;
+      appParts.push(add('line', { class: 'appline', x1: x(A), x2: x(A), y1: base1 + 56, y2: base2 }));
+      appParts.push(add('text', { class: 'applabel avglabel', x: x(A) + (roomRight ? 7 : -7), y: base1 + 68, 'text-anchor': roomRight ? 'start' : 'end', style: 'fill:var(--machine)' }, `האפליקציה: ${A}`));
+    }
+
+    // the average of a row, and how many sit on each side of the truth
+    function summary(values, base, head) {
+      const a = Math.round(M.mean(values)), ax = x(a), right = a >= T, s = sides(values, T), g = el('g', {});
+      g.append(el('path', { class: 'avg', d: `M${ax} ${base + 4} L${ax - 7} ${base + 15} L${ax + 7} ${base + 15} Z` }));
+      g.append(el('text', { class: 'avglabel', x: ax + (right ? 12 : -12), y: base + 16, 'text-anchor': right ? 'start' : 'end' }, `ממוצע: ${a}`));
+      g.append(el('text', { class: 'side', x: padL, y: head }, rtl(`${s.below} מתחת לאמת`)));
+      g.append(el('text', { class: 'side', x: w - padR, y: head, 'text-anchor': 'end' }, rtl(`${s.above} מעל האמת`)));
       return g;
+    }
+    const truthParts = () => {
+      add('line', { class: 'truth', x1: x(T), x2: x(T), y1: 22, y2: two ? base2 : base1 });
+      add('text', { class: 'tlabel', x: x(T), y: 15, 'text-anchor': 'middle' }, `האמת: ${T}`);
     };
+    const finish = () => { if (done) done(); };
 
-    // truth, drawn over the rows
-    const truthLine = el('line', { class: 'truth', x1: x(T), x2: x(T), y1: 22, y2: two ? base2 : base1 });
-    const truthLabel = el('text', { class: 'tlabel', x: x(T), y: 15, 'text-anchor': 'middle' }, `האמת: ${T}`);
+    // ----- your guess alone on the ruler -----
+    if (stage === 'me') {
+      truthParts();
+      if (me) {
+        svg.append(dot(p1[0], true));
+        const left = g0 < T;
+        add('text', { class: 'avglabel', x: p1[0].x + (left ? -10 : 10), y: p1[0].y - 8, 'text-anchor': left ? 'end' : 'start', style: 'fill:var(--you)' }, `הניחוש הראשון שלכם: ${g0}`);
+      }
+      return finish();
+    }
 
-    if (stage === 'alone' && animate) {
-      row1.forEach(d => { svg.append(d); });
-      svg.append(truthLine, truthLabel);
-      const ys = s1.pos.map(p => p.y);
-      tween(1100, t => { if (my !== anim) return; row1.forEach((d, i) => { const p = Math.min(1, Math.max(0, (t - (i / row1.length) * 0.55) / 0.45)); d.setAttribute('cy', ys[i] - (1 - p) * 70); d.setAttribute('opacity', p); }); },
-        () => { if (my === anim) svg.append(avgMark(own, base1)); });
+    const d1 = v1.map((v, i) => dot(p1[i], me && i === 0));
+
+    // ----- the others arrive: four of them one at a time, then everybody -----
+    if (stage === 'few' && animate) {
+      const first = me ? 1 : 0, sorted = own.map((v, i) => i).sort((a, b) => own[a] - own[b]);
+      const demo = [], taken = me ? [x(g0)] : [];
+      for (const qn of [0.08, 0.9, 0.3, 0.72]) {
+        let k = Math.round(qn * (own.length - 1));
+        for (let tries = 0; tries < 30 && taken.some(t => Math.abs(t - x(own[sorted[k]])) < 46); tries++) k = (k + 3) % own.length;
+        demo.push(sorted[k]); taken.push(x(own[sorted[k]]));
+      }
+      const GAP = 750, rainAt = 300 + demo.length * GAP + 250, total = rainAt + 1900;
+      const rest = own.map((v, i) => i).filter(i => !demo.includes(i));
+      const start = new Map();
+      demo.forEach((i, n) => start.set(i, 300 + n * GAP));
+      rest.forEach((i, n) => start.set(i, rainAt + (n / rest.length) * 1400));
+      d1.forEach(d => svg.append(d));
+      const tags = demo.map(i => add('text', { class: 'avglabel', x: p1[first + i].x, y: p1[first + i].y - 9, 'text-anchor': 'middle' }, own[i]));
+      truthParts();
+      timeline(total, e => {
+        if (!live()) return;
+        own.forEach((v, i) => {
+          const p = ease(clamp01((e - start.get(i)) / 420)), d = d1[first + i];
+          d.setAttribute('cy', p1[first + i].y - (1 - p) * 60); d.setAttribute('opacity', p);
+        });
+        tags.forEach((t, n) => t.setAttribute('opacity', clamp01((e - start.get(demo[n])) / 300) * (1 - clamp01((e - rainAt + 200) / 300))));
+      }, () => { if (live()) { tags.forEach(t => t.remove()); finish(); } });
       return;
     }
+
+    d1.forEach(d => svg.append(d));
+
+    // ----- their average drops in -----
+    if (stage === 'avg' && animate) {
+      const g = summary(own, base1, 38); svg.append(g); truthParts();
+      tween(700, t => { if (live()) { g.setAttribute('opacity', t); g.setAttribute('transform', `translate(0 ${(1 - t) * 14})`); } }, finish);
+      return;
+    }
+    if (hasAvg) svg.append(summary(own, base1, 38));
+
+    // ----- everybody sees the app and moves towards it -----
     if (stage === 'after' && animate) {
-      row1.forEach(d => svg.append(d));
-      svg.append(avgMark(own, base1));
-      const movers = v2.map((v, i) => dot(s1.pos[i], s1.r, me && i === v2.length - 1));
+      const movers = v2.map((v, i) => dot(p1[i], me && i === 0));
       movers.forEach(d => svg.append(d));
-      svg.append(truthLine, truthLabel);
-      tween(1700, t => { if (my !== anim) return; movers.forEach((d, i) => { d.setAttribute('cx', s1.pos[i].x + (s2.pos[i].x - s1.pos[i].x) * t); d.setAttribute('cy', s1.pos[i].y + (s2.pos[i].y - s1.pos[i].y) * t); }); },
-        () => { if (my === anim) svg.append(avgMark(aft, base2)); });
+      truthParts();
+      const g = summary(aft, base2, base1 + 50); g.setAttribute('opacity', 0); svg.append(g);
+      appParts.forEach(a => a.setAttribute('opacity', 0));
+      timeline(3700, e => {
+        if (!live()) return;
+        appParts.forEach(a => a.setAttribute('opacity', clamp01(e / 500)));
+        movers.forEach((d, i) => {
+          const t = ease(clamp01((e - 800 - (i / movers.length) * 700) / 1300));
+          d.setAttribute('cx', p1[i].x + (p2[i].x - p1[i].x) * t); d.setAttribute('cy', p1[i].y + (p2[i].y - p1[i].y) * t);
+        });
+        g.setAttribute('opacity', clamp01((e - 3000) / 500));
+      }, finish);
       return;
     }
-    row1.forEach(d => svg.append(d));
-    row2.forEach(d => svg.append(d));
-    if (people) svg.append(avgMark(own, base1));
-    if (stage === 'after' || stage === 'play') svg.append(avgMark(aft, base2));
-    svg.append(truthLine, truthLabel);
+    if (two) { v2.forEach((v, i) => svg.append(dot(p2[i], me && i === 0))); svg.append(summary(aft, base2, base1 + 50)); }
+    truthParts();
+    finish();
   }
 
   const pct = v => Math.round(v * 100) + '%';
   function table() {
-    const s = statsAt(level), ex = $('extra');
-    ex.innerHTML = `<table class="cmp"><tr><th></th><th>לבד</th><th>עם האפליקציה</th></tr>
+    const s = statsAt(level);
+    $('extra').innerHTML = `<table class="cmp"><tr><th></th><th>לבד</th><th>עם האפליקציה</th></tr>
       <tr><td>טעות של אדם אחד</td><td class="n">${pct(s.personAlone)}</td><td class="n m">${pct(s.personApp)}</td></tr>
       <tr><td>טעות של הקהל</td><td class="n">${pct(s.crowdAlone)}</td><td class="n m">${pct(s.crowdApp)}</td></tr></table>
       <p class="note">האנשים והאפליקציה מדומים. המספרים הם ממוצע על פני 300 צנצנות.</p>`;
@@ -168,9 +223,12 @@
   function go(next) {
     step = next; progress();
     const T = world.truth, A = world.app;
-    const jarOn = step === 'guess' || step === 'app' || step === 'truth';
-    $('jar').classList.toggle('off', !jarOn); $('line').classList.toggle('off', jarOn); $('big').classList.toggle('off', !jarOn); $('appsays').classList.toggle('off', step !== 'app' && step !== 'truth');
+    const jarOn = step === 'guess' || step === 'app';
+    $('jar').classList.toggle('off', !jarOn); $('line').classList.toggle('off', jarOn);
+    $('big').classList.toggle('off', !jarOn); $('appsays').classList.toggle('off', step !== 'app');
     $('ctl').replaceChildren(); if (step !== 'play') $('extra').replaceChildren();
+    const key = () => $('ctl').append(html('div', 'key', '<span><i class="me"></i>אתם</span><span><i></i>ניחוש של אדם אחר</span>'));
+    const wait = (label, to) => { buttons([{ label, id: 'next', off: true, on: () => go(to) }]); return () => { const b = $('next'); if (b) b.disabled = false; }; };
 
     if (step === 'guess') {
       say('כמה כדורים יש בצנצנת?', 'אין צורך לספור. נחשו.');
@@ -196,45 +254,54 @@
       s.input.setAttribute('aria-label', 'הניחוש הסופי שלכם');
       s.input.addEventListener('input', () => { g1 = +s.input.value; $('big').textContent = g1; });
       $('ctl').append(s.wrap);
-      buttons([{ label: 'זה הניחוש הסופי שלי', on: () => go('truth') }]);
+      buttons([{ label: 'זה הניחוש הסופי שלי', on: () => go('me') }]);
     }
 
-    const key = () => $('ctl').append(html('div', 'key', '<span><i class="me"></i>אתם</span><span><i></i>אדם אחר</span>'));
-
-    if (step === 'truth') {
+    if (step === 'me') {
       const e0 = Math.abs(g0 - T), e1 = Math.abs(g1 - T);
       let s;
-      if (g1 === g0) s = `נשארתם עם ${g0}: טעות של ${e0}.`;
+      if (g1 === g0) s = `ניחשתם ${g0} ולא זזתם: טעות של ${e0}.`;
       else if (e1 < e0) s = `ניחשתם ${g0}, ואחרי האפליקציה ${g1}. התקרבתם לאמת ב־${e0 - e1}.`;
       else if (e1 > e0) s = `ניחשתם ${g0}, ואחרי האפליקציה ${g1}. התרחקתם מהאמת ב־${e1 - e0}.`;
       else s = `ניחשתם ${g0}, ואחרי האפליקציה ${g1}. נשארתם באותו מרחק מהאמת.`;
       say(`בצנצנת יש ${T} כדורים.`, s);
-      $('big').textContent = g1;
-      buttons([{ label: 'ומה ניחשו אחרים?', on: () => go('alone') }]);
+      drawLine('me');
+      buttons([{ label: 'ומה ניחשו אחרים?', on: () => go('few') }]);
     }
 
-    if (step === 'alone') {
+    if (step === 'few') {
+      const c = sides(world.own, T);
+      say('100 אנשים וירטואליים ניחשו גם הם, כל אחד לבד.', 'כל נקודה היא ניחוש של אדם אחד.');
+      key();
+      const ready = wait('ומה הממוצע שלהם?', 'avg');
+      drawLine('few', true, () => { $('s').innerHTML = `רובם רחוקים מהאמת: <b>${c.below}</b> ניחשו פחות מדי, <b>${c.above}</b> יותר מדי.`; ready(); });
+    }
+
+    if (step === 'avg') {
       const avg = Math.round(M.mean(world.own)), err = Math.abs(avg - T);
-      say('100 אנשים וירטואליים ניחשו גם הם, כל אחד לבד.', `רובם רחוקים מהאמת. אבל הממוצע שלהם, <b>${avg}</b>, טועה ב־${err} בלבד.` + (err < Math.abs(g0 - T) ? ' קרוב יותר מכם.' : ''));
-      key(); drawLine('alone', true);
+      say(`הממוצע של כולם: ${avg}. כמעט בול.`, 'מי שניחש פחות מדי ומי שניחש יותר מדי מבטלים זה את זה.' + (err < Math.abs(g0 - T) ? ' הקהל ניצח אתכם.' : ' הפעם ניצחתם את הקהל.'));
+      key(); drawLine('avg', true);
       buttons([{ label: 'המשך', on: () => go('bet') }]);
     }
 
     if (step === 'bet') {
       say('עכשיו כל ה־100 רואים את אותה אפליקציה, ומתקרבים אליה.', 'מה יקרה לממוצע שלהם?');
-      key(); drawLine('alone');
+      key(); drawLine('avg');
       buttons([{ label: 'יתקרב לאמת', on: () => { bet = 'closer'; go('after'); } }, { label: 'יתרחק מהאמת', on: () => { bet = 'farther'; go('after'); } }]);
     }
 
     if (step === 'after') {
-      const aft = M.after(world, level), a = Math.round(M.mean(world.own)), b = Math.round(M.mean(aft));
+      const aft = M.after(world, level), a = Math.round(M.mean(world.own)), b = Math.round(M.mean(aft)), c = sides(aft, T);
       const closer = aft.filter((g, i) => Math.abs(g - T) < Math.abs(world.own[i] - T)).length;
-      const worse = Math.abs(b - T) > Math.abs(a - T);
-      const hit = (bet === 'farther') === worse;
-      say(worse ? `${closer} מתוך 100 התקרבו לאמת. הממוצע התרחק.` : `${closer} מתוך 100 התקרבו לאמת, וגם הממוצע.`,
-        (hit ? 'כמו שחשבתם. ' : '') + `הממוצע זז מ־${a} ל־<b>${b}</b>. כולם נמשכו לאותו כיוון, אז הטעויות כבר לא מבטלות זו את זו.`);
-      key(); drawLine('after', true);
-      buttons([{ label: 'המשך', on: () => go('play') }]);
+      const worse = Math.abs(b - T) > Math.abs(a - T), hit = (bet === 'farther') === worse;
+      say('כולם רואים את אותו מספר, וזזים לכיוונו.', '');
+      key();
+      const ready = wait('המשך', 'play');
+      drawLine('after', true, () => {
+        say(worse ? `${closer} מתוך 100 התקרבו לאמת. הממוצע התרחק.` : `${closer} מתוך 100 התקרבו לאמת, וגם הממוצע.`,
+          (hit ? 'כמו שחשבתם. ' : '') + `עכשיו ${c.below} מתחת לאמת ו־${c.above} מעליה. הטעויות כבר לא מבטלות זו את זו.`);
+        ready();
+      });
     }
 
     if (step === 'play') {
@@ -245,12 +312,18 @@
       s.input.addEventListener('input', () => { level = s.input.value / 100; showMe = false; drawLine('play'); table(); });
       $('ctl').append(s.wrap);
       drawLine('play'); table();
-      buttons([{ label: 'צנצנת חדשה', alt: true, on: () => { world = M.world(fresh, gauss); showMe = false; drawLine('play'); } }, { label: 'ההדגמה הבאה', href: '../audience/' }]);
+      buttons([{ label: 'צנצנת חדשה', alt: true, on: () => { world = M.world(fresh, gauss); showMe = false; drawLine('play'); } }, { label: 'ההדגמה הבאה', href: '../majority/' }]);
     }
   }
 
   AID.drawJar($('jar'), world.truth, rng(77));
-  new ResizeObserver(() => { if (!$('line').classList.contains('off')) drawLine(step === 'bet' ? 'alone' : step); }).observe($('jarScene'));
+  const still = { me: 'me', few: 'few', avg: 'avg', bet: 'avg', after: 'after', play: 'play' };
+  let lastW = 0;
+  new ResizeObserver(() => {
+    const w = $('jarScene').getBoundingClientRect().width;
+    if (Math.abs(w - lastW) < 2) return; lastW = w;
+    if (!$('line').classList.contains('off')) { drawLine(still[step]); const b = $('next'); if (b) b.disabled = false; }
+  }).observe($('jarScene'));
   go('guess');
 })();
 </script>
