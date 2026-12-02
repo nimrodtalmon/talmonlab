@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הצנצנת</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><div class="steps" id="steps" aria-hidden="true"></div></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="jarScene">
+    <svg id="jar" role="img" aria-label="צנצנת מלאה בכדורים צבעוניים"></svg>
+    <svg id="line" class="off" role="img" aria-label="הניחושים על ציר מספרים"></svg>
+    <div class="big off" id="big"></div>
+    <div class="appsays off" id="appsays"><small>האפליקציה</small><b id="appnum"></b></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div id="extra"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script src="model.js"></script>
+<script>
+(() => {
+  const { el, rng, gauss, tween } = AID, M = JarModel;
+  const $ = id => document.getElementById(id);
+  const STEPS = ['guess', 'app', 'truth', 'alone', 'bet', 'after', 'play'];
+  const html = (tag, cls, inner) => { const e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; return e; };
+
+  // The first jar is the same for every visitor: a typical case, so the story can be told once.
+  let world = M.world(rng(12), gauss, { truth: 368, app: 431 });
+  let showMe = true, step = 'guess', g0 = null, g1 = null, bet = null, level = 0.6;
+  const statsAt = M.makeStats(rng(2026), gauss, 300);
+  const fresh = rng((Date.now() % 1e9) | 1);
+
+  // short sentences in a heading stay whole, so a line never ends with one stray word
+  const say = (h, s) => {
+    const parts = h.split(/(?<=[.!?:]) /);
+    $('h').replaceChildren(...parts.map((t, n) => { const e = document.createElement('span'); e.textContent = t + (n < parts.length - 1 ? ' ' : ''); if (t.length <= 30) e.className = 'keep'; return e; }));
+    $('s').innerHTML = s || '';
+  };
+  function buttons(list) {
+    const act = $('act'); act.replaceChildren();
+    for (const b of list) {
+      const e = b.href ? html('a', 'btn' + (b.alt ? ' alt' : ''), b.label) : html('button', 'btn' + (b.alt ? ' alt' : ''), b.label);
+      if (b.href) e.href = b.href; else { e.type = 'button'; e.addEventListener('click', b.on); if (b.off) e.disabled = true; }
+      if (b.id) e.id = b.id;
+      act.append(e);
+    }
+  }
+  function progress() {
+    const s = $('steps'); s.replaceChildren();
+    STEPS.forEach((k, i) => { const d = document.createElement('i'); if (i <= STEPS.indexOf(step)) d.className = 'on'; s.append(d); });
+  }
+  function slider(min, max, value, knob) {
+    const wrap = html('div', 'slide');
+    const input = document.createElement('input');
+    input.type = 'range'; input.min = min; input.max = max; input.step = 1; input.value = value;
+    if (knob) input.style.setProperty('--knob', knob);
+    wrap.append(input);
+    return { wrap, input };
+  }
+
+  // ---------- the number line ----------
+  let anim = 0;   // bumps on every redraw, so a running animation knows it is stale
+  function drawLine(stage, animate) {
+    const svg = $('line'), box = svg.getBoundingClientRect(), w = box.width, h = box.height;
+    if (w < 50) return;
+    const my = ++anim;
+    svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const T = world.truth, A = world.app, own = world.own, aft = M.after(world, level);
+    const me = showMe && g0 != null;
+    const hi = Math.max(1.9 * T, ...own, me ? g0 : 0, me ? g1 : 0, A);
+    const maxX = Math.ceil(hi / 100) * 100, padL = 16, padR = 16;
+    const x = v => padL + Math.min(v, maxX) / maxX * (w - padL - padR);
+    const base2 = h - 44, base1 = Math.round(base2 * 0.43);
+    const two = stage === 'after' || stage === 'play';   // the lower row appears only once the app enters the story
+    const r0 = w < 420 ? 3 : 3.6;
+
+    // axis
+    svg.append(el('line', { class: 'axis', x1: padL, x2: w - padR, y1: base1, y2: base1 }));
+    const tick = maxX <= 600 ? 100 : 200;
+    for (let v = 0; v <= maxX; v += tick) svg.append(el('text', { x: x(v), y: h - 6, 'text-anchor': 'middle' }, v));
+    svg.append(el('text', { class: 'row', x: padL, y: 40 }, 'כל אחד לבד'));
+    if (two) {
+      svg.append(el('line', { class: 'axis', x1: padL, x2: w - padR, y1: base2, y2: base2 }));
+      svg.append(el('text', { class: 'row', x: padL, y: base1 + 44 }, 'אחרי האפליקציה'));
+      // the app's number, on the lower row
+      svg.append(el('line', { class: 'appline', x1: x(A), x2: x(A), y1: base1 + 32, y2: base2 }));
+      const roomRight = x(A) + 112 < w - padR;
+      svg.append(el('text', { class: 'applabel avglabel', x: x(A) + (roomRight ? 7 : -7), y: base1 + 44, 'text-anchor': roomRight ? 'start' : 'end', style: 'fill:var(--machine)' }, `האפליקציה: ${A}`));
+    }
+
+    // dots stack upward from their row
+    function swarm(values, base, avail) {
+      const r = r0, bw = 2 * r + 0.7, rows = Math.max(1, Math.floor(avail / bw)), stacks = new Map();
+      const pos = values.map(v => {
+        const b0 = Math.round(x(v) / bw);
+        let b = b0;
+        for (let d = 0; d < 200; d++) {           // nearest column that still has room
+          if ((stacks.get(b0 + d) || 0) < rows) { b = b0 + d; break; }
+          if ((stacks.get(b0 - d) || 0) < rows) { b = b0 - d; break; }
+        }
+        const k = stacks.get(b) || 0; stacks.set(b, k + 1);
+        return { x: b * bw, y: base - r - 1 - k * bw };
+      });
+      return { pos, r };
+    }
+    const people = stage !== 'truth';
+    const v1 = (people ? own : []).concat(me ? [g0] : []);
+    const v2 = two ? aft.concat(me ? [g1] : []) : [];
+    const s1 = swarm(v1, base1, base1 - 48), s2 = swarm(v2, base2, base2 - base1 - 56);
+    const dot = (p, r, isMe) => el('circle', { class: isMe ? 'me' : 'dot', cx: p.x, cy: p.y, r: isMe ? r + 2 : r });
+    const row1 = v1.map((v, i) => dot(s1.pos[i], s1.r, me && i === v1.length - 1));
+    const row2 = v2.map((v, i) => dot(s2.pos[i], s2.r, me && i === v2.length - 1));
+
+    const avgMark = (values, base) => {
+      const a = Math.round(M.mean(values)), ax2 = x(a), g = el('g', {});
+      const right = a >= T;
+      g.append(el('path', { class: 'avg', d: `M${ax2} ${base + 4} L${ax2 - 7} ${base + 15} L${ax2 + 7} ${base + 15} Z` }));
+      g.append(el('text', { class: 'avglabel', x: ax2 + (right ? 12 : -12), y: base + 16, 'text-anchor': right ? 'start' : 'end' }, `ממוצע: ${a}`));
+      return g;
+    };
+
+    // truth, drawn over the rows
+    const truthLine = el('line', { class: 'truth', x1: x(T), x2: x(T), y1: 22, y2: two ? base2 : base1 });
+    const truthLabel = el('text', { class: 'tlabel', x: x(T), y: 15, 'text-anchor': 'middle' }, `האמת: ${T}`);
+
+    if (stage === 'alone' && animate) {
+      row1.forEach(d => { svg.append(d); });
+      svg.append(truthLine, truthLabel);
+      const ys = s1.pos.map(p => p.y);
+      tween(1100, t => { if (my !== anim) return; row1.forEach((d, i) => { const p = Math.min(1, Math.max(0, (t - (i / row1.length) * 0.55) / 0.45)); d.setAttribute('cy', ys[i] - (1 - p) * 70); d.setAttribute('opacity', p); }); },
+        () => { if (my === anim) svg.append(avgMark(own, base1)); });
+      return;
+    }
+    if (stage === 'after' && animate) {
+      row1.forEach(d => svg.append(d));
+      svg.append(avgMark(own, base1));
+      const movers = v2.map((v, i) => dot(s1.pos[i], s1.r, me && i === v2.length - 1));
+      movers.forEach(d => svg.append(d));
+      svg.append(truthLine, truthLabel);
+      tween(1700, t => { if (my !== anim) return; movers.forEach((d, i) => { d.setAttribute('cx', s1.pos[i].x + (s2.pos[i].x - s1.pos[i].x) * t); d.setAttribute('cy', s1.pos[i].y + (s2.pos[i].y - s1.pos[i].y) * t); }); },
+        () => { if (my === anim) svg.append(avgMark(aft, base2)); });
+      return;
+    }
+    row1.forEach(d => svg.append(d));
+    row2.forEach(d => svg.append(d));
+    if (people) svg.append(avgMark(own, base1));
+    if (stage === 'after' || stage === 'play') svg.append(avgMark(aft, base2));
+    svg.append(truthLine, truthLabel);
+  }
+
+  const pct = v => Math.round(v * 100) + '%';
+  function table() {
+    const s = statsAt(level), ex = $('extra');
+    ex.innerHTML = `<table class="cmp"><tr><th></th><th>לבד</th><th>עם האפליקציה</th></tr>
+      <tr><td>טעות של אדם אחד</td><td class="n">${pct(s.personAlone)}</td><td class="n m">${pct(s.personApp)}</td></tr>
+      <tr><td>טעות של הקהל</td><td class="n">${pct(s.crowdAlone)}</td><td class="n m">${pct(s.crowdApp)}</td></tr></table>
+      <p class="note">האנשים והאפליקציה מדומים. המספרים הם ממוצע על פני 300 צנצנות.</p>`;
+  }
+
+  // ---------- the steps ----------
+  function go(next) {
+    step = next; progress();
+    const T = world.truth, A = world.app;
+    const jarOn = step === 'guess' || step === 'app' || step === 'truth';
+    $('jar').classList.toggle('off', !jarOn); $('line').classList.toggle('off', jarOn); $('big').classList.toggle('off', !jarOn); $('appsays').classList.toggle('off', step !== 'app' && step !== 'truth');
+    $('ctl').replaceChildren(); if (step !== 'play') $('extra').replaceChildren();
+
+    if (step === 'guess') {
+      say('כמה כדורים יש בצנצנת?', 'אין צורך לספור. נחשו.');
+      $('big').textContent = '?';
+      const s = slider(0, 1000, 0);
+      s.wrap.append(html('div', 'ends', '<span>0</span><span>1000</span>'));
+      s.input.setAttribute('aria-label', 'הניחוש שלכם');
+      s.input.addEventListener('input', () => { g0 = +s.input.value; $('big').textContent = g0; $('ok').disabled = g0 < 1; });
+      $('ctl').append(s.wrap);
+      buttons([{ label: 'זה הניחוש שלי', id: 'ok', off: true, on: () => go('app') }]);
+    }
+
+    if (step === 'app') {
+      say(`אפליקציה שסופרת כדורים אומרת: ${A}.`, 'בדרך כלל היא מדויקת יותר מאדם שמנחש. רוצים לעדכן את הניחוש?');
+      $('appnum').textContent = A; g1 = g0; $('big').textContent = g1;
+      const s = slider(0, 1000, g0);
+      const at = v => `calc(15px + (100% - 30px) * ${v / 1000})`;
+      const marks = html('div', 'marks');
+      const mg = html('span', 'g', 'הניחוש שלכם'), ma = html('span', 'a', 'האפליקציה');
+      mg.style.left = at(g0); ma.style.left = at(A);
+      if (Math.abs(g0 - A) < 260) { (A >= g0 ? ma : mg).style.transform = 'translateX(0)'; (A >= g0 ? mg : ma).style.transform = 'translateX(-100%)'; }
+      marks.append(mg, ma); s.wrap.append(marks);
+      s.input.setAttribute('aria-label', 'הניחוש הסופי שלכם');
+      s.input.addEventListener('input', () => { g1 = +s.input.value; $('big').textContent = g1; });
+      $('ctl').append(s.wrap);
+      buttons([{ label: 'זה הניחוש הסופי שלי', on: () => go('truth') }]);
+    }
+
+    const key = () => $('ctl').append(html('div', 'key', '<span><i class="me"></i>אתם</span><span><i></i>אדם אחר</span>'));
+
+    if (step === 'truth') {
+      const e0 = Math.abs(g0 - T), e1 = Math.abs(g1 - T);
+      let s;
+      if (g1 === g0) s = `נשארתם עם ${g0}: טעות של ${e0}.`;
+      else if (e1 < e0) s = `ניחשתם ${g0}, ואחרי האפליקציה ${g1}. התקרבתם לאמת ב־${e0 - e1}.`;
+      else if (e1 > e0) s = `ניחשתם ${g0}, ואחרי האפליקציה ${g1}. התרחקתם מהאמת ב־${e1 - e0}.`;
+      else s = `ניחשתם ${g0}, ואחרי האפליקציה ${g1}. נשארתם באותו מרחק מהאמת.`;
+      say(`בצנצנת יש ${T} כדורים.`, s);
+      $('big').textContent = g1;
+      buttons([{ label: 'ומה ניחשו אחרים?', on: () => go('alone') }]);
+    }
+
+    if (step === 'alone') {
+      const avg = Math.round(M.mean(world.own)), err = Math.abs(avg - T);
+      say('100 אנשים וירטואליים ניחשו גם הם, כל אחד לבד.', `רובם רחוקים מהאמת. אבל הממוצע שלהם, <b>${avg}</b>, טועה ב־${err} בלבד.` + (err < Math.abs(g0 - T) ? ' קרוב יותר מכם.' : ''));
+      key(); drawLine('alone', true);
+      buttons([{ label: 'המשך', on: () => go('bet') }]);
+    }
+
+    if (step === 'bet') {
+      say('עכשיו כל ה־100 רואים את אותה אפליקציה, ומתקרבים אליה.', 'מה יקרה לממוצע שלהם?');
+      key(); drawLine('alone');
+      buttons([{ label: 'יתקרב לאמת', on: () => { bet = 'closer'; go('after'); } }, { label: 'יתרחק מהאמת', on: () => { bet = 'farther'; go('after'); } }]);
+    }
+
+    if (step === 'after') {
+      const aft = M.after(world, level), a = Math.round(M.mean(world.own)), b = Math.round(M.mean(aft));
+      const closer = aft.filter((g, i) => Math.abs(g - T) < Math.abs(world.own[i] - T)).length;
+      const worse = Math.abs(b - T) > Math.abs(a - T);
+      const hit = (bet === 'farther') === worse;
+      say(worse ? `${closer} מתוך 100 התקרבו לאמת. הממוצע התרחק.` : `${closer} מתוך 100 התקרבו לאמת, וגם הממוצע.`,
+        (hit ? 'כמו שחשבתם. ' : '') + `הממוצע זז מ־${a} ל־<b>${b}</b>. כולם נמשכו לאותו כיוון, אז הטעויות כבר לא מבטלות זו את זו.`);
+      key(); drawLine('after', true);
+      buttons([{ label: 'המשך', on: () => go('play') }]);
+    }
+
+    if (step === 'play') {
+      say('כל אחד מדייק יותר. כולם יחד מדייקים פחות.', 'נסו בעצמכם: כמה מקשיבים לאפליקציה?');
+      const s = slider(0, 100, Math.round(level * 100), 'var(--machine)');
+      s.wrap.append(html('div', 'ends', '<span>בכלל לא</span><span>לגמרי</span>'));
+      s.input.setAttribute('aria-label', 'כמה מקשיבים לאפליקציה');
+      s.input.addEventListener('input', () => { level = s.input.value / 100; showMe = false; drawLine('play'); table(); });
+      $('ctl').append(s.wrap);
+      drawLine('play'); table();
+      buttons([{ label: 'צנצנת חדשה', alt: true, on: () => { world = M.world(fresh, gauss); showMe = false; drawLine('play'); } }, { label: 'ההדגמה הבאה', href: '../audience/' }]);
+    }
+  }
+
+  AID.drawJar($('jar'), world.truth, rng(77));
+  new ResizeObserver(() => { if (!$('line').classList.contains('off')) drawLine(step === 'bet' ? 'alone' : step); }).observe($('jarScene'));
+  go('guess');
+})();
+</script>
+</body>
+</html>

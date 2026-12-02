@@ -10,11 +10,47 @@
 <body class="hub">
 <main>
   <h1>בינה מלאכותית ודמוקרטיה</h1>
-  <p class="sub">הדגמות קצרות: מה קורה כשכולם נעזרים באותה מכונה?</p>
-  <a class="card" href="dial/"><span>כמה לסמוך על המכונה?<small>קהל אחד, מכונה אחת, מחוון אחד</small></span></a>
-  <div class="card soon"><span>שאלו את המכונה</span></div>
-  <div class="card soon"><span>בעוד עשר שנים</span></div>
-  <div class="card soon"><span>מצאו את הטעות השתולה</span></div>
+  <p class="lead">מה קורה כשכולם שואלים את אותה מכונה? משחקים קצרים, שתי דקות כל אחד.</p>
+  <div class="grid">
+    <a class="tile t-jar" href="jar/">
+      <div class="art"><svg id="artJar" aria-hidden="true"></svg></div>
+      <div class="txt">
+        <h2>הצנצנת</h2>
+        <p>כמה כדורים יש בצנצנת? נחשו, ואז תראו מה 100 אנשים ואפליקציה אחת עושים לניחוש.</p>
+        <div class="go"><span>נחשו</span></div>
+      </div>
+    </a>
+    <a class="tile t-aud" href="audience/">
+      <div class="art"><svg id="artAud" aria-hidden="true"></svg></div>
+      <div class="txt">
+        <h2>עזרת הקהל</h2>
+        <p>אתם בשעשועון והקהל עוזר לכם. ומה קורה כשכל הקהל מקבל את אותו עוזר AI?</p>
+        <div class="go"><span>שחקו</span></div>
+      </div>
+    </a>
+    <div class="tile soon"><div class="txt"><h2>בעוד עשר שנים</h2><p>בקרוב</p></div></div>
+    <div class="tile soon"><div class="txt"><h2>מצאו את הטעות השתולה</h2><p>בקרוב</p></div></div>
+  </div>
 </main>
+<script src="lib.js"></script>
+<script>
+(() => {
+  const { el, rng, drawJar } = AID;
+  drawJar(document.getElementById('artJar'), 368, rng(77), true);
+
+  // the audience tile: four columns of voters, one of them swollen with phones
+  const svg = document.getElementById('artAud'), r = rng(3);
+  svg.setAttribute('viewBox', '0 30 300 150');
+  const heights = [9, 76, 6, 9], per = 6, g = 9.5;
+  heights.forEach((n, k) => {
+    const x0 = 28 + k * 64;
+    for (let i = 0; i < n; i++) {
+      const cx = x0 + (i % per + 0.5) * g, cy = 166 - (Math.floor(i / per) + 0.5) * g;
+      if (k === 1 && i < 68) svg.append(el('rect', { x: cx - 2.7, y: cy - 4, width: 5.4, height: 8, rx: 1.3, fill: 'var(--machine)' }));
+      else svg.append(el('circle', { cx, cy, r: 3.4, fill: 'var(--soft)' }));
+    }
+  });
+})();
+</script>
 </body>
 </html>
