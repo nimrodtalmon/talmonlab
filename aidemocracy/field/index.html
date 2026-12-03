@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>השדה</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../style.css?v=12030534">
+<link rel="stylesheet" href="../style.css?v=12030559">
 </head>
 <body class="x field">
 <main>
@@ -16,8 +16,8 @@
   <div class="act" id="act"></div>
 </main>
 
-<script src="../lib.js?v=12030534"></script>
-<script src="scene.js?v=12030534"></script>
+<script src="../lib.js?v=12030559"></script>
+<script src="scene.js?v=12030559"></script>
 <script>
 // The model behind "the field".
 //
@@ -70,56 +70,57 @@
     const list = planted(k), struck = sick[year], y = year, T = scene.tiles;
     T[ME].g.classList.remove('waiting'); scene.pin.classList.remove('on');
     // last year's plants leave the field
-    T.forEach(t => { t.holder.replaceChildren(); t.g.classList.remove('sick'); });
+    T.forEach(t => S.clear(t));
     scene.over.replaceChildren();
 
     // the advisor says the same thing to every farmer
     if (ADOPT[y] > 0) {
       say('היועץ אומר לכל חקלאי את אותו הדבר.', '');
       T.forEach(t => {
-        const at = S.el('g', { transform: `translate(${t.c.x} ${t.c.y - 20})` }), b = S.el('g', { class: 'tip', style: `animation-delay:${dist(t.n, ME) * 70}ms` });
+        const at = S.el('g', { transform: `translate(${t.c.x} ${t.c.y - 14})` }), b = S.el('g', { class: 'tip', style: `animation-delay:${dist(t.n, ME) * 55}ms` });
         at.append(b);
         b.append(S.el('path', { d: 'M-11 -17 h22 a4 4 0 0 1 4 4 v9 a4 4 0 0 1 -4 4 h-7 l-4 5 l-4 -5 h-7 a4 4 0 0 1 -4 -4 v-9 a4 4 0 0 1 4 -4z', fill: '#6a4ce2' }));
         b.append(S.el('ellipse', { cx: 0, cy: -8.5, rx: 3.2, ry: 6, fill: '#f5c21b', transform: 'rotate(60 0 -8.5)' }));
         scene.over.append(at);
       });
-      await wait(1500);
+      await wait(1100);
       scene.over.replaceChildren();
     }
 
     // everybody plants; the plants pop up in a wave that starts at the visitor's plot
     const maize = list.filter(c => c === 0).length;
     say(y === 0 ? 'כל שכן זורע את מה שהוא רגיל.' : `${maize} מתוך 25 חלקות זרעו תירס.`, '');
-    T.forEach(t => { const p = S.sprite(list[t.n]); p.style.animationDelay = (dist(t.n, ME) * 90) + 'ms'; t.holder.append(p); });
-    await wait(1700);
+    T.forEach(t => S.sow(t, list[t.n], dist(t.n, ME) * 70));
+    await wait(1150);
 
     // the disease spreads from one sick plot to the others that grow the same crop
     const victims = T.filter(t => list[t.n] === struck).map(t => t.n);
     say(`מחלה פגעה ${CROPS[struck].by}.`, '');
     if (victims.length) {
       const origin = victims[Math.floor(victims.length / 2)];
-      victims.forEach(n => { T[n].g.style.setProperty('--d', (dist(n, origin) * 110) + 'ms'); T[n].g.classList.add('sick'); });
-      await wait(900 + Math.max(...victims.map(n => dist(n, origin))) * 110);
-    } else await wait(700);
+      victims.forEach(n => S.blight(T[n], dist(n, origin) * 90));
+      await wait(750 + Math.max(...victims.map(n => dist(n, origin))) * 90);
+    } else await wait(600);
 
     // the harvest flies to this year's silo
     const total = list.reduce((s, c) => s + (c === struck ? 0 : CROPS[c].y), 0);
     harvests[y] = total;
     const silo = scene.silos[y], target = { x: S.SILO.xs[y], y: S.SILO.y0 + 6 };
-    const grains = T.filter(t => list[t.n] !== struck).map((t, n) => { const g = S.el('circle', { r: 3.4, fill: '#f5c21b', stroke: '#c9a227', 'stroke-width': .8, cx: t.c.x, cy: t.c.y - 12 }); scene.over.append(g); return { g, from: t.c, at: n * 22 }; });
-    await new Promise(done => timeline(AID.reduce ? 0 : 1300, e => {
-      grains.forEach(p => { const t = ease(clamp01((e - p.at) / 620)); p.g.setAttribute('cx', p.from.x + (target.x - p.from.x) * t); p.g.setAttribute('cy', p.from.y - 12 + (target.y - p.from.y + 12) * t - Math.sin(t * Math.PI) * 26); p.g.setAttribute('opacity', t >= 1 ? 0 : 1); });
-      const f = ease(clamp01((e - 350) / 900)), hgt = S.SILO.h * Math.min(1, total / S.TOP) * f;
+    const grains = T.filter(t => list[t.n] !== struck).map((t, n) => { const g = S.el('circle', { r: 3.4, fill: '#f5c21b', stroke: '#c9a227', 'stroke-width': .8, cx: t.c.x, cy: t.c.y - 12 }); scene.over.append(g); return { g, from: t.c, at: n * 16 }; });
+    await new Promise(done => timeline(AID.reduce ? 0 : 1100, e => {
+      grains.forEach(p => { const t = ease(clamp01((e - p.at) / 520)); p.g.setAttribute('cx', p.from.x + (target.x - p.from.x) * t); p.g.setAttribute('cy', p.from.y - 12 + (target.y - p.from.y + 12) * t - Math.sin(t * Math.PI) * 26); p.g.setAttribute('opacity', t >= 1 ? 0 : 1); });
+      const f = ease(clamp01((e - 300) / 750)), hgt = S.SILO.h * Math.min(1, total / S.TOP) * f;
       silo.fill.setAttribute('y', S.SILO.y0 + S.SILO.h - hgt); silo.fill.setAttribute('height', hgt);
       silo.val.textContent = Math.round(total * f);
     }, done));
     scene.over.replaceChildren();
-    silo.fill.setAttribute('fill', total < NEED ? '#d03b3b' : '#f5c21b'); silo.g.classList.add(total < NEED ? 'low' : 'ok');
+    silo.fill.setAttribute('fill', total < NEED ? 'url(#flow)' : 'url(#fgrain)'); silo.g.classList.add(total < NEED ? 'low' : 'ok');
     silo.val.textContent = total;
 
     year++; busy = false;
     const lost = victims.length, mineHit = k === struck;
-    const result = `מחלה ${CROPS[struck].by}: ${lost} חלקות נפגעו` + (mineHit ? ', כולל שלכם,' : ',') + ` והכפר אסף ${total} שקים` + (total < NEED ? `. החורף דורש ${NEED}.` : '.');
+    const hurt = lost === 0 ? 'אף חלקה לא נפגעה' : lost === 1 ? 'חלקה אחת נפגעה' : `${lost} חלקות נפגעו`;
+    const result = `מחלה ${CROPS[struck].by}: ${hurt}` + (mineHit ? ', כולל שלכם,' : ',') + ` והכפר אסף ${total} שקים` + (total < NEED ? `. החורף דורש ${NEED}.` : '.');
     if (year < YEARS) ask(result); else end(result);
   }
 

@@ -49,8 +49,8 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 .tile.soon { background: transparent; border: 2px dashed var(--line); color: var(--soft); }
 .tile.soon .txt { padding: 1.3rem; }
 .tile.soon h2 { color: var(--soft); font-size: 1.25rem; }
-.t-jar { --tint: #e3edfb; } .t-check { --tint: #ece8fb; } .t-vault { --tint: #e0f3ec; } .t-field { --tint: #8cc77c; }
-@media (prefers-color-scheme: dark) { .t-jar { --tint: #1c2a44; } .t-check { --tint: #262346; } .t-vault { --tint: #1a332b; } .t-field { --tint: #8cc77c; } }
+.t-jar { --tint: #e3edfb; } .t-check { --tint: #ece8fb; } .t-vault { --tint: #e0f3ec; } .t-field { --tint: #98cb82; }
+@media (prefers-color-scheme: dark) { .t-jar { --tint: #1c2a44; } .t-check { --tint: #262346; } .t-vault { --tint: #1a332b; } .t-field { --tint: #98cb82; } }
 .glass { fill: var(--surface); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; fill-opacity: .7; }
 .lid { fill: var(--ink); }
 .shine { stroke: #ffffff; stroke-width: 5; stroke-linecap: round; opacity: .45; fill: none; }
@@ -197,28 +197,35 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 .exhibit mark { background: var(--bad); color: #fff; border-radius: 4px; padding: 0 .25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 /* ---------------- the field ---------------- */
-#fScene { background: #8cc77c; }
-.valley { display: block; width: 100%; height: auto; max-height: 23rem; overflow: visible; direction: ltr; }
+#fScene { background: #98cb82; }
+.valley { display: block; width: 100%; height: auto; max-height: 25rem; overflow: visible; direction: ltr; }
 .field .say { justify-content: flex-start; min-height: 6.4rem; }
 .valley .pin { opacity: 0; transition: opacity .2s; }
 .valley .waiting-pin .pin, .valley .pin.on { opacity: 1; animation: bob 1s ease-in-out infinite; }
 @keyframes bob { 50% { translate: 0 -5px; } }
-@media (prefers-reduced-motion: reduce) { .valley .plant, .valley .tip, .valley .cloud, .valley .pin.on, .act .btn, .yn .btn { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .valley .plant, .valley .tip, .valley .cloud, .valley .puff, .valley .pin.on, .act .btn, .yn .btn { animation: none !important; } }
 .valley text { font-family: inherit; }
-.valley .soil { fill: #b98a59; transition: fill .5s var(--d, 0ms); }
-.valley .side { fill: #8f673f; }
-.valley .furrow { stroke: #a2764a; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.valley .soil { fill: #c79763; transition: fill .45s var(--d, 0ms); }
+.valley .lside { fill: #9c6e43; } .valley .rside { fill: #82592f; }
+.valley .furrow { stroke: #000; stroke-opacity: .1; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.valley .tile[data-crop="0"] .soil { fill: #ecd06b; }
+.valley .tile[data-crop="1"] .soil { fill: #6ea75d; }
+.valley .tile[data-crop="2"] .soil { fill: #e7937a; }
+.valley .tile[data-crop="3"] .soil { fill: #f2b066; }
+.valley .tile.sick .soil { fill: #8c7a64; }
 .valley .ring { fill: none; stroke: #f47230; stroke-width: 3; stroke-linejoin: round; }
 .valley .tile.waiting .ring { animation: ring 1s ease-in-out infinite; }
 @keyframes ring { 50% { stroke-width: 6; stroke-opacity: .55; } }
-.valley .plant { transform-box: fill-box; transform-origin: 50% 100%; animation: sprout .5s cubic-bezier(.3, 1.6, .5, 1) backwards; transition: transform .6s var(--d, 0ms), filter .6s var(--d, 0ms); }
+.valley .plant { transform-box: fill-box; transform-origin: 50% 100%; animation: sprout .45s cubic-bezier(.3, 1.6, .5, 1) backwards; transition: transform .5s var(--d, 0ms), filter .5s var(--d, 0ms); }
 @keyframes sprout { from { transform: scale(0); } }
-.valley .tile.sick .plant { transform: rotate(16deg) scaleY(.68); filter: grayscale(1) brightness(.55) sepia(.5); }
-.valley .tile.sick .soil { fill: #7c6753; }
-.valley .tip { transform-box: fill-box; transform-origin: 50% 100%; animation: tip .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.valley .tile.sick .plant { transform: rotate(14deg) scaleY(.62); filter: grayscale(1) sepia(.7) brightness(.62); }
+.valley .puff { fill: #6b5a44; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.valley .tile.sick .puff { animation: puff .8s ease-out var(--d, 0ms); }
+@keyframes puff { from { opacity: .6; transform: scale(.4); } to { opacity: 0; transform: scale(3.2); } }
+.valley .tip { transform-box: fill-box; transform-origin: 50% 100%; animation: tip .3s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 @keyframes tip { from { opacity: 0; transform: scale(0); } }
 .valley .winter { stroke: #2b3a55; stroke-width: 1.6; stroke-dasharray: 4 3; }
-.valley .wlabel { fill: #2b3a55; font-size: 10px; font-weight: 600; }
+.valley .wlabel { fill: #2b3a55; font-size: 10px; font-weight: 700; }
 .valley .sval { fill: #16213a; font-size: 13px; font-weight: 800; }
 .valley .syear { fill: #2b3a55; font-size: 10px; font-weight: 600; }
 .valley .cloud.c1 { animation: drift 40s linear infinite alternate; }
@@ -236,15 +243,15 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 
 @media (max-width: 640px) {
   .hub main { padding-top: 2rem; }
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .tile, .tile.wide { grid-column: auto; flex-direction: row; align-items: stretch; }
-  .tile .art, .tile:not(.wide) .art { height: auto; width: 6.6rem; flex: none; padding: .5rem; overflow: hidden; }
-  .tile .txt { padding: .8rem .9rem; }
-  .tile h2 { font-size: 1.25rem; } .tile p { font-size: .95rem; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile, .tile.wide { grid-column: auto; border-radius: 18px; }
+  .tile .art, .tile:not(.wide) .art { height: 7rem; }
+  .tile .txt { padding: .6rem .75rem .8rem; gap: .2rem; }
+  .tile h2 { font-size: 1.15rem; } .tile p { font-size: .88rem; line-height: 1.35; }
   .tile .go { display: none; }
-  .art .eq { font-size: 1.05rem; white-space: nowrap; } .art .safe b { font-size: 1.3rem; } .art .safe span { display: none; }
+  .art .eq { font-size: 1.3rem; white-space: nowrap; } .art .safe b { font-size: 1.6rem; } .art .safe span { font-size: .72rem; padding: .1rem .55rem; }
   .art .emo { font-size: 1.9rem; line-height: 1.25; direction: ltr; text-align: center; letter-spacing: .1em; }
-  .grid { gap: .7rem; }
+  .grid { gap: .6rem; }
   .x main { padding: .7rem .8rem 1rem; }
   .say { min-height: 7.2rem; }
   #jarScene { height: 19rem; }

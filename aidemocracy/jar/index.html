@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הצנצנת</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../style.css?v=12030534">
+<link rel="stylesheet" href="../style.css?v=12030559">
 </head>
 <body class="x">
 <main>
@@ -22,7 +22,7 @@
   <div class="act" id="act"></div>
 </main>
 
-<script src="../lib.js?v=12030534"></script>
+<script src="../lib.js?v=12030559"></script>
 <script src="model.js"></script>
 <script>
 (() => {
@@ -158,18 +158,18 @@
         for (let tries = 0; tries < 30 && taken.some(t => Math.abs(t - x(own[sorted[k]])) < 46); tries++) k = (k + 3) % own.length;
         demo.push(sorted[k]); taken.push(x(own[sorted[k]]));
       }
-      const GAP = 750, rainAt = 300 + demo.length * GAP + 250, total = rainAt + 1900;
+      const GAP = 380, rainAt = 100 + demo.length * GAP + 150, total = rainAt + 1000;
       const rest = own.map((v, i) => i).filter(i => !demo.includes(i));
       const start = new Map();
-      demo.forEach((i, n) => start.set(i, 300 + n * GAP));
-      rest.forEach((i, n) => start.set(i, rainAt + (n / rest.length) * 1400));
+      demo.forEach((i, n) => start.set(i, 100 + n * GAP));
+      rest.forEach((i, n) => start.set(i, rainAt + (n / rest.length) * 650));
       d1.forEach(d => svg.append(d));
       const tags = demo.map(i => add('text', { class: 'avglabel', x: p1[first + i].x, y: p1[first + i].y - 9, 'text-anchor': 'middle' }, own[i]));
       truthParts();
       timeline(total, e => {
         if (!live()) return;
         own.forEach((v, i) => {
-          const p = ease(clamp01((e - start.get(i)) / 420)), d = d1[first + i];
+          const p = ease(clamp01((e - start.get(i)) / 320)), d = d1[first + i];
           d.setAttribute('cy', p1[first + i].y - (1 - p) * 60); d.setAttribute('opacity', p);
         });
         tags.forEach((t, n) => t.setAttribute('opacity', clamp01((e - start.get(demo[n])) / 300) * (1 - clamp01((e - rainAt + 200) / 300))));
@@ -182,7 +182,7 @@
     // ----- their average drops in -----
     if (stage === 'avg' && animate) {
       const g = summary(own, base1, 38); svg.append(g); truthParts();
-      tween(700, t => { if (live()) { g.setAttribute('opacity', t); g.setAttribute('transform', `translate(0 ${(1 - t) * 14})`); } }, finish);
+      tween(450, t => { if (live()) { g.setAttribute('opacity', t); g.setAttribute('transform', `translate(0 ${(1 - t) * 14})`); } }, finish);
       return;
     }
     if (hasAvg) svg.append(summary(own, base1, 38));
@@ -194,14 +194,14 @@
       truthParts();
       const g = summary(aft, base2, base1 + 50); g.setAttribute('opacity', 0); svg.append(g);
       appParts.forEach(a => a.setAttribute('opacity', 0));
-      timeline(3700, e => {
+      timeline(2000, e => {
         if (!live()) return;
-        appParts.forEach(a => a.setAttribute('opacity', clamp01(e / 500)));
+        appParts.forEach(a => a.setAttribute('opacity', clamp01(e / 300)));
         movers.forEach((d, i) => {
-          const t = ease(clamp01((e - 800 - (i / movers.length) * 700) / 1300));
+          const t = ease(clamp01((e - 350 - (i / movers.length) * 400) / 800));
           d.setAttribute('cx', p1[i].x + (p2[i].x - p1[i].x) * t); d.setAttribute('cy', p1[i].y + (p2[i].y - p1[i].y) * t);
         });
-        g.setAttribute('opacity', clamp01((e - 3000) / 500));
+        g.setAttribute('opacity', clamp01((e - 1600) / 350));
       }, finish);
       return;
     }
