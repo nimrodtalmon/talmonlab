@@ -102,13 +102,13 @@
       say(r.missed ? (one ? `אישרתם תשובה שגויה אחת מתוך ${r.total}.` : `אישרתם ${r.missed} תשובות שגויות מתוך ${r.total}.`) : `תפסתם את כל ${r.total} הטעויות.`,
         `בארבעת התרגילים הראשונים הקדשתם ${sec(r.early)} שניות לתרגיל, ובאחרונים ${sec(r.late)}.` + (r.late < r.early * 0.8 ? ' העוזר צדק שוב ושוב, ובדקתם פחות.' : '') +
         (r.missed ? '' : ' הייתם ממשיכים לבדוק כך גם 1,000 תרגילים?'));
-      buttons([{ label: 'סיבוב שני, עם טעויות שתולות', on: () => { round = 2; run(); } }, { label: 'ההדגמה הבאה', alt: true, href: '../gps/' }]);
+      buttons([{ label: 'סיבוב שני, עם טעויות שתולות', on: () => { round = 2; run(); } }, { label: 'ההדגמה הבאה', alt: true, href: '../vault/' }]);
     } else {
       const a = results[1], better = a && r.caught / r.total > a.caught / a.total, slower = a && r.avg > a.avg * 1.1;
       say(`הפעם תפסתם ${r.caught} מתוך ${r.total}.`,
         (a ? `בסיבוב הראשון: ${a.caught} מתוך ${a.total}, ב־${sec(a.avg)} שניות לתרגיל. עכשיו: ${sec(r.avg)} שניות לתרגיל.` : '') +
         (better && slower ? ' טעויות שתולות שומרות על ערנות, במחיר של זמן.' : better ? ' טעויות שתולות שמרו אתכם ערניים.' : ''));
-      buttons([{ label: 'שחקו שוב', alt: true, on: () => { replay = true; round = 1; results = {}; intro(); } }, { label: 'ההדגמה הבאה', href: '../gps/' }]);
+      buttons([{ label: 'שחקו שוב', alt: true, on: () => { replay = true; round = 1; results = {}; intro(); } }, { label: 'ההדגמה הבאה', href: '../vault/' }]);
     }
   }
 

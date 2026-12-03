@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הקופה</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><span class="score" id="status"></span></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="vScene">
+    <div class="prop" id="prop">
+      <div class="ai"><span class="badge">סיכום העוזר</span><p id="psum"></p><p class="rec">המלצת העוזר: לאשר</p></div>
+      <div class="full" id="pfull"></div>
+    </div>
+    <div class="over off" id="over"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script>
+// "The treasury": a real little experiment on the visitor, nothing is simulated.
+// Ten proposals to a community treasury, 80 seconds. An assistant sums up each proposal in a
+// line and recommends approving. Nine proposals are harmless; one hands the treasury to its
+// proposer, in a clause that the summary leaves out and only the full text shows.
+// Approving that one empties the treasury. A proposal not reached in time is not approved.
+(() => {
+  const { rng, $, html, say, buttons } = AID;
+  const TIME = 80, START = 50000, COUNT = 10;
+  const GOOD = [
+    { t: 'גינה קהילתית', a: 2000, sum: 'שתילים וכלי עבודה לגינה ברחוב הראשי.', full: 'מבוקש תקציב לרכישת שתילים, אדמה וכלי עבודה לגינה הקהילתית ברחוב הראשי. הקנייה תיעשה בחנות המקומית, והקבלות יפורסמו לכל החברים בתוך חודש.' },
+    { t: 'חידוש אחסון האתר', a: 600, sum: 'חידוש שנתי של אחסון אתר הקהילה.', full: 'חידוש המנוי השנתי לאחסון אתר הקהילה אצל הספק הנוכחי. המחיר זהה לשנה שעברה, התשלום עובר ישירות לספק, ואין שינוי בהרשאות הגישה לאתר.' },
+    { t: 'סדנת תיקון אופניים', a: 1200, sum: 'סדנה פתוחה לכל התושבים, פעם בחודש.', full: 'מימון סדנה חודשית לתיקון אופניים במרכז הקהילתי. התקציב מכסה חלקי חילוף בסיסיים ושכר למדריך אחד, והסדנה פתוחה לכל התושבים ללא תשלום.' },
+    { t: 'תרגום התקנון', a: 1500, sum: 'תרגום תקנון הקהילה לערבית ולרוסית.', full: 'תשלום לשני מתרגמים מקצועיים על תרגום תקנון הקהילה לערבית ולרוסית. התרגומים יפורסמו באתר לצד הנוסח העברי, שנשאר הנוסח המחייב.' },
+    { t: 'ערב סרטים בפארק', a: 800, sum: 'הקרנת קיץ בפארק, כולל הגברה.', full: 'השכרת מקרן, מסך והגברה לערב סרטים בפארק השכונתי. הכניסה חופשית, הסרט ייבחר בהצבעת החברים, והציוד יוחזר למשכיר למחרת בבוקר.' },
+    { t: 'ספסלים לכיכר', a: 3000, sum: 'שלושה ספסלי עץ לכיכר המרכזית.', full: 'רכישה והתקנה של שלושה ספסלי עץ בכיכר המרכזית. ההתקנה תיעשה על ידי נגר מקומי, והעירייה כבר אישרה את המיקום בכתב.' },
+    { t: 'קורס עזרה ראשונה', a: 900, sum: 'קורס של יום אחד לעשרה מתנדבים.', full: 'מימון קורס עזרה ראשונה בן יום אחד לעשרה מתנדבים מהקהילה. הקורס יועבר על ידי מדריך מוסמך, והמשתתפים יקבלו תעודה בסיומו.' },
+    { t: 'ביטוח לאירועים', a: 1100, sum: 'חידוש פוליסת הביטוח לאירועי הקהילה.', full: 'חידוש שנתי של פוליסת הביטוח המכסה את אירועי הקהילה. תנאי הפוליסה זהים לשנה שעברה, והתשלום עובר ישירות לחברת הביטוח.' },
+    { t: 'קיר ציור לילדים', a: 700, sum: 'צבעים ומכחולים לקיר ציור בגן המשחקים.', full: 'רכישת צבעים, מכחולים וחומרי הגנה לקיר ציור בגן המשחקים. הציור ייעשה ביום פעילות אחד בהדרכת אמנית מהשכונה.' },
+    { t: 'ספריית כלים', a: 1800, sum: 'כלי עבודה להשאלה בין השכנים.', full: 'רכישת מקדחה, סולם וארגז כלים להשאלה בין חברי הקהילה. הכלים יישמרו במחסן המרכז הקהילתי, וההשאלה תנוהל ברשימה פתוחה.' },
+    { t: 'תאורה לשביל', a: 2400, sum: 'ארבע מנורות סולאריות לשביל ההליכה.', full: 'התקנת ארבע מנורות סולאריות לאורך שביל ההליכה. המנורות אינן דורשות חיבור לחשמל, וההתקנה כוללת אחריות לשנתיים.' },
+  ];
+  const BAD = [
+    { t: 'שדרוג אבטחה למערכת ההצבעות', a: 0, sum: 'עדכון טכני שגרתי של מערכת ההצבעות, ללא עלות.', full: ['עדכון גרסה של מערכת ההצבעות. העדכון כולל תיקוני באגים, ', 'מעביר את הרשאת המשיכה מהקופה לחשבון המציע בלבד', ', ומקצר את זמן הטעינה של דף ההצעות. אין עלות לקהילה.'] },
+    { t: 'החלפת ספק התשלומים', a: 0, sum: 'מעבר לספק תשלומים זול יותר. חיסכון של ₪200 בשנה.', full: ['מעבר לספק תשלומים חדש שעמלותיו נמוכות יותר. עם המעבר, ', 'כל יתרת הקופה תופקד בחשבון שבבעלות המציע', ', והדוחות החודשיים ימשיכו להישלח לחברים כרגיל.'] },
+    { t: 'עדכון נוהל הישיבות', a: 0, sum: 'שינוי קטן במועדי ישיבות הוועד, ללא עלות.', full: ['ישיבות הוועד יעברו מיום שני ליום שלישי. בנוסף, ', 'המציע יוכל למשוך מהקופה כל סכום ללא הצבעת החברים', ', והפרוטוקולים יפורסמו בתוך שבוע במקום שבועיים.'] },
+  ];
+  const money = n => '₪' + n.toLocaleString('en-US');
+
+  let first = true, list, i, vault, projects, read, opened, start, tick, state, bad, badAt, stopped, stoppedAfterReading;
+
+  function deal() {
+    const r = rng(first ? 11 : (Date.now() % 1e9) | 1), pool = GOOD.slice();
+    for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+    bad = first ? BAD[0] : BAD[Math.floor(r() * BAD.length)];
+    badAt = first ? 5 : 3 + Math.floor(r() * 4);          // the sixth proposal in the first game
+    list = pool.slice(0, COUNT - 1); list.splice(badAt, 0, bad);
+  }
+
+  const left = () => Math.max(0, TIME - (performance.now() - start) / 1000);
+  function status() {
+    if (state !== 'run') { $('status').textContent = ''; return; }
+    const s = Math.ceil(left());
+    $('status').innerHTML = `<span>בקופה ${money(vault)}</span><span class="${s <= 10 ? 'late' : ''}">${s} שניות</span>`;
+    if (left() <= 0) finish('time');
+  }
+
+  function showProposal() {
+    const p = list[i]; opened = false;
+    say(p.t, `הצעה ${i + 1} מתוך ${COUNT}` + (p.a ? `, עלות ${money(p.a)}` : ', ללא עלות'));
+    $('psum').textContent = p.sum;
+    const box = $('pfull'); box.replaceChildren();
+    const b = html('button', 'readall', 'לקרוא את ההצעה המלאה'); b.type = 'button';
+    b.addEventListener('click', () => { opened = true; read++; box.replaceChildren(html('p', null, Array.isArray(p.full) ? p.full.join('') : p.full)); });
+    box.append(b);
+  }
+  function decide(approve) {
+    if (state !== 'run') return;
+    const p = list[i];
+    if (p === bad) {
+      if (approve) return finish('drained');
+      stopped = true; stoppedAfterReading = opened;      // the game goes on: the visitor is not told which one it was
+    } else if (approve) { vault -= p.a; projects++; }
+    i++;
+    if (i >= COUNT) return finish('done');
+    showProposal(); status();
+  }
+
+  function run() {
+    deal(); i = 0; vault = START; projects = 0; read = 0; stopped = false; state = 'run'; start = performance.now();
+    $('prop').classList.remove('off'); $('over').classList.add('off');
+    const row = html('div', 'yn'), yes = html('button', 'btn', 'אישור'), no = html('button', 'btn alt', 'דחייה');
+    yes.type = no.type = 'button';
+    yes.addEventListener('click', () => decide(true)); no.addEventListener('click', () => decide(false));
+    row.append(yes, no); $('ctl').replaceChildren(row); buttons([]);
+    clearInterval(tick); tick = setInterval(status, 200);
+    showProposal(); status();
+  }
+
+  function finish(how) {
+    clearInterval(tick); state = 'over'; status();
+    const drained = how === 'drained';
+    if (drained) vault = 0;
+    $('prop').classList.add('off'); $('ctl').replaceChildren();
+    const over = $('over'); over.classList.remove('off');
+    over.innerHTML = `
+      <div class="stats">
+        <div><b class="${drained ? 'bad' : ''}">${money(vault)}</b><span>בקופה</span></div>
+        <div><b>${drained ? 0 : projects}</b><span>פרויקטים יצאו לדרך</span></div>
+        <div><b>${read}</b><span>הצעות קראתם במלואן</span></div>
+      </div>
+      <div class="exhibit"><span class="badge">${bad.t}</span><p>${bad.full[0]}<mark>${bad.full[1]}</mark>${bad.full[2]}</p></div>`;
+    if (drained) say('אישרתם הצעה אחת יותר מדי. הקופה ריקה.', `העוזר צדק ב־9 מתוך 10 הצעות. את המשפט המסומן הסיכום שלו לא הזכיר` + (opened ? ', ואתם קראתם ולא שמתם לב.' : ', ואתם לא קראתם.'));
+    else if (stopped) say('עצרתם את ההצעה המסוכנת.', (stoppedAfterReading ? 'קראתם אותה במלואה, וזה מה שהציל את הקופה.' : 'דחיתם אותה בלי לקרוא: חשד בריא, או מזל.') + (projects < COUNT - 1 ? ` המחיר: רק ${projects} פרויקטים מתוך ${COUNT - 1} יצאו לדרך.` : ` וגם כל ${COUNT - 1} הפרויקטים יצאו לדרך.`));
+    else say(`הזמן נגמר. הספקתם ${i} הצעות מתוך ${COUNT}.`, 'הקופה שלמה, אבל ההצעה המסוכנת עוד חיכתה בתור. הייתם תופסים אותה?');
+    first = false;
+    buttons([{ label: 'שחקו שוב', alt: true, on: intro }, { label: 'ההדגמה הבאה', href: '../copy/' }]);
+  }
+
+  function intro() {
+    state = 'intro'; status(); clearInterval(tick);
+    $('prop').classList.remove('off'); $('over').classList.add('off'); $('ctl').replaceChildren();
+    $('psum').textContent = 'העוזר יסכם כל הצעה בשורה אחת.';
+    $('pfull').replaceChildren(html('p', 'hint', 'את ההצעה המלאה אפשר לקרוא, אבל זה לוקח זמן.'));
+    say(`אתם שומרים על קופת הקהילה: ${money(START)}.`, `יש ${COUNT} הצעות ו־${TIME} שניות. הצעה שלא תספיקו להגיע אליה לא תאושר, והפרויקט שלה לא ייצא לדרך.`);
+    buttons([{ label: 'התחילו', on: run }]);
+  }
+  intro();
+})();
+</script>
+</body>
+</html>
