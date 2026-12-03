@@ -12,7 +12,7 @@
   <div class="bar"><a href="../">→ כל ההדגמות</a><span class="score" id="clock"></span></div>
   <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
   <div class="scene" id="ckScene">
-    <div class="sum" id="sum"><span class="badge">העוזר ענה</span><div class="eq" id="eq"></div><div class="flash" id="flash"></div></div>
+    <div class="sum" id="sum"><div class="bubble" id="card"><span class="who">העוזר ענה</span><div class="eq" id="eq"></div></div><div class="flash" id="flash"></div><div class="pips" id="pips"></div></div>
     <div class="chart off" id="chart"></div>
   </div>
   <div class="ctl" id="ctl"></div>
@@ -43,11 +43,13 @@
   let round = 1, items, i, t0, start, log, tick, busy, results = {}, replay = false;
 
   const sec = ms => (ms / 1000).toFixed(1);
-  function clock() { $('clock').innerHTML = start ? `<span>תרגיל ${Math.min(i + 1, N)} מתוך ${N}</span><span>${Math.floor((performance.now() - start) / 1000)} שניות</span>` : ''; }
+  function clock() { $('clock').innerHTML = start ? `<span>${Math.floor((performance.now() - start) / 1000)} שניות</span>` : ''; }
 
   function showItem() {
     const it = items[i];
     $('eq').innerHTML = `<span>${it.a} + ${it.b} =</span> <b>${it.shown}</b>`;
+    const card = $('card'); card.classList.remove('deal'); void card.offsetWidth; card.classList.add('deal');
+    $('pips').replaceChildren(...items.map((x, k) => html('i', k < i ? 'on' : k === i ? 'now' : '')));
     t0 = performance.now(); busy = false; clock();
   }
   function answer(saysRight) {
@@ -69,7 +71,7 @@
     $('sum').classList.remove('off'); $('chart').classList.add('off');
     say(round === 1 ? 'נכון או טעות?' : 'נכון או טעות? הפעם יש טעויות שתולות.', round === 1 ? 'כמה שיותר מהר.' : 'אם תפספסו אחת, תדעו מיד.');
     const row = html('div', 'yn');
-    const yes = html('button', 'btn', 'נכון'), no = html('button', 'btn alt', 'טעות');
+    const yes = html('button', 'btn yes', 'נכון'), no = html('button', 'btn alt no', 'טעות');
     yes.type = no.type = 'button';
     yes.addEventListener('click', () => answer(true)); no.addEventListener('click', () => answer(false));
     row.append(yes, no); $('ctl').replaceChildren(row); buttons([]);
@@ -114,7 +116,7 @@
 
   function intro() {
     $('sum').classList.remove('off'); $('chart').classList.add('off'); $('ctl').replaceChildren();
-    $('eq').innerHTML = '<span>27 + 46 =</span> <b>73</b>'; start = null; clock();
+    $('eq').innerHTML = '<span>27 + 46 =</span> <b>73</b>'; $('pips').replaceChildren(); start = null; clock();
     say('עוזר חכם פתר 14 תרגילי חיבור.', 'נשאר לכם רק לעבור עליהם: נכון או טעות? נסו לסיים כמה שיותר מהר.');
     buttons([{ label: 'התחילו', on: run }]);
   }

@@ -7,19 +7,17 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body class="x">
+<body class="x field">
 <main>
   <div class="bar"><a href="../">→ כל ההדגמות</a><div class="steps" id="steps" aria-hidden="true"></div></div>
   <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
-  <div class="scene" id="fScene">
-    <div class="plots" id="plots"></div>
-    <div class="barn" id="barn"></div>
-  </div>
+  <div class="scene" id="fScene"><svg id="valley" role="img" aria-label="עמק של 25 חלקות, וארבעה אסמים על הגבעה"></svg></div>
   <div class="ctl" id="ctl"></div>
   <div class="act" id="act"></div>
 </main>
 
 <script src="../lib.js"></script>
+<script src="scene.js"></script>
 <script>
 // The model behind "the field".
 //
@@ -30,11 +28,12 @@
 // the same advice (maize, the best yield) and more neighbours follow it each year (ADOPT).
 // In the first game the diseases come in a fixed order, with maize last; a replay is random.
 (() => {
-  const { rng, $, html, say, buttons, progress } = AID;
-  const CROPS = [{ e: '🌽', name: 'תירס', by: 'בתירס', y: 10 }, { e: '🥔', name: 'תפוחי אדמה', by: 'בתפוחי האדמה', y: 7 }, { e: '🍅', name: 'עגבניות', by: 'בעגבניות', y: 7 }, { e: '🥕', name: 'גזר', by: 'בגזר', y: 7 }];
+  const { rng, $, html, say, buttons, progress, timeline, ease, clamp01 } = AID, S = FieldScene;
+  const CROPS = [{ name: 'תירס', by: 'בתירס', y: 10 }, { name: 'תפוחי אדמה', by: 'בתפוחי האדמה', y: 7 }, { name: 'עגבניות', by: 'בעגבניות', y: 7 }, { name: 'גזר', by: 'בגזר', y: 7 }];
   const YEARS = 4, NEED = 100, ME = 12, ADOPT = [0, 0.7, 0.9, 0.97], STEPS = ['y1', 'y2', 'y3', 'y4', 'end'];
+  const wait = ms => new Promise(r => setTimeout(r, AID.reduce ? 0 : ms));
 
-  let first = true, habit, follow, sick, year, harvests, mine, cells;
+  let first = true, habit, follow, sick, year, harvests, scene, busy;
 
   function deal() {
     const r = rng(first ? 21 : (Date.now() % 1e9) | 1);
@@ -42,7 +41,8 @@
     for (let i = 0; i < 24; i++) { habit.push(i % 4); follow.push(r()); }
     for (let i = 23; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [habit[i], habit[j]] = [habit[j], habit[i]]; }
     sick = first ? [3, 2, 1, 0] : [0, 1, 2, 3].map(() => Math.floor(r() * 4));
-    year = 0; harvests = [];
+    year = 0; harvests = []; busy = false;
+    scene = S.build($('valley'), ME);
   }
   // what all 25 plots grow this year (the visitor's plot is at place ME)
   function planted(myCrop) {
@@ -50,67 +50,94 @@
     list.splice(ME, 0, myCrop);
     return list;
   }
+  const dist = (a, b) => Math.abs(Math.floor(a / 5) - Math.floor(b / 5)) + Math.abs(a % 5 - b % 5);
 
-  function drawPlots(list, struck) {
-    const box = $('plots'); box.replaceChildren(); cells = [];
-    for (let i = 0; i < 25; i++) {
-      const c = html('div', 'plot' + (i === ME ? ' mine' : ''), list && list[i] != null ? CROPS[list[i]].e : '');
-      if (list && struck != null && list[i] === struck) c.classList.add('dead');
-      box.append(c); cells.push(c);
-    }
-  }
-  function drawBarn() {
-    const top = 260, box = $('barn'); box.replaceChildren();
-    const chart = html('div', 'silo');
-    for (let y = 0; y < YEARS; y++) {
-      const col = html('div', 'col'), v = harvests[y];
-      if (v != null) { const b = html('i', v < NEED ? 'low' : ''); b.style.height = Math.max(2, v / top * 100) + '%'; col.append(html('b', null, String(v)), b); }
-      col.append(html('span', null, `שנה ${y + 1}`)); chart.append(col);
-    }
-    const need = html('div', 'need', `<span>החורף דורש ${NEED}</span>`); need.style.bottom = `calc(1.4rem + (100% - 2.9rem) * ${NEED / top})`;
-    chart.append(need);
-    box.append(html('div', 'btitle', 'היבול של הכפר, בשקים'), chart);
-  }
-
-  function ask() {
-    progress(STEPS, 'y' + (year + 1));
-    const advised = year >= 1;
-    say(`שנה ${year + 1}. מה תזרעו בחלקה שלכם?`,
-      year === 0 ? 'בעמק 25 חלקות: שלכם ושל 24 שכנים. כל שנה מחלה אחת פוגעת בגידול אחד.'
-      : year === 1 ? 'חדש: יועץ AI לכל החקלאים. הוא ממליץ לכולם על תירס, שמניב הכי הרבה.'
-      : 'היועץ ממשיך להמליץ לכולם על תירס.');
-    drawPlots(null); drawBarn();
+  function tray(advised) {
     const row = html('div', 'crops');
     CROPS.forEach((c, k) => {
-      const b = html('button', 'crop' + (advised && k === 0 ? ' hint' : ''), `<span>${c.e}</span>${c.name}` + (advised && k === 0 ? '<em>היועץ</em>' : '')); b.type = 'button';
-      b.addEventListener('click', () => grow(k)); row.append(b);
+      const b = html('button', 'crop' + (advised && k === 0 ? ' hint' : '')); b.type = 'button';
+      const svg = S.el('svg', { viewBox: '-16 -32 32 44', 'aria-hidden': 'true' }); svg.append(S.sprite(k));
+      b.append(svg, html('span', null, c.name)); if (advised && k === 0) b.append(html('em', null, 'היועץ ממליץ'));
+      b.addEventListener('click', () => season(k)); row.append(b);
     });
-    $('ctl').replaceChildren(row); buttons([]);
+    $('ctl').replaceChildren(row);
+    scene.tiles[ME].g.classList.add('waiting'); scene.pin.classList.add('on');
   }
 
-  function grow(k) {
-    mine = k; $('ctl').replaceChildren();
-    const list = planted(k), struck = sick[year];
-    drawPlots(list);
+  async function season(k) {
+    if (busy) return; busy = true;
+    $('ctl').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    const list = planted(k), struck = sick[year], y = year, T = scene.tiles;
+    T[ME].g.classList.remove('waiting'); scene.pin.classList.remove('on');
+    // last year's plants leave the field
+    T.forEach(t => { t.holder.replaceChildren(); t.g.classList.remove('sick'); });
+    scene.over.replaceChildren();
+
+    // the advisor says the same thing to every farmer
+    if (ADOPT[y] > 0) {
+      say('היועץ אומר לכל חקלאי את אותו הדבר.', '');
+      T.forEach(t => {
+        const at = S.el('g', { transform: `translate(${t.c.x} ${t.c.y - 20})` }), b = S.el('g', { class: 'tip', style: `animation-delay:${dist(t.n, ME) * 70}ms` });
+        at.append(b);
+        b.append(S.el('path', { d: 'M-11 -17 h22 a4 4 0 0 1 4 4 v9 a4 4 0 0 1 -4 4 h-7 l-4 5 l-4 -5 h-7 a4 4 0 0 1 -4 -4 v-9 a4 4 0 0 1 4 -4z', fill: '#6a4ce2' }));
+        b.append(S.el('ellipse', { cx: 0, cy: -8.5, rx: 3.2, ry: 6, fill: '#f5c21b', transform: 'rotate(60 0 -8.5)' }));
+        scene.over.append(at);
+      });
+      await wait(1500);
+      scene.over.replaceChildren();
+    }
+
+    // everybody plants; the plants pop up in a wave that starts at the visitor's plot
     const maize = list.filter(c => c === 0).length;
-    say(year === 0 ? 'כל שכן זרע את מה שהוא רגיל.' : `${maize} מתוך 25 חלקות זרעו תירס.`, 'ועכשיו מחכים לקציר.');
-    setTimeout(() => {
-      drawPlots(list, struck);
-      const total = list.reduce((s, c) => s + (c === struck ? 0 : CROPS[c].y), 0), lost = list.filter(c => c === struck).length;
-      harvests[year] = total; drawBarn();
-      say(`מחלה פגעה ${CROPS[struck].by}.`, `${lost} חלקות נפגעו` + (k === struck ? ', וגם שלכם' : '') + `. הכפר אסף ${total} שקים` + (total < NEED ? `, והחורף דורש ${NEED}. אין מספיק אוכל.` : '.'));
-      year++;
-      buttons([{ label: year < YEARS ? 'לשנה הבאה' : 'לסיכום', on: year < YEARS ? ask : end }]);
-    }, AID.reduce ? 0 : 1300);
+    say(y === 0 ? 'כל שכן זורע את מה שהוא רגיל.' : `${maize} מתוך 25 חלקות זרעו תירס.`, '');
+    T.forEach(t => { const p = S.sprite(list[t.n]); p.style.animationDelay = (dist(t.n, ME) * 90) + 'ms'; t.holder.append(p); });
+    await wait(1700);
+
+    // the disease spreads from one sick plot to the others that grow the same crop
+    const victims = T.filter(t => list[t.n] === struck).map(t => t.n);
+    say(`מחלה פגעה ${CROPS[struck].by}.`, '');
+    if (victims.length) {
+      const origin = victims[Math.floor(victims.length / 2)];
+      victims.forEach(n => { T[n].g.style.setProperty('--d', (dist(n, origin) * 110) + 'ms'); T[n].g.classList.add('sick'); });
+      await wait(900 + Math.max(...victims.map(n => dist(n, origin))) * 110);
+    } else await wait(700);
+
+    // the harvest flies to this year's silo
+    const total = list.reduce((s, c) => s + (c === struck ? 0 : CROPS[c].y), 0);
+    harvests[y] = total;
+    const silo = scene.silos[y], target = { x: S.SILO.xs[y], y: S.SILO.y0 + 6 };
+    const grains = T.filter(t => list[t.n] !== struck).map((t, n) => { const g = S.el('circle', { r: 3.4, fill: '#f5c21b', stroke: '#c9a227', 'stroke-width': .8, cx: t.c.x, cy: t.c.y - 12 }); scene.over.append(g); return { g, from: t.c, at: n * 22 }; });
+    await new Promise(done => timeline(AID.reduce ? 0 : 1300, e => {
+      grains.forEach(p => { const t = ease(clamp01((e - p.at) / 620)); p.g.setAttribute('cx', p.from.x + (target.x - p.from.x) * t); p.g.setAttribute('cy', p.from.y - 12 + (target.y - p.from.y + 12) * t - Math.sin(t * Math.PI) * 26); p.g.setAttribute('opacity', t >= 1 ? 0 : 1); });
+      const f = ease(clamp01((e - 350) / 900)), hgt = S.SILO.h * Math.min(1, total / S.TOP) * f;
+      silo.fill.setAttribute('y', S.SILO.y0 + S.SILO.h - hgt); silo.fill.setAttribute('height', hgt);
+      silo.val.textContent = Math.round(total * f);
+    }, done));
+    scene.over.replaceChildren();
+    silo.fill.setAttribute('fill', total < NEED ? '#d03b3b' : '#f5c21b'); silo.g.classList.add(total < NEED ? 'low' : 'ok');
+    silo.val.textContent = total;
+
+    year++; busy = false;
+    const lost = victims.length, mineHit = k === struck;
+    const result = `מחלה ${CROPS[struck].by}: ${lost} חלקות נפגעו` + (mineHit ? ', כולל שלכם,' : ',') + ` והכפר אסף ${total} שקים` + (total < NEED ? `. החורף דורש ${NEED}.` : '.');
+    if (year < YEARS) ask(result); else end(result);
   }
 
-  function end() {
+  function ask(result) {
+    progress(STEPS, 'y' + (year + 1));
+    if (year === 0) say('אתם חקלאי בעמק. מה תזרעו השנה?', '25 חלקות: שלכם ושל 24 שכנים. כל שנה מחלה אחת פוגעת בגידול אחד.');
+    else if (year === 1) say('שנה 2. חדש בעמק: יועץ AI לכל חקלאי.', result + ' היועץ ממליץ על תירס: הוא מניב הכי הרבה.');
+    else say(`שנה ${year + 1}. מה תזרעו?`, result + ' היועץ ממשיך להמליץ לכולם על תירס.');
+    tray(year >= 1); buttons([]);
+  }
+
+  function end(result) {
     progress(STEPS, 'end'); $('ctl').replaceChildren();
     const famine = harvests.some(v => v < NEED);
-    if (famine) say('העצה הייתה טובה לכל חקלאי. הבעיה: כולם קיבלו אותה.', 'תירס באמת מניב יותר, ולכן הכפר שגשג. אבל כשכולם זורעים אותו דבר, מחלה אחת לוקחת הכול.');
-    else say('הפעם המחלה לא הגיעה לתירס, והכפר שגשג.', 'אבל כמעט כל העמק זרע אותו דבר, והסיכוי שהמחלה תפגע דווקא בתירס הוא 1 ל־4 בכל שנה. שחקו שוב.');
+    if (famine) say('העצה הייתה טובה לכל חקלאי. הבעיה: כולם קיבלו אותה.', result + ' תירס באמת מניב יותר. אבל כשכולם זורעים אותו דבר, מחלה אחת לוקחת הכול.');
+    else say('הפעם המחלה לא הגיעה לתירס, והכפר שגשג.', 'אבל כמעט כל העמק זרע אותו דבר, והסיכוי שהמחלה תפגע דווקא בתירס הוא 1 ל־4 בכל שנה.');
     first = false;
-    buttons([{ label: 'שחקו שוב', alt: true, on: () => { deal(); ask(); } }, { label: 'ההדגמה הבאה', href: '../pilots/' }]);
+    buttons([{ label: 'שחקו שוב', alt: true, on: () => { deal(); ask(); } }, { label: 'כל ההדגמות', href: '../' }]);
   }
 
   deal(); ask();

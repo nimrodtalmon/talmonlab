@@ -224,7 +224,7 @@
     step = next; progress();
     const T = world.truth, A = world.app;
     const jarOn = step === 'guess' || step === 'app';
-    $('jar').classList.toggle('off', !jarOn); $('line').classList.toggle('off', jarOn);
+    $('jar').classList.toggle('off', !jarOn); $('line').classList.toggle('off', jarOn); $('jarScene').classList.toggle('shelf', jarOn);
     $('big').classList.toggle('off', !jarOn); $('appsays').classList.toggle('off', step !== 'app');
     $('ctl').replaceChildren(); if (step !== 'play') $('extra').replaceChildren();
     const key = () => $('ctl').append(html('div', 'key', '<span><i class="me"></i>אתם</span><span><i></i>ניחוש של אדם אחר</span>'));
@@ -242,7 +242,7 @@
     }
 
     if (step === 'app') {
-      say(`אפליקציה שסופרת כדורים אומרת: ${A}.`, 'בדרך כלל היא מדויקת יותר מאדם שמנחש. רוצים לעדכן את הניחוש?');
+      say(`אפליקציית ספירה אומרת: ${A}.`, 'בדרך כלל היא מדויקת יותר מאדם שמנחש. רוצים לעדכן את הניחוש?');
       $('appnum').textContent = A; g1 = g0; $('big').textContent = g1;
       const s = slider(0, 1000, g0);
       const at = v => `calc(15px + (100% - 30px) * ${v / 1000})`;

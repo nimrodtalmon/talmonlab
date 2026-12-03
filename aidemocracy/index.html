@@ -10,7 +10,7 @@
 <body class="hub">
 <main>
   <h1>בינה מלאכותית ודמוקרטיה</h1>
-  <p class="lead">מה קורה כשכולם נשענים על אותה מכונה? חמישה משחקים קצרים, כל אחד על דבר אחר.</p>
+  <p class="lead">מה קורה כשכולם נשענים על אותה מכונה? ארבעה משחקים קצרים, כל אחד על דבר אחר.</p>
   <div class="grid">
     <a class="tile wide t-jar" href="jar/">
       <div class="art"><svg id="artJar" aria-hidden="true"></svg></div>
@@ -28,7 +28,7 @@
         <div class="go"><span>בדקו</span></div>
       </div>
     </a>
-    <a class="tile t-vault" href="vault/">
+    <a class="tile wide t-vault" href="vault/">
       <div class="art"><div class="safe"><b>₪50,000</b><span>המלצת העוזר: לאשר</span></div></div>
       <div class="txt">
         <h2>הקופה</h2>
@@ -36,29 +36,28 @@
         <div class="go"><span>שמרו עליה</span></div>
       </div>
     </a>
-    <a class="tile t-field" href="field/">
-      <div class="art"><div class="emo">🌽🌽🌽🌽🌽<br>🌽🌽🥕🌽🌽<br>🌽🌽🌽🌽🌽</div></div>
+    <a class="tile wide t-field" href="field/">
+      <div class="art"><svg id="artField" aria-hidden="true"></svg></div>
       <div class="txt">
         <h2>השדה</h2>
         <p>מה תזרעו השנה? יועץ AI ממליץ לכל העמק על אותו גידול.</p>
         <div class="go"><span>זרעו</span></div>
       </div>
     </a>
-    <a class="tile t-pilots" href="pilots/">
-      <div class="art"><div class="emo">🧑‍✈️ 🧑‍💻 🧑‍💻 🧑‍💻</div></div>
-      <div class="txt">
-        <h2>הנווט האחרון</h2>
-        <p>המכונה מנווטת לבד. להמשיך להכשיר נווטים, או לחסוך?</p>
-        <div class="go"><span>החליטו</span></div>
-      </div>
-    </a>
   </div>
 </main>
 <script src="lib.js"></script>
+<script src="field/scene.js"></script>
 <script>
 (() => {
   const { el, rng, drawJar } = AID;
   drawJar(document.getElementById('artJar'), 368, rng(77), true);
+
+  // the field tile: the valley itself, nearly all maize
+  const valley = FieldScene.build(document.getElementById('artField'), -1), odd = { 3: 3, 11: 2, 22: 1 };
+  document.getElementById('artField').setAttribute('viewBox', '30 110 300 185');
+  valley.tiles.forEach(t => t.holder.append(FieldScene.sprite(odd[t.n] || 0)));
+  valley.silos.forEach(x => x.g.remove()); document.querySelectorAll('#artField .winter, #artField .wlabel').forEach(x => x.remove());
 })();
 </script>
 </body>

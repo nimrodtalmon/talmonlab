@@ -78,6 +78,7 @@ const AID = (() => {
     }
     const g = el('g', {});
     for (const b of balls) g.append(el('circle', { cx: (b.x + (rand() - 0.5) * 1.6).toFixed(1), cy: (b.y + (rand() - 0.5) * 1.2).toFixed(1), r, fill: BALLS[Math.floor(rand() * BALLS.length)] }));
+    if (!small) svg.append(el('ellipse', { class: 'jshadow', cx: 150, cy: 284, rx: 104, ry: 8 }));
     svg.append(el('path', { class: 'glass', d: 'M105 16 H195 V30 C195 50 250 52 250 78 V256 Q250 282 224 282 H76 Q50 282 50 256 V78 C50 52 105 50 105 30 Z' }));
     svg.append(g);
     svg.append(el('rect', { class: 'lid', x: 98, y: 6, width: 104, height: 14, rx: 5 }));
