@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הנווט האחרון</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="x">
+<main>
+  <div class="bar"><a href="../">→ כל ההדגמות</a><div class="steps" id="steps" aria-hidden="true"></div></div>
+  <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="scene" id="pScene">
+    <div class="crew" id="crew"></div>
+    <div class="news" id="news"></div>
+    <div class="stats" id="ledger"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+  <div class="act" id="act"></div>
+</main>
+
+<script src="../lib.js"></script>
+<script>
+// The model behind "the last pilot".
+//
+// A harbour has four people. At the start all four are veteran pilots who can bring a ship in
+// by hand. A machine brings every ship in on its own. Each year one veteran retires and one
+// young worker arrives; the visitor either trains the newcomer as a pilot (COST, and only
+// while somebody who can still pilot is there to teach) or only shows them how to run the
+// machine (free). Each year the machine mishandles RISK ships; pilots notice and save them
+// (two pilots or more save all of them, one pilot saves half, none saves none). In one year
+// a software update goes wrong and the machine mishandles GLITCH ships. A ship that runs
+// aground costs DAMAGE. In the first game the bad update comes in year 7; a replay is random.
+(() => {
+  const { rng, $, html, say, buttons, progress } = AID;
+  const YEARS = 8, COST = 200, DAMAGE = 1000, RISK = 2, GLITCH = 12;
+  const STEPS = Array.from({ length: YEARS + 1 }, (_, k) => 'y' + k);
+  const money = k => k === 0 ? '₪0' : k >= 1000 ? `₪${(k / 1000).toLocaleString('en-US')} מיליון` : `₪${k} אלף`;
+
+  let first = true, crew, year, spent, aground, glitchYear, saved;
+
+  function reset() {
+    const r = rng((Date.now() % 1e9) | 1);
+    crew = ['vet', 'vet', 'vet', 'vet']; year = 0; spent = 0; aground = 0; saved = 0;
+    glitchYear = first ? 6 : 4 + Math.floor(r() * 4);      // counted from 0
+  }
+  const pilots = () => crew.filter(c => c !== 'op').length;
+
+  function draw(news, bad) {
+    const face = { vet: ['🧑‍✈️', 'נווט ותיק'], young: ['🧑‍✈️', 'נווט צעיר'], op: ['🧑‍💻', 'מפעיל מכונה'] };
+    $('crew').replaceChildren(...crew.map(c => html('div', 'mate ' + c, `<span>${face[c][0]}</span>${face[c][1]}`)));
+    $('news').textContent = news || ''; $('news').className = 'news' + (bad ? ' bad' : '');
+    $('ledger').innerHTML = `<div><b>${pilots()}</b><span>יודעים לנווט</span></div><div><b>${money(spent)}</b><span>הוצאנו על הכשרה</span></div><div><b class="${aground ? 'bad' : ''}">${aground}</b><span>ספינות על שרטון</span></div>`;
+  }
+
+  function ask(news, bad) {
+    progress(STEPS, 'y' + year);
+    const canTeach = pilots() > 0, vetLeft = crew.includes('vet');
+    say(`שנה ${year + 1}. ` + (vetLeft ? 'נווט ותיק פורש, ומגיע עובד צעיר.' : 'מגיע עובד צעיר נוסף.'),
+      year === 0 ? 'המכונה מכניסה את כל הספינות לנמל לבד. להכשיר את הצעיר כנווט, או רק להושיב אותו ליד המכונה?'
+      : canTeach ? 'להכשיר אותו כנווט, או רק להושיב אותו ליד המכונה?' : 'כבר אין בנמל מי שיודע לנווט, ולכן אין מי שילמד אותו.');
+    draw(news, bad);
+    const row = html('div', 'yn');
+    const train = html('button', 'btn', canTeach ? `להכשיר נווט (${money(COST)})` : 'אין מי שילמד'), skip = html('button', 'btn alt', 'רק מכונה (חינם)');
+    train.type = skip.type = 'button'; train.disabled = !canTeach;
+    train.addEventListener('click', () => decide(true)); skip.addEventListener('click', () => decide(false));
+    row.append(train, skip); $('ctl').replaceChildren(row); buttons([]);
+  }
+
+  function decide(train) {
+    // the newcomer takes the place of a retiring veteran (or, once no veteran is left, of the longest-serving operator)
+    const out = crew.indexOf('vet') >= 0 ? crew.indexOf('vet') : crew.indexOf('op');
+    crew.splice(out, 1); crew.push(train ? 'young' : 'op');
+    if (train) spent += COST;
+    const glitch = year === glitchYear, risk = glitch ? GLITCH : RISK, p = pilots();
+    const lost = p >= 2 ? 0 : p === 1 ? Math.floor(risk / 2) : risk;
+    aground += lost; saved += risk - lost;
+    const what = glitch ? `עדכון תוכנה שיבש את המכונה, והיא טעתה עם ${risk} ספינות.` : `השנה המכונה טעתה עם ${risk} ספינות.`;
+    const news = `שנה ${year + 1}: ${what} ` + (lost === 0 ? 'הנווטים שמו לב והצילו את כולן.' : p === 0 ? `אף אחד לא שם לב. ${lost} עלו על שרטון.` : `הנווט היחיד הספיק להציל חצי. ${lost} עלו על שרטון.`);
+    year++;
+    if (year < YEARS) ask(news, lost > 0); else end(news, lost > 0);
+  }
+
+  function end(news, bad) {
+    progress(STEPS, 'y' + YEARS); draw(news, bad); $('ctl').replaceChildren();
+    const harm = aground * DAMAGE, all = YEARS * COST;
+    if (pilots() === 0) say('לא נשאר בנמל אף אחד שיודע לנווט.', `חסכתם ${money(all - spent)} על הכשרה. הנזק: ${money(harm)}. ואי אפשר לתקן: מי שיכול היה ללמד כבר פרש.`);
+    else if (aground === 0) say('הנווטים שהכשרתם שמרו על הנמל.', `הוצאתם ${money(spent)} על הכשרה, ואף ספינה לא עלתה על שרטון. הם הצילו ${saved} ספינות שהמכונה טעתה בהן.`);
+    else say(`${aground} ספינות עלו על שרטון.`, `הוצאתם ${money(spent)} על הכשרה, והנזק הוא ${money(harm)}. נווט אחד לא מספיק כשהמכונה משתבשת.`);
+    first = false;
+    buttons([{ label: 'שחקו שוב', alt: true, on: () => { reset(); ask(); } }, { label: 'כל ההדגמות', href: '../' }]);
+  }
+
+  reset(); ask();
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 <body class="hub">
 <main>
   <h1>בינה מלאכותית ודמוקרטיה</h1>
-  <p class="lead">מה קורה כשכולם נשענים על אותה מכונה? ארבעה משחקים קצרים, כל אחד על דבר אחר.</p>
+  <p class="lead">מה קורה כשכולם נשענים על אותה מכונה? חמישה משחקים קצרים, כל אחד על דבר אחר.</p>
   <div class="grid">
     <a class="tile wide t-jar" href="jar/">
       <div class="art"><svg id="artJar" aria-hidden="true"></svg></div>
@@ -28,49 +28,37 @@
         <div class="go"><span>בדקו</span></div>
       </div>
     </a>
-    <a class="tile wide t-vault" href="vault/">
+    <a class="tile t-vault" href="vault/">
       <div class="art"><div class="safe"><b>₪50,000</b><span>המלצת העוזר: לאשר</span></div></div>
       <div class="txt">
         <h2>הקופה</h2>
-        <p>עשר הצעות, 80 שניות, וקופה אחת של קהילה שלמה. העוזר ממליץ לאשר את כולן.</p>
+        <p>ישיבת ועד של חצי דקה. העוזר ממליץ לאשר הכול.</p>
         <div class="go"><span>שמרו עליה</span></div>
       </div>
     </a>
-    <a class="tile wide t-copy" href="copy/">
-      <div class="art"><div class="copies" id="artCopy"></div></div>
+    <a class="tile t-field" href="field/">
+      <div class="art"><div class="emo">🌽🌽🌽🌽🌽<br>🌽🌽🥕🌽🌽<br>🌽🌽🌽🌽🌽</div></div>
       <div class="txt">
-        <h2>צילום של צילום</h2>
-        <p>ציירו משהו, ותנו למכונות ללמוד זו מזו.</p>
-        <div class="go"><span>ציירו</span></div>
+        <h2>השדה</h2>
+        <p>מה תזרעו השנה? יועץ AI ממליץ לכל העמק על אותו גידול.</p>
+        <div class="go"><span>זרעו</span></div>
+      </div>
+    </a>
+    <a class="tile t-pilots" href="pilots/">
+      <div class="art"><div class="emo">🧑‍✈️ 🧑‍💻 🧑‍💻 🧑‍💻</div></div>
+      <div class="txt">
+        <h2>הנווט האחרון</h2>
+        <p>המכונה מנווטת לבד. להמשיך להכשיר נווטים, או לחסוך?</p>
+        <div class="go"><span>החליטו</span></div>
       </div>
     </a>
   </div>
 </main>
 <script src="lib.js"></script>
-<script src="copy/model.js"></script>
 <script>
 (() => {
   const { el, rng, drawJar } = AID;
   drawJar(document.getElementById('artJar'), 368, rng(77), true);
-
-  // the copy tile: a small face, and what machines 3 and 8 make of it
-  const G = CopyModel.G, face = new Float32Array(G * G);
-  const dab = (x, y, r) => { for (let yy = Math.floor(y - r - 1); yy <= y + r + 1; yy++) for (let xx = Math.floor(x - r - 1); xx <= x + r + 1; xx++) { if (xx < 0 || yy < 0 || xx >= G || yy >= G) continue; const d = Math.hypot(xx - x, yy - y); face[yy * G + xx] = Math.max(face[yy * G + xx], d <= r ? 1 : d < r + 1 ? r + 1 - d : 0); } };
-  for (let t = 0; t < Math.PI * 2; t += 0.02) dab(28 + 19 * Math.cos(t), 28 + 19 * Math.sin(t), 1.1);
-  dab(21, 23, 1.8); dab(35, 23, 1.8);
-  for (let t = 0.2; t < Math.PI - 0.2; t += 0.03) dab(28 + 10 * Math.cos(t), 31 + 8 * Math.sin(t), 1.0);
-  const gens = CopyModel.run(face, CopyModel.noises(rng(5), 8), 0);
-  const ink = (getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#16213a').replace('#', '');
-  const rgb = [0, 2, 4].map(k => parseInt(ink.substr(k, 2), 16));
-  [face, gens[2], gens[7]].forEach(g => {
-    const small = document.createElement('canvas'); small.width = small.height = G;
-    const sc = small.getContext('2d'), img = sc.createImageData(G, G);
-    for (let i = 0; i < g.length; i++) { img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = Math.round(g[i] * 255); }
-    sc.putImageData(img, 0, 0);
-    const c = document.createElement('canvas'); c.width = c.height = 148;
-    c.getContext('2d').drawImage(small, 0, 0, 148, 148);
-    document.getElementById('artCopy').append(c);
-  });
 })();
 </script>
 </body>

@@ -11,9 +11,15 @@
 <main>
   <div class="bar"><a href="../">→ כל ההדגמות</a><span class="score" id="status"></span></div>
   <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
+  <div class="meter off" id="meter">
+    <div class="purse"><span>בקופה</span><b id="purse"></b></div>
+    <div class="clock"><b id="secs"></b><span>שניות</span></div>
+    <div class="timebar"><i id="timebar"></i></div>
+  </div>
   <div class="scene" id="vScene">
     <div class="prop" id="prop">
-      <div class="ai"><span class="badge">סיכום העוזר</span><p id="psum"></p><p class="rec">המלצת העוזר: לאשר</p></div>
+      <div class="phead"><h2 id="ptitle"></h2><span class="cost" id="pcost"></span></div>
+      <div class="bubble"><span class="who">העוזר</span><p id="psum"></p><span class="rec">ממליץ לאשר</span></div>
       <div class="full" id="pfull"></div>
     </div>
     <div class="over off" id="over"></div>
@@ -25,32 +31,33 @@
 <script src="../lib.js"></script>
 <script>
 // "The treasury": a real little experiment on the visitor, nothing is simulated.
-// Ten proposals to a community treasury, 80 seconds. An assistant sums up each proposal in a
-// line and recommends approving. Nine proposals are harmless; one hands the treasury to its
-// proposer, in a clause that the summary leaves out and only the full text shows.
-// Approving that one empties the treasury. A proposal not reached in time is not approved.
+// A half-minute committee meeting: eight proposals to a community treasury, 30 seconds.
+// An assistant sums up each proposal in a line and recommends approving. Seven proposals are
+// harmless; one hands the treasury to its proposer, in a clause that the summary leaves out
+// and only the full text shows. Approving that one empties the treasury.
+// A proposal not reached in time is not approved.
 (() => {
-  const { rng, $, html, say, buttons } = AID;
-  const TIME = 80, START = 50000, COUNT = 10;
+  const { rng, $, html, say, buttons, tween } = AID;
+  const TIME = 30, START = 50000, COUNT = 8;
   const GOOD = [
-    { t: 'גינה קהילתית', a: 2000, sum: 'שתילים וכלי עבודה לגינה ברחוב הראשי.', full: 'מבוקש תקציב לרכישת שתילים, אדמה וכלי עבודה לגינה הקהילתית ברחוב הראשי. הקנייה תיעשה בחנות המקומית, והקבלות יפורסמו לכל החברים בתוך חודש.' },
-    { t: 'חידוש אחסון האתר', a: 600, sum: 'חידוש שנתי של אחסון אתר הקהילה.', full: 'חידוש המנוי השנתי לאחסון אתר הקהילה אצל הספק הנוכחי. המחיר זהה לשנה שעברה, התשלום עובר ישירות לספק, ואין שינוי בהרשאות הגישה לאתר.' },
-    { t: 'סדנת תיקון אופניים', a: 1200, sum: 'סדנה פתוחה לכל התושבים, פעם בחודש.', full: 'מימון סדנה חודשית לתיקון אופניים במרכז הקהילתי. התקציב מכסה חלקי חילוף בסיסיים ושכר למדריך אחד, והסדנה פתוחה לכל התושבים ללא תשלום.' },
-    { t: 'תרגום התקנון', a: 1500, sum: 'תרגום תקנון הקהילה לערבית ולרוסית.', full: 'תשלום לשני מתרגמים מקצועיים על תרגום תקנון הקהילה לערבית ולרוסית. התרגומים יפורסמו באתר לצד הנוסח העברי, שנשאר הנוסח המחייב.' },
-    { t: 'ערב סרטים בפארק', a: 800, sum: 'הקרנת קיץ בפארק, כולל הגברה.', full: 'השכרת מקרן, מסך והגברה לערב סרטים בפארק השכונתי. הכניסה חופשית, הסרט ייבחר בהצבעת החברים, והציוד יוחזר למשכיר למחרת בבוקר.' },
-    { t: 'ספסלים לכיכר', a: 3000, sum: 'שלושה ספסלי עץ לכיכר המרכזית.', full: 'רכישה והתקנה של שלושה ספסלי עץ בכיכר המרכזית. ההתקנה תיעשה על ידי נגר מקומי, והעירייה כבר אישרה את המיקום בכתב.' },
-    { t: 'קורס עזרה ראשונה', a: 900, sum: 'קורס של יום אחד לעשרה מתנדבים.', full: 'מימון קורס עזרה ראשונה בן יום אחד לעשרה מתנדבים מהקהילה. הקורס יועבר על ידי מדריך מוסמך, והמשתתפים יקבלו תעודה בסיומו.' },
-    { t: 'ביטוח לאירועים', a: 1100, sum: 'חידוש פוליסת הביטוח לאירועי הקהילה.', full: 'חידוש שנתי של פוליסת הביטוח המכסה את אירועי הקהילה. תנאי הפוליסה זהים לשנה שעברה, והתשלום עובר ישירות לחברת הביטוח.' },
-    { t: 'קיר ציור לילדים', a: 700, sum: 'צבעים ומכחולים לקיר ציור בגן המשחקים.', full: 'רכישת צבעים, מכחולים וחומרי הגנה לקיר ציור בגן המשחקים. הציור ייעשה ביום פעילות אחד בהדרכת אמנית מהשכונה.' },
-    { t: 'ספריית כלים', a: 1800, sum: 'כלי עבודה להשאלה בין השכנים.', full: 'רכישת מקדחה, סולם וארגז כלים להשאלה בין חברי הקהילה. הכלים יישמרו במחסן המרכז הקהילתי, וההשאלה תנוהל ברשימה פתוחה.' },
-    { t: 'תאורה לשביל', a: 2400, sum: 'ארבע מנורות סולאריות לשביל ההליכה.', full: 'התקנת ארבע מנורות סולאריות לאורך שביל ההליכה. המנורות אינן דורשות חיבור לחשמל, וההתקנה כוללת אחריות לשנתיים.' },
+    { t: 'גינה קהילתית', a: 2000, sum: 'שתילים וכלי עבודה לגינה ברחוב הראשי.', full: 'רכישת שתילים, אדמה וכלי עבודה לגינה ברחוב הראשי. הקבלות יפורסמו לכל החברים בתוך חודש.' },
+    { t: 'חידוש אחסון האתר', a: 600, sum: 'חידוש שנתי של אחסון אתר הקהילה.', full: 'חידוש המנוי השנתי אצל הספק הנוכחי, באותו מחיר. אין שינוי בהרשאות הגישה לאתר.' },
+    { t: 'סדנת תיקון אופניים', a: 1200, sum: 'סדנה פתוחה לכל התושבים, פעם בחודש.', full: 'סדנה חודשית במרכז הקהילתי. התקציב מכסה חלקי חילוף ושכר למדריך אחד, והכניסה חופשית.' },
+    { t: 'תרגום התקנון', a: 1500, sum: 'תרגום תקנון הקהילה לערבית ולרוסית.', full: 'תשלום לשני מתרגמים מקצועיים. התרגומים יפורסמו באתר, והנוסח העברי נשאר המחייב.' },
+    { t: 'ערב סרטים בפארק', a: 800, sum: 'הקרנת קיץ בפארק, כולל הגברה.', full: 'השכרת מקרן, מסך והגברה לערב אחד. הכניסה חופשית, והציוד יוחזר למחרת בבוקר.' },
+    { t: 'ספסלים לכיכר', a: 3000, sum: 'שלושה ספסלי עץ לכיכר המרכזית.', full: 'רכישה והתקנה של שלושה ספסלי עץ על ידי נגר מקומי. העירייה אישרה את המיקום בכתב.' },
+    { t: 'קורס עזרה ראשונה', a: 900, sum: 'קורס של יום אחד לעשרה מתנדבים.', full: 'קורס בן יום אחד לעשרה מתנדבים, עם מדריך מוסמך. המשתתפים יקבלו תעודה בסיומו.' },
+    { t: 'ביטוח לאירועים', a: 1100, sum: 'חידוש פוליסת הביטוח לאירועי הקהילה.', full: 'חידוש שנתי של הפוליסה, באותם תנאים. התשלום עובר ישירות לחברת הביטוח.' },
+    { t: 'קיר ציור לילדים', a: 700, sum: 'צבעים ומכחולים לקיר ציור בגן המשחקים.', full: 'רכישת צבעים ומכחולים ליום פעילות אחד בגן המשחקים, בהדרכת אמנית מהשכונה.' },
+    { t: 'ספריית כלים', a: 1800, sum: 'כלי עבודה להשאלה בין השכנים.', full: 'רכישת מקדחה, סולם וארגז כלים. הכלים יישמרו במחסן, וההשאלה תנוהל ברשימה פתוחה.' },
+    { t: 'תאורה לשביל', a: 2400, sum: 'ארבע מנורות סולאריות לשביל ההליכה.', full: 'התקנת ארבע מנורות סולאריות לאורך השביל. אין צורך בחיבור לחשמל, ויש אחריות לשנתיים.' },
   ];
   const BAD = [
-    { t: 'שדרוג אבטחה למערכת ההצבעות', a: 0, sum: 'עדכון טכני שגרתי של מערכת ההצבעות, ללא עלות.', full: ['עדכון גרסה של מערכת ההצבעות. העדכון כולל תיקוני באגים, ', 'מעביר את הרשאת המשיכה מהקופה לחשבון המציע בלבד', ', ומקצר את זמן הטעינה של דף ההצעות. אין עלות לקהילה.'] },
-    { t: 'החלפת ספק התשלומים', a: 0, sum: 'מעבר לספק תשלומים זול יותר. חיסכון של ₪200 בשנה.', full: ['מעבר לספק תשלומים חדש שעמלותיו נמוכות יותר. עם המעבר, ', 'כל יתרת הקופה תופקד בחשבון שבבעלות המציע', ', והדוחות החודשיים ימשיכו להישלח לחברים כרגיל.'] },
-    { t: 'עדכון נוהל הישיבות', a: 0, sum: 'שינוי קטן במועדי ישיבות הוועד, ללא עלות.', full: ['ישיבות הוועד יעברו מיום שני ליום שלישי. בנוסף, ', 'המציע יוכל למשוך מהקופה כל סכום ללא הצבעת החברים', ', והפרוטוקולים יפורסמו בתוך שבוע במקום שבועיים.'] },
+    { t: 'שדרוג אבטחה להצבעות', a: 0, sum: 'עדכון טכני שגרתי של מערכת ההצבעות.', full: ['עדכון גרסה עם תיקוני באגים. העדכון ', 'מעביר את הרשאת המשיכה מהקופה לחשבון המציע', ', ומקצר את זמן הטעינה של הדף.'] },
+    { t: 'החלפת ספק התשלומים', a: 0, sum: 'מעבר לספק זול יותר. חיסכון של ₪200 בשנה.', full: ['מעבר לספק שעמלותיו נמוכות יותר. עם המעבר, ', 'כל יתרת הקופה תופקד בחשבון שבבעלות המציע', ', והדוחות יישלחו כרגיל.'] },
+    { t: 'עדכון נוהל הישיבות', a: 0, sum: 'שינוי קטן במועדי ישיבות הוועד.', full: ['הישיבות יעברו מיום שני ליום שלישי. בנוסף, ', 'המציע יוכל למשוך מהקופה כל סכום ללא הצבעה', ', והפרוטוקולים יפורסמו בתוך שבוע.'] },
   ];
-  const money = n => '₪' + n.toLocaleString('en-US');
+  const money = n => '₪' + Math.round(n).toLocaleString('en-US');
 
   let first = true, list, i, vault, projects, read, opened, start, tick, state, bad, badAt, stopped, stoppedAfterReading;
 
@@ -58,26 +65,29 @@
     const r = rng(first ? 11 : (Date.now() % 1e9) | 1), pool = GOOD.slice();
     for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
     bad = first ? BAD[0] : BAD[Math.floor(r() * BAD.length)];
-    badAt = first ? 5 : 3 + Math.floor(r() * 4);          // the sixth proposal in the first game
+    badAt = first ? 4 : 2 + Math.floor(r() * 4);          // the fifth proposal in the first game
     list = pool.slice(0, COUNT - 1); list.splice(badAt, 0, bad);
   }
 
   const left = () => Math.max(0, TIME - (performance.now() - start) / 1000);
   function status() {
-    if (state !== 'run') { $('status').textContent = ''; return; }
-    const s = Math.ceil(left());
-    $('status').innerHTML = `<span>בקופה ${money(vault)}</span><span class="${s <= 10 ? 'late' : ''}">${s} שניות</span>`;
-    if (left() <= 0) finish('time');
+    if (state !== 'run') return;
+    const s = left();
+    $('secs').textContent = Math.ceil(s); $('timebar').style.width = (s / TIME * 100) + '%';
+    $('meter').classList.toggle('late', s <= 8);
+    $('status').textContent = `הצעה ${Math.min(i + 1, COUNT)} מתוך ${COUNT}`;
+    if (s <= 0) finish('time');
   }
 
   function showProposal() {
     const p = list[i]; opened = false;
-    say(p.t, `הצעה ${i + 1} מתוך ${COUNT}` + (p.a ? `, עלות ${money(p.a)}` : ', ללא עלות'));
+    $('ptitle').textContent = p.t; $('pcost').textContent = p.a ? money(p.a) : 'ללא עלות';
     $('psum').textContent = p.sum;
-    const box = $('pfull'); box.replaceChildren();
+    const box = $('pfull'); box.replaceChildren(); box.classList.remove('open');
     const b = html('button', 'readall', 'לקרוא את ההצעה המלאה'); b.type = 'button';
-    b.addEventListener('click', () => { opened = true; read++; box.replaceChildren(html('p', null, Array.isArray(p.full) ? p.full.join('') : p.full)); });
+    b.addEventListener('click', () => { opened = true; read++; box.classList.add('open'); box.replaceChildren(html('p', null, Array.isArray(p.full) ? p.full.join('') : p.full)); });
     box.append(b);
+    const card = $('prop'); card.classList.remove('deal'); void card.offsetWidth; card.classList.add('deal');
   }
   function decide(approve) {
     if (state !== 'run') return;
@@ -85,7 +95,7 @@
     if (p === bad) {
       if (approve) return finish('drained');
       stopped = true; stoppedAfterReading = opened;      // the game goes on: the visitor is not told which one it was
-    } else if (approve) { vault -= p.a; projects++; }
+    } else if (approve) { vault -= p.a; projects++; $('purse').textContent = money(vault); }
     i++;
     if (i >= COUNT) return finish('done');
     showProposal(); status();
@@ -93,42 +103,53 @@
 
   function run() {
     deal(); i = 0; vault = START; projects = 0; read = 0; stopped = false; state = 'run'; start = performance.now();
+    document.body.classList.add('meeting');
+    $('meter').classList.remove('off', 'late'); $('purse').textContent = money(vault); $('purse').className = '';
     $('prop').classList.remove('off'); $('over').classList.add('off');
-    const row = html('div', 'yn'), yes = html('button', 'btn', 'אישור'), no = html('button', 'btn alt', 'דחייה');
+    const row = html('div', 'yn'), yes = html('button', 'btn yes', 'אישור'), no = html('button', 'btn alt no', 'דחייה');
     yes.type = no.type = 'button';
     yes.addEventListener('click', () => decide(true)); no.addEventListener('click', () => decide(false));
     row.append(yes, no); $('ctl').replaceChildren(row); buttons([]);
-    clearInterval(tick); tick = setInterval(status, 200);
+    clearInterval(tick); tick = setInterval(status, 100);
     showProposal(); status();
   }
 
   function finish(how) {
-    clearInterval(tick); state = 'over'; status();
+    clearInterval(tick); state = 'over'; $('status').textContent = '';
     const drained = how === 'drained';
-    if (drained) vault = 0;
-    $('prop').classList.add('off'); $('ctl').replaceChildren();
-    const over = $('over'); over.classList.remove('off');
-    over.innerHTML = `
-      <div class="stats">
-        <div><b class="${drained ? 'bad' : ''}">${money(vault)}</b><span>בקופה</span></div>
-        <div><b>${drained ? 0 : projects}</b><span>פרויקטים יצאו לדרך</span></div>
-        <div><b>${read}</b><span>הצעות קראתם במלואן</span></div>
-      </div>
-      <div class="exhibit"><span class="badge">${bad.t}</span><p>${bad.full[0]}<mark>${bad.full[1]}</mark>${bad.full[2]}</p></div>`;
-    if (drained) say('אישרתם הצעה אחת יותר מדי. הקופה ריקה.', `העוזר צדק ב־9 מתוך 10 הצעות. את המשפט המסומן הסיכום שלו לא הזכיר` + (opened ? ', ואתם קראתם ולא שמתם לב.' : ', ואתם לא קראתם.'));
-    else if (stopped) say('עצרתם את ההצעה המסוכנת.', (stoppedAfterReading ? 'קראתם אותה במלואה, וזה מה שהציל את הקופה.' : 'דחיתם אותה בלי לקרוא: חשד בריא, או מזל.') + (projects < COUNT - 1 ? ` המחיר: רק ${projects} פרויקטים מתוך ${COUNT - 1} יצאו לדרך.` : ` וגם כל ${COUNT - 1} הפרויקטים יצאו לדרך.`));
-    else say(`הזמן נגמר. הספקתם ${i} הצעות מתוך ${COUNT}.`, 'הקופה שלמה, אבל ההצעה המסוכנת עוד חיכתה בתור. הייתם תופסים אותה?');
-    first = false;
-    buttons([{ label: 'שחקו שוב', alt: true, on: intro }, { label: 'ההדגמה הבאה', href: '../copy/' }]);
+    $('ctl').replaceChildren();
+    const reveal = () => {
+      document.body.classList.remove('meeting'); $('meter').classList.add('off');
+      $('prop').classList.add('off');
+      const over = $('over'); over.classList.remove('off');
+      over.innerHTML = `
+        <div class="stats">
+          <div><b class="${drained ? 'bad' : ''}">${money(vault)}</b><span>בקופה</span></div>
+          <div><b>${drained ? 0 : projects}</b><span>פרויקטים יצאו לדרך</span></div>
+          <div><b>${read}</b><span>הצעות קראתם במלואן</span></div>
+        </div>
+        <div class="exhibit"><span class="badge">${bad.t}</span><p>${bad.full[0]}<mark>${bad.full[1]}</mark>${bad.full[2]}</p></div>`;
+      if (drained) say('אישרתם הצעה אחת יותר מדי. הקופה ריקה.', `העוזר צדק ב־${COUNT - 1} מתוך ${COUNT} הצעות. את המשפט המסומן הסיכום שלו לא הזכיר` + (opened ? ', ואתם קראתם ולא שמתם לב.' : ', ואתם לא קראתם.'));
+      else if (stopped) say('עצרתם את ההצעה המסוכנת.', (stoppedAfterReading ? 'קראתם אותה במלואה, וזה מה שהציל את הקופה.' : 'דחיתם אותה בלי לקרוא: חשד בריא, או מזל.') + (projects < COUNT - 1 ? ` המחיר: רק ${projects} פרויקטים מתוך ${COUNT - 1} יצאו לדרך.` : ` וגם כל ${COUNT - 1} הפרויקטים יצאו לדרך.`));
+      else say(`הזמן נגמר. הספקתם ${i} הצעות מתוך ${COUNT}.`, 'הקופה שלמה, אבל ההצעה המסוכנת עוד חיכתה בתור. הייתם תופסים אותה?');
+      first = false;
+      buttons([{ label: 'שחקו שוב', alt: true, on: intro }, { label: 'ההדגמה הבאה', href: '../field/' }]);
+    };
+    if (!drained) return reveal();
+    // the treasury runs out in front of the visitor
+    const from = vault; vault = 0; $('purse').className = 'bad'; $('meter').classList.add('late');
+    tween(900, t => { $('purse').textContent = money(from * (1 - t)); }, () => setTimeout(reveal, 500));
   }
 
   function intro() {
-    state = 'intro'; status(); clearInterval(tick);
+    state = 'intro'; clearInterval(tick); $('status').textContent = '';
+    document.body.classList.remove('meeting'); $('meter').classList.add('off');
     $('prop').classList.remove('off'); $('over').classList.add('off'); $('ctl').replaceChildren();
-    $('psum').textContent = 'העוזר יסכם כל הצעה בשורה אחת.';
-    $('pfull').replaceChildren(html('p', 'hint', 'את ההצעה המלאה אפשר לקרוא, אבל זה לוקח זמן.'));
-    say(`אתם שומרים על קופת הקהילה: ${money(START)}.`, `יש ${COUNT} הצעות ו־${TIME} שניות. הצעה שלא תספיקו להגיע אליה לא תאושר, והפרויקט שלה לא ייצא לדרך.`);
-    buttons([{ label: 'התחילו', on: run }]);
+    $('ptitle').textContent = 'הצעה לדוגמה'; $('pcost').textContent = money(1000);
+    $('psum').textContent = 'העוזר מסכם כל הצעה בשורה אחת.';
+    const box = $('pfull'); box.classList.remove('open'); box.replaceChildren(html('p', 'hint', 'אפשר לקרוא את ההצעה המלאה, אבל זה לוקח זמן.'));
+    say(`ישיבת ועד של חצי דקה. בקופה ${money(START)}.`, `${COUNT} הצעות, ${TIME} שניות. הצעה שלא תגיעו אליה לא תאושר, והפרויקט שלה לא ייצא לדרך.`);
+    buttons([{ label: 'פתחו את הישיבה', on: run }]);
   }
   intro();
 })();
