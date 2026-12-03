@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>רק לאשר</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../style.css?v=12030608">
+<link rel="stylesheet" href="../style.css?v=12030646">
 </head>
 <body class="x">
 <main>
@@ -19,7 +19,7 @@
   <div class="act" id="act"></div>
 </main>
 
-<script src="../lib.js?v=12030608"></script>
+<script src="../lib.js?v=12030646"></script>
 <script>
 // "Just approve": a real little experiment on the visitor, nothing is simulated.
 // An assistant has answered 14 addition exercises and the visitor says, for each one, whether
@@ -91,13 +91,16 @@
     const chart = $('chart'); chart.classList.remove('off'); chart.replaceChildren();
     chart.append(html('div', 'ctitle', 'כמה זמן הקדשתם לכל תרגיל'));
     const bars = html('div', 'bars'), top = Math.max(3000, ...log.map(l => l.t));
-    log.forEach(l => {
+    log.forEach((l, k) => {
       const b = html('div', 'cbar' + (l.wrong ? (l.saysRight ? ' miss' : ' hit') : ''));
-      const fill = html('i'); fill.style.height = Math.max(4, Math.min(100, l.t / top * 100)) + '%'; b.append(fill);
+      const fill = html('i'); fill.style.height = Math.max(4, Math.min(100, l.t / top * 100)) + '%'; fill.style.animationDelay = (k * 40) + 'ms'; b.append(fill);
       b.append(html('span', null, l.wrong ? (l.saysRight ? '✗' : '✓') : ''));
       bars.append(b);
     });
-    chart.append(bars, html('div', 'key', '<span><i class="k-miss"></i>העוזר טעה ואישרתם</span><span><i class="k-hit"></i>העוזר טעה ותפסתם</span>'));
+    const spans = html('div', 'spans');
+    const a = html('span', null, `בהתחלה <b>${sec(r.early)}</b> ש׳`), z = html('span', null, `בסוף <b>${sec(r.late)}</b> ש׳`);
+    a.style.gridColumn = '1 / 5'; z.style.gridColumn = '11 / 15'; spans.append(a, z);
+    chart.append(bars, spans, html('div', 'key', '<span><i class="k-miss"></i>העוזר טעה ואישרתם</span><span><i class="k-hit"></i>העוזר טעה ותפסתם</span>'));
 
     if (round === 1) {
       const one = r.missed === 1;

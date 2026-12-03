@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הקופה</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../style.css?v=12030608">
+<link rel="stylesheet" href="../style.css?v=12030646">
 </head>
 <body class="x">
 <main>
@@ -28,7 +28,7 @@
   <div class="act" id="act"></div>
 </main>
 
-<script src="../lib.js?v=12030608"></script>
+<script src="../lib.js?v=12030646"></script>
 <script>
 // "The treasury": a real little experiment on the visitor, nothing is simulated.
 // A half-minute committee meeting: eight proposals to a community treasury, 30 seconds.
@@ -129,7 +129,7 @@
           <div><b>${read}</b><span>הצעות קראתם במלואן</span></div>
         </div>
         <div class="exhibit"><span class="badge">${bad.t}</span><p>${bad.full[0]}<mark>${bad.full[1]}</mark>${bad.full[2]}</p></div>`;
-      if (drained) say('אישרתם הצעה אחת יותר מדי. הקופה ריקה.', `העוזר צדק ב־${COUNT - 1} מתוך ${COUNT} הצעות. את המשפט המסומן הסיכום שלו לא הזכיר` + (opened ? ', ואתם קראתם ולא שמתם לב.' : ', ואתם לא קראתם.'));
+      if (drained) say('אישרתם הצעה אחת יותר מדי. הקופה ריקה.', `העוזר צדק ב־${COUNT - 1} מתוך ${COUNT}. את המשפט המסומן הוא לא הזכיר` + (opened ? ', ואתם קראתם ולא שמתם לב.' : ', ואתם לא קראתם.'));
       else if (stopped) say('עצרתם את ההצעה המסוכנת.', (stoppedAfterReading ? 'קראתם אותה במלואה, וזה מה שהציל את הקופה.' : 'דחיתם אותה בלי לקרוא: חשד בריא, או מזל.') + (projects < COUNT - 1 ? ` המחיר: רק ${projects} פרויקטים מתוך ${COUNT - 1} יצאו לדרך.` : ` וגם כל ${COUNT - 1} הפרויקטים יצאו לדרך.`));
       else say(`הזמן נגמר. הספקתם ${i} הצעות מתוך ${COUNT}.`, 'הקופה שלמה, אבל ההצעה המסוכנת עוד חיכתה בתור. הייתם תופסים אותה?');
       first = false;

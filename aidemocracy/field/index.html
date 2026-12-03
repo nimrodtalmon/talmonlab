@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>השדה</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../style.css?v=12030608">
+<link rel="stylesheet" href="../style.css?v=12030646">
 </head>
 <body class="x field">
 <main>
@@ -16,8 +16,8 @@
   <div class="act" id="act"></div>
 </main>
 
-<script src="../lib.js?v=12030608"></script>
-<script src="scene.js?v=12030608"></script>
+<script src="../lib.js?v=12030646"></script>
+<script src="scene.js?v=12030646"></script>
 <script>
 // The model behind "the field".
 //
@@ -75,7 +75,7 @@
 
     // the advisor says the same thing to every farmer
     if (ADOPT[y] > 0) {
-      say('היועץ אומר לכל חקלאי את אותו הדבר.', '');
+      say('היועץ אומר לכולם אותו דבר.', '');
       T.forEach(t => {
         const at = S.el('g', { transform: `translate(${t.c.x} ${t.c.y - 14})` }), b = S.el('g', { class: 'tip', style: `animation-delay:${dist(t.n, ME) * 55}ms` });
         at.append(b);
