@@ -118,6 +118,21 @@ const AID = (() => {
     return { wrap, input };
   }
 
-  return { el, rng, gauss, tween, timeline, ease, clamp01, reduce, drawJar, jarCapacity, BALLS, $, html, say, buttons, progress, slider };
+  // three stacks of gold coins; frac = how full the treasury is (0..1)
+  const STACKS = [{ x: 16, n: 7 }, { x: 44, n: 10 }, { x: 72, n: 8 }];
+  function drawCoins(svg, frac) {
+    if (!svg.dataset.ready) { svg.setAttribute('viewBox', '0 0 88 64'); svg.dataset.ready = 1; }
+    svg.replaceChildren(el('ellipse', { cx: 44, cy: 58, rx: 42, ry: 4.5, class: 'cshadow' }));
+    for (const st of STACKS) {
+      const k = Math.round(st.n * Math.max(0, Math.min(1, frac)));
+      for (let c = 0; c < k; c++) {
+        const y = 55 - c * 4.6, x = st.x + ((c * 7) % 3 - 1) * .7;
+        svg.append(el('path', { d: `M${x - 12} ${y - 3} v3 a12 3.6 0 0 0 24 0 v-3z`, class: 'cside' }));
+        svg.append(el('ellipse', { cx: x, cy: y - 3, rx: 12, ry: 3.6, class: 'ctop' }));
+      }
+    }
+  }
+
+  return { el, rng, gauss, tween, timeline, ease, clamp01, reduce, drawJar, drawCoins, jarCapacity, BALLS, $, html, say, buttons, progress, slider };
 })();
 if (typeof module !== 'undefined') module.exports = AID;

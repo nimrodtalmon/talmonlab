@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>בינה מלאכותית ודמוקרטיה</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=12030559">
+<link rel="stylesheet" href="style.css?v=12030608">
 </head>
 <body class="hub">
 <main>
@@ -21,7 +21,7 @@
       </div>
     </a>
     <a class="tile wide t-check" href="check/">
-      <div class="art"><div class="eq">27 + 46 = <b>83</b></div></div>
+      <div class="art"><div class="bubble"><span class="who">העוזר ענה</span><div class="eq">27 + 46 = <b>83</b></div></div></div>
       <div class="txt">
         <h2>רק לאשר</h2>
         <p>עוזר פתר 14 תרגילים. כמה מהר תאשרו?</p>
@@ -29,7 +29,7 @@
       </div>
     </a>
     <a class="tile wide t-vault" href="vault/">
-      <div class="art"><div class="safe"><b>₪50,000</b><span>המלצת העוזר: לאשר</span></div></div>
+      <div class="art"><div class="safe"><svg id="artCoins" aria-hidden="true"></svg><div><b>₪50,000</b><span>המלצת העוזר: לאשר</span></div></div></div>
       <div class="txt">
         <h2>הקופה</h2>
         <p>ישיבת ועד של חצי דקה. העוזר ממליץ לאשר.</p>
@@ -46,12 +46,13 @@
     </a>
   </div>
 </main>
-<script src="lib.js?v=12030559"></script>
-<script src="field/scene.js?v=12030559"></script>
+<script src="lib.js?v=12030608"></script>
+<script src="field/scene.js?v=12030608"></script>
 <script>
 (() => {
   const { el, rng, drawJar } = AID;
   drawJar(document.getElementById('artJar'), 368, rng(77), true);
+  AID.drawCoins(document.getElementById('artCoins'), 1);
 
   // the field tile: the valley itself, nearly all maize
   const valley = FieldScene.build(document.getElementById('artField'), -1), odd = { 3: 3, 9: 1, 11: 2, 16: 3, 22: 1 };

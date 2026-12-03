@@ -39,7 +39,9 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 .tile .art svg { height: 100%; width: 100%; }
 .tile:not(.wide) .art { height: 7.2rem; }
 .art .eq { direction: ltr; font-size: 2.3rem; font-weight: 700; color: var(--ink); } .art .eq b { color: var(--machine); font-weight: 800; }
-.art .safe { display: flex; flex-direction: column; align-items: center; gap: .3rem; } .art .safe b { font-size: 2.4rem; font-weight: 800; direction: ltr; } .art .safe span { background: var(--machine); color: #fff; border-radius: 999px; padding: .15rem .8rem; font-size: .9rem; font-weight: 600; }
+.art .safe { display: flex; align-items: center; gap: .9rem; } .art .safe svg { width: 6rem; height: 4.4rem; } .art .safe b { font-size: 2.3rem; font-weight: 800; direction: ltr; display: block; } .art .safe span { background: var(--machine); color: #fff; border-radius: 999px; padding: .15rem .8rem; font-size: .9rem; font-weight: 600; }
+.art .bubble { padding: .45rem 1.1rem .7rem; text-align: center; box-shadow: 0 6px 16px rgba(22, 33, 58, .08); background: var(--surface); }
+.art .bubble .eq { font-size: 2.1rem; }
 .art .emo { font-size: 1.9rem; line-height: 1.25; direction: ltr; text-align: center; letter-spacing: .1em; }
 .tile .txt { padding: .9rem 1.2rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
 .tile h2 { margin: 0; font-size: 1.4rem; font-weight: 700; }
@@ -104,7 +106,7 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 #jar { position: absolute; inset: 0; width: 100%; height: 100%; padding: .8rem; }
 #line { position: absolute; inset: 0; width: 100%; height: 100%; direction: ltr; }
 #jarScene .big { position: absolute; top: .8rem; left: 1rem; font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--you); direction: ltr; }
-#jarScene.shelf { background: linear-gradient(to bottom, var(--surface) 0 87%, #e3d2b4 87% 100%); }
+#jarScene.shelf { background: linear-gradient(to bottom, #f7f5fb 0 85%, #ead5b0 85% 91%, #caa676 91% 92.5%, #d9b98a 92.5% 100%); }
 #jarScene .appsays { position: absolute; top: .9rem; right: 1rem; width: 6.4rem; background: var(--ink); border-radius: 20px; padding: 5px; text-align: center; line-height: 1.1; box-shadow: 0 8px 18px rgba(22, 33, 58, .2); animation: pop .3s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 #jarScene .appsays small { display: block; background: var(--machine); color: #fff; border-radius: 15px 15px 0 0; padding: .4rem 0 .3rem; font-size: .78rem; font-weight: 600; }
 #jarScene .appsays b { display: block; background: var(--surface); color: var(--ink); border-radius: 0 0 15px 15px; padding: .55rem 0 .7rem; font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -161,6 +163,8 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 #vScene { height: 17.5rem; }
 .meeting .say { display: none; }
 .meter { min-height: 5.6rem; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .2rem 1rem; }
+.meter .purse { display: flex; align-items: flex-end; gap: .7rem; }
+.meter .purse svg { width: 4.6rem; height: 3.4rem; flex: none; }
 .meter .purse span, .meter .clock span { color: var(--soft); font-size: .95rem; }
 .meter .purse b { display: block; font-size: clamp(2.2rem, 9vw, 3rem); font-weight: 800; line-height: 1; direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 .meter .purse b.bad { color: var(--bad); }
@@ -176,7 +180,9 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 .phead h2 { margin: 0; font-size: clamp(1.25rem, 4.6vw, 1.55rem); font-weight: 700; line-height: 1.15; }
 .cost { background: var(--bg); border-radius: 999px; padding: .2rem .8rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bubble { background: color-mix(in srgb, var(--machine) 11%, var(--surface)); border-radius: 18px 18px 4px 18px; padding: .6rem .9rem .7rem; }
-.bubble .who { color: var(--machine); font-weight: 700; font-size: .88rem; }
+.bubble .who { color: var(--machine); font-weight: 700; font-size: .88rem; display: inline-flex; align-items: center; gap: .35rem; }
+.bubble .who::before { content: ""; width: 1.5em; height: 1.5em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6V3' stroke='%236a4ce2' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='2.6' r='1.8' fill='%236a4ce2'/%3E%3Crect x='3' y='6' width='18' height='15' rx='5' fill='%236a4ce2'/%3E%3Crect x='5.5' y='9' width='13' height='8' rx='3.5' fill='%23ffffff'/%3E%3Ccircle cx='9.4' cy='13' r='1.7' fill='%2316213a'/%3E%3Ccircle cx='14.6' cy='13' r='1.7' fill='%2316213a'/%3E%3C/svg%3E") center / contain no-repeat; }
+svg .cside { fill: #d9a414; } svg .ctop { fill: #ffd84d; stroke: #e7b21a; stroke-width: .8; } svg .cshadow { fill: #16213a; opacity: .1; }
 .bubble p { margin: .1rem 0 .45rem; font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
 .bubble .rec, .badge { background: var(--machine); color: #fff; border-radius: 999px; padding: .15rem .8rem; font-size: .88rem; font-weight: 600; display: inline-block; }
 .full { flex: 1; min-height: 0; border-radius: 14px; border: 2px dashed var(--line); display: flex; align-items: center; justify-content: center; padding: .5rem .9rem; overflow: auto; }
@@ -226,7 +232,7 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
 @keyframes tip { from { opacity: 0; transform: scale(0); } }
 .valley .winter { stroke: #2b3a55; stroke-width: 1.6; stroke-dasharray: 4 3; }
 .valley .wlabel { fill: #2b3a55; font-size: 10px; font-weight: 700; }
-.valley .sval { fill: #16213a; font-size: 13px; font-weight: 800; }
+.valley .sval { fill: #16213a; font-size: 15px; font-weight: 800; }
 .valley .syear { fill: #2b3a55; font-size: 10px; font-weight: 600; }
 .valley .cloud.c1 { animation: drift 40s linear infinite alternate; }
 .valley .cloud.c2 { animation: drift 55s linear infinite alternate-reverse; }
@@ -249,7 +255,8 @@ a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); border-color: 
   .tile .txt { padding: .6rem .75rem .8rem; gap: .2rem; }
   .tile h2 { font-size: 1.15rem; } .tile p { font-size: .88rem; line-height: 1.35; }
   .tile .go { display: none; }
-  .art .eq { font-size: 1.3rem; white-space: nowrap; } .art .safe b { font-size: 1.6rem; } .art .safe span { font-size: .72rem; padding: .1rem .55rem; }
+  .art .eq, .art .bubble .eq { font-size: 1.25rem; white-space: nowrap; } .art .bubble { padding: .35rem .7rem .5rem; } .art .safe { flex-direction: column; gap: .25rem; } .art .safe svg { width: 4.2rem; height: 3rem; } .art .safe b { font-size: 1.4rem; } .art .safe span { display: none; }
+  .meter .purse svg { width: 3.4rem; height: 2.6rem; } .meter .purse { gap: .45rem; }
   .art .emo { font-size: 1.9rem; line-height: 1.25; direction: ltr; text-align: center; letter-spacing: .1em; }
   .grid { gap: .6rem; }
   .x main { padding: .7rem .8rem 1rem; }

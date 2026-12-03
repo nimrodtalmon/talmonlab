@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הקופה</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../style.css?v=12030559">
+<link rel="stylesheet" href="../style.css?v=12030608">
 </head>
 <body class="x">
 <main>
   <div class="bar"><a href="../">→ כל ההדגמות</a><span class="score" id="status"></span></div>
   <div class="say" aria-live="polite"><h1 id="h"></h1><p id="s"></p></div>
   <div class="meter off" id="meter">
-    <div class="purse"><span>בקופה</span><b id="purse"></b></div>
+    <div class="purse"><svg id="coins" aria-hidden="true"></svg><div><span>בקופה</span><b id="purse"></b></div></div>
     <div class="clock"><b id="secs"></b><span>שניות</span></div>
     <div class="timebar"><i id="timebar"></i></div>
   </div>
@@ -28,7 +28,7 @@
   <div class="act" id="act"></div>
 </main>
 
-<script src="../lib.js?v=12030559"></script>
+<script src="../lib.js?v=12030608"></script>
 <script>
 // "The treasury": a real little experiment on the visitor, nothing is simulated.
 // A half-minute committee meeting: eight proposals to a community treasury, 30 seconds.
@@ -95,7 +95,7 @@
     if (p === bad) {
       if (approve) return finish('drained');
       stopped = true; stoppedAfterReading = opened;      // the game goes on: the visitor is not told which one it was
-    } else if (approve) { vault -= p.a; projects++; $('purse').textContent = money(vault); }
+    } else if (approve) { vault -= p.a; projects++; $('purse').textContent = money(vault); AID.drawCoins($('coins'), vault / START); }
     i++;
     if (i >= COUNT) return finish('done');
     showProposal(); status();
@@ -104,7 +104,7 @@
   function run() {
     deal(); i = 0; vault = START; projects = 0; read = 0; stopped = false; state = 'run'; start = performance.now();
     document.body.classList.add('meeting');
-    $('meter').classList.remove('off', 'late'); $('purse').textContent = money(vault); $('purse').className = '';
+    $('meter').classList.remove('off', 'late'); $('purse').textContent = money(vault); $('purse').className = ''; AID.drawCoins($('coins'), vault / START);
     $('prop').classList.remove('off'); $('over').classList.add('off');
     const row = html('div', 'yn'), yes = html('button', 'btn yes', 'אישור'), no = html('button', 'btn alt no', 'דחייה');
     yes.type = no.type = 'button';
@@ -138,7 +138,7 @@
     if (!drained) return reveal();
     // the treasury runs out in front of the visitor
     const from = vault; vault = 0; $('purse').className = 'bad'; $('meter').classList.add('late');
-    tween(900, t => { $('purse').textContent = money(from * (1 - t)); }, () => setTimeout(reveal, 500));
+    tween(900, t => { $('purse').textContent = money(from * (1 - t)); AID.drawCoins($('coins'), from * (1 - t) / START); }, () => setTimeout(reveal, 500));
   }
 
   function intro() {

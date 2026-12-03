@@ -70,7 +70,14 @@ const FieldScene = (() => {
     svg.append(el('path', { d: 'M-400 150 C-200 130 -40 128 40 132 C120 136 150 150 200 146 C260 141 300 122 380 126 C500 132 600 140 760 138 V330 H-400z', fill: '#b1d99b' }));
     svg.append(el('rect', { x: -400, y: 160, width: 1160, height: 170, fill: '#98cb82' }));
     // trees on the hill
-    for (const [x, y, s] of [[34, 150, 1], [56, 156, .8], [14, 162, .9], [302, 144, .9], [326, 150, 1.05], [350, 158, .8]]) {
+    const barn = el('g', { transform: 'translate(64 146)' });
+    barn.innerHTML = '<ellipse cx="4" cy="1" rx="26" ry="4" fill="#000" opacity=".12"/>' +
+      '<rect x="-20" y="-24" width="40" height="24" fill="#d0534b"/><rect x="8" y="-24" width="12" height="24" fill="#b7433c"/>' +
+      '<path d="M-23 -23 L0 -40 L23 -23z" fill="#8f3a35"/><path d="M-23 -23 L0 -40 L2 -38.5 L-20 -22z" fill="#a8463f"/>' +
+      '<rect x="-7" y="-15" width="14" height="15" fill="#f4efe3"/><path d="M-7 -15 L7 0 M7 -15 L-7 0" stroke="#d0534b" stroke-width="1.6"/>' +
+      '<rect x="-3.5" y="-31" width="7" height="6" fill="#f4efe3"/>';
+    svg.append(barn);
+    for (const [x, y, s] of [[22, 152, 1], [106, 144, .75], [8, 164, .85], [302, 144, .9], [326, 150, 1.05], [350, 158, .8]]) {
       const t = el('g', { transform: `translate(${x} ${y}) scale(${s})` });
       t.append(el('ellipse', { cx: 2, cy: 1, rx: 9, ry: 2.6, fill: '#000', opacity: .12 }));
       t.append(el('rect', { x: -1.6, y: -9, width: 3.2, height: 10, fill: '#8a5a33' }));
