@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>תיבות — משחק שכנוע בחלל</title>
+<title>אקסודוס — משחק שכנוע בחלל</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
@@ -145,9 +145,9 @@ aside{grid-area:side;display:flex;flex-direction:column;gap:14px;padding-bottom:
 <body>
 <div class="app">
   <header>
-    <h1>תיבות</h1>
+    <h1>אקסודוס</h1>
     <div class="status" id="status"></div>
-    <div class="arks" id="arks" aria-label="תיבות ששוגרו"></div>
+    <div class="arks" id="arks" aria-label="ספינות ששוגרו"></div>
     <button class="linkbtn" id="rulesBtn">חוקים</button>
   </header>
 
@@ -157,7 +157,7 @@ aside{grid-area:side;display:flex;flex-direction:column;gap:14px;padding-bottom:
     <div class="box secret">
       <h2>המטרה שלך</h2>
       <div class="goal" id="myGoal"></div>
-      <div class="hint">רק אתה רואה אותה. מתחלפת אחרי כל תיבה.</div>
+      <div class="hint">רק אתה רואה אותה. מתחלפת אחרי כל ספינה.</div>
     </div>
     <div class="box">
       <h2>הצי</h2>
@@ -242,7 +242,7 @@ const expScore = (g, ps) => { const t = tied(ps); return t.reduce((s, k) => s + 
 const newGoal = () => ({planet: rnd(PLANETS.length), sign: Math.random() < POS_GOAL ? 1 : -1});
 function goalText(g) {
   const P = PLANETS[g.planet].name;
-  return g.sign > 0 ? `${POS_PTS} נקודות אם התיבה מגיעה ל${P}` : `${NEG_PTS} נקודות אם התיבה לא מגיעה ל${P}`;
+  return g.sign > 0 ? `${POS_PTS} נקודות אם הספינה מגיעה ל${P}` : `${NEG_PTS} נקודות אם הספינה לא מגיעה ל${P}`;
 }
 function argText(a) {
   const P = PLANETS[a.planet].name;
@@ -415,11 +415,11 @@ async function launchArk() {
     return {p, goal: p.goal, pts};
   });
   G.arks.push(dest);
-  G.lastArk = `תיבה ${G.arks.length} נחתה ב${PLANETS[dest].name}.`;
+  G.lastArk = `ספינה ${G.arks.length} נחתה ב${PLANETS[dest].name}.`;
   const last = G.arks.length === 3;
   await showDialog(`
-    <h2>${last ? "התיבה האחרונה שוגרה" : `תיבה ${G.arks.length} שוגרה`}</h2>
-    <p>התיבה נוחתת ב<b>${PLANETS[dest].name}</b>${t.length > 1 ? " (בהגרלה, כי החציון היה במרחק שווה מכמה כוכבים)" : ""}. אלה היו המטרות:</p>
+    <h2>${last ? "הספינה האחרונה שוגרה" : `ספינה ${G.arks.length} שוגרה`}</h2>
+    <p>הספינה נוחתת ב<b>${PLANETS[dest].name}</b>${t.length > 1 ? " (בהגרלה, כי החציון היה במרחק שווה מכמה כוכבים)" : ""}. אלה היו המטרות:</p>
     <div class="res">${lines.map(l => `<span class="dot" style="background:${l.p.col}"></span><span>${esc(l.p.name)}: ${esc(goalText(l.goal))}</span><span class="pts">+${l.pts}</span>`).join("")}</div>
     ${last ? finalText() : "<p>כל אחד מקבל מטרה חדשה. הפיונים נשארים במקומם.</p>"}
     <button class="btn" data-close>${last ? "משחק חדש" : "להמשך"}</button>`);
@@ -470,7 +470,7 @@ function renderStatus() {
   if (G.turn === 0) txt = "<b>תורך.</b> בחר קלף.";
   else if (G.turn != null) txt = `${esc(G.players[G.turn].name)} חושב/ת…`;
   else txt = "הטיעונים נכנסים לתוקף.";
-  if (G.flare) txt += " <b>השמש מתלקחת: תיבה תשוגר בסוף הסבב.</b>";
+  if (G.flare) txt += " <b>השמש מתלקחת: ספינה תשוגר בסוף הסבב.</b>";
   else if (G.pending) txt += " <b>התלקחות נדחתה: תשוגר בסוף הסבב הבא.</b>";
   s.className = "status" + (G.flare || G.pending ? " alarm" : "");
   s.innerHTML = txt;
@@ -579,7 +579,7 @@ function cardHTML(c) {
     <span class="ctitle">${argText(c)}</span><span class="cbody">כל מי שמושפע מ${CATS[c.cat].name} זז צעד.</span>`;
   if (c.type === "refute") return `<span class="ctitle">הפרכה</span><span class="cbody">מבטלת טיעון אחד מהסבב הזה.</span>`;
   if (c.type === "boost") return `<span class="ctitle">חיזוק</span><span class="cbody">טיעון אחד מהסבב הזה מזיז צעד נוסף.</span>`;
-  if (c.type === "flare") return `<span class="ctitle">התלקחות</span><span class="cbody">בסוף הסבב משוגרת תיבה לכוכב הקרוב לחציון.</span>`;
+  if (c.type === "flare") return `<span class="ctitle">התלקחות</span><span class="cbody">בסוף הסבב משוגרת ספינה לכוכב הקרוב לחציון.</span>`;
   if (c.type === "stab") return `<span class="ctitle">ייצוב</span><span class="cbody">דוחה התלקחות של הסבב הזה לסוף הסבב הבא.</span>`;
 }
 function renderTable() {
@@ -612,7 +612,7 @@ function renderHand() {
     return;
   }
   if (needsTarget(c) && ui.target == null) { pr.innerHTML = `בחר טיעון בסבב הזה ש${c.type === "refute" ? "תפריך" : "תחזק"}.`; return; }
-  pr.innerHTML = "הקו המקווקו מראה לאיזה כוכב התיבה תטוס אם הסבב ייגמר ככה.";
+  pr.innerHTML = "הקו המקווקו מראה לאיזה כוכב הספינה תטוס אם הסבב ייגמר ככה.";
   play.hidden = false;
 }
 
@@ -624,13 +624,13 @@ $("playBtn").addEventListener("click", () => confirmPlay(false));
 $("discardBtn").addEventListener("click", () => confirmPlay(true));
 $("rulesBtn").addEventListener("click", () => showDialog(`
   <h2>איך משחקים</h2>
-  <p>השמש גוססת, והאנושות משגרת שלוש תיבות לעולמות חדשים. כל פיון הוא קול: לאן לטוס.</p>
+  <p>השמש גוססת, והאנושות משגרת שלוש ספינות לעולמות חדשים. כל פיון הוא קול: לאן לטוס.</p>
   <ul>
-    <li><b>המטרה שלך סודית</b> ומתחלפת אחרי כל תיבה. האישיות של כל אחד, כלומר אילו טיעונים מזיזים אותו, גלויה.</li>
+    <li><b>המטרה שלך סודית</b> ומתחלפת אחרי כל ספינה. האישיות של כל אחד, כלומר אילו טיעונים מזיזים אותו, גלויה.</li>
     <li><b>בכל סבב</b> כל אחד מניח קלף אחד לפי הסדר. אפשר להניח טיעון, להפריך או לחזק טיעון שכבר הונח בסבב, להצית התלקחות, או לדחות אותה.</li>
     <li><b>בסוף הסבב</b> הטיעונים נכנסים לתוקף לפי הסדר. כל טיעון מזיז צעד אחד את מי שמושפע מהקטגוריה שלו. הציבור זז מכל טיעון.</li>
-    <li><b>התלקחות</b>: בסוף הסבב לוקחים את החציון של הפיונים בכל ציר בנפרד (הצלב), והתיבה טסה לכוכב הקרוב אליו. אחר כך חושפים מטרות וסופרים נקודות.</li>
-    <li>אחרי שלוש תיבות, מי שצבר הכי הרבה נקודות מנצח.</li>
+    <li><b>התלקחות</b>: בסוף הסבב לוקחים את החציון של הפיונים בכל ציר בנפרד (הצלב), והספינה טסה לכוכב הקרוב אליו. אחר כך חושפים מטרות וסופרים נקודות.</li>
+    <li>אחרי שלוש ספינות, מי שצבר הכי הרבה נקודות מנצח.</li>
   </ul>
   <p>טיפ: למשוך פיון קיצוני עוד יותר לקצה לא משנה את החציון. המאבק הוא על מי שבאמצע.</p>
   <button class="btn" data-close>הבנתי</button>`));
