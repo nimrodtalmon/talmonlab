@@ -6,167 +6,255 @@
 <title>אקסודוס — משחק שכנוע בחלל</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#141a3c;      /* night sky */
-  --deep:#0f1431;     /* board */
-  --panel:#1c2350;
-  --line:#2e3872;
-  --text:#e9e7f6;
-  --dim:#9aa0c8;
-  --sun:#ff7a3d;
-  --corona:#ffc26b;
-  --you:#ffd66b;
-  --focus:#ffe9a8;
+  --sky:#161b44; --sky2:#232a63; --board:#0e1236; --line:#343e86;
+  --text:#eef0ff; --dim:#a3a9d6; --you:#ffd166; --focus:#fff1b8;
+  --sci:#4fd6f0; --res:#ffc94d; --safe:#6fe39a; --faith:#c59bff; --adv:#ff7f73;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{
-  background:radial-gradient(1200px 800px at 70% 10%, #1b2250 0%, var(--ink) 55%) fixed;
-  color:var(--text);
-  font:15px/1.45 "IBM Plex Sans Hebrew", "Rubik", system-ui, sans-serif;
-}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font:15px/1.4 Rubik,system-ui,sans-serif;
+  background:radial-gradient(900px 600px at 15% 0%,#2b2470 0%,transparent 60%),
+             radial-gradient(900px 700px at 90% 100%,#123a6a 0%,transparent 55%),var(--sky)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+svg.i{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- layout ---------- */
-.app{max-width:1180px;margin:0 auto;padding:12px 16px 0;display:grid;
-  grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr auto;
-  grid-template-areas:"top top" "board side" "hand side";gap:10px 22px;min-height:100vh}
-header{grid-area:top;display:flex;align-items:center;gap:18px}
-h1{font-family:Karantina,"IBM Plex Sans Hebrew",sans-serif;font-weight:700;font-size:44px;line-height:1;margin:0;letter-spacing:.5px}
-.status{flex:1;color:var(--dim);font-size:14px}
-.status b{color:var(--text);font-weight:600}
-.status.alarm b{color:var(--corona)}
-.arks{display:flex;gap:6px;align-items:center}
-.ark{width:26px;height:16px}
-.linkbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--dim)}
-.linkbtn:hover{color:var(--text);border-color:var(--dim)}
+.app{max-width:1260px;margin:0 auto;padding:10px 16px 0;display:grid;gap:12px 18px;
+  grid-template-columns:240px minmax(0,1fr) 250px;
+  grid-template-areas:"top top top" "players board side" "players hand side"}
+header{grid-area:top;display:flex;align-items:center;gap:16px}
+h1{font-family:Karantina,Rubik,sans-serif;font-size:52px;line-height:.9;margin:0;letter-spacing:1px;
+  background:linear-gradient(180deg,#fff3c4,#ff9a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.status{flex:1;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--dim);min-height:34px}
+.status .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#ffffff10;color:var(--text)}
+.status .pill.hot{background:#ff7a3d26;color:#ffd0a8}
+.ships{display:flex;gap:4px}
+.ships svg{width:34px;height:22px}
+.rulesbtn{background:#ffffff10;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--dim)}
+.rulesbtn:hover{color:var(--text);background:#ffffff1c}
 
-.boardwrap{grid-area:board;display:flex;justify-content:center;align-items:flex-start}
-svg.board{width:min(100%, calc(100vh - 290px));min-width:300px;aspect-ratio:1;display:block}
+.panel{background:linear-gradient(180deg,#ffffff0d,#ffffff06);border:1px solid #ffffff14;border-radius:16px;padding:12px}
+.panel h2{font-family:Karantina,sans-serif;font-size:28px;line-height:1;margin:0 0 8px;color:#dfe2ff}
 
-aside{grid-area:side;display:flex;flex-direction:column;gap:14px;padding-bottom:16px}
-.box{background:color-mix(in srgb,var(--panel) 85%, transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.box h2{font-family:Karantina,sans-serif;font-weight:700;font-size:26px;line-height:1;margin:0 0 8px}
-.secret .goal{font-size:17px;font-weight:600;margin:2px 0 4px}
-.secret .hint{color:var(--dim);font-size:13px}
+/* players */
+.players{grid-area:players;align-self:start;display:flex;flex-direction:column;gap:8px}
+.pcard{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:4px 10px;padding:8px 10px;border-radius:14px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.pcard.turn{background:#ffffff12;border-color:#ffffff30}
+.pcard.hit{border-color:var(--focus);background:#fff1b81a}
+.token{width:40px;height:40px}
+.pname{font-weight:700;font-size:16px}
+.pmeta{color:var(--dim);font-size:12px}
+.pscore{font-family:Karantina,sans-serif;font-size:36px;line-height:1;min-width:26px;text-align:center}
+.picons{grid-column:2/4;display:flex;gap:6px}
+.cat{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,currentColor 18%,transparent);border:1px solid color-mix(in srgb,currentColor 45%,transparent)}
+.cat svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cat.big{width:34px;height:34px;border-radius:10px}.cat.big svg{width:22px;height:22px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--dim);font-size:12px;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
 
-.players{display:flex;flex-direction:column;gap:6px}
-.prow{display:grid;grid-template-columns:14px 1fr auto;gap:2px 8px;align-items:center;padding:5px 6px;border-radius:9px}
-.prow.turn{background:#ffffff10}
-.dot{width:12px;height:12px;border-radius:50%}
-.pname{font-weight:600}
-.pname small{color:var(--dim);font-weight:400;margin-inline-start:4px}
-.pscore{font-family:Karantina,sans-serif;font-size:24px;line-height:1}
-.chips{grid-column:2 / 4;display:flex;gap:4px;flex-wrap:wrap}
-.chip{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+/* board */
+.boardwrap{grid-area:board;display:flex;justify-content:center}
+svg.board{width:min(100%,calc(100vh - 360px));min-width:320px;aspect-ratio:1;display:block;border-radius:22px;
+  box-shadow:0 0 0 1px #ffffff18,0 20px 60px #0008}
 
-.table{min-height:92px}
-.tlist{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto}
-.titem{border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:13px;background:#0f143180;display:flex;flex-direction:column;gap:1px;min-width:118px}
-.titem .who{color:var(--dim);font-size:12px}
-.titem.dead{opacity:.45;text-decoration:line-through}
-.titem.pick{cursor:pointer;border-color:var(--focus)}
-.titem.pick:hover{background:#ffe9a81a}
-.titem.fresh{animation:pop .5s ease-out}
-@keyframes pop{from{transform:scale(.85);opacity:.2}to{transform:none;opacity:1}}
+/* side */
+.side{grid-area:side;align-self:start;display:flex;flex-direction:column;gap:12px}
+.goalcard{display:flex;align-items:center;gap:12px}
+.goalcard .gp{width:64px;height:64px;flex:none;position:relative}
+.goalcard .gp svg{width:100%;height:100%}
+.goalcard .badge{position:absolute;inset-inline-end:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.badge.yes{background:#6fe39a;color:#0d3a1f}.badge.no{background:#ff6b6b;color:#3a0d0d}
+.gtext b{font-family:Karantina,sans-serif;font-size:36px;line-height:1;display:block;text-align:right}
+.gtext span{color:var(--dim);font-size:13px}
+.tbl{display:flex;flex-wrap:wrap;gap:6px;max-height:300px;overflow:auto;padding:2px}
 .empty{color:var(--dim);font-size:13px}
-.lastark{color:var(--dim);font-size:13px;margin-top:6px}
 
-/* ---------- hand ---------- */
-.handwrap{grid-area:hand;position:sticky;bottom:0;padding:8px 0 14px;background:var(--ink);
-  box-shadow:0 -14px 18px -6px var(--ink)}
-.prompt{min-height:22px;color:var(--dim);font-size:14px;margin-bottom:6px;text-align:center}
+/* ---------- cards ---------- */
+.card{position:relative;width:132px;height:176px;border-radius:16px;border:0;padding:0;cursor:pointer;overflow:hidden;text-align:center;
+  background:linear-gradient(170deg,#2b3478,#1b2156);box-shadow:0 6px 18px #0007,inset 0 0 0 1px #ffffff22;
+  display:flex;flex-direction:column;transition:transform .18s, box-shadow .18s}
+.card .band{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px;color:#0e1236;
+  background:var(--c)}
+.card .band svg{width:24px;height:24px;fill:none;stroke:#0e1236;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card .art{flex:1;display:flex;align-items:center;justify-content:center}
+.card .art svg{width:110px;height:70px}
+.card .cap{font-size:13px;padding:0 8px 10px;color:#dfe2ff;line-height:1.25}
+.card.special .art svg{width:70px;height:70px}
+.card.special .art svg.i{stroke-width:1.6}
+.card.k-refute{--c:#ff6b6b}.card.k-boost{--c:#ffd166}.card.k-flare{--c:#ff8a3d;background:linear-gradient(170deg,#7a2c1a,#3c1530)}
+.card.k-stab{--c:#7fd8ff;background:linear-gradient(170deg,#1c4a66,#18234f)}
+.card:hover:not([disabled]){transform:translateY(-4px)}
+.card.sel{transform:translateY(-12px);box-shadow:0 0 0 3px var(--focus),0 14px 30px #000a}
+.card[disabled]{cursor:default;filter:saturate(.6) brightness(.8)}
+/* mini cards on the table */
+.mini{width:74px;height:98px;border-radius:10px;font-size:11px;cursor:default;box-shadow:0 3px 8px #0006,inset 0 0 0 1px #ffffff22}
+.mini .band{height:24px;font-size:0}
+.mini .band svg{width:16px;height:16px}
+.mini .art svg{width:66px;height:40px}
+.mini.special .art svg{width:36px;height:36px}
+.mini .cap{display:none}
+.mini .who{position:absolute;bottom:0;left:0;right:0;height:6px;background:var(--pc)}
+.mini.dead::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(45deg,transparent 46%,#ff6b6b 46%,#ff6b6b 54%,transparent 54%),#0e123699}
+.mini .plus{position:absolute;top:28px;inset-inline-start:4px;background:var(--you);color:#241a00;font-weight:700;font-size:12px;border-radius:999px;padding:0 6px}
+.mini.target{cursor:pointer;box-shadow:0 0 0 2px var(--focus),0 3px 8px #0006}
+.mini.target.chosen{box-shadow:0 0 0 3px #ff6b6b,0 3px 8px #0006}
+.mini.resolving{box-shadow:0 0 0 3px var(--focus),0 0 20px #fff1b880;transform:scale(1.06)}
+.mini.fresh{animation:drop .45s ease-out}
+@keyframes drop{from{transform:translateY(-14px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+
+/* hand */
+.handwrap{grid-area:hand;position:sticky;bottom:0;padding:6px 0 14px;background:var(--sky);box-shadow:0 -16px 16px -4px var(--sky)}
+.prompt{min-height:24px;color:var(--dim);font-size:14px;text-align:center;margin-bottom:8px}
 .prompt b{color:var(--text)}
-.hand{display:flex;gap:10px;justify-content:center;align-items:stretch}
-.card{width:150px;min-height:118px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(170deg,#262f66,#1a2150);
-  padding:10px 11px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .15s, border-color .15s}
-.card:hover{transform:translateY(-3px)}
-.card.sel{border-color:var(--focus);transform:translateY(-8px);box-shadow:0 8px 24px #0006}
-.card[disabled]{cursor:default;opacity:.5;transform:none}
-.card .ctitle{font-weight:600;font-size:15px}
-.card .cbody{color:var(--dim);font-size:13px}
-.card.flare{background:linear-gradient(170deg,#6a2a1c,#3a1a2a);border-color:#a8492b}
-.card.stab{background:linear-gradient(170deg,#1f4a5a,#1a2a4a)}
-.actions{display:flex;gap:10px;justify-content:center;margin-top:10px;min-height:38px}
-.btn{border:0;border-radius:999px;padding:8px 20px;font-weight:600;cursor:pointer;background:var(--you);color:#241a00}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--dim);font-weight:500}
+.hand{display:flex;gap:12px;justify-content:center;min-height:176px}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:12px;min-height:40px}
+.btn{border:0;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;background:var(--you);color:#241a00}
+.btn.ghost{background:#ffffff12;color:var(--dim);font-weight:500}
 .btn[hidden]{display:none}
 
-/* ---------- board svg ---------- */
-.cellgrid circle{fill:#3a4482}
-.planet text,.lbl{font-family:"IBM Plex Sans Hebrew",sans-serif;font-size:.27px;fill:var(--dim);text-anchor:middle}
-.planet.dest text{fill:var(--text);font-weight:600}
-.planet .ring{fill:none;stroke:var(--focus);stroke-width:.05;opacity:0}
-.planet.dest .ring{opacity:1}
-.pawn{transition:transform .7s cubic-bezier(.3,.7,.3,1)}
-.pawn text{font-size:.3px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#141a3c;font-family:"IBM Plex Sans Hebrew",sans-serif}
-.ghost circle{fill:none;stroke-dasharray:.08 .06;stroke-width:.05}
-.median line{stroke:var(--text);stroke-width:.04}
-.median.proj line{stroke:var(--focus);stroke-dasharray:.1 .08}
-.toDest{stroke:var(--focus);stroke-width:.035;stroke-dasharray:.12 .1;fill:none;opacity:.8}
-.sun .core{fill:url(#sunG)}
-.sun .halo{fill:url(#haloG);transform-origin:4px 4px;transform-box:view-box}
-.sun.flaring .halo{animation:flare 1.6s ease-in-out infinite}
-@keyframes flare{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.45);opacity:1}}
-.flyark{transition:transform 1.6s cubic-bezier(.5,0,.3,1)}
+/* board svg parts */
+.star{fill:#fff}
+.tw{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.grid circle{fill:#ffffff20}
+.pl text{font-size:.26px;fill:#c9cdf2;text-anchor:middle;font-family:Rubik,sans-serif}
+.pl.dest text{fill:#fff;font-weight:700}
+.pl .halo{fill:none;stroke:var(--focus);stroke-width:.045;opacity:0;transition:opacity .3s}
+.pl.dest .halo{opacity:1;animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.35}}
+.medline{stroke:#fff1b8;stroke-width:.03;stroke-dasharray:.08 .1;opacity:.5}
+.beacon{transition:transform .45s ease}
+.todest{stroke:var(--focus);stroke-width:.05;stroke-dasharray:.14 .1;fill:none;opacity:.9}
+.pawn{transition:transform .22s ease-out}
+.pawn.glow circle.ring{stroke:var(--focus);stroke-width:.06}
+.mv{fill:none;stroke-width:.06;stroke-linecap:round;opacity:.95}
+.corona{transform-box:fill-box;transform-origin:center;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.sun.flaring .corona{animation:flare 1.1s ease-in-out infinite}
+@keyframes flare{50%{transform:scale(1.5);opacity:1}}
+.rays{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flyship{transition:transform 1.8s cubic-bezier(.55,0,.25,1)}
 
-/* ---------- overlay ---------- */
-.overlay{position:fixed;inset:0;background:#0a0e24c0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+/* overlay */
+.overlay{position:fixed;inset:0;background:#080b22cc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .overlay[hidden]{display:none}
-.dialog{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;padding:18px 20px;max-height:86vh;overflow:auto}
-.dialog h2{font-family:Karantina,sans-serif;font-size:34px;line-height:1;margin:0 0 10px}
+.dialog{background:linear-gradient(180deg,#2a3170,#1c2257);border:1px solid #ffffff22;border-radius:20px;max-width:560px;width:100%;padding:20px 22px;max-height:88vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.dialog h2{font-family:Karantina,sans-serif;font-size:40px;line-height:1;margin:0 0 12px}
 .dialog p,.dialog li{margin:6px 0}
-.dialog ul{padding-inline-start:18px;margin:6px 0}
-.res{display:grid;grid-template-columns:14px 1fr auto;gap:6px 8px;align-items:center;margin:10px 0}
-.res .pts{font-family:Karantina,sans-serif;font-size:24px}
-.dialog .btn{margin-top:10px}
+.dialog ul{padding-inline-start:20px;margin:8px 0}
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:12px 0}
+.rv{border-radius:14px;padding:10px;text-align:center;background:#ffffff0d;border-top:4px solid var(--pc)}
+.rv .gp{width:54px;height:54px;margin:0 auto;position:relative}
+.rv .gp svg{width:100%;height:100%}
+.rv .nm{font-weight:700;margin-top:4px}
+.rv .pts{font-family:Karantina,sans-serif;font-size:34px;line-height:1}
+.rv .pts.zero{color:var(--dim)}
+.landing{display:flex;align-items:center;gap:14px}
+.landing svg{width:72px;height:72px;flex:none}
+.dialog .btn{margin-top:8px}
 
-@media (max-width:860px){
-  .status{font-size:13px}
-  .app{grid-template-columns:1fr;grid-template-areas:"top" "board" "side" "hand";padding:8px 10px 0}
-  h1{font-size:36px}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr;grid-template-areas:"top" "board" "side" "players" "hand";padding:8px 10px 0}
+  h1{font-size:40px}
+  header{flex-wrap:wrap;gap:8px 12px}
+  .status{order:5;flex-basis:100%;font-size:13px;min-height:0}
   svg.board{width:100%;min-width:0}
-  .card{width:31%;min-width:0;min-height:96px;padding:8px}
-  .card.arg .cbody{display:none}
-  .card .ctitle{font-size:14px}
-  .prompt{font-size:13px}
-  aside{padding-bottom:0}
-  aside .table{order:-1}
+  .players{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .players .pcard{flex:1 1 46%;grid-template-columns:32px 1fr auto;padding:6px}
+  .token{width:32px;height:32px}
+  .pscore{font-size:28px}
+  .legend{display:none}
+  .side{flex-direction:column}
+  .card{width:31%;max-width:132px;height:138px}
+  .card .band{height:36px;font-size:14px}
+  .card .art svg{width:84px;height:52px}
+  .card.special .art svg{width:52px;height:52px}
+  .card .cap{font-size:12px;padding-bottom:8px}
+  .hand{min-height:138px;gap:8px}
+  .prompt{font-size:13px;margin-bottom:6px}
+  .side .panel:last-child{order:-1}
 }
 @media (prefers-reduced-motion:reduce){
-  .pawn,.flyark,.card{transition:none}
-  .sun.flaring .halo,.titem.fresh{animation:none}
+  *{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
+
+<!-- ============ shared icon & planet library ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="g0" cx=".35" cy=".3"><stop offset="0" stop-color="#9fe0ff"/><stop offset=".6" stop-color="#2f7fe0"/><stop offset="1" stop-color="#173a8a"/></radialGradient>
+    <radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe0a8"/><stop offset=".6" stop-color="#e98a3d"/><stop offset="1" stop-color="#8a3d1c"/></radialGradient>
+    <radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#b9e6f7"/><stop offset="1" stop-color="#5f9fc2"/></radialGradient>
+    <radialGradient id="g3" cx=".35" cy=".3"><stop offset="0" stop-color="#f1f3f8"/><stop offset=".6" stop-color="#9aa2b4"/><stop offset="1" stop-color="#444b5c"/></radialGradient>
+    <radialGradient id="g4" cx=".35" cy=".3"><stop offset="0" stop-color="#f0d9ff"/><stop offset=".6" stop-color="#9b5cf0"/><stop offset="1" stop-color="#4a218f"/></radialGradient>
+    <radialGradient id="sunCore"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".8" stop-color="#ff7a2e"/><stop offset="1" stop-color="#e8431f"/></radialGradient>
+    <radialGradient id="sunGlow"><stop offset="0" stop-color="#ffb45a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff6a2a" stop-opacity=".25"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="neb1"><stop offset="0" stop-color="#7a4bd6" stop-opacity=".35"/><stop offset="1" stop-color="#7a4bd6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="neb2"><stop offset="0" stop-color="#2a8ad6" stop-opacity=".28"/><stop offset="1" stop-color="#2a8ad6" stop-opacity="0"/></radialGradient>
+    <clipPath id="clipP"><circle r="1"/></clipPath>
+  </defs>
+  <!-- planets, drawn in a -1.4..1.4 box, body radius 1 -->
+  <symbol style="overflow:visible" id="p0" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g0)"/>
+    <g clip-path="url(#clipP)" fill="none" stroke="#d8f3ff" stroke-width=".11" stroke-linecap="round" opacity=".75">
+      <path d="M-.8 -.3 q.3 -.2 .6 0 t.6 0"/><path d="M-.6 .25 q.3 -.2 .6 0 t.6 0"/><path d="M-.3 .7 q.25 -.15 .5 0"/></g></symbol>
+  <symbol style="overflow:visible" id="p1" viewBox="-1.4 -1.4 2.8 2.8">
+    <path d="M-1.35 .1 A1.35 .38 -12 0 1 1.35 -.1" fill="none" stroke="#f2c08a" stroke-width=".12" opacity=".9"/>
+    <circle r="1" fill="url(#g1)"/>
+    <g clip-path="url(#clipP)" fill="#7a3415" opacity=".35"><rect x="-1" y="-.5" width="2" height=".16"/><rect x="-1" y=".05" width="2" height=".22"/><rect x="-1" y=".55" width="2" height=".12"/></g>
+    <path d="M-1.35 .1 A1.35 .38 -12 0 0 1.35 -.1" fill="none" stroke="#f2c08a" stroke-width=".12"/></symbol>
+  <symbol style="overflow:visible" id="p2" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g2)"/>
+    <g clip-path="url(#clipP)"><ellipse cy="-.95" rx=".9" ry=".35" fill="#fff"/></g>
+    <path d="M-.4 .1 l.25 .2 l.2 -.1 l.25 .3 M.35 -.2 l.15 .2" fill="none" stroke="#6aa8cc" stroke-width=".07" stroke-linecap="round"/></symbol>
+  <symbol style="overflow:visible" id="p3" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g3)"/>
+    <g clip-path="url(#clipP)" fill="none" stroke="#3b4150" stroke-width=".06" opacity=".7">
+      <path d="M-.3 -1 L-.1 -.4 L.45 -.35 L.6 .2 L.1 .55 L-.45 .35 L-.6 -.2 L-.1 -.4 M.45 -.35 L1 -.6 M.6 .2 L1 .4 M.1 .55 L.2 1 M-.45 .35 L-1 .5 M-.6 -.2 L-1 -.4"/></g></symbol>
+  <symbol style="overflow:visible" id="p4" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g4)"/>
+    <circle cx=".25" cy="-.2" r=".18" fill="#f5e8ff" opacity=".85"/>
+    <g fill="none" stroke="#e2c7ff" stroke-width=".09" stroke-linecap="round"><path d="M1.12 -.45 a.6 .6 0 0 1 0 .9"/><path d="M1.28 -.75 a1 1 0 0 1 0 1.5" opacity=".6"/></g></symbol>
+  <!-- category icons (24 box, stroke) -->
+  <symbol id="c0" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="c1" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12"/></symbol>
+  <symbol id="c2" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="c3" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-2.5 4-2.5 5.5C11 9 10 7 10 4 6.5 7 5 11 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="c4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <!-- other icons -->
+  <symbol id="iRefute" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="iBoost" viewBox="0 0 24 24"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></symbol>
+  <symbol id="iFlare" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M4.2 19.8L7 17M17 7l2.8-2.8"/></symbol>
+  <symbol id="iStab" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></symbol>
+  <symbol id="iShip" viewBox="0 0 24 24"><path d="M12 2c3 3 4.5 7 4.5 11l2.5 3v3l-4-1.5h-6L5 19v-3l2.5-3C7.5 9 9 5 12 2z" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.8" fill="#0e1236" stroke="none"/></symbol>
+  <symbol id="iCrowd" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2.6" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="3" fill="currentColor" stroke="none"/><path d="M2 19c0-3 2.5-5 5-5M22 19c0-3-2.5-5-5-5M6.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="iBook" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+</svg>
+
 <div class="app">
   <header>
     <h1>אקסודוס</h1>
     <div class="status" id="status"></div>
-    <div class="arks" id="arks" aria-label="ספינות ששוגרו"></div>
-    <button class="linkbtn" id="rulesBtn">חוקים</button>
+    <div class="ships" id="ships" aria-label="ספינות ששוגרו"></div>
+    <button class="rulesbtn" id="rulesBtn"><svg class="i"><use href="#iBook"/></svg> חוקים</button>
   </header>
 
-  <div class="boardwrap"><svg class="board" id="board" viewBox="-0.6 -0.6 9.2 9.2" role="img" aria-label="מפת הכוכבים"></svg></div>
+  <section class="players panel" id="players" aria-label="השחקנים"></section>
 
-  <aside>
-    <div class="box secret">
-      <h2>המטרה שלך</h2>
-      <div class="goal" id="myGoal"></div>
-      <div class="hint">רק אתה רואה אותה. מתחלפת אחרי כל ספינה.</div>
+  <div class="boardwrap"><svg class="board" id="board" viewBox="-0.7 -0.7 9.4 9.4" role="img" aria-label="מפת הכוכבים"></svg></div>
+
+  <aside class="side">
+    <div class="panel">
+      <h2>המטרה הסודית שלך</h2>
+      <div class="goalcard" id="goal"></div>
     </div>
-    <div class="box">
-      <h2>הצי</h2>
-      <div class="players" id="players"></div>
-    </div>
-    <div class="box table">
+    <div class="panel">
       <h2>הסבב הזה</h2>
-      <div class="tlist" id="table"></div>
-      <div class="lastark" id="lastArk"></div>
+      <div class="tbl" id="table"></div>
     </div>
   </aside>
 
@@ -180,42 +268,44 @@ aside{grid-area:side;display:flex;flex-direction:column;gap:14px;padding-bottom:
   </div>
 </div>
 
-<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog"></div></div>
+<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
 
 <script>
 "use strict";
-/* ================= rules & data ================= */
+/* ================= data ================= */
 const N = 9, SUN = [4, 4];
 const PLANETS = [
-  {name:"עולם המים",   pos:[1,5], c1:"#7cc4ff", c2:"#1f5fb8"},
-  {name:"ענק הגזים",   pos:[2,2], c1:"#ffcf8a", c2:"#b5622b"},
-  {name:"עולם הקרח",   pos:[4,7], c1:"#f2fbff", c2:"#7fb8d6"},
-  {name:"ענק המתכת",   pos:[5,1], c1:"#d9dde6", c2:"#5d6475"},
-  {name:"הכוכב הסגול", pos:[7,5], c1:"#e2c7ff", c2:"#6b3fb8"},
+  {name:"עולם המים",   short:"המים",   pos:[1,5], col:"#5fb4ff"},
+  {name:"ענק הגזים",   short:"הגזים",  pos:[2,2], col:"#f0a050"},
+  {name:"עולם הקרח",   short:"הקרח",   pos:[4,7], col:"#cdefff"},
+  {name:"ענק המתכת",   short:"המתכת",  pos:[5,1], col:"#b8bfcc"},
+  {name:"הכוכב הסגול", short:"הסגול",  pos:[7,5], col:"#b98cff"},
 ];
 const CATS = [
-  {name:"מדע",     col:"#5ed1e8"},
-  {name:"משאבים",  col:"#e8c15c"},
-  {name:"ביטחון",  col:"#7fd48a"},
-  {name:"אמונה",   col:"#c79bff"},
-  {name:"הרפתקה",  col:"#f0807a"},
+  {name:"מדע",    col:"var(--sci)",  hex:"#4fd6f0"},
+  {name:"משאבים", col:"var(--res)",  hex:"#ffc94d"},
+  {name:"ביטחון", col:"var(--safe)", hex:"#6fe39a"},
+  {name:"אמונה",  col:"var(--faith)",hex:"#c59bff"},
+  {name:"הרפתקה", col:"var(--adv)",  hex:"#ff7f73"},
 ];
-const POS_GOAL = 0.7, POS_PTS = 5, NEG_PTS = 2;
+const POS_GOAL = .7, POS_PTS = 5, NEG_PTS = 2;
 const PLAYERS = [
-  {name:"אתה",  bot:false, col:"#ffd66b"},
-  {name:"נוגה", bot:true,  col:"#6fe0f0"},
+  {name:"אתה",  bot:false, col:"#ffd166"},
+  {name:"נוגה", bot:true,  col:"#4fd6f0"},
   {name:"גיל",  bot:true,  col:"#ff8f84"},
-  {name:"תמר",  bot:true,  col:"#a6e88a"},
+  {name:"תמר",  bot:true,  col:"#8be37a"},
 ];
-const PUBLIC_COL = "#c9cbe0";
-const BOT_DELAY = 750;
+const PUBLIC_COL = "#cfd3ee";
+const BOT_DELAY = 800, STEP_MS = 260;
 
 /* ================= helpers ================= */
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleep = ms => new Promise(r => setTimeout(r, reduced() ? Math.min(ms, 60) : ms));
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
 
 function step(p, t, sign) {
   let dx = Math.sign(t[0] - p[0]), dy = Math.sign(t[1] - p[1]);
@@ -237,16 +327,46 @@ function tied(ps) {
   const b = Math.min(...d);
   return d.map((v, k) => [v, k]).filter(([v]) => Math.abs(v - b) < 1e-9).map(([, k]) => k);
 }
-const goalScore = (g, dest) => g.sign > 0 ? (dest === g.planet ? POS_PTS : 0) : (dest !== g.planet ? NEG_PTS : 0);
+const goalScore = (g, d) => g.sign > 0 ? (d === g.planet ? POS_PTS : 0) : (d !== g.planet ? NEG_PTS : 0);
 const expScore = (g, ps) => { const t = tied(ps); return t.reduce((s, k) => s + goalScore(g, k), 0) / t.length; };
 const newGoal = () => ({planet: rnd(PLANETS.length), sign: Math.random() < POS_GOAL ? 1 : -1});
-function goalText(g) {
-  const P = PLANETS[g.planet].name;
-  return g.sign > 0 ? `${POS_PTS} נקודות אם הספינה מגיעה ל${P}` : `${NEG_PTS} נקודות אם הספינה לא מגיעה ל${P}`;
+
+/* ================= graphics snippets ================= */
+const planetSVG = k => `<svg viewBox="-1.4 -1.4 2.8 2.8"><use href="#p${k}" x="-1.4" y="-1.4" width="2.8" height="2.8"/></svg>`;
+const catIcon = (c, big) => `<span class="cat ${big ? "big" : ""}" style="color:${CATS[c].col}" title="${CATS[c].name}"><svg><use href="#c${c}"/></svg></span>`;
+const icon = id => `<svg class="i"><use href="#${id}"/></svg>`;
+function tokenSVG(j) {
+  const pub = j >= G.n, col = pub ? PUBLIC_COL : G.players[j].col;
+  return `<svg viewBox="-12 -12 24 24"><circle r="11" fill="${col}"/><circle r="11" fill="none" stroke="#0e1236" stroke-width="1.5"/>
+    <use href="#${pub ? "iCrowd" : "iShip"}" x="-8" y="-8" width="16" height="16" style="color:#0e1236"/></svg>`;
 }
-function argText(a) {
-  const P = PLANETS[a.planet].name;
-  return a.sign > 0 ? `לכיוון ${P}` : `הרחק מ${P}`;
+function argArt(a) {
+  // planet on the right, arrow into it (toward) or out of it (away)
+  const arrow = a.sign > 0
+    ? `<path d="M10 35 H58" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M50 24 L64 35 L50 46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="M56 35 H14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M24 24 L10 35 L24 46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+       <path d="M62 22 l-5 -5 M64 35 h-6 M62 48 l-5 5" stroke="#ff6b6b" stroke-width="3.5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 110 70">${arrow}<use href="#p${a.planet}" x="62" y="10" width="46" height="50"/></svg>`;
+}
+function cardHTML(c, mini) {
+  let cls, band, art, cap;
+  if (c.type === "arg") {
+    cls = "arg"; band = `<span class="band" style="--c:${CATS[c.cat].col}"><svg><use href="#c${c.cat}"/></svg>${CATS[c.cat].name}</span>`;
+    art = argArt(c); cap = c.sign > 0 ? `לכיוון ${PLANETS[c.planet].name}` : `הרחק מ${PLANETS[c.planet].name}`;
+  } else {
+    const M = {refute:["iRefute","הפרכה","מבטלת טיעון בסבב"], boost:["iBoost","חיזוק","טיעון בסבב זז צעד נוסף"],
+               flare:["iFlare","התלקחות","בסוף הסבב יוצאת ספינה"], stab:["iStab","ייצוב","דוחה התלקחות בסבב"]}[c.type];
+    cls = "special k-" + c.type; band = `<span class="band">${M[1]}</span>`;
+    art = `<svg class="i" viewBox="0 0 24 24" style="color:var(--c)"><use href="#${M[0]}"/></svg>`; cap = M[2];
+  }
+  return {cls, inner: `${band}<span class="art">${art}</span><span class="cap">${cap}</span>`};
+}
+function argText(a) { return a.sign > 0 ? `לכיוון ${PLANETS[a.planet].name}` : `הרחק מ${PLANETS[a.planet].name}`; }
+function goalHTML(g) {
+  return `<div class="gp">${planetSVG(g.planet)}<span class="badge ${g.sign > 0 ? "yes" : "no"}">${g.sign > 0 ? "✓" : "✕"}</span></div>`;
+}
+function goalText(g) {
+  return g.sign > 0 ? `${POS_PTS} נקודות אם הספינה מגיעה ל${PLANETS[g.planet].name}` : `${NEG_PTS} נקודות אם הספינה לא מגיעה ל${PLANETS[g.planet].name}`;
 }
 
 /* ================= game state ================= */
@@ -255,58 +375,45 @@ function makeDeck(n) {
   const sc = n / 5, deck = [];
   for (let s = 0; s < 3; s++) {
     const st = [];
-    for (let i = 0; i < Math.round(20 * sc); i++)
-      st.push({type:"arg", cat:rnd(5), planet:rnd(PLANETS.length), sign:Math.random() < .5 ? 1 : -1, str:1});
+    for (let i = 0; i < Math.round(20 * sc); i++) st.push({type:"arg", cat:rnd(5), planet:rnd(PLANETS.length), sign:Math.random() < .5 ? 1 : -1, str:1});
     for (let i = 0; i < Math.round(3 * sc); i++) st.push({type:"refute"});
     for (let i = 0; i < Math.round(3 * sc); i++) st.push({type:"boost"});
-    for (let i = 0; i < Math.max(1, Math.round(1 * sc)); i++) st.push({type:"stab"});
+    for (let i = 0; i < Math.max(1, Math.round(sc)); i++) st.push({type:"stab"});
     shuffle(st);
     const k = Math.floor(st.length / 2);
-    const top = st.slice(0, k), bottom = shuffle(st.slice(k).concat([{type:"flare"}]));
-    deck.push(...top, ...bottom);
+    deck.push(...st.slice(0, k), ...shuffle(st.slice(k).concat([{type:"flare"}])));
   }
   return deck;
-}
-function personality() {
-  const w = [1, 1, 1, 0, 0];
-  return shuffle(w);
 }
 function newGame() {
   const n = PLAYERS.length;
   G = {
-    n,
-    players: PLAYERS.map(p => ({...p, w: personality(), goal: newGoal(), score: 0, hand: []})),
+    n, players: PLAYERS.map(p => ({...p, w: shuffle([1, 1, 1, 0, 0]), goal: newGoal(), score: 0, hand: []})),
     pos: Array.from({length: n + (n % 2 === 0 ? 1 : 0)}, () => [...SUN]),
-    deck: makeDeck(n),
-    table: [], flare: false, pending: false, flareBy: null,
-    start: 0, turn: null, arks: [], round: 0, over: false, lastArk: "",
+    deck: makeDeck(n), table: [], flare: false, pending: false, flareBy: null,
+    start: 0, turn: null, ships: [], over: false, phase: "play", resolving: -1,
   };
   for (const p of G.players) for (let i = 0; i < 3; i++) p.hand.push(G.deck.shift());
-  ui.sel = null; ui.target = null;
-  render();
-  loop();
+  ui.sel = null; ui.target = null; ui.resolve = null;
+  $("board").dataset.init = ""; render(); loop();
 }
 const weights = j => j < G.n ? G.players[j].w : [1, 1, 1, 1, 1];
-const liveArgs = tb => tb.filter(t => t.card.type === "arg" && !t.refuted).map(t => ({...t.card, str: t.card.str + t.boost}));
+const liveArgs = tb => tb.filter(t => t.card.type === "arg" && !t.refuted && !t.dead).map(t => ({...t.card, str: t.card.str + t.boost}));
 const after = tb => { const a = liveArgs(tb); return G.pos.map((p, j) => applyArgs(p, a, weights(j))); };
-
 function withCard(tb, card, target) {
   const t = tb.map(x => ({...x}));
-  if (card.type === "arg") t.push({card, by: -1, refuted: false, boost: 0});
+  if (card.type === "arg") t.push({card, by: 0, refuted: false, boost: 0});
   else if (card.type === "refute" && target != null) t[target].refuted = true;
   else if (card.type === "boost" && target != null) t[target].boost += 1;
   return t;
 }
-const targets = tb => tb.map((t, k) => [t, k]).filter(([t]) => t.card.type === "arg" && !t.refuted).map(([, k]) => k);
-const flareActive = () => G.flare;
+const targets = tb => tb.map((t, k) => [t, k]).filter(([t]) => t.card.type === "arg" && !t.refuted && !t.dead).map(([, k]) => k);
 
-/* ================= bot ================= */
+/* ================= bots ================= */
 function botChoose(i) {
   const me = G.players[i], tb = G.table;
-  const util = ps => {
-    const m = median(ps), P = PLANETS[me.goal.planet].pos, d = Math.hypot(m[0] - P[0], m[1] - P[1]);
-    return 10 * expScore(me.goal, ps) + (me.goal.sign > 0 ? -d : d);
-  };
+  const util = ps => { const m = median(ps), P = PLANETS[me.goal.planet].pos, d = Math.hypot(m[0] - P[0], m[1] - P[1]);
+    return 10 * expScore(me.goal, ps) + (me.goal.sign > 0 ? -d : d); };
   const gmax = me.goal.sign > 0 ? POS_PTS : NEG_PTS;
   const curGood = expScore(me.goal, after(tb)) >= .5 * gmax;
   let best = null;
@@ -320,299 +427,308 @@ function botChoose(i) {
       if (c.type === "flare") u += G.flare ? -20 : (curGood ? 8 : -8);
       if (c.type === "stab") u += G.flare ? (curGood ? -8 : 8) : -3;
       if ((c.type === "refute" || c.type === "boost") && tg == null) u -= 3;
-      u += Math.random() * 0.01;
-      if (!best || u > best.u) best = {u, k, tg, discard: (c.type !== "arg" && c.type !== "flare" && tg == null && !(c.type === "stab" && G.flare))};
+      u += Math.random() * .01;
+      const discard = (c.type === "refute" || c.type === "boost") ? tg == null : (c.type === "stab" && !G.flare);
+      if (!best || u > best.u) best = {u, k, tg, discard};
     }
   });
   return best;
 }
 
-/* ================= turn processing ================= */
+/* ================= turns ================= */
 function playCard(i, k, target, discard) {
   const p = G.players[i], card = p.hand.splice(k, 1)[0];
-  let item = {card, by: i, refuted: false, boost: 0, fresh: true, note: ""};
-  if (discard) { item.note = "הושלך"; item.dead = true; }
-  else if (card.type === "arg") { /* placed */ }
-  else if (card.type === "refute") { G.table[target].refuted = true; item.note = `הפריך את הטיעון של ${G.players[G.table[target].by].name}`; }
-  else if (card.type === "boost") { G.table[target].boost += 1; item.note = `חיזק את הטיעון של ${G.players[G.table[target].by].name}`; }
-  else if (card.type === "flare") { G.flare = true; G.flareBy = i; item.note = "השמש מתלקחת בסוף הסבב"; }
-  else if (card.type === "stab") { G.flare = false; G.pending = true; item.note = "ההתלקחות נדחתה לסבב הבא"; }
+  const item = {card, by: i, refuted: false, boost: 0, fresh: true, dead: !!discard};
+  if (!discard) {
+    if (card.type === "refute") G.table[target].refuted = true, item.on = target;
+    else if (card.type === "boost") G.table[target].boost += 1, item.on = target;
+    else if (card.type === "flare") { G.flare = true; G.flareBy = i; }
+    else if (card.type === "stab") { G.flare = false; G.pending = true; }
+  }
   G.table.forEach(t => t.fresh = false);
   G.table.push(item);
   if (G.deck.length) p.hand.push(G.deck.shift());
 }
 
 async function loop() {
-  const myGame = G;
-  while (!G.over && G === myGame) {
-    G.round++; G.table = []; G.flare = G.pending; G.flareBy = null;
+  const me = G;
+  while (!G.over && G === me) {
+    G.table = []; G.flare = G.pending; G.flareBy = null; G.phase = "play";
     for (let o = 0; o < G.n; o++) {
       const i = (G.start + o) % G.n;
       if (!G.players[i].hand.length) continue;
       G.turn = i; render();
       if (G.players[i].bot) {
-        await sleep(BOT_DELAY);
-        if (G !== myGame) return;
-        const b = botChoose(i);
-        playCard(i, b.k, b.tg, b.discard);
+        await sleep(BOT_DELAY); if (G !== me) return;
+        const b = botChoose(i); playCard(i, b.k, b.tg, b.discard);
       } else {
-        const {k, target, discard} = await humanTurn();
-        if (G !== myGame) return;
+        const {k, target, discard} = await humanTurn(); if (G !== me) return;
         playCard(i, k, target, discard);
       }
       render();
     }
-    G.turn = null;
-    // resolve
-    await sleep(350);
-    G.pos = after(G.table);
-    render();
-    await sleep(900);
-    if (G !== myGame) return;
+    G.turn = null; G.phase = "resolve"; render();
+    await resolveAnimated(me); if (G !== me) return;
     if (G.flare) {
-      await launchArk();
-      if (G !== myGame) return;
+      await launchShip(); if (G !== me) return;
       G.pending = false;
       G.start = ((G.flareBy ?? G.start) + 1) % G.n;
-    } else {
-      G.start = (G.start + 1) % G.n;
-    }
-    if (!G.deck.length && G.players.every(p => !p.hand.length)) G.over = true;
+    } else G.start = (G.start + 1) % G.n;
   }
+}
+
+/* step-by-step movement: one argument at a time, one step at a time */
+async function resolveAnimated(me) {
+  await sleep(400);
+  for (let t = 0; t < G.table.length; t++) {
+    const it = G.table[t];
+    if (it.card.type !== "arg" || it.refuted || it.dead) continue;
+    const a = {...it.card, str: it.card.str + it.boost};
+    G.resolving = t; render();
+    const left = G.pos.map((_, j) => a.str * weights(j)[a.cat]);
+    await sleep(350);
+    while (left.some(v => v > 0)) {
+      G.pos = G.pos.map((p, j) => left[j] > 0 ? (left[j]--, step(p, PLANETS[a.planet].pos, a.sign)) : p);
+      renderBoard(); await sleep(STEP_MS); if (G !== me) return;
+    }
+    await sleep(200);
+  }
+  G.resolving = -1; render();
+  await sleep(500);
 }
 
 /* ================= human input ================= */
 const ui = {sel: null, target: null, resolve: null};
 function humanTurn() { return new Promise(res => { ui.resolve = res; ui.sel = null; ui.target = null; render(); }); }
-function needsTarget(c) { return c.type === "refute" || c.type === "boost"; }
+const needsTarget = c => c.type === "refute" || c.type === "boost";
 function canPlay(c) {
   if (needsTarget(c)) return targets(G.table).length > 0;
   if (c.type === "stab") return G.flare;
   return true;
 }
-function selectCard(k) {
-  if (!ui.resolve) return;
-  ui.sel = ui.sel === k ? null : k; ui.target = null; render();
-}
+function selectCard(k) { if (!ui.resolve) return; ui.sel = ui.sel === k ? null : k; ui.target = null; render(); }
 function pickTarget(t) { if (ui.sel == null) return; ui.target = t; render(); }
 function confirmPlay(discard) {
   const c = G.players[0].hand[ui.sel];
   if (!discard && needsTarget(c) && ui.target == null) return;
   const r = ui.resolve; ui.resolve = null;
   const out = {k: ui.sel, target: ui.target, discard: !!discard || !canPlay(c)};
-  ui.sel = null; ui.target = null;
-  r(out);
+  ui.sel = null; ui.target = null; r(out);
 }
 
-/* ================= ark launch ================= */
-async function launchArk() {
+/* ================= ship launch ================= */
+async function launchShip() {
   const t = tied(G.pos), dest = t[rnd(t.length)];
-  // fly animation
-  await flyArk(dest);
-  const lines = G.players.map((p, j) => {
-    const pts = goalScore(p.goal, dest);
-    p.score += pts;
-    return {p, goal: p.goal, pts};
-  });
-  G.arks.push(dest);
-  G.lastArk = `ספינה ${G.arks.length} נחתה ב${PLANETS[dest].name}.`;
-  const last = G.arks.length === 3;
+  await flyShip(dest);
+  const rows = G.players.map(p => { const pts = goalScore(p.goal, dest); p.score += pts; return {p, g: p.goal, pts}; });
+  G.ships.push(dest);
+  const last = G.ships.length === 3;
+  render();
   await showDialog(`
-    <h2>${last ? "הספינה האחרונה שוגרה" : `ספינה ${G.arks.length} שוגרה`}</h2>
-    <p>הספינה נוחתת ב<b>${PLANETS[dest].name}</b>${t.length > 1 ? " (בהגרלה, כי החציון היה במרחק שווה מכמה כוכבים)" : ""}. אלה היו המטרות:</p>
-    <div class="res">${lines.map(l => `<span class="dot" style="background:${l.p.col}"></span><span>${esc(l.p.name)}: ${esc(goalText(l.goal))}</span><span class="pts">+${l.pts}</span>`).join("")}</div>
-    ${last ? finalText() : "<p>כל אחד מקבל מטרה חדשה. הפיונים נשארים במקומם.</p>"}
+    <div class="landing">${planetSVG(dest)}<div><h2>${last ? "הספינה האחרונה נחתה" : `ספינה ${G.ships.length} נחתה`}</h2>
+      <div>ב<b>${PLANETS[dest].name}</b>${t.length > 1 ? " (בהגרלה: החציון היה במרחק שווה מכמה כוכבים)" : ""}</div></div></div>
+    <div class="reveal">${rows.map(r => `<div class="rv" style="--pc:${r.p.col}">
+        <div class="gp">${planetSVG(r.g.planet)}<span class="badge ${r.g.sign > 0 ? "yes" : "no"}" style="position:absolute;inset-inline-end:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px">${r.g.sign > 0 ? "✓" : "✕"}</span></div>
+        <div class="nm">${esc(r.p.name)}</div><div class="pts ${r.pts ? "" : "zero"}" dir="ltr">+${r.pts}</div></div>`).join("")}</div>
+    ${last ? finalText() : "<p>כל אחד מקבל מטרה חדשה. הפיונים נשארים במקום.</p>"}
     <button class="btn" data-close>${last ? "משחק חדש" : "להמשך"}</button>`);
   if (last) { G.over = true; newGame(); return; }
   for (const p of G.players) p.goal = newGoal();
   render();
 }
 function finalText() {
-  const s = [...G.players].sort((a, b) => b.score - a.score);
-  const top = s[0].score, winners = s.filter(p => p.score === top);
-  const head = winners.length > 1 ? `תיקו בראש: ${winners.map(p => p.name).join(" ו")}` :
-    (winners[0].bot ? `${winners[0].name} ניצח/ה` : "ניצחת!");
-  return `<p><b>${esc(head)}</b>. תוצאות: ${s.map(p => `${esc(p.name)} ${p.score}`).join(", ")}.</p>`;
+  const s = [...G.players].sort((a, b) => b.score - a.score), top = s[0].score, w = s.filter(p => p.score === top);
+  const head = w.length > 1 ? `תיקו בראש: ${w.map(p => p.name).join(" ו")}` : (w[0].bot ? `${w[0].name} ניצח/ה` : "ניצחת!");
+  return `<p style="font-size:18px"><b>${esc(head)}</b></p><p>${s.map(p => `${esc(p.name)} ${p.score}`).join(" · ")}</p>`;
 }
-function flyArk(dest) {
+function flyShip(dest) {
   return new Promise(res => {
     const svg = $("board"), P = PLANETS[dest].pos;
-    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("class", "flyark");
-    g.innerHTML = arkShape("#ffe9a8");
+    const trail = document.createElementNS(NS, "path");
+    trail.setAttribute("d", `M${SUN[0]} ${SUN[1]} L${P[0]} ${P[1]}`);
+    trail.setAttribute("class", "todest"); trail.style.stroke = "#ffd166";
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "flyship");
+    const ang = Math.atan2(P[1] - SUN[1], P[0] - SUN[0]) * 180 / Math.PI + 90;
+    g.innerHTML = `<g transform="rotate(${ang})"><use href="#iShip" x="-.45" y="-.45" width=".9" height=".9" style="color:#ffd166"/></g>`;
     g.style.transform = `translate(${SUN[0]}px,${SUN[1]}px)`;
-    svg.appendChild(g);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    svg.append(trail, g);
     requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${P[0]}px,${P[1]}px)`; }));
-    setTimeout(() => { g.remove(); res(); }, reduce ? 50 : 1700);
+    setTimeout(() => { g.remove(); trail.remove(); res(); }, reduced() ? 60 : 1900);
   });
 }
-const arkShape = col => `<path d="M-.34 0 L-.18 -.13 L.3 -.13 L.38 0 L.3 .13 L-.18 .13 Z" fill="${col}" stroke="#141a3c" stroke-width=".03"/><circle cx=".12" cy="0" r=".05" fill="#141a3c"/>`;
-
 function showDialog(html) {
   return new Promise(res => {
     $("dialog").innerHTML = html; $("overlay").hidden = false;
-    const b = $("dialog").querySelector("[data-close]");
-    b && b.focus();
+    const b = $("dialog").querySelector("[data-close]"); b && b.focus();
     $("dialog").onclick = e => { if (e.target.closest("[data-close]")) { $("overlay").hidden = true; res(); } };
   });
 }
 
 /* ================= rendering ================= */
-function render() {
-  renderStatus(); renderBoard(); renderPlayers(); renderTable(); renderHand();
-  $("myGoal").textContent = goalText(G.players[0].goal);
-  $("lastArk").textContent = G.lastArk;
-}
+function render() { renderStatus(); renderPlayers(); renderBoard(); renderGoal(); renderTable(); renderHand(); }
+
 function renderStatus() {
-  const s = $("status");
-  let txt;
-  if (G.turn === 0) txt = "<b>תורך.</b> בחר קלף.";
-  else if (G.turn != null) txt = `${esc(G.players[G.turn].name)} חושב/ת…`;
-  else txt = "הטיעונים נכנסים לתוקף.";
-  if (G.flare) txt += " <b>השמש מתלקחת: ספינה תשוגר בסוף הסבב.</b>";
-  else if (G.pending) txt += " <b>התלקחות נדחתה: תשוגר בסוף הסבב הבא.</b>";
-  s.className = "status" + (G.flare || G.pending ? " alarm" : "");
-  s.innerHTML = txt;
-  $("arks").innerHTML = [0, 1, 2].map(k => {
-    const d = G.arks[k];
-    const col = d == null ? "none" : PLANETS[d].c1;
-    return `<svg class="ark" viewBox="-0.45 -0.2 .9 .4" aria-hidden="true"><path d="M-.34 0 L-.18 -.13 L.3 -.13 L.38 0 L.3 .13 L-.18 .13 Z" fill="${col}" stroke="${d == null ? "#5a6399" : "#141a3c"}" stroke-width=".03"/></svg>`;
+  let msg;
+  if (G.phase === "resolve") msg = `<span class="pill">הטיעונים נכנסים לתוקף, אחד אחרי השני</span>`;
+  else if (G.turn === 0) msg = `<span class="pill"><b>תורך</b></span>`;
+  else if (G.turn != null) msg = `<span class="pill">${esc(G.players[G.turn].name)} בוחר/ת קלף…</span>`;
+  else msg = "";
+  if (G.flare) msg += `<span class="pill hot">${icon("iFlare")} השמש מתלקחת: ספינה יוצאת בסוף הסבב</span>`;
+  else if (G.pending) msg += `<span class="pill hot">${icon("iStab")} ההתלקחות נדחתה לסוף הסבב</span>`;
+  $("status").innerHTML = msg;
+  $("ships").innerHTML = [0, 1, 2].map(k => {
+    const d = G.ships[k];
+    return `<svg viewBox="0 0 34 22"><g transform="translate(17 11) rotate(90)"><use href="#iShip" x="-10" y="-10" width="20" height="20" style="color:${d == null ? "#3a4486" : PLANETS[d].col}"/></g></svg>`;
   }).join("");
 }
 
+function affected(card) {
+  if (!card || card.type !== "arg") return new Set();
+  return new Set(G.pos.map((_, j) => j).filter(j => weights(j)[card.cat]));
+}
+function selectedArgCard() {
+  if (!ui.resolve || ui.sel == null) return null;
+  const c = G.players[0].hand[ui.sel];
+  if (c.type === "arg") return c;
+  if (needsTarget(c) && ui.target != null) return G.table[ui.target].card;
+  return null;
+}
+
+function renderPlayers() {
+  const hit = affected(selectedArgCard());
+  let h = `<h2>הצי</h2>`;
+  h += G.players.map((p, j) => `<div class="pcard ${G.turn === j ? "turn" : ""} ${hit.has(j) ? "hit" : ""}">
+      <span class="token">${tokenSVG(j)}</span>
+      <span><span class="pname">${esc(p.name)}</span><br><span class="pmeta">${p.bot ? `בוט, ${p.hand.length} קלפים` : "זה אתה"}</span></span>
+      <span class="pscore" title="נקודות">${p.score}</span>
+      <span class="picons" title="טיעונים שמזיזים את ${esc(p.name)}">${p.w.map((v, c) => v ? catIcon(c) : "").join("")}</span></div>`).join("");
+  if (G.pos.length > G.n) h += `<div class="pcard ${hit.has(G.n) ? "hit" : ""}"><span class="token">${tokenSVG(G.n)}</span>
+      <span><span class="pname">הציבור</span><br><span class="pmeta">זז מכל טיעון</span></span><span></span>
+      <span class="picons">${[0,1,2,3,4].map(c => catIcon(c)).join("")}</span></div>`;
+  h += `<div class="legend">${CATS.map((c, k) => `<span>${catIcon(k)}${c.name}</span>`).join("")}</div>`;
+  $("players").innerHTML = h;
+}
+
 function clusterOffsets(ps) {
-  const groups = {};
-  ps.forEach((p, j) => { const key = p.join(","); (groups[key] = groups[key] || []).push(j); });
+  const groups = {}; ps.forEach((p, j) => (groups[p.join(",")] = groups[p.join(",")] || []).push(j));
   const off = ps.map(() => [0, 0]);
-  for (const js of Object.values(groups)) {
-    if (js.length === 1) continue;
-    js.forEach((j, idx) => {
-      const a = 2 * Math.PI * idx / js.length - Math.PI / 2, r = js.length > 3 ? .27 : .22;
-      off[j] = [r * Math.cos(a), r * Math.sin(a)];
-    });
-  }
+  for (const js of Object.values(groups)) if (js.length > 1) js.forEach((j, i) => {
+    const a = 2 * Math.PI * i / js.length - Math.PI / 2, r = js.length > 3 ? .26 : .2;
+    off[j] = [r * Math.cos(a), r * Math.sin(a)];
+  });
   return off;
 }
-function pawnCol(j) { return j < G.n ? G.players[j].col : PUBLIC_COL; }
-function pawnLabel(j) { return j === 0 ? "★" : j < G.n ? G.players[j].name[0] : "צ"; }
+
+function initBoard() {
+  const svg = $("board");
+  let h = `<rect x="-0.7" y="-0.7" width="9.4" height="9.4" fill="#0c1034"/>
+    <circle cx="1.5" cy="7" r="4" fill="url(#neb1)"/><circle cx="7.5" cy="1.5" r="4.2" fill="url(#neb2)"/>`;
+  // stars (fixed pseudo-random)
+  let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 140; i++) h += `<circle class="star ${i % 9 === 0 ? "tw" : ""}" style="animation-delay:${(r() * 3).toFixed(2)}s" cx="${(r() * 9.4 - .7).toFixed(2)}" cy="${(r() * 9.4 - .7).toFixed(2)}" r="${(r() * .025 + .008).toFixed(3)}" opacity="${(r() * .6 + .2).toFixed(2)}"/>`;
+  h += `<g class="grid">`; for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) h += `<circle cx="${x}" cy="${y}" r=".028"/>`; h += `</g>`;
+  // sun
+  h += `<g class="sun" id="sun"><circle class="corona" cx="4" cy="4" r="1.25" fill="url(#sunGlow)"/>
+    <g class="rays" stroke="#ffb45a" stroke-width=".05" stroke-linecap="round" opacity=".55">${Array.from({length:12}, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${4 + .62 * Math.cos(a)}" y1="${4 + .62 * Math.sin(a)}" x2="${4 + (k % 2 ? .8 : .95) * Math.cos(a)}" y2="${4 + (k % 2 ? .8 : .95) * Math.sin(a)}"/>`; }).join("")}</g>
+    <circle cx="4" cy="4" r=".5" fill="url(#sunCore)"/></g>`;
+  h += `<g id="medlines"></g>`;
+  h += PLANETS.map((P, k) => `<g class="pl" id="pl${k}"><circle class="halo" cx="${P.pos[0]}" cy="${P.pos[1]}" r=".62"/>
+      <use href="#p${k}" x="${P.pos[0] - .56}" y="${P.pos[1] - .56}" width="1.12" height="1.12"/>
+      <text x="${P.pos[0]}" y="${P.pos[1] + .78}">${P.name}</text></g>`).join("");
+  h += `<g id="arrows"></g><g id="pawns"></g><g id="beacon"></g>`;
+  svg.innerHTML = h; svg.dataset.init = "1";
+}
 
 function renderBoard() {
-  const svg = $("board");
-  if (!svg.dataset.init) {
-    let h = `<defs>
-      <radialGradient id="sunG"><stop offset="0" stop-color="#fff3d6"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a2a"/></radialGradient>
-      <radialGradient id="haloG"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
-      ${PLANETS.map((P, k) => `<radialGradient id="pg${k}" cx=".35" cy=".35"><stop offset="0" stop-color="${P.c1}"/><stop offset="1" stop-color="${P.c2}"/></radialGradient>`).join("")}
-    </defs>`;
-    h += `<rect x="-0.6" y="-0.6" width="9.2" height="9.2" rx=".35" fill="#0f1431" stroke="#2e3872" stroke-width=".03"/>`;
-    h += `<g class="cellgrid">`;
-    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) h += `<circle cx="${x}" cy="${y}" r=".035"/>`;
-    h += `</g>`;
-    h += `<g class="sun" id="sun"><circle class="halo" cx="4" cy="4" r="1.05"/><circle class="core" cx="4" cy="4" r=".42"/></g>`;
-    h += PLANETS.map((P, k) => `<g class="planet" id="pl${k}"><circle class="ring" cx="${P.pos[0]}" cy="${P.pos[1]}" r=".52"/>
-      ${k === 1 ? `<ellipse cx="${P.pos[0]}" cy="${P.pos[1]}" rx=".6" ry=".14" fill="none" stroke="#e8b07a" stroke-width=".04" opacity=".7"/>` : ""}
-      <circle cx="${P.pos[0]}" cy="${P.pos[1]}" r=".36" fill="url(#pg${k})"/>
-      ${k === 4 ? `<circle cx="${P.pos[0]}" cy="${P.pos[1]}" r=".5" fill="none" stroke="#c79bff" stroke-width=".025" opacity=".5"/><circle cx="${P.pos[0]}" cy="${P.pos[1]}" r=".64" fill="none" stroke="#c79bff" stroke-width=".02" opacity=".3"/>` : ""}
-      <text x="${P.pos[0]}" y="${P.pos[1] + .72}">${P.name}</text></g>`).join("");
-    h += `<g id="lines"></g><g id="ghosts"></g><g id="pawns"></g>`;
-    svg.innerHTML = h; svg.dataset.init = 1;
-  }
+  if (!$("board").dataset.init) initBoard();
   $("sun").classList.toggle("flaring", G.flare || G.pending);
-
-  // projection: current table (+ selected card for the human)
-  let projTable = G.table;
+  // projection with the selected card
+  let tb = G.table;
   if (ui.resolve && ui.sel != null) {
     const c = G.players[0].hand[ui.sel];
-    if (c.type === "arg") projTable = withCard(G.table, c);
-    else if (needsTarget(c) && ui.target != null) projTable = withCard(G.table, c, ui.target);
+    if (c.type === "arg") tb = withCard(G.table, c);
+    else if (needsTarget(c) && ui.target != null) tb = withCard(G.table, c, ui.target);
   }
-  const proj = after(projTable);
-  const changed = proj.some((p, j) => p[0] !== G.pos[j][0] || p[1] !== G.pos[j][1]);
-  const now = median(G.pos), pm = median(proj);
-  const destSet = tied(proj);
-
-  // planets highlight: projected destination
+  const proj = G.phase === "resolve" ? G.pos : after(tb);
+  const destSet = tied(proj), pm = median(proj);
   PLANETS.forEach((_, k) => $("pl" + k).classList.toggle("dest", destSet.includes(k)));
 
-  const cross = (m, cls) => `<g class="median ${cls}"><line x1="${m[0]-.3}" y1="${m[1]}" x2="${m[0]+.3}" y2="${m[1]}"/><line x1="${m[0]}" y1="${m[1]-.3}" x2="${m[0]}" y2="${m[1]+.3}"/></g>`;
-  let L = cross(now, "");
-  if (changed) L += cross(pm, "proj");
-  for (const k of destSet) L += `<line class="toDest" x1="${pm[0]}" y1="${pm[1]}" x2="${PLANETS[k].pos[0]}" y2="${PLANETS[k].pos[1]}"/>`;
-  $("lines").innerHTML = L;
+  // median lines (one per axis) + line to destination
+  let L = `<line class="medline" x1="${pm[0]}" y1="-0.6" x2="${pm[0]}" y2="8.6"/><line class="medline" x1="-0.6" y1="${pm[1]}" x2="8.6" y2="${pm[1]}"/>`;
+  for (const k of destSet) L += `<line class="todest" x1="${pm[0]}" y1="${pm[1]}" x2="${PLANETS[k].pos[0]}" y2="${PLANETS[k].pos[1]}"/>`;
+  $("medlines").innerHTML = L;
+  // beacon at projected median
+  const bc = $("beacon");
+  if (!bc.firstChild) bc.innerHTML = `<g class="beacon" id="bcn"><circle r=".2" fill="none" stroke="#fff1b8" stroke-width=".05"/><circle r=".06" fill="#fff1b8"/>
+    <path d="M0 -.34 V-.22 M0 .22 V.34 M-.34 0 H-.22 M.22 0 H.34" stroke="#fff1b8" stroke-width=".05" stroke-linecap="round"/></g>`;
+  $("bcn").style.transform = `translate(${pm[0]}px,${pm[1]}px)`;
 
-  // ghosts where pawns would move
-  const offP = clusterOffsets(proj);
-  $("ghosts").innerHTML = changed ? proj.map((p, j) => (p[0] === G.pos[j][0] && p[1] === G.pos[j][1]) ? "" :
-    `<g class="ghost" transform="translate(${p[0] + offP[j][0]} ${p[1] + offP[j][1]})"><circle r=".2" stroke="${pawnCol(j)}"/></g>`).join("") : "";
+  // movement arrows for the preview
+  const off = clusterOffsets(G.pos);
+  let A = "";
+  if (G.phase !== "resolve") proj.forEach((p, j) => {
+    const q = G.pos[j]; if (p[0] === q[0] && p[1] === q[1]) return;
+    const x1 = q[0] + off[j][0], y1 = q[1] + off[j][1], x2 = p[0], y2 = p[1];
+    const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    const col = j < G.n ? G.players[j].col : PUBLIC_COL;
+    const ex = x2 - ux * .12, ey = y2 - uy * .12;
+    A += `<path class="mv" stroke="${col}" d="M${x1 + ux * .25} ${y1 + uy * .25} L${ex} ${ey}"/>
+      <path fill="${col}" d="M${x2} ${y2} L${ex - uy * .13 - ux * .1} ${ey + ux * .13 - uy * .1} L${ex + uy * .13 - ux * .1} ${ey - ux * .13 - uy * .1}Z"/>`;
+  });
+  $("arrows").innerHTML = A;
 
-  // pawns (keep elements for smooth transitions)
-  const pg = $("pawns"), off = clusterOffsets(G.pos);
+  // pawns
+  const hit = affected(G.phase === "resolve" && G.resolving >= 0 ? G.table[G.resolving].card : selectedArgCard());
+  const pg = $("pawns");
   G.pos.forEach((p, j) => {
     let el = pg.querySelector(`[data-j="${j}"]`);
     if (!el) {
-      el = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      el.setAttribute("class", "pawn"); el.dataset.j = j;
-      el.innerHTML = `<circle r=".22" fill="${pawnCol(j)}" stroke="#141a3c" stroke-width=".04"/><text>${pawnLabel(j)}</text>`;
+      el = document.createElementNS(NS, "g"); el.setAttribute("class", "pawn"); el.dataset.j = j;
+      const col = j < G.n ? G.players[j].col : PUBLIC_COL;
+      el.innerHTML = `<circle class="ring" r=".27" fill="none" stroke="transparent"/><circle r=".21" fill="${col}" stroke="#0e1236" stroke-width=".035"/>
+        <use href="#${j < G.n ? "iShip" : "iCrowd"}" x="-.15" y="-.15" width=".3" height=".3" style="color:#0e1236"/>`;
       pg.appendChild(el);
     }
+    el.classList.toggle("glow", hit.has(j));
     el.style.transform = `translate(${p[0] + off[j][0]}px,${p[1] + off[j][1]}px)`;
   });
 }
 
-function chipsFor(w) {
-  return w.map((v, c) => v ? `<span class="chip" style="color:${CATS[c].col};border-color:${CATS[c].col}66">${CATS[c].name}</span>` : "").join("");
-}
-function renderPlayers() {
-  let h = G.players.map((p, j) => `<div class="prow ${G.turn === j ? "turn" : ""}">
-    <span class="dot" style="background:${p.col}"></span>
-    <span class="pname">${esc(p.name)}${p.bot ? "<small>בוט · " + p.hand.length + " קלפים</small>" : ""}</span>
-    <span class="pscore" aria-label="נקודות">${p.score}</span>
-    <span class="chips">${chipsFor(p.w)}</span></div>`).join("");
-  if (G.pos.length > G.n) h += `<div class="prow"><span class="dot" style="background:${PUBLIC_COL}"></span>
-    <span class="pname">הציבור<small>זז מכל טיעון</small></span><span></span></div>`;
-  $("players").innerHTML = h;
+function renderGoal() {
+  const g = G.players[0].goal;
+  $("goal").innerHTML = `${goalHTML(g)}<div class="gtext"><b dir="ltr">+${g.sign > 0 ? POS_PTS : NEG_PTS}</b>
+    <span>${g.sign > 0 ? `אם הספינה מגיעה ל${PLANETS[g.planet].name}` : `אם הספינה לא מגיעה ל${PLANETS[g.planet].name}`}. מתחלפת אחרי כל ספינה.</span></div>`;
 }
 
-function cardHTML(c) {
-  if (c.type === "arg") return `<span class="chip" style="color:${CATS[c.cat].col};border-color:${CATS[c.cat].col}66;align-self:flex-start">${CATS[c.cat].name}</span>
-    <span class="ctitle">${argText(c)}</span><span class="cbody">כל מי שמושפע מ${CATS[c.cat].name} זז צעד.</span>`;
-  if (c.type === "refute") return `<span class="ctitle">הפרכה</span><span class="cbody">מבטלת טיעון אחד מהסבב הזה.</span>`;
-  if (c.type === "boost") return `<span class="ctitle">חיזוק</span><span class="cbody">טיעון אחד מהסבב הזה מזיז צעד נוסף.</span>`;
-  if (c.type === "flare") return `<span class="ctitle">התלקחות</span><span class="cbody">בסוף הסבב משוגרת ספינה לכוכב הקרוב לחציון.</span>`;
-  if (c.type === "stab") return `<span class="ctitle">ייצוב</span><span class="cbody">דוחה התלקחות של הסבב הזה לסוף הסבב הבא.</span>`;
-}
 function renderTable() {
   const el = $("table");
-  if (!G.table.length) { el.innerHTML = `<span class="empty">עוד לא הונחו קלפים בסבב הזה.</span>`; return; }
-  const choosingTarget = ui.resolve && ui.sel != null && needsTarget(G.players[0].hand[ui.sel]);
+  if (!G.table.length) { el.innerHTML = `<span class="empty">עוד לא הונחו קלפים בסבב.</span>`; return; }
+  const choosing = ui.resolve && ui.sel != null && needsTarget(G.players[0].hand[ui.sel]);
   const tset = new Set(targets(G.table));
   el.innerHTML = G.table.map((t, k) => {
-    const c = t.card, who = G.players[t.by].name;
-    let body;
-    if (c.type === "arg") body = `<span><span style="color:${CATS[c.cat].col}">${CATS[c.cat].name}</span>: ${argText(c)}${t.boost ? ` (+${t.boost})` : ""}</span>`;
-    else body = `<span>${esc(t.note)}</span>`;
-    const pick = choosingTarget && tset.has(k);
-    const sel = pick && ui.target === k ? ' style="background:#ffe9a82a"' : "";
-    return `<div class="titem ${t.refuted || t.dead ? "dead" : ""} ${pick ? "pick" : ""} ${t.fresh ? "fresh" : ""}" ${pick ? `data-t="${k}" role="button" tabindex="0"` : ""}${sel}>
-      <span class="who">${esc(who)}</span>${body}</div>`;
+    const {cls, inner} = cardHTML(t.card, true);
+    const isT = choosing && tset.has(k);
+    const title = `${G.players[t.by].name}: ${t.card.type === "arg" ? `${CATS[t.card.cat].name}, ${argText(t.card)}` : cardHTML(t.card).inner.replace(/<[^>]+>/g, " ")}${t.dead ? " (הושלך)" : ""}`;
+    return `<div class="card mini ${cls} ${t.refuted || t.dead ? "dead" : ""} ${isT ? "target" : ""} ${isT && ui.target === k ? "chosen" : ""} ${G.resolving === k ? "resolving" : ""} ${t.fresh ? "fresh" : ""}"
+      ${isT ? `data-t="${k}" role="button" tabindex="0"` : ""} title="${esc(title)}" style="--pc:${G.players[t.by].col}">
+      ${inner}${t.boost ? `<span class="plus">+${t.boost}</span>` : ""}<span class="who"></span></div>`;
   }).join("");
 }
+
 function renderHand() {
-  const me = G.players[0], myTurn = !!ui.resolve;
-  $("hand").innerHTML = me.hand.map((c, k) => `<button class="card ${c.type} ${ui.sel === k ? "sel" : ""}" data-k="${k}" ${myTurn ? "" : "disabled"}>${cardHTML(c)}</button>`).join("");
+  const me = G.players[0], my = !!ui.resolve;
+  $("hand").innerHTML = me.hand.map((c, k) => { const {cls, inner} = cardHTML(c);
+    return `<button class="card ${cls} ${ui.sel === k ? "sel" : ""}" data-k="${k}" ${my ? "" : "disabled"}>${inner}</button>`; }).join("");
   const pr = $("prompt"), play = $("playBtn"), disc = $("discardBtn");
   play.hidden = disc.hidden = true;
-  if (!myTurn) { pr.innerHTML = G.turn == null ? "" : "ממתין לתורך."; return; }
-  if (ui.sel == null) { pr.innerHTML = "<b>תורך.</b> בחר קלף כדי לראות מה יקרה. העיגולים המקווקווים מראים לאן הפיונים יזוזו."; return; }
-  const c = me.hand[ui.sel];
-  disc.hidden = false;
-  if (!canPlay(c)) {
-    pr.innerHTML = c.type === "stab" ? "אין עכשיו התלקחות לדחות. אפשר להשליך את הקלף." : "אין עדיין טיעון על השולחן. אפשר להשליך את הקלף.";
-    return;
-  }
-  if (needsTarget(c) && ui.target == null) { pr.innerHTML = `בחר טיעון בסבב הזה ש${c.type === "refute" ? "תפריך" : "תחזק"}.`; return; }
-  pr.innerHTML = "הקו המקווקו מראה לאיזה כוכב הספינה תטוס אם הסבב ייגמר ככה.";
+  if (!my) { pr.innerHTML = G.phase === "resolve" ? "צופים בתנועה…" : "ממתין לתורך."; return; }
+  if (ui.sel == null) { pr.innerHTML = "<b>תורך.</b> בחר קלף כדי לראות את התוצאה על המפה."; return; }
+  const c = me.hand[ui.sel]; disc.hidden = false;
+  if (!canPlay(c)) { pr.innerHTML = c.type === "stab" ? "אין התלקחות לדחות. אפשר להשליך." : "אין טיעון על השולחן. אפשר להשליך."; return; }
+  if (needsTarget(c) && ui.target == null) { pr.innerHTML = `בחר טיעון מ"הסבב הזה" ש${c.type === "refute" ? "תפריך" : "תחזק"}.`; return; }
+  pr.innerHTML = c.type === "arg" ? "החצים מראים מי זז. הכוכב המודגש הוא לאן הספינה תטוס כרגע." :
+    c.type === "flare" ? "בסוף הסבב ספינה יוצאת לכוכב המודגש." : "הכוכב המודגש הוא לאן הספינה תטוס כרגע.";
   play.hidden = false;
 }
 
@@ -624,15 +740,16 @@ $("playBtn").addEventListener("click", () => confirmPlay(false));
 $("discardBtn").addEventListener("click", () => confirmPlay(true));
 $("rulesBtn").addEventListener("click", () => showDialog(`
   <h2>איך משחקים</h2>
-  <p>השמש גוססת, והאנושות משגרת שלוש ספינות לעולמות חדשים. כל פיון הוא קול: לאן לטוס.</p>
+  <p>השמש גוססת. האנושות שולחת שלוש ספינות לעולמות חדשים, וכל פיון הוא קול: לאן לטוס.</p>
   <ul>
-    <li><b>המטרה שלך סודית</b> ומתחלפת אחרי כל ספינה. האישיות של כל אחד, כלומר אילו טיעונים מזיזים אותו, גלויה.</li>
-    <li><b>בכל סבב</b> כל אחד מניח קלף אחד לפי הסדר. אפשר להניח טיעון, להפריך או לחזק טיעון שכבר הונח בסבב, להצית התלקחות, או לדחות אותה.</li>
-    <li><b>בסוף הסבב</b> הטיעונים נכנסים לתוקף לפי הסדר. כל טיעון מזיז צעד אחד את מי שמושפע מהקטגוריה שלו. הציבור זז מכל טיעון.</li>
-    <li><b>התלקחות</b>: בסוף הסבב לוקחים את החציון של הפיונים בכל ציר בנפרד (הצלב), והספינה טסה לכוכב הקרוב אליו. אחר כך חושפים מטרות וסופרים נקודות.</li>
+    <li><b>המטרה שלך סודית</b> ומתחלפת אחרי כל ספינה. ✓ = נקודות אם מגיעים לכוכב. ✕ = נקודות אם לא מגיעים אליו.</li>
+    <li><b>האישיות גלויה</b>: הסמלים ליד כל שחקן הם הטיעונים שמזיזים אותו. הציבור זז מכל טיעון.</li>
+    <li><b>בכל סבב</b> כל אחד מניח קלף אחד לפי הסדר: טיעון ${icon("c0")}, הפרכה ${icon("iRefute")}, חיזוק ${icon("iBoost")}, התלקחות ${icon("iFlare")} או ייצוב ${icon("iStab")}.</li>
+    <li><b>בסוף הסבב</b> הטיעונים פועלים לפי הסדר: כל טיעון מזיז צעד אחד לכיוון הכוכב (או ממנו) את מי שמושפע ממנו.</li>
+    <li><b>התלקחות</b>: בסוף הסבב יוצאת ספינה. לוקחים חציון בכל ציר (הקווים המקווקווים והכוונת), והספינה טסה לכוכב הקרוב אליו.</li>
     <li>אחרי שלוש ספינות, מי שצבר הכי הרבה נקודות מנצח.</li>
   </ul>
-  <p>טיפ: למשוך פיון קיצוני עוד יותר לקצה לא משנה את החציון. המאבק הוא על מי שבאמצע.</p>
+  <p>טיפ: למשוך פיון קיצוני עוד יותר לקצה לא מזיז את החציון. המאבק הוא על מי שבאמצע.</p>
   <button class="btn" data-close>הבנתי</button>`));
 
 newGame();
