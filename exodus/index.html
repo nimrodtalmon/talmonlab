@@ -34,6 +34,8 @@ h1{font-family:Karantina,Rubik,sans-serif;font-size:46px;line-height:.85;margin:
 .status{grid-area:top;display:none}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;background:#ffffff12;color:var(--text);font-size:13px}
 .pill.hot{background:#ff7a3d2e;color:#ffd0a8}
+.pill.msg{background:#0c1034dd;box-shadow:0 0 0 1px #ffffff26}
+.flying{pointer-events:none;box-shadow:0 10px 30px #000c,0 0 0 2px var(--focus)}
 .boardwrap{grid-area:board;position:relative}
 svg.board{display:block;width:var(--bs);height:var(--bs);border-radius:26px;box-shadow:0 0 0 6px #ffffff0d,0 0 0 1px #ffffff22,0 30px 70px #000a}
 .statusbar{position:absolute;top:10px;left:0;right:0;display:flex;gap:6px;justify-content:center;pointer-events:none;flex-wrap:wrap}
@@ -114,7 +116,7 @@ svg.board{display:block;width:var(--bs);height:var(--bs);border-radius:26px;box-
 .actions{grid-area:actions;display:flex;flex-direction:column;gap:8px;align-self:center}
 .btn{border:0;border-radius:999px;padding:9px 20px;font-weight:700;cursor:pointer;background:var(--you);color:#241a00}
 .btn.ghost{background:#ffffff12;color:var(--dim);font-weight:500}
-.btn[hidden]{visibility:hidden;display:block}
+.btn[hidden]{display:none}
 
 /* board svg */
 .star{fill:#fff}.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
@@ -167,7 +169,8 @@ svg.board{display:block;width:var(--bs);height:var(--bs);border-radius:26px;box-
   .me{grid-template-columns:1fr;grid-template-areas:"prompt" "hand" "actions" "goals" "mine";align-items:stretch}
   .goals{flex-direction:row;gap:10px;justify-content:center}
   .actions{flex-direction:row;justify-content:center}
-  .hand .card{width:31%;max-width:118px;height:134px}
+  .hand .card{width:23.5%;max-width:118px;height:128px}
+  .hand{gap:6px}
   .hand .card .band{height:32px;font-size:13px}
   .hand .card .art svg{width:80px;height:50px}
   .hand .card.special .art svg{width:46px;height:46px}
@@ -224,6 +227,8 @@ svg.board{display:block;width:var(--bs);height:var(--bs);border-radius:26px;box-
   <symbol id="iCrowd" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2.6" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="3" fill="currentColor" stroke="none"/><path d="M2 19c0-3 2.5-5 5-5M22 19c0-3-2.5-5-5-5M6.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="iBook" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
   <symbol id="rock" viewBox="-1 -1 2 2"><path d="M-.85 -.15 L-.35 -.8 L.45 -.65 L.9 .05 L.45 .75 L-.5 .65 Z" fill="#9095ad" stroke="#5d6178" stroke-width=".14"/><circle cx=".15" cy="-.1" r=".2" fill="#6e7390"/></symbol>
+  <symbol id="iIn" viewBox="0 0 24 24"><circle cx="18" cy="12" r="4.5"/><path d="M2 12h9M8 8l4 4-4 4"/></symbol>
+  <symbol id="iOut" viewBox="0 0 24 24"><circle cx="18" cy="12" r="4.5"/><path d="M12 12H3M6 8l-4 4 4 4"/></symbol>
 </svg>
 
 <div class="table" id="tbl">
@@ -240,6 +245,8 @@ svg.board{display:block;width:var(--bs);height:var(--bs);border-radius:26px;box-
     <div class="hand" id="hand"></div>
     <div class="goals"><span class="lab">המטרות הסודיות שלך</span><div class="goalrow" id="goals"></div></div>
     <div class="actions">
+      <button class="btn" id="towardBtn" hidden></button>
+      <button class="btn" id="awayBtn" hidden></button>
       <button class="btn" id="playBtn" hidden>שחק את הקלף</button>
       <button class="btn ghost" id="discardBtn" hidden>השלך בלי להשתמש</button>
     </div>
@@ -274,7 +281,7 @@ const PLAYERS = [
   {name:"תמר",  bot:true,  col:"#8be37a"},
 ];
 const PUBLIC_COL = "#cfd3ee";
-const BOT_DELAY = 850, STEP_MS = 280;
+const BOT_DELAY = 650, STEP_MS = 230, FLY_MS = 550;
 
 /* ================= helpers ================= */
 const rnd = n => Math.floor(Math.random() * n);
@@ -314,16 +321,20 @@ function tokenSVG(j) {
     <use href="#${j >= G.n ? "iCrowd" : "iShip"}" x="-8" y="-8" width="16" height="16" style="color:#0e1236"/></svg>`;
 }
 function argArt(a) {
+  if (a.sign == null) return `<svg viewBox="0 0 110 70">
+      <path d="M8 22 H50" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M43 14 L54 22 L43 30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M54 48 H12" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="M19 40 L8 48 L19 56" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+      <use href="#p${a.planet}" x="58" y="10" width="50" height="50"/></svg>`;
   const arrow = a.sign > 0
     ? `<path d="M10 35 H58" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M50 24 L64 35 L50 46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
     : `<path d="M56 35 H14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M24 24 L10 35 L24 46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
        <path d="M62 22 l-5 -5 M64 35 h-6 M62 48 l-5 5" stroke="#ff6b6b" stroke-width="3.5" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 110 70">${arrow}<use href="#p${a.planet}" x="62" y="10" width="46" height="50"/></svg>`;
 }
-const argText = a => a.sign > 0 ? `לכיוון ${PLANETS[a.planet].name}` : `הרחק מ${PLANETS[a.planet].name}`;
+const argText = a => a.sign == null ? `לכיוון ${PLANETS[a.planet].name} או הרחק ממנו` : a.sign > 0 ? `לכיוון ${PLANETS[a.planet].name}` : `הרחק מ${PLANETS[a.planet].name}`;
 function cardHTML(c) {
   if (c.type === "arg") return {cls: "arg", inner: `<span class="band" style="--c:${CATS[c.cat].col}"><svg><use href="#c${c.cat}"/></svg>${CATS[c.cat].name}</span>
-    <span class="art">${argArt(c)}</span><span class="cap">${argText(c)}</span>`};
+    <span class="art">${argArt(c)}</span><span class="cap">${c.sign == null ? PLANETS[c.planet].name : argText(c)}</span>`};
   const M = {refute:["iRefute","הפרכה","מבטלת טיעון בסבב"], boost:["iBoost","חיזוק","טיעון בסבב זז עוד צעד"],
              flare:["iFlare","התלקחות","בסוף הסבב יוצאת ספינה"], stab:["iStab","ייצוב","דוחה את ההתלקחות בסבב"]}[c.type];
   return {cls: "special k-" + c.type, inner: `<span class="band">${M[1]}</span>
@@ -339,7 +350,7 @@ function makeDeck(n) {
   const sc = n / 5, deck = [];
   for (let s = 0; s < 3; s++) {
     const st = [];
-    for (let i = 0; i < Math.round(20 * sc); i++) st.push({type:"arg", cat:rnd(5), planet:rnd(PLANETS.length), sign:Math.random() < .5 ? 1 : -1, str:ARG_STR});
+    for (let i = 0; i < Math.round(20 * sc); i++) st.push({type:"arg", cat:rnd(5), planet:rnd(PLANETS.length), str:ARG_STR});
     for (let i = 0; i < Math.round(3 * sc); i++) st.push({type:"refute"});
     for (let i = 0; i < Math.round(3 * sc); i++) st.push({type:"boost"});
     for (let i = 0; i < Math.max(1, Math.round(sc)); i++) st.push({type:"stab"});
@@ -358,7 +369,7 @@ function newGame() {
     deck: makeDeck(n), table: [], flare: false, pending: false, flareBy: null,
     start: 0, turn: null, ships: [], over: false, phase: "play", resolving: -1,
   };
-  for (const p of G.players) for (let i = 0; i < 3; i++) p.hand.push(G.deck.shift());
+  for (const p of G.players) for (let i = 0; i < 4; i++) p.hand.push(G.deck.shift());
   ui.sel = null; ui.target = null; ui.resolve = null;
   $("board").dataset.init = ""; render(); loop();
 }
@@ -373,9 +384,9 @@ function after(tb) {
   }
   return pos;
 }
-function withCard(tb, card, target) {
+function withCard(tb, card, target, dir = 1) {
   const t = tb.map(x => ({...x}));
-  if (card.type === "arg" && target != null) t.push({card, by: 0, on: target, refuted: false, boost: 0});
+  if (card.type === "arg" && target != null) t.push({card: {...card, sign: dir}, by: 0, on: target, refuted: false, boost: 0});
   else if (card.type === "refute" && target != null) t[target].refuted = true;
   else if (card.type === "boost" && target != null) t[target].boost += 1;
   return t;
@@ -395,7 +406,7 @@ function botChoose(i) {
   let pick = null;
   me.hand.forEach((c, k) => {
     let opts;
-    if (c.type === "arg") { const ts = pawnTargets(c); opts = ts.length ? ts.map(t => [withCard(tb, c, t), t]) : [[tb, null]]; }
+    if (c.type === "arg") { const ts = pawnTargets(c); opts = ts.length ? ts.flatMap(t => [1, -1].map(d => [withCard(tb, c, t, d), {on: t, dir: d}])) : [[tb, null]]; }
     else if (c.type === "refute" || c.type === "boost") { const ts = liveArgIdx(tb); opts = ts.length ? ts.map(t => [withCard(tb, c, t), t]) : [[tb, null]]; }
     else opts = [[tb, null]];
     for (const [t2, tg] of opts) {
@@ -416,7 +427,7 @@ function playCard(i, k, target, discard) {
   const p = G.players[i], card = p.hand.splice(k, 1)[0];
   const item = {card, by: i, on: i, refuted: false, boost: 0, fresh: true, dead: !!discard};
   if (!discard) {
-    if (card.type === "arg") item.on = target;
+    if (card.type === "arg") { item.on = target.on; item.card = {...card, sign: target.dir}; }
     else if (card.type === "refute") { G.table[target].refuted = true; G.table[target].refBy = i; item.hidden = true; }
     else if (card.type === "boost") { G.table[target].boost += 1; (G.table[target].boostBy = G.table[target].boostBy || []).push(i); item.hidden = true; }
     else if (card.type === "flare") { G.flare = true; G.flareBy = i; }
@@ -429,13 +440,18 @@ function playCard(i, k, target, discard) {
 async function loop() {
   const me = G;
   while (!G.over && G === me) {
-    G.table = []; G.flare = G.pending; G.flareBy = null; G.phase = "play";
+    G.table = []; G.flare = G.pending; G.flareBy = null; G.phase = "play"; G.msg = "";
     for (let o = 0; o < G.n; o++) {
       const i = (G.start + o) % G.n;
       if (!G.players[i].hand.length) continue;
       G.turn = i; render();
-      if (G.players[i].bot) { await sleep(BOT_DELAY); if (G !== me) return; const b = botChoose(i); playCard(i, b.k, b.tg, b.discard); }
-      else { const {k, target, discard} = await humanTurn(); if (G !== me) return; playCard(i, k, target, discard); }
+      if (G.players[i].bot) {
+        await sleep(BOT_DELAY); if (G !== me) return;
+        const b = botChoose(i);
+        await announce(i, G.players[i].hand[b.k], b.tg, b.discard); if (G !== me) return;
+        playCard(i, b.k, b.tg, b.discard);
+      }
+      else { const {k, target, discard} = await humanTurn(); if (G !== me) return; G.msg = describe(0, G.players[0].hand[k], target, discard); playCard(i, k, target, discard); }
       render();
     }
     G.turn = null; G.phase = "resolve"; render();
@@ -459,8 +475,35 @@ async function resolveAnimated(me) {
   G.resolving = -1; render(); await sleep(450);
 }
 
+/* ================= what just happened ================= */
+function describe(i, c, tg, discard) {
+  const who = esc(pname(i));
+  if (discard) return `${who} השליך/ה קלף`;
+  if (c.type === "arg") return `${who} ← ${esc(pname(tg.on))}: <span style="color:${CATS[c.cat].col}">${CATS[c.cat].name}</span>, ${tg.dir > 0 ? "לכיוון" : "הרחק מ"}${tg.dir > 0 ? " " : ""}${PLANETS[c.planet].name}`;
+  if (c.type === "refute") { const a = G.table[tg]; return `${who} הפריך/ה טיעון על ${esc(pname(a.on))}`; }
+  if (c.type === "boost") { const a = G.table[tg]; return `${who} חיזק/ה טיעון על ${esc(pname(a.on))}`; }
+  if (c.type === "flare") return `${who} הצית/ה התלקחות`;
+  return `${who} דחה/תה את ההתלקחות`;
+}
+const seatEl = j => j === G.n ? document.querySelector("#pubSeat .seat") : $("seat" + j);
+async function announce(i, c, tg, discard) {
+  G.msg = describe(i, c, tg, discard);
+  const to = discard || c.type === "flare" || c.type === "stab" ? i : c.type === "arg" ? tg.on : G.table[tg].on;
+  const from = seatEl(i), dest = seatEl(to);
+  renderStatus();
+  if (!from || !dest || reduced()) return;
+  const a = from.getBoundingClientRect(), b = (dest.querySelector(".onme") || dest).getBoundingClientRect();
+  const {cls, inner} = cardHTML(c.type === "arg" && tg ? {...c, sign: tg.dir} : c);
+  const el = document.createElement("div");
+  el.className = `card mini flying ${cls}`; el.innerHTML = inner + `<span class="who" style="background:${pcol(i)}"></span>`;
+  el.style.cssText = `position:fixed;z-index:20;left:${a.left + a.width / 2 - 23}px;top:${a.top + a.height / 2 - 30}px;transition:transform ${FLY_MS}ms cubic-bezier(.4,0,.2,1)`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px,${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(1.15)`; }));
+  await sleep(FLY_MS + 80); el.remove();
+}
+
 /* ================= human input ================= */
-const ui = {sel: null, target: null, resolve: null};
+const ui = {sel: null, target: null, resolve: null, dir: 1};
 function humanTurn() { return new Promise(res => { ui.resolve = res; ui.sel = null; ui.target = null; render(); }); }
 const selCard = () => ui.resolve && ui.sel != null ? G.players[0].hand[ui.sel] : null;
 function canPlay(c) {
@@ -470,14 +513,15 @@ function canPlay(c) {
   return true;
 }
 const needsTarget = c => c.type !== "flare" && c.type !== "stab";
-function selectCard(k) { if (!ui.resolve) return; ui.sel = ui.sel === k ? null : k; ui.target = null; render(); }
+function selectCard(k) { if (!ui.resolve) return; ui.sel = ui.sel === k ? null : k; ui.target = null; ui.dir = 1; render(); }
 function pickPawn(j) { const c = selCard(); if (!c || c.type !== "arg" || !susceptible(j, c.cat)) return; ui.target = j; render(); }
 function pickArg(t) { const c = selCard(); if (!c || (c.type !== "refute" && c.type !== "boost")) return; ui.target = t; render(); }
-function confirmPlay(discard) {
+function confirmPlay(discard, dir) {
   const c = selCard(); if (!c) return;
   if (!discard && needsTarget(c) && ui.target == null) return;
   const r = ui.resolve; ui.resolve = null;
-  const out = {k: ui.sel, target: ui.target, discard: !!discard || !canPlay(c)};
+  const tgt = c.type === "arg" && ui.target != null ? {on: ui.target, dir: dir ?? ui.dir} : ui.target;
+  const out = {k: ui.sel, target: tgt, discard: !!discard || !canPlay(c)};
   ui.sel = null; ui.target = null; r(out);
 }
 
@@ -553,6 +597,7 @@ function renderStatus() {
   if (G.phase === "resolve") msg = `<span class="pill">הטיעונים פועלים, אחד אחרי השני</span>`;
   else if (G.turn === 0) msg = `<span class="pill"><b>תורך</b></span>`;
   else if (G.turn != null) msg = `<span class="pill">${esc(G.players[G.turn].name)} בוחר/ת קלף…</span>`;
+  if (G.msg && G.phase !== "resolve") msg += `<span class="pill msg">${G.msg}</span>`;
   if (G.flare) msg += `<span class="pill hot">${icon("iFlare")} השמש מתלקחת: ספינה יוצאת בסוף הסבב</span>`;
   else if (G.pending) msg += `<span class="pill hot">${icon("iStab")} ההתלקחות נדחתה לסוף הסבב</span>`;
   $("status").innerHTML = msg;
@@ -635,7 +680,7 @@ function renderBoard() {
   if (!$("board").dataset.init) initBoard();
   $("sun").classList.toggle("flaring", G.flare || G.pending);
   const c = selCard();
-  const tb = c && ui.target != null && c.type !== "flare" && c.type !== "stab" ? withCard(G.table, c, ui.target) : G.table;
+  const tb = c && ui.target != null && c.type !== "flare" && c.type !== "stab" ? withCard(G.table, c, ui.target, ui.dir) : G.table;
   const proj = G.phase === "resolve" ? G.pos : after(tb), pm = median(proj);
   $("cross").style.transform = `translate(${pm[0]}px,${pm[1]}px)`;
   const off = clusterOffsets(G.pos);
@@ -669,8 +714,8 @@ function renderHand() {
   const me = G.players[0], my = !!ui.resolve;
   $("hand").innerHTML = me.hand.map((c, k) => { const {cls, inner} = cardHTML(c);
     return `<button class="card ${cls} ${ui.sel === k ? "sel" : ""}" data-k="${k}" ${my ? "" : "disabled"}>${inner}</button>`; }).join("");
-  const pr = $("prompt"), play = $("playBtn"), disc = $("discardBtn");
-  play.hidden = disc.hidden = true;
+  const pr = $("prompt"), play = $("playBtn"), disc = $("discardBtn"), tw = $("towardBtn"), aw = $("awayBtn");
+  play.hidden = disc.hidden = tw.hidden = aw.hidden = true;
   if (!my) { pr.innerHTML = G.phase === "resolve" ? "צופים בתנועה…" : "ממתין לתורך."; return; }
   const c = selCard();
   if (!c) { pr.innerHTML = "<b>תורך.</b> בחר קלף מהיד."; return; }
@@ -678,6 +723,12 @@ function renderHand() {
   if (!canPlay(c)) { pr.innerHTML = c.type === "stab" ? "אין התלקחות לדחות. אפשר להשליך." : c.type === "arg" ? "אף אחד לא מושפע מהטיעון הזה. אפשר להשליך." : "אין טיעון על השולחן. אפשר להשליך."; return; }
   if (c.type === "arg" && ui.target == null) { pr.innerHTML = `על מי לשחק את הטיעון? לחץ על שחקן או על פיון מודגש (רק מי שמושפע מ${CATS[c.cat].name}).`; return; }
   if ((c.type === "refute" || c.type === "boost") && ui.target == null) { pr.innerHTML = `לחץ על קלף טיעון ליד אחד השחקנים כדי ${c.type === "refute" ? "להפריך" : "לחזק"} אותו.`; return; }
+  if (c.type === "arg") {
+    pr.innerHTML = `לאן לשכנע את ${esc(pname(ui.target))}? העבר את העכבר על הכפתורים כדי לראות על המפה.`;
+    tw.innerHTML = `${icon("iIn")} לכיוון ${PLANETS[c.planet].name}`; aw.innerHTML = `${icon("iOut")} הרחק מ${PLANETS[c.planet].name}`;
+    tw.hidden = aw.hidden = false; tw.className = "btn" + (ui.dir > 0 ? "" : " ghost"); aw.className = "btn" + (ui.dir < 0 ? "" : " ghost");
+    return;
+  }
   pr.innerHTML = c.type === "flare" ? "בסוף הסבב ספינה יוצאת לכוכב הכי קרוב לכוונת." :
     c.type === "stab" ? "ההתלקחות תידחה לסוף הסבב הבא." : "החץ מראה איך הפיון יזוז, והכוונת זזה בהתאם.";
   play.hidden = false;
@@ -692,6 +743,11 @@ $("tbl").addEventListener("click", e => {
 $("board").addEventListener("click", e => { const p = e.target.closest(".pawn.can"); if (p) pickPawn(+p.dataset.j); });
 $("tbl").addEventListener("keydown", e => { const t = e.target.closest("[data-t]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickArg(+t.dataset.t); } });
 $("playBtn").addEventListener("click", () => confirmPlay(false));
+for (const [id, d] of [["towardBtn", 1], ["awayBtn", -1]]) {
+  $(id).addEventListener("click", () => confirmPlay(false, d));
+  $(id).addEventListener("mouseenter", () => { if (ui.dir !== d) { ui.dir = d; renderBoard(); renderHand(); } });
+  $(id).addEventListener("focus", () => { if (ui.dir !== d) { ui.dir = d; renderBoard(); } });
+}
 $("discardBtn").addEventListener("click", () => confirmPlay(true));
 addEventListener("resize", sizeBoard);
 $("rulesBtn").addEventListener("click", () => showDialog(`
@@ -699,7 +755,7 @@ $("rulesBtn").addEventListener("click", () => showDialog(`
   <p>השמש גוססת. האנושות שולחת שלוש ספינות לעולמות חדשים. כל פיון הוא קול: לאן לטוס.</p>
   <ul>
     <li><b>3 קלפי מטרה סודיים</b> לכל שחקן. ✓ = נקודות אם הספינה מגיעה לכוכב, ✕ = נקודות אם לא. בכל שיגור כל אחד חושף אחד מהם.</li>
-    <li><b>שכנוע</b>: מניחים טיעון על שחקן מסוים. הפיון שלו זז שני צעדים לכיוון הכוכב, או ממנו, אבל רק אם הסמל של הטיעון מופיע אצלו. הציבור מושפע מהכול.</li>
+    <li><b>שכנוע</b>: מניחים טיעון על שחקן מסוים ובוחרים כיוון: לכיוון הכוכב שעל הקלף, או הרחק ממנו. הפיון שלו זז שני צעדים, אבל רק אם הסמל של הטיעון מופיע אצלו. הציבור מושפע מהכול.</li>
     <li>אפשר גם להפריך ${icon("iRefute")} או לחזק ${icon("iBoost")} טיעון שהונח בסבב, להצית התלקחות ${icon("iFlare")} או לדחות אותה ${icon("iStab")}.</li>
     <li><b>הכוונת</b> היא מרכז הצי: החציון של כל הפיונים, בכל ציר בנפרד. בהתלקחות הספינה טסה לכוכב הכי קרוב לכוונת.</li>
     <li><b>חגורת האסטרואידים</b>: מי שהפיון שלו בחגורה ברגע השיגור מקבל עוד נקודה.</li>
@@ -709,6 +765,18 @@ $("rulesBtn").addEventListener("click", () => showDialog(`
   <button class="btn" data-close>הבנתי</button>`));
 
 newGame();
+(function intro() {
+  let seen = false; try { seen = localStorage.getItem("exodusIntro") === "1"; } catch (e) {}
+  if (seen) return;
+  showDialog(`<h2>ברוך הבא לאקסודוס</h2>
+    <p>השמש גוססת, ושלוש ספינות יוצאות לעולמות חדשים. כל פיון על המפה הוא קול.</p>
+    <ol>
+      <li><b>יש לך מטרות סודיות</b>: לאילו כוכבים אתה רוצה שהספינות יגיעו (✓) או לא יגיעו (✕).</li>
+      <li><b>משכנעים אנשים</b>: מניחים טיעון על שחקן. הוא זז רק אם הסמל של הטיעון מופיע אצלו.</li>
+      <li><b>הכוונת הצהובה</b> היא מרכז הצי. בהתלקחות הספינה טסה לכוכב הכי קרוב אליה.</li>
+    </ol>
+    <button class="btn" data-close>בוא נשחק</button>`).then(() => { try { localStorage.setItem("exodusIntro", "1"); } catch (e) {} });
+})();
 </script>
 </body>
 </html>
