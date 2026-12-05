@@ -73,6 +73,8 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
 .order .o{width:16px;height:16px;border-radius:50%;opacity:.45;transition:transform .2s}
 .order .o.now{opacity:1;transform:scale(1.35);box-shadow:0 0 0 2px #fff}
 .order .o.done{opacity:.9}
+.order .o{display:grid;place-items:center}.order .o svg{width:12px;height:12px;color:#0b2233}.order .o.helm{width:20px;height:20px}
+.coins{display:inline-flex;align-items:center;gap:2px;color:var(--gold);margin-inline-start:auto}.coins svg{width:16px;height:16px}
 .btn{border:0;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;background:var(--gold);color:#2a1d00;white-space:nowrap}
 .btn[disabled]{opacity:.45;cursor:default}
 .prompt{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:146px;color:var(--dim);font-size:14px;text-align:center;
@@ -137,6 +139,8 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
   <symbol id="iWind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 10-3-3M3 15h15a3 3 0 11-3 3M3 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="iStorm" viewBox="0 0 24 24"><path d="M7 16a5 5 0 110-10 6 6 0 0111 2 4 4 0 01-1 8z" fill="#cfe3ee" /><path d="M12 14l-2 4h3l-2 4" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="iSun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="iHelm" viewBox="-12 -12 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle r="6.5"/><circle r="2" fill="currentColor"/><path d="M0-11v4M0 7v4M-11 0h4M7 0h4M-7.8-7.8l2.8 2.8M5 5l2.8 2.8M-7.8 7.8L-5 5M5-5l2.8-2.8"/></g></symbol>
+  <symbol id="iCoin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd166" stroke="#b8860b" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#b8860b" stroke-width="1.4"/></symbol>
   <!-- parrot: body takes currentColor -->
   <symbol id="iParrot" viewBox="0 0 24 24">
     <path d="M14 21c-1-3-1.5-5-1-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -188,7 +192,8 @@ const N = 9, C = 4;                      // 9x9 sea, ship starts in the middle
 const OPTS = 3;                          // direction cards per proposal
 const PER_DAY = 3;                       // proposals per day
 const EYE_CAP = 3;                       // one eye per day, unused eyes kept up to 3
-const TREASURE = [24, 16, 10, 5, 2];     // by distance (steps) from your island
+const TREASURE = [24, 16, 10, 5, 2];     // at the storm, by distance (steps) from your island
+const DAILY = [3, 2, 1];                 // coins at the end of each day, by distance
 const DAY_MIN = 5, DAY_MAX = 7;          // a storm ends the game on one of these days
 const DIRS = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 const ISLANDS = [
@@ -207,7 +212,7 @@ let G, ui = {hover: null, wait: null};
 function newGame() {
   const isl = [...ISLANDS.keys()].sort(() => Math.random() - .5);
   G = {pos: [C, C], day: 0, prop: 0, end: DAY_MIN + rnd(DAY_MAX - DAY_MIN + 1), trail: [[C, C]], start: rnd(4), cur: null, resolved: false,
-    players: CREW.map((c, j) => ({...c, bot: j > 0, isl: isl[j], eyes: 0, parrot: null,
+    players: CREW.map((c, j) => ({...c, bot: j > 0, isl: isl[j], eyes: 0, coins: 0, parrot: null,
       trust: CREW.map(() => [0, 0]), rec: CREW.map(() => [])}))};
   $("toast").hidden = true;
   initBoard(); startDay();
@@ -243,25 +248,27 @@ async function nextTurn() {
   if (c.at >= c.order.length) return resolve();
   const i = c.order[c.at];
   render();
+  const helm = c.at === 0;                       // the helmsman places a free stone and must place
   if (G.players[i].bot) {
     await sleep(750);
+    if (helm) { c.votes[i] = botHelm(i); c.at++; return nextTurn(); }
     const k = botPlace(i);
     if (k != null) { c.votes[i] = k; G.players[i].eyes--; }
     c.at++; return nextTurn();
   }
   // your turn: wait for a card or "skip" (no eyes: skip by itself)
-  if (G.players[0].eyes <= 0) { await sleep(600); c.at++; return nextTurn(); }
+  if (!helm && G.players[0].eyes <= 0) { await sleep(600); c.at++; return nextTurn(); }
   const k = await new Promise(res => { ui.wait = res; render(); });
   ui.wait = null;
-  if (k != null) { c.votes[0] = k; G.players[0].eyes--; }
+  if (k != null) { c.votes[0] = k; if (!helm) G.players[0].eyes--; }
   c.at++; nextTurn();
 }
 async function resolve() {
   const c = G.cur, P = G.players, start = [...G.pos];
   const {voters, w} = tally();
   const top = Math.max(...w), tied = w.map((v, k) => v === top ? k : -1).filter(k => k >= 0);
-  const calm = top === 0, win = calm ? null : pick(tied);
-  c.win = win; c.wind = !calm && tied.length > 1; c.calm = calm; G.resolved = true;
+  const h = c.votes[c.order[0]], calm = top === 0, win = calm ? null : tied.length > 1 && tied.includes(h) ? h : pick(tied);
+  c.win = win; c.helmTie = tied.length > 1 && win === h; c.wind = !calm && tied.length > 1 && !c.helmTie; c.calm = calm; G.resolved = true;
   // your vote
   const mine = values(0, start), best = Math.max(...mine), flat = mine.every(v => v === best), e = chainEnd(0, voters);
   let note = null;
@@ -286,6 +293,10 @@ async function resolve() {
   await sleep(1500);
   G.prop++;
   if (G.prop >= PER_DAY) {
+    G.players.forEach(p => p.coins += DAILY[dist(G.pos, ISLANDS[p.isl].pos)] || 0);
+    const got = DAILY[dist(G.pos, ISLANDS[P[0].isl].pos)] || 0;
+    $("toast").className = `toast ${got ? "good" : "lost"}`; $("toast").textContent = got ? `סוף יום: קיבלת ${got} מטבעות` : "סוף יום: הספינה רחוקה מהאי שלך, אין מטבעות";
+    $("toast").hidden = false; render(); await sleep(1300);
     G.prop = 0; G.day++;
     if (G.day >= G.end) return endGame();
     return startDay();
@@ -306,6 +317,10 @@ function botDelegate(i) {
   }
   P[i].parrot = best;
 }
+function botHelm(i) {
+  const v = values(i), b = Math.max(...v);
+  return pick(v.map((x, k) => x === b ? k : -1).filter(k => k >= 0));
+}
 function botPlace(i) {
   const P = G.players[i]; if (P.eyes <= 0) return null;
   const v = values(i), b = Math.max(...v), spread = b - Math.min(...v);
@@ -322,19 +337,19 @@ function botPlace(i) {
 }
 
 async function endGame() {
-  render();
+  G.over = true; render();
   await showDialog(`<h2 style="display:flex;align-items:center;gap:8px"><svg class="inl" style="width:44px;height:44px"><use href="#iStorm"/></svg>סערה!</h2>
     <p>הסערה תפסה את הספינה ביום ${G.day}. כל אחד חושף את האי שלו:</p>${scoreTable()}
     <button class="btn" data-close>משחק חדש</button>`);
   newGame();
 }
 function scoreTable() {
-  const rows = G.players.map(p => ({p, t: treasure(G.pos, p.isl), d: dist(G.pos, ISLANDS[p.isl].pos)}));
-  const best = Math.max(...rows.map(r => r.t)), w = rows.filter(r => r.t === best);
+  const rows = G.players.map(p => ({p, t: treasure(G.pos, p.isl), d: dist(G.pos, ISLANDS[p.isl].pos)})).map(r => ({...r, tot: r.t + r.p.coins}));
+  const best = Math.max(...rows.map(r => r.tot)), w = rows.filter(r => r.tot === best);
   const head = w.length > 1 ? `תיקו: ${w.map(r => r.p.name).join(" ו")}` : w[0].p.bot ? `${w[0].p.name} מנצח/ת` : "ניצחת!";
   return `<p style="font-size:19px"><b>${esc(head)}</b></p><div class="reveal">${rows.map(r => `<div class="rv" style="--pc:${r.p.col}">
     <svg><use href="#e${r.p.isl}"/></svg><div class="nm">${esc(r.p.name)}</div><div class="sub">${ISLANDS[r.p.isl].name} · ${r.d} צעדים</div>
-    <div class="pts">${r.t}</div></div>`).join("")}</div>`;
+    <div class="pts">${r.tot}</div><div class="sub">${r.t} אוצר + ${r.p.coins} מטבעות</div></div>`).join("")}</div>`;
 }
 
 /* ================= board (perspective) ================= */
@@ -431,11 +446,12 @@ const use = (id, cls = "i", st = "") => `<svg class="${cls}" ${st ? `style="${st
 const arrowSVG = (d, cls = "ar", col = "#3a2a10") => `<svg class="${cls}" viewBox="-12 -12 24 24"><g transform="rotate(${Math.atan2(DIRS[d][1], DIRS[d][0]) * 180 / Math.PI})"><use href="#iArrow" x="-12" y="-12" width="24" height="24" style="color:${col}"/></g></svg>`;
 const parrotSVG = (col, cls = "pp") => `<svg class="${cls}" viewBox="0 0 24 24" style="color:${col}"><use href="#iParrot"/></svg>`;
 const myTurn = () => !!ui.wait;
+const iAmHelm = () => myTurn() && G.cur.at === 0;
 function render() { renderBoard(); renderDays(); renderCrew(); renderCards(); }
 function renderDays() {
   let h = "";
   for (let d = 0; d < DAY_MAX; d++) {
-    const cls = d < G.day ? "done" : d === G.day ? "now" : "";
+    const cls = d < G.day ? "done" : d === G.day && !G.over ? "now" : "";
     h += `<div class="day ${cls}" title="יום ${d + 1}${d + 1 >= DAY_MIN ? ": אולי סערה" : ""}">${d + 1 >= DAY_MIN && d > G.day ? use("iStorm") : d + 1}</div>`;
   }
   h += `<div class="pips" title="הצעה ${G.prop + 1} מתוך ${PER_DAY} היום">${Array.from({length: PER_DAY}, (_, k) => `<span class="pip ${k <= G.prop ? "on" : ""}"></span>`).join("")}</div>`;
@@ -447,7 +463,7 @@ function renderCrew() {
     const on = P.map((q, i) => q.parrot === j ? i : -1).filter(i => i >= 0);
     const par = p.parrot == null ? `<span>אין תוכי</span>` : `${parrotSVG(p.col)}<span>על ${esc(P[p.parrot].name)}</span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${P[p.parrot].col}"></span>`;
     const dots = j === 0 ? "" : `<div class="dots" title="ירוק: הצביע/ה כמו שהיית רוצה. אדום: אחרת.">${P[0].rec[j].slice(-14).map(c => `<span class="dot ${c}"></span>`).join("")}</div>`;
-    const goal = j === 0 ? `<div class="goalc">${use("e" + p.isl)}<span>האוצר שלך: ${ISLANDS[p.isl].name} (סודי)</span></div>` : "";
+    const goal = j === 0 ? `<div class="goalc">${use("e" + p.isl)}<span>האוצר שלך: ${ISLANDS[p.isl].name} (סודי)</span><b class="coins">${use("iCoin")}${p.coins}</b></div>` : "";
     const can = j > 0 && !G.resolved;
     return `<button class="pc ${can ? "pick" : ""} ${j > 0 && P[0].parrot === j ? "mine" : ""} ${turn === j ? "turn" : ""}" style="--pc:${p.col}" data-j="${j}"
       title="${can ? (P[0].parrot === j ? "להוריד את התוכי שלך" : "לשים את התוכי שלך כאן") : ""}">
@@ -458,18 +474,19 @@ function renderCrew() {
   }).join("");
 }
 function renderCards() {
-  const c = G.cur, P = G.players, {carried, w} = tally(), can = myTurn() && P[0].eyes > 0;
+  const c = G.cur, P = G.players, {carried, w} = tally(), can = myTurn() && (iAmHelm() || P[0].eyes > 0);
   $("cards").innerHTML = c.opts.map((d, k) => {
     const cls = G.resolved ? (k === c.win ? "win" : "lose") : can ? "can" : "";
     const stones = Object.entries(c.votes).filter(([, v]) => v === k).map(([i]) => +i)
-      .map(i => `<span class="stone" title="${esc(P[i].name)}"><span class="disc" style="background:${P[i].col}">${use("iEye")}</span>${carried[i].map(x => parrotSVG(P[x].col)).join("")}</span>`).join("");
+      .map(i => `<span class="stone" title="${esc(P[i].name)}"><span class="disc" style="background:${P[i].col}">${use(i === c.order[0] ? "iHelm" : "iEye")}</span>${carried[i].map(x => parrotSVG(P[x].col)).join("")}</span>`).join("");
     return `<button class="card ${cls}" data-k="${k}" ${can ? "" : "tabindex='-1'"}>${arrowSVG(d)}<div class="w">${w[k] || ""}</div><div class="stones">${stones}</div></button>`;
   }).join("");
-  $("order").innerHTML = c.order.map((i, n) => `<span class="o ${n === c.at && !G.resolved ? "now" : n < c.at ? "done" : ""}" style="background:${P[i].col}" title="${esc(P[i].name)}"></span>`).join("");
-  $("skipBtn").disabled = !myTurn();
+  $("order").innerHTML = c.order.map((i, n) => `<span class="o ${n === c.at && !G.resolved ? "now" : n < c.at ? "done" : ""} ${n === 0 ? "helm" : ""}" style="background:${P[i].col}" title="${esc(P[i].name)}${n === 0 ? " (הגאי)" : ""}">${n === 0 ? use("iHelm") : ""}</span>`).join("");
+  $("skipBtn").disabled = !myTurn() || iAmHelm();
   const pr = $("prompt");
   let t;
-  if (G.resolved) t = c.calm ? "אף אחד לא שם עין: הספינה נשארת במקום" : c.wind ? `${use("iWind")} תיקו: הרוח מחליטה` : "הספינה שטה";
+  if (G.resolved) t = c.calm ? "אף אחד לא שם עין: הספינה נשארת במקום" : c.helmTie ? `${use("iHelm")} תיקו: ההגאי מכריע` : c.wind ? `${use("iWind")} תיקו: הרוח מחליטה` : "הספינה שטה";
+  else if (iAmHelm()) t = `${use("iHelm")} <b>את/ה ההגאי:</b> שים/י אבן חינם על כיוון (חובה). בתיקו הכיוון שלך מנצח`;
   else if (myTurn()) t = P[0].eyes > 0 ? `<b>תורך:</b> שים/י עין על כיוון, או דלג/י ${P[0].parrot == null ? "(אין לך תוכי: הקול יאבד)" : `(התוכי שלך על ${esc(P[P[0].parrot].name)})`}`
                                       : `<b>תורך:</b> אין לך עיניים. אפשר להזיז את התוכי ולדלג`;
   else t = `${esc(P[c.order[c.at]].name)} חושב/ת…`;
@@ -486,10 +503,10 @@ function showDialog(html) {
 /* ================= events ================= */
 $("cards").addEventListener("click", e => {
   const b = e.target.closest(".card"); if (!b || !myTurn()) return;
-  if (G.players[0].eyes <= 0) return;
+  if (!iAmHelm() && G.players[0].eyes <= 0) return;
   ui.wait(+b.dataset.k);
 });
-$("skipBtn").addEventListener("click", () => { if (myTurn()) ui.wait(null); });
+$("skipBtn").addEventListener("click", () => { if (myTurn() && !iAmHelm()) ui.wait(null); });
 $("crew").addEventListener("click", e => {
   const b = e.target.closest(".pc"); if (!b || G.resolved) return;
   const j = +b.dataset.j; if (!j) return;
@@ -502,19 +519,20 @@ const rules = () => showDialog(`<h2>איך משחקים</h2>
   <p>הצוות מחליט יחד לאן הספינה שטה. לכל אחד יש אי אוצר סודי. ככל שהספינה קרובה יותר לאי שלך כשהסערה מגיעה, מקבלים יותר אוצר.</p>
   <ol>
     <li><b>הצעה</b>: נפתחים 3 קלפי כיוון. כל אחד בתורו יכול לשים עין ${use("iEye", "inl")} על הקלף שהוא רוצה, או לדלג. הכיוון עם הכי הרבה קולות זוכה.</li>
+    <li><b>ההגאי</b> ${use("iHelm", "inl")}: מי שפותח את ההצעה שם אבן חינם, וחייב לשים. בתיקו הכיוון שלו מנצח. התפקיד עובר כל הצעה.</li>
     <li><b>עיניים</b>: מקבלים עין אחת ביום, ובכל יום יש 3 הצעות. עין שלא משתמשים בה נשמרת, עד ${EYE_CAP}.</li>
     <li><b>התוכי</b> ${parrotSVG("#ffd166", "inl")}: לוחצים על פיראט כדי לשים עליו את התוכי שלך. כשאת/ה מדלג/ת, הקול שלך הולך לקלף שהוא שם עליו עין. אם גם הוא דילג, הקול ממשיך לתוכי שלו, וכן הלאה. רואים את זה על הקלפים: ליד כל עין יושבים התוכים שהיא נושאת.</li>
-    <li><b>תיקו</b>: הרוח מחליטה ${use("iWind", "inl")}. אם אף אחד לא שם עין, הספינה נשארת במקום.</li>
-    <li><b>סערה</b> ${use("iStorm", "inl")} מגיעה ביום 5, 6 או 7, ואז סופרים אוצר לפי המרחק מהאי שלך: ${TREASURE.join(", ")}.</li>
+    <li><b>מטבעות</b> ${use("iCoin", "inl")}: בסוף כל יום מקבלים מטבעות לפי המרחק של הספינה מהאי שלך: ${DAILY.join(", ")}. רק את/ה רואה את המטבעות שלך.</li>
+    <li><b>סערה</b> ${use("iStorm", "inl")} מגיעה ביום 5, 6 או 7, ואז מוסיפים אוצר לפי המרחק מהאי שלך: ${TREASURE.join(", ")}.</li>
   </ol>
   <p>המשבצות הצהובות סביב האי שלך מראות כמה אוצר שווה כל מקום. הנקודות מתחת לכל פיראט: ירוק = הצביע/ה כמו שהיית רוצה, אדום = אחרת.</p>
   <button class="btn" data-close>בוא נפליג</button>`);
 $("rulesBtn").addEventListener("click", rules);
 
 (async function intro() {
-  let seen = false; try { seen = localStorage.getItem("pirIntro3") === "1"; } catch (e) {}
+  let seen = false; try { seen = localStorage.getItem("pirIntro4") === "1"; } catch (e) {}
   G = null;
-  if (!seen) { await rules(); try { localStorage.setItem("pirIntro3", "1"); } catch (e) {} }
+  if (!seen) { await rules(); try { localStorage.setItem("pirIntro4", "1"); } catch (e) {} }
   newGame();
 })();
 </script>
