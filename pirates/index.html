@@ -349,9 +349,9 @@ let VB, ship = {x: C, y: C, anim: null, face: 1};
 function fitBoard() {
   const W = innerWidth, H = innerHeight, mobile = W <= 820;
   const topPx = mobile ? 146 : 40, botPx = mobile ? 232 : 182, sidePx = mobile ? 4 : 232;
-  const near = P(0, N - 1), bw = (N + .2), bh = P(0, N - .5).Y + 1.5;   // + room for sprites above the far edge
+  const near = P(0, N - 1), bw = (N + .2), bh = P(0, N - .5).Y + 2.1;   // + room for sprites above the far edge
   const hb = H - topPx - botPx, sc = Math.max(10, Math.min((W - 2 * sidePx) / bw, hb / bh));
-  VB = {x: C - W / 2 / sc, y: -1.05 - (topPx + (hb - bh * sc) / 2) / sc, w: W / sc, h: H / sc};
+  VB = {x: C - W / 2 / sc, y: -1.55 - (topPx + (hb - bh * sc) / 2) / sc, w: W / sc, h: H / sc};
   $("board").setAttribute("viewBox", `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
 }
 function initBoard() {
@@ -371,13 +371,13 @@ function initBoard() {
 }
 function spriteIsland(k) {
   const I = ISLANDS[k], q = P(I.pos[0], I.pos[1]), z = q.s;
-  return `<g class="isl"><ellipse cx="${q.X}" cy="${q.Y}" rx="${.52 * z}" ry="${.2 * z}" fill="#bfefff" opacity=".35"/>
-    <ellipse cx="${q.X}" cy="${q.Y}" rx="${.44 * z}" ry="${.16 * z}" fill="url(#sand)" stroke="#a87b3a" stroke-width="${.02 * z}"/>
-    <use href="#e${k}" x="${q.X - .5 * z}" y="${q.Y - .92 * z}" width="${z}" height="${z}"/>
-    <text x="${q.X}" y="${q.Y + .4 * z}" style="font-size:${.26 * z}px;stroke-width:${.07 * z}px">${I.name}</text></g>`;
+  return `<g class="isl"><ellipse cx="${q.X}" cy="${q.Y}" rx="${.72 * z}" ry="${.28 * z}" fill="#bfefff" opacity=".35"/>
+    <ellipse cx="${q.X}" cy="${q.Y}" rx="${.62 * z}" ry="${.23 * z}" fill="url(#sand)" stroke="#a87b3a" stroke-width="${.025 * z}"/>
+    <use href="#e${k}" x="${q.X - .78 * z}" y="${q.Y - 1.42 * z}" width="${1.56 * z}" height="${1.56 * z}"/>
+    <text x="${q.X}" y="${q.Y + .5 * z}" style="font-size:${.3 * z}px;stroke-width:${.08 * z}px">${I.name}</text></g>`;
 }
 function spriteShip() {
-  const q = P(ship.x, ship.y), z = q.s * 1.25;
+  const q = P(ship.x, ship.y), z = q.s * 1.9;
   return `<g><ellipse cx="${q.X}" cy="${q.Y + .02}" rx="${.42 * z}" ry="${.1 * z}" fill="#00000055"/>
     <g class="bob"><use href="#iShip" x="${-.5 * z}" y="${-.95 * z}" width="${z}" height="${z}" transform="translate(${q.X} ${q.Y}) scale(${ship.face} 1)"/></g></g>`;
 }
