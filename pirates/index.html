@@ -21,7 +21,8 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
   background:linear-gradient(180deg,#fff3c4,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top-r{top:10px;right:16px}
 .top-l{top:12px;left:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.top-c{top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
+.top-c{top:96px;left:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.top-c .toast{max-width:260px}
 .rulesbtn{background:#ffffff14;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--dim)}
 .rulesbtn:hover{color:var(--text);background:#ffffff24}
 .days{display:flex;gap:5px;align-items:center}
@@ -74,7 +75,7 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
 .order .o.done{opacity:.9}
 .btn{border:0;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;background:var(--gold);color:#2a1d00;white-space:nowrap}
 .btn[disabled]{opacity:.45;cursor:default}
-.prompt{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:152px;color:var(--dim);font-size:14px;text-align:center;
+.prompt{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:146px;color:var(--dim);font-size:14px;text-align:center;
   background:#06283dcc;padding:3px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .prompt b{color:var(--text)}
 
@@ -109,9 +110,9 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
   .pc{padding:4px 6px;flex:1;min-width:0;border-radius:10px}.pc .nm{font-size:12px}
   .goalc span,.pc .par span{display:none}.goalc svg{width:20px;height:20px}
   .pc .row{flex-wrap:wrap;gap:2px}.onme svg{width:14px;height:14px}.eyes svg{width:14px;height:14px}
-  .top-l{top:106px;left:8px}
+  .top-l{top:116px;left:8px}
   .rulesbtn{padding:4px 10px;font-size:13px}
-  .top-c{top:108px;left:auto;right:8px;transform:none;align-items:flex-end}
+  .top-c{top:118px;left:auto;right:8px;transform:none;align-items:flex-end}
   .day{width:22px;height:22px;font-size:11px}.day svg{width:15px;height:15px}.days{gap:3px}
   .toast{font-size:12.5px;max-width:70vw}
   .cards{gap:6px}.card{width:92px;min-height:112px;padding:6px 4px}.card svg.ar{width:36px;height:36px}.card .w{font-size:28px}
@@ -347,11 +348,12 @@ const pt = (x, y) => { const q = P(x, y); return `${q.X.toFixed(3)},${q.Y.toFixe
 const quad = (x0, y0, x1, y1) => `M${pt(x0, y0)}L${pt(x1, y0)}L${pt(x1, y1)}L${pt(x0, y1)}Z`;
 let VB, ship = {x: C, y: C, anim: null, face: 1};
 function fitBoard() {
+  // the sea takes all the room the HUD leaves; the wide near corners may run under the edges
   const W = innerWidth, H = innerHeight, mobile = W <= 820;
-  const topPx = mobile ? 146 : 40, botPx = mobile ? 232 : 182, sidePx = mobile ? 4 : 232;
-  const near = P(0, N - 1), bw = (N + .2), bh = P(0, N - .5).Y + 2.1;   // + room for sprites above the far edge
+  const topPx = mobile ? 152 : 8, botPx = mobile ? 226 : 150, sidePx = mobile ? 0 : 120;
+  const bw = mobile ? 7.3 : 9.4, top = 1.0, bh = P(0, N - .5).Y + top + .4;
   const hb = H - topPx - botPx, sc = Math.max(10, Math.min((W - 2 * sidePx) / bw, hb / bh));
-  VB = {x: C - W / 2 / sc, y: -1.55 - (topPx + (hb - bh * sc) / 2) / sc, w: W / sc, h: H / sc};
+  VB = {x: C - W / 2 / sc, y: -top - (topPx + (hb - bh * sc) / 2) / sc, w: W / sc, h: H / sc};
   $("board").setAttribute("viewBox", `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
 }
 function initBoard() {
