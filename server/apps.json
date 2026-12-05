@@ -116,5 +116,12 @@
       "DATA": "C:\\sites\\baby-data"
     },
     "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 5801"
+  },
+  {
+    "name": "llm",
+    "repo": "https://github.com/nimrodtalmon/talmonlab.git",
+    "port": 5901,
+    "workdir": "C:\\sites\\llm\\server\\llm",
+    "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 5901"
   }
 ]
