@@ -79,17 +79,17 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
 .prompt b{color:var(--text)}
 
 /* board */
-.cell{fill:none;stroke:#ffffff10;stroke-width:.015}
-.wave{fill:none;stroke:#7fd3ff;stroke-width:.025;stroke-linecap:round;opacity:.18}
-.isl text{font-size:.2px;fill:#e9f6ff;text-anchor:middle;font-family:Rubik,sans-serif;paint-order:stroke;stroke:#06283d;stroke-width:.05}
+.wave{fill:none;stroke:#bfefff;stroke-width:.025;stroke-linecap:round;opacity:.22}
+.isl text{fill:#fff8e6;text-anchor:middle;font-family:Rubik,sans-serif;font-weight:700;paint-order:stroke;stroke:#0a2f48}
 .ring{fill:var(--gold);pointer-events:none}
-.ship{transition:transform .6s cubic-bezier(.4,0,.2,1)}
-.trail{fill:none;stroke:#ffffff55;stroke-width:.04;stroke-dasharray:.1 .08}
-.opt line{stroke:#f6ecd2;stroke-width:.05;stroke-linecap:round;stroke-dasharray:.1 .08;opacity:.8}
-.opt circle{fill:#f6ecd2;stroke:#3a2a10;stroke-width:.03}
-.opt text{font-family:Karantina,sans-serif;font-size:.36px;fill:#3a2a10;text-anchor:middle;dominant-baseline:central}
-.opt.win circle{fill:var(--good)}.opt.lose{opacity:.3}
-.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(.04px)}}
+.trail{fill:none;stroke:#fff8e6aa;stroke-width:.05;stroke-dasharray:.12 .09;stroke-linecap:round}
+.opt line{stroke:#f6ecd2;stroke-linecap:round;stroke-dasharray:.12 .08;opacity:.85}
+.opt ellipse{fill:#f6ecd255;stroke:#f6ecd2;stroke-width:.03}
+.opt circle{fill:#f6ecd2;stroke:#3a2a10;stroke-width:.025}
+.opt circle.wb{fill:#3a2a10;stroke:#f6ecd2}
+.opt text{font-family:Karantina,sans-serif;fill:#f6ecd2;text-anchor:middle;dominant-baseline:central}
+.opt.win circle:not(.wb){fill:var(--good)}.opt.win ellipse{fill:#6fe39a88;stroke:var(--good)}.opt.lose{opacity:.25}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-.035px)}}
 
 .overlay{position:fixed;inset:0;background:#031522cc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .overlay[hidden]{display:none}
@@ -127,6 +127,8 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:40px;line
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
   <radialGradient id="sea" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#0f5c84"/><stop offset=".7" stop-color="#0a3a57"/><stop offset="1" stop-color="#06283d"/></radialGradient>
+  <linearGradient id="deep" gradientUnits="userSpaceOnUse" x1="0" y1="-4" x2="0" y2="10"><stop offset="0" stop-color="#3d7f9c"/><stop offset=".12" stop-color="#0d4a6b"/><stop offset=".6" stop-color="#083650"/><stop offset="1" stop-color="#04202f"/></linearGradient>
+  <linearGradient id="plane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a86a8"/><stop offset="1" stop-color="#0f5f86"/></linearGradient>
   <radialGradient id="sand" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#d9a85a"/></radialGradient>
   <!-- arrow (points right; rotate it) -->
   <symbol id="iArrow" viewBox="-12 -12 24 24"><path d="M-8 0H7M2 -6L8 0L2 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -334,47 +336,93 @@ function scoreTable() {
     <div class="pts">${r.t}</div></div>`).join("")}</div>`;
 }
 
-/* ================= board ================= */
-let VB;
+/* ================= board (perspective) ================= */
+// the 9x9 sea is a tilted table: far rows (small y) are smaller and higher up
+const FOC = 17, CAM = 19;
+function P(x, y) {
+  const d = (N - .5) - y, s = FOC / (FOC + d), s0 = FOC / (FOC + N);
+  return {X: C + (x - C) * s, Y: CAM * (s - s0), s};
+}
+const pt = (x, y) => { const q = P(x, y); return `${q.X.toFixed(3)},${q.Y.toFixed(3)}`; };
+const quad = (x0, y0, x1, y1) => `M${pt(x0, y0)}L${pt(x1, y0)}L${pt(x1, y1)}L${pt(x0, y1)}Z`;
+let VB, ship = {x: C, y: C, anim: null, face: 1};
 function fitBoard() {
   const W = innerWidth, H = innerHeight, mobile = W <= 820;
-  const topPx = mobile ? 146 : 46, botPx = mobile ? 230 : 180, sidePx = mobile ? 6 : 235;
-  const hb = H - topPx - botPx, sc = Math.max(10, Math.min((W - 2 * sidePx) / N, hb / N));
-  VB = {x: (N - 1) / 2 - W / 2 / sc, y: -.5 - (topPx + (hb - N * sc) / 2) / sc, w: W / sc, h: H / sc};
+  const topPx = mobile ? 146 : 40, botPx = mobile ? 232 : 182, sidePx = mobile ? 4 : 232;
+  const near = P(0, N - 1), bw = (N + .2), bh = P(0, N - .5).Y + 1.5;   // + room for sprites above the far edge
+  const hb = H - topPx - botPx, sc = Math.max(10, Math.min((W - 2 * sidePx) / bw, hb / bh));
+  VB = {x: C - W / 2 / sc, y: -1.05 - (topPx + (hb - bh * sc) / 2) / sc, w: W / sc, h: H / sc};
   $("board").setAttribute("viewBox", `${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
 }
 function initBoard() {
   fitBoard();
-  let h = `<rect x="-60" y="-60" width="140" height="140" fill="url(#sea)"/>`;
-  let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 90; i++) { const x = r() * 22 - 7, y = r() * 16 - 4; h += `<path class="wave" d="M${x} ${y} q.12 -.08 .24 0 t.24 0"/>`; }
-  h += `<rect x="-.5" y="-.5" width="${N}" height="${N}" rx=".3" fill="#ffffff08" stroke="#ffffff22" stroke-width=".03"/>`;
-  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) h += `<rect class="cell" x="${x - .5}" y="${y - .5}" width="1" height="1"/>`;
-  h += `<clipPath id="seaClip"><rect x="-.5" y="-.5" width="${N}" height="${N}" rx=".3"/></clipPath><g id="rings" clip-path="url(#seaClip)"></g><path class="trail" id="trail"/>`;
-  h += ISLANDS.map((I, k) => `<g class="isl"><ellipse cx="${I.pos[0]}" cy="${I.pos[1] + .12}" rx=".46" ry=".3" fill="url(#sand)" stroke="#c99a4e" stroke-width=".02"/>
-      <ellipse cx="${I.pos[0]}" cy="${I.pos[1] + .12}" rx=".56" ry=".38" fill="none" stroke="#bfefff" stroke-width=".025" opacity=".5"/>
-      <use href="#e${k}" x="${I.pos[0] - .34}" y="${I.pos[1] - .42}" width=".68" height=".68"/>
-      <text x="${I.pos[0]}" y="${I.pos[1] + .62}">${I.name}</text></g>`).join("");
-  h += `<g id="opts"></g><g class="ship" id="ship"><g class="bob"><use href="#iShip" x="-.45" y="-.48" width=".9" height=".9"/></g></g>`;
+  let h = `<rect x="-60" y="-60" width="140" height="140" fill="url(#deep)"/>`;
+  // the table of sea
+  h += `<path d="${quad(-.5, -.5, N - .5, N - .5)}" fill="url(#plane)" stroke="#bfefff55" stroke-width=".04"/>`;
+  let g = "";
+  for (let k = 0; k <= N; k++) { const v = k - .5; g += `M${pt(v, -.5)}L${pt(v, N - .5)}M${pt(-.5, v)}L${pt(N - .5, v)}`; }
+  h += `<path d="${g}" stroke="#ffffff16" stroke-width=".02" fill="none"/>`;
+  let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280, w = [];
+  for (let k = 0; k < 70; k++) { const x = r() * N - .5, y = r() * N - .5, q = P(x, y); w.push(`M${(q.X - .12 * q.s).toFixed(3)} ${q.Y.toFixed(3)}q${(.06 * q.s).toFixed(3)} ${(-.05 * q.s).toFixed(3)} ${(.12 * q.s).toFixed(3)} 0t${(.12 * q.s).toFixed(3)} 0`); }
+  h += `<path class="wave" d="${w.join("")}"/>`;
+  h += `<g id="rings"></g><path class="trail" id="trail"/><g id="opts"></g><g id="sprites"></g><g id="optnums"></g>`;
   $("board").innerHTML = h;
+  ship = {x: G.pos[0], y: G.pos[1], anim: null, face: 1};
+}
+function spriteIsland(k) {
+  const I = ISLANDS[k], q = P(I.pos[0], I.pos[1]), z = q.s;
+  return `<g class="isl"><ellipse cx="${q.X}" cy="${q.Y}" rx="${.52 * z}" ry="${.2 * z}" fill="#bfefff" opacity=".35"/>
+    <ellipse cx="${q.X}" cy="${q.Y}" rx="${.44 * z}" ry="${.16 * z}" fill="url(#sand)" stroke="#a87b3a" stroke-width="${.02 * z}"/>
+    <use href="#e${k}" x="${q.X - .5 * z}" y="${q.Y - .92 * z}" width="${z}" height="${z}"/>
+    <text x="${q.X}" y="${q.Y + .4 * z}" style="font-size:${.26 * z}px;stroke-width:${.07 * z}px">${I.name}</text></g>`;
+}
+function spriteShip() {
+  const q = P(ship.x, ship.y), z = q.s * 1.25;
+  return `<g><ellipse cx="${q.X}" cy="${q.Y + .02}" rx="${.42 * z}" ry="${.1 * z}" fill="#00000055"/>
+    <g class="bob"><use href="#iShip" x="${-.5 * z}" y="${-.95 * z}" width="${z}" height="${z}" transform="translate(${q.X} ${q.Y}) scale(${ship.face} 1)"/></g></g>`;
+}
+function drawSprites() {
+  const items = ISLANDS.map((I, k) => ({y: I.pos[1], h: spriteIsland(k)}));
+  items.push({y: ship.y + .01, h: spriteShip()});
+  $("sprites").innerHTML = items.sort((a, b) => a.y - b.y).map(o => o.h).join("");
+}
+function moveShip() {
+  const [tx, ty] = G.pos;
+  if (ship.anim || (ship.x === tx && ship.y === ty)) { drawSprites(); return; }
+  const fx = ship.x, fy = ship.y, t0 = performance.now(), dur = reduced() ? 1 : 650;
+  if (tx !== fx) ship.face = tx > fx ? 1 : -1;
+  ship.anim = true;
+  const f = t => {
+    const u = Math.min(1, (t - t0) / dur), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    ship.x = fx + (tx - fx) * e; ship.y = fy + (ty - fy) * e; drawSprites();
+    if (u < 1) requestAnimationFrame(f); else { ship.anim = null; ship.x = tx; ship.y = ty; drawSprites(); }
+  };
+  requestAnimationFrame(f);
 }
 function renderBoard() {
   const me = G.players[0], I = ISLANDS[me.isl].pos;
   let rg = "";
-  for (let d = TREASURE.length - 1; d >= 0; d--) rg += `<rect class="ring" x="${I[0] - d - .5}" y="${I[1] - d - .5}" width="${2 * d + 1}" height="${2 * d + 1}" rx=".2" opacity="${.04 + (TREASURE.length - d) * .02}"/>`;
+  for (let d = TREASURE.length - 1; d >= 0; d--) {
+    const x0 = Math.max(-.5, I[0] - d - .5), x1 = Math.min(N - .5, I[0] + d + .5), y0 = Math.max(-.5, I[1] - d - .5), y1 = Math.min(N - .5, I[1] + d + .5);
+    rg += `<path class="ring" d="${quad(x0, y0, x1, y1)}" opacity="${.05 + (TREASURE.length - d) * .025}"/>`;
+  }
   $("rings").innerHTML = rg;
-  $("ship").style.transform = `translate(${G.pos[0]}px,${G.pos[1]}px)`;
-  $("trail").setAttribute("d", G.trail.map((p, k) => `${k ? "L" : "M"}${p[0]} ${p[1]}`).join(" "));
-  let o = "";
+  $("trail").setAttribute("d", G.trail.map((p, k) => `${k ? "L" : "M"}${pt(p[0], p[1])}`).join(""));
+  let o = "", n = "";
   if (G.cur) {
-    const {w} = tally(), base = G.cur.base;
+    const {w} = tally(), b = G.cur.base, qb = P(b[0], b[1]);
     G.cur.opts.forEach((d, k) => {
-      const to = step(base, d), cls = G.resolved ? (k === G.cur.win ? "win" : "lose") : "";
-      o += `<g class="opt ${cls}"><line x1="${base[0]}" y1="${base[1]}" x2="${to[0]}" y2="${to[1]}"/><circle cx="${to[0]}" cy="${to[1]}" r=".22"/><text x="${to[0]}" y="${to[1]}">${w[k] || ""}</text></g>`;
+      const to = step(b, d), q = P(to[0], to[1]), cls = G.resolved ? (k === G.cur.win ? "win" : "lose") : "";
+      o += `<g class="opt ${cls}"><line x1="${qb.X}" y1="${qb.Y}" x2="${q.X}" y2="${q.Y}" style="stroke-width:${.08 * q.s}"/>
+        <ellipse cx="${q.X}" cy="${q.Y}" rx="${.36 * q.s}" ry="${.15 * q.s}"/></g>`;
+      n += `<g class="opt ${cls}"><circle cx="${q.X}" cy="${q.Y - .34 * q.s}" r="${.23 * q.s}"/>${arrowUse(d, q.X, q.Y - .34 * q.s, .32 * q.s)}
+        ${w[k] ? `<g><circle cx="${q.X + .24 * q.s}" cy="${q.Y - .55 * q.s}" r="${.15 * q.s}" class="wb"/><text x="${q.X + .24 * q.s}" y="${q.Y - .54 * q.s}" style="font-size:${.26 * q.s}px">${w[k]}</text></g>` : ""}</g>`;
     });
   }
-  $("opts").innerHTML = o;
+  $("opts").innerHTML = o; $("optnums").innerHTML = n;
+  moveShip();
 }
+const arrowUse = (d, x, y, sz) => `<g transform="translate(${x} ${y}) rotate(${Math.atan2(DIRS[d][1], DIRS[d][0]) * 180 / Math.PI})"><use href="#iArrow" x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" style="color:#3a2a10"/></g>`;
 
 /* ================= HUD ================= */
 const use = (id, cls = "i", st = "") => `<svg class="${cls}" ${st ? `style="${st}"` : ""}><use href="#${id}"/></svg>`;
@@ -447,7 +495,7 @@ $("crew").addEventListener("click", e => {
   G.players[0].parrot = G.players[0].parrot === j ? null : j;
   render();
 });
-addEventListener("resize", () => { fitBoard(); });
+addEventListener("resize", () => { if (G) fitBoard(); });
 const rules = () => showDialog(`<h2>איך משחקים</h2>
   <p>הצוות מחליט יחד לאן הספינה שטה. לכל אחד יש אי אוצר סודי. ככל שהספינה קרובה יותר לאי שלך כשהסערה מגיעה, מקבלים יותר אוצר.</p>
   <ol>
