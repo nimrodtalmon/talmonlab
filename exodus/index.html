@@ -51,11 +51,12 @@ text{font-family:Rubik,sans-serif}
 .stone{cursor:grab;transition:transform .15s}
 .stone.dragging{cursor:grabbing;transition:none}
 .stone.off{opacity:.45;cursor:default}
+.stone.poor>circle:not(.sel),.stone.poor>use,.stone.poor>text{opacity:.55}
 .stone .sel{fill:none;stroke:var(--focus);stroke-width:.06;opacity:0}
 .stone.chosen .sel{opacity:1}
 .btnsvg{cursor:pointer}
 .btnsvg:hover rect,.btnsvg:hover circle{filter:brightness(1.25)}
-.bin.hot circle{stroke:#ff6b6b;stroke-width:.06}
+.bin.hot>circle{stroke:#ffc94d;stroke-width:.06}
 .status text{font-size:.25px;text-anchor:middle;fill:#e6e8ff}
 .prompt{font-size:.24px;text-anchor:middle;fill:#c7cbf0}
 .title{font-family:Karantina,Rubik,sans-serif;font-size:.62px;font-weight:700;fill:url(#titleG)}
@@ -161,16 +162,18 @@ const CATS = [
   {name:"אמונה", hex:"#c59bff"}, {name:"הרפתקה", hex:"#ff7f73"},
 ];
 const POS_GOAL = .7, POS_PTS = 5, NEG_PTS = 2, HAND = 4, TOKENS_PER_STACK = 20, DISTS = [1, 2, 3];
+// economy (tuned by simulation, v0.9)
+const START_COINS = 2, MAX_COINS = 6, BOOST_COST = 2, BOOST_MAX = 2, STAB_COST = 2, FLARE_COST = 0, STAB_SELL = 1;
 const PLAYERS = [
   {name:"אתה",  bot:false, col:"#ffd166"},
   {name:"נוגה", bot:true,  col:"#4fd6f0"},
   {name:"גיל",  bot:true,  col:"#ff8f84"},
   {name:"תמר",  bot:true,  col:"#8be37a"},
 ];
-const PUBLIC_COL = "#cfd3ee";
-const BOT_DELAY = 650, FLY_MS = 600;
+const PUBLIC_COL = "#cfd3ee", GOLD = "#ffc94d";
+const BOT_DELAY = 1000, FLY_MS = 700;
 // tray layout (board units)
-const STONE_X = [0.35, 1.7, 3.05, 4.4], STONE_Y = 9.85, STONE_R = .58, BIN = [5.55, 9.85];
+const STONE_X = [0.35, 1.7, 3.05, 4.4], STONE_Y = 9.8, STONE_R = .58, BIN = [5.5, 10.3], PURSE = [5.5, 9.25];
 
 /* ================= helpers ================= */
 const rnd = n => Math.floor(Math.random() * n);
@@ -196,6 +199,11 @@ const planetSVG = k => `<svg viewBox="-1.4 -1.4 2.8 2.8"><use href="#p${k}" x="-
 const icon = id => `<svg class="i"><use href="#${id}"/></svg>`;
 const pcol = j => j < G.n ? G.players[j].col : PUBLIC_COL;
 const pname = j => j < G.n ? G.players[j].name : "הציבור";
+const coinSVG = (x, y, r, filled = true) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${filled ? GOLD : "none"}" stroke="${filled ? "#a8741a" : "#ffffff40"}" stroke-width="${r * .22}"/>${filled ? `<circle cx="${x}" cy="${y}" r="${r * .45}" fill="none" stroke="#a8741a" stroke-width="${r * .14}"/>` : ""}`;
+
+/* ================= economy ================= */
+const price = c => c.type === "mv" ? c.d - 1 : c.type === "stab" ? STAB_COST : FLARE_COST;
+const sellValue = c => c.type === "mv" ? c.d : c.type === "stab" ? STAB_SELL : null;   // a flare cannot be sold
 
 /* ================= state ================= */
 let G;
@@ -215,82 +223,92 @@ function newGame() {
   const n = PLAYERS.length, cells = [];
   for (let x = 2; x <= 6; x++) for (let y = 2; y <= 6; y++) if (x !== 4 || y !== 4) cells.push([x, y]);
   G = {
-    n, players: PLAYERS.map(p => ({...p, w: shuffle([1, 1, 1, 0, 0]), goals: [newGoal(), newGoal(), newGoal()], score: 0, hand: []})),
+    n, players: PLAYERS.map(p => ({...p, w: shuffle([1, 1, 1, 0, 0]), goals: [newGoal(), newGoal(), newGoal()], score: 0, coins: START_COINS, hand: []})),
     pos: Array.from({length: n + (n % 2 === 0 ? 1 : 0)}, () => [...cells[rnd(cells.length)]]),
     deck: makeDeck(n), flare: false, pending: false, flareBy: null, start: 0, turn: null, ships: [], over: false, msg: [],
+    trail: [], cross0: null,
   };
   for (const p of G.players) for (let i = 0; i < HAND; i++) p.hand.push(G.deck.shift());
-  Object.assign(ui, {sel: null, target: null, resolve: null, hover: null, drag: null});
+  Object.assign(ui, {sel: null, target: null, extra: 0, resolve: null, hover: null, drag: null});
   $("board").dataset.init = ""; render(); loop();
 }
 const weights = j => j < G.n ? G.players[j].w : [1, 1, 1, 1, 1];
 const susceptible = (j, cat) => !!weights(j)[cat];
-const dest = (p, c, sgn) => c.ax === "h" ? [clamp(p[0] + sgn * c.d), p[1]] : [p[0], clamp(p[1] + sgn * c.d)];
+const dest = (p, c, sgn, extra = 0) => c.ax === "h" ? [clamp(p[0] + sgn * (c.d + extra)), p[1]] : [p[0], clamp(p[1] + sgn * (c.d + extra))];
 const movedPos = (ps, j, to) => ps.map((p, k) => k === j ? to : p);
-const canTarget = (c, j) => c.type === "mv" && susceptible(j, c.cat) && [1, -1].some(s => { const t = dest(G.pos[j], c, s); return t[0] !== G.pos[j][0] || t[1] !== G.pos[j][1]; });
-const usable = c => c.type === "mv" ? G.pos.some((_, j) => canTarget(c, j)) : c.type === "stab" ? G.flare : true;
+const movesWith = (c, j, e) => [1, -1].some(s => { const t = dest(G.pos[j], c, s, e); return t[0] !== G.pos[j][0] || t[1] !== G.pos[j][1]; });
+const canTarget = (c, j, maxE = 0) => c.type === "mv" && susceptible(j, c.cat) && movesWith(c, j, maxE);
+const firstExtra = (c, j) => { for (let e = 0; e <= BOOST_MAX; e++) if (movesWith(c, j, e)) return e; return 0; };
+const affordable = (i, c) => price(c) <= G.players[i].coins;
+const maxExtra = (i, c) => Math.max(0, Math.min(BOOST_MAX, Math.floor((G.players[i].coins - price(c)) / BOOST_COST)));
+const playable = (i, c) => affordable(i, c) && (c.type === "mv" ? G.pos.some((_, j) => canTarget(c, j, maxExtra(i, c))) : c.type === "stab" ? G.flare : !G.flare);
 
 /* ================= bots ================= */
+// one-step greedy: board utility + value of the coins it would hold afterwards
 function botChoose(i) {
   const me = G.players[i];
   const best = ps => me.goals.reduce((b, g) => { const v = expScore(g, ps); return !b || v > b.v || (v === b.v && g.sign > b.g.sign) ? {g, v} : b; }, null);
   const util = ps => { const {g, v} = best(ps), m = median(ps), P = PLANETS[g.planet].pos, d = Math.hypot(m[0] - P[0], m[1] - P[1]); return 10 * v + (g.sign > 0 ? -d : d); };
+  const V = c => Math.min(c, 5) + .1 * Math.max(0, c - 5);
   const cur = best(G.pos), good = cur.v >= .5 * (cur.g.sign > 0 ? POS_PTS : NEG_PTS);
   let pick = null;
+  const consider = (u, act) => { u += Math.random() * .01; if (!pick || u > pick.u) pick = {u, ...act}; };
   me.hand.forEach((c, k) => {
-    let opts = [];
-    if (c.type === "mv") G.pos.forEach((p, j) => { if (!susceptible(j, c.cat)) return; for (const s of [1, -1]) { const to = dest(p, c, s); if (to[0] !== p[0] || to[1] !== p[1]) opts.push([movedPos(G.pos, j, to), {on: j, to}]); } });
-    if (!opts.length) opts = [[G.pos, null]];
-    for (const [ps, tg] of opts) {
-      let u = util(ps) + Math.random() * .01;
-      if (c.type === "flare") u += G.flare ? -20 : (good ? 8 : -8);
-      if (c.type === "stab") u += G.flare ? (good ? -8 : 8) : -3;
-      if (c.type === "mv" && !tg) u -= 3;
-      if (!pick || u > pick.u) pick = {u, k, tg, discard: (c.type === "mv" && !tg) || (c.type === "stab" && !G.flare)};
-    }
+    const sv = sellValue(c);
+    if (sv != null) consider(util(G.pos) + V(Math.min(MAX_COINS, me.coins + sv)), {k, kind: "sell"});
+    if (!affordable(i, c)) return;
+    if (c.type === "mv") {
+      for (let e = 0; e <= maxExtra(i, c); e++) {
+        const pay = price(c) + e * BOOST_COST;
+        G.pos.forEach((p, j) => { if (!susceptible(j, c.cat)) return; for (const s of [1, -1]) { const to = dest(p, c, s, e); if (to[0] !== p[0] || to[1] !== p[1]) consider(util(movedPos(G.pos, j, to)) + V(me.coins - pay), {k, kind: "play", tg: {on: j, to}, extra: e}); } });
+      }
+    } else if (c.type === "flare" && !G.flare) consider(util(G.pos) + V(me.coins - price(c)) + (good ? 8 : -8), {k, kind: "play"});
+    else if (c.type === "stab" && G.flare) consider(util(G.pos) + V(me.coins - price(c)) + (good ? -8 : 8), {k, kind: "play"});
   });
-  return pick;
+  return pick || {k: 0, kind: "sell"};
 }
 
 /* ================= turns ================= */
 // a message is a list of [text, color] pieces, drawn as SVG tspans
-function describe(i, c, tg, discard) {
+function describe(i, c, act) {
   const who = [pname(i), pcol(i)];
-  if (discard) return [who, [" השליך/ה אבן", null]];
+  if (act.kind === "sell") return [who, [` מכר/ה אבן ‎+${sellValue(c) ?? 0}`, null], ["●", GOLD]];
   if (c.type === "mv") {
-    const from = G.pos[tg.on], dx = tg.to[0] - from[0], dy = tg.to[1] - from[1];
+    const from = G.pos[act.tg.on], to = act.tg.to, dx = to[0] - from[0], dy = to[1] - from[1];
     const dir = dx > 0 ? "ימינה" : dx < 0 ? "שמאלה" : dy > 0 ? "למטה" : "למעלה";
-    return [who, [" הזיז/ה את ", null], [pname(tg.on), pcol(tg.on)], [` ${Math.abs(dx || dy)} ${dir} (`, null], [CATS[c.cat].name, CATS[c.cat].hex], [")", null]];
+    return [who, [" הזיז/ה את ", null], [pname(act.tg.on), pcol(act.tg.on)], [` ${Math.abs(dx || dy)} ${dir} (`, null], [CATS[c.cat].name, CATS[c.cat].hex], [act.extra ? ", מחוזק)" : ")", null]];
   }
   return [who, [c.type === "flare" ? " הצית/ה התלקחות" : " דחה/תה את ההתלקחות", null]];
 }
-function applyMove(i, k, tg, discard) {
-  const c = G.players[i].hand.splice(k, 1)[0];
-  if (!discard) {
-    if (c.type === "mv") { G.pos[tg.on] = tg.to; stamp(tg.on, c); }
+function applyMove(i, act) {
+  const me = G.players[i], c = me.hand.splice(act.k, 1)[0];
+  if (act.kind === "sell") me.coins = Math.min(MAX_COINS, me.coins + (sellValue(c) ?? 0));
+  else {
+    me.coins -= price(c) + (act.extra || 0) * BOOST_COST;
+    if (c.type === "mv") { G.trail.push({from: G.pos[act.tg.on], to: act.tg.to, cat: c.cat}); G.pos[act.tg.on] = act.tg.to; stamp(act.tg.on, c); }
     else if (c.type === "flare") { G.flare = true; G.flareBy = i; }
     else if (c.type === "stab") { G.flare = false; G.pending = true; }
   }
-  if (G.deck.length) G.players[i].hand.push(G.deck.shift());
+  if (G.deck.length) me.hand.push(G.deck.shift());
 }
 async function loop() {
   const me = G;
   while (!G.over && G === me) {
-    G.flare = G.pending; G.flareBy = null;
+    G.flare = G.pending; G.flareBy = null; G.trail = []; G.cross0 = median(G.pos);
     for (let o = 0; o < G.n; o++) {
       const i = (G.start + o) % G.n;
       if (!G.players[i].hand.length) continue;
       G.turn = i; render();
-      let k, tg, discard;
-      if (G.players[i].bot) { await sleep(BOT_DELAY); if (G !== me) return; ({k, tg, discard} = botChoose(i)); }
-      else { ({k, tg, discard} = await humanTurn()); if (G !== me) return; }
-      const c = G.players[i].hand[k];
-      G.msg = describe(i, c, tg, discard);
-      if (G.players[i].bot) await flyChip(i, c, discard ? i : tg ? tg.on : -1);
+      let act;
+      if (G.players[i].bot) { await sleep(BOT_DELAY); if (G !== me) return; act = botChoose(i); }
+      else { act = await humanTurn(); if (G !== me) return; }
+      const c = G.players[i].hand[act.k];
+      G.msg = describe(i, c, act);
+      if (G.players[i].bot) await flyChip(i, c, act.kind === "sell" ? i : act.tg ? act.tg.on : -1);
       if (G !== me) return;
-      applyMove(i, k, tg, discard);
+      applyMove(i, act);
       render();
-      await sleep(250);
+      await sleep(350);
     }
     G.turn = null;
     if (G.flare) { await sleep(500); await launchShip(); if (G !== me) return; G.pending = false; G.start = ((G.flareBy ?? G.start) + 1) % G.n; }
@@ -300,13 +318,19 @@ async function loop() {
 }
 
 /* ================= your turn: tap or drag ================= */
-const ui = {sel: null, target: null, resolve: null, hover: null, drag: null};
-function humanTurn() { return new Promise(res => { ui.resolve = res; ui.sel = null; ui.target = null; ui.hover = null; render(); }); }
+const ui = {sel: null, target: null, extra: 0, resolve: null, hover: null, drag: null};
+function humanTurn() { return new Promise(res => { ui.resolve = res; clearSel(); render(); }); }
+function clearSel() { ui.sel = null; ui.target = null; ui.extra = 0; ui.hover = null; }
 const selChip = () => ui.resolve && ui.sel != null ? G.players[0].hand[ui.sel] : null;
-function finish(tg, discard) {
+function finish(act) {
   const r = ui.resolve; if (!r) return;
-  const k = ui.sel; ui.resolve = null; ui.sel = null; ui.target = null; ui.hover = null;
-  r({k, tg, discard});
+  act.k = ui.sel; ui.resolve = null; clearSel();
+  r(act);
+}
+function canSell(k) {
+  const c = G.players[0].hand[k];
+  if (sellValue(c) != null) return true;
+  return !G.players[0].hand.some((x, kk) => sellValue(x) != null || playable(0, x));   // stuck with flares only
 }
 function svgPoint(e) {
   const svg = $("board"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -314,15 +338,17 @@ function svgPoint(e) {
 }
 function pawnAt(p, c) {
   const off = clusterOffsets(G.pos); let best = -1, bd = .45;
-  G.pos.forEach((q, j) => { const d = Math.hypot(q[0] + off[j][0] - p.x, q[1] + off[j][1] - p.y); if (d < bd && (!c || canTarget(c, j))) { bd = d; best = j; } });
+  G.pos.forEach((q, j) => { const d = Math.hypot(q[0] + off[j][0] - p.x, q[1] + off[j][1] - p.y); if (d < bd && (!c || canTarget(c, j, maxExtra(0, c)))) { bd = d; best = j; } });
   return best;
 }
 const nearSun = p => Math.hypot(p.x - SUN[0], p.y - SUN[1]) < .7;
-const nearBin = p => Math.hypot(p.x - BIN[0], p.y - BIN[1]) < .5;
-function dropTargetFor(c, p) {
-  if (nearBin(p)) return {kind: "bin"};
+const nearBin = p => Math.hypot(p.x - BIN[0], p.y - BIN[1]) < .45;
+function dropTargetFor(k, p) {
+  const c = G.players[0].hand[k];
+  if (nearBin(p)) return canSell(k) ? {kind: "bin"} : null;
+  if (!affordable(0, c)) return null;
   if (c.type === "mv") { const j = pawnAt(p, c); return j >= 0 ? {kind: "pawn", j} : null; }
-  if ((c.type === "flare" || (c.type === "stab" && G.flare)) && nearSun(p)) return {kind: "sun"};
+  if (playable(0, c) && nearSun(p)) return {kind: "sun"};
   return null;
 }
 function onDown(e) {
@@ -336,9 +362,9 @@ function onMove(e) {
   const d = ui.drag; if (!d) return;
   const p = svgPoint(e);
   if (!d.moved && Math.hypot(p.x - d.x0, p.y - d.y0) < .15) return;
-  if (!d.moved) { d.moved = true; ui.sel = d.k; ui.target = null; ui.hover = null; renderBoard(); renderTray(); d.el = $("tray").querySelector(`[data-k="${d.k}"]`); d.el.classList.add("dragging"); }
+  if (!d.moved) { d.moved = true; clearSel(); ui.sel = d.k; renderBoard(); renderTray(); d.el = $("tray").querySelector(`[data-k="${d.k}"]`); d.el.classList.add("dragging"); }
   d.el.setAttribute("transform", `translate(${p.x} ${p.y}) scale(.8)`);
-  const c = G.players[0].hand[d.k], t = dropTargetFor(c, p);
+  const t = dropTargetFor(d.k, p);
   document.querySelectorAll(".pawn.hot").forEach(x => x.classList.remove("hot"));
   $("sun").classList.toggle("drop", !!t && t.kind === "sun");
   $("bin") && $("bin").classList.toggle("hot", !!t && t.kind === "bin");
@@ -348,13 +374,13 @@ function onUp(e) {
   const d = ui.drag; if (!d) return;
   ui.drag = null;
   $("sun").classList.remove("drop");
-  if (!d.moved) { ui.sel = ui.sel === d.k ? null : d.k; ui.target = null; ui.hover = null; render(); return; }
-  const c = G.players[0].hand[d.k], t = dropTargetFor(c, svgPoint(e));
+  if (!d.moved) { const was = ui.sel === d.k; clearSel(); if (!was) ui.sel = d.k; render(); return; }
+  const t = dropTargetFor(d.k, svgPoint(e));
   ui.sel = d.k;
-  if (t && t.kind === "bin") { finish(null, true); return; }
-  if (t && t.kind === "sun") { finish(null, false); return; }
-  if (t && t.kind === "pawn") { ui.target = t.j; render(); return; }
-  ui.sel = null; render();
+  if (t && t.kind === "bin") { finish({kind: "sell"}); return; }
+  if (t && t.kind === "sun") { finish({kind: "play"}); return; }
+  if (t && t.kind === "pawn") { ui.target = t.j; ui.extra = firstExtra(G.players[0].hand[d.k], t.j); render(); return; }
+  clearSel(); render();
 }
 
 /* ================= ship launch ================= */
@@ -401,7 +427,9 @@ function showDialog(html) {
 
 /* ================= drawing ================= */
 function initBoard() {
-  let h = `<defs><linearGradient id="titleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff9a4a"/></linearGradient></defs>
+  let h = `<defs><linearGradient id="titleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff9a4a"/></linearGradient>
+    <radialGradient id="stoneG" cx=".35" cy=".3"><stop offset="0" stop-color="#3d49a0"/><stop offset="1" stop-color="#171d4e"/></radialGradient>
+    ${CATS.map((c, k) => `<marker id="ah${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c.hex}"/></marker>`).join("")}</defs>
     <rect x="-50" y="-50" width="120" height="120" fill="#0a0d2c"/>
     <circle cx="1" cy="7" r="5" fill="url(#neb1)"/><circle cx="8" cy="1" r="5" fill="url(#neb2)"/>`;
   let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
@@ -420,14 +448,15 @@ function initBoard() {
     <circle cx="4" cy="4" r=".4" fill="url(#sunCore)"/></g>`;
   h += PLANETS.map((P, k) => `<g class="pl"><use href="#p${k}" x="${P.pos[0] - .5}" y="${P.pos[1] - .5}" width="1" height="1"/>
       <text x="${P.pos[0]}" y="${P.pos[1] + .44}">${P.name}</text></g>`).join("");
-  h += `<g class="cross" id="cross"><circle class="pulse" r=".38" fill="none" stroke="#ffd166" stroke-width=".06"/>
+  h += `<g id="trails"></g>
+    <g class="cross" id="cross"><circle class="pulse" r=".38" fill="none" stroke="#ffd166" stroke-width=".06"/>
       <circle r=".38" fill="#ffd16622" stroke="#ffd166" stroke-width=".07"/>
       <path d="M0 -.6 V-.24 M0 .24 V.6 M-.6 0 H-.24 M.24 0 H.6" stroke="#ffd166" stroke-width=".085" stroke-linecap="round"/>
       <circle r=".065" fill="#ffd166"/></g>
     <g id="pawns"></g><g id="ghosts"></g>`;
   // tray
-  h += `<rect x="-.5" y="8.75" width="9" height="2.35" rx=".25" fill="#141a4a" stroke="#ffffff1c" stroke-width=".02"/>
-    <text class="prompt" id="prompt" x="4" y="9.05"></text>
+  h += `<rect x="-.5" y="8.75" width="9" height="2.4" rx=".25" fill="#141a4a" stroke="#ffffff1c" stroke-width=".02"/>
+    <text class="prompt" id="prompt" x="4" y="9.03"></text>
     <g id="tray"></g><g id="fx"></g>`;
   const svg = $("board"); svg.innerHTML = h; svg.dataset.init = "1";
   $("rulesBtn").addEventListener("click", rules);
@@ -445,24 +474,40 @@ function pawnInner(j) {
   const w = weights(j), cats = w.map((v, c) => v ? c : -1).filter(c => c >= 0), pub = j >= G.n;
   const ic = pub ? "" : cats.map((c, k) => { const a = Math.PI / 2 + (k - (cats.length - 1) / 2) * .62, x = .3 * Math.cos(a), y = .3 * Math.sin(a);
     return `<circle cx="${x}" cy="${y}" r=".1" fill="#0d1135" stroke="${CATS[c].hex}" stroke-width=".02"/><use href="#c${c}" x="${x - .07}" y="${y - .07}" width=".14" height=".14" style="color:${CATS[c].hex}" class="pi"/>`; }).join("");
+  const coin = pub ? "" : `${coinSVG(.29, -.08, .1)}<text x=".29" y="-.04" font-size=".12" font-weight="700" fill="#3a2600">${G.players[j].coins}</text>`;
   return `<circle class="halo" r=".34" fill="${pcol(j)}" fill-opacity=".35"/>
     <circle class="ring" r=".27"/><circle r=".2" fill="${pcol(j)}" stroke="#0e1236" stroke-width=".03"/>
     <use href="#${pub ? "iCrowd" : "iShip"}" x="-.14" y="-.14" width=".28" height=".28" style="color:#0e1236"/>
-    ${ic}<text class="nm" y="-.3">${esc(pname(j))}${j < G.n ? " " + G.players[j].score : ""}</text>`;
+    ${ic}${coin}<text class="nm" y="-.3">${esc(pname(j))}${j < G.n ? " " + G.players[j].score : ""}</text>`;
+}
+function renderTrails() {
+  let h = "";
+  if (G.cross0) { const m = median(G.pos); if (m[0] !== G.cross0[0] || m[1] !== G.cross0[1])
+    h += `<circle cx="${G.cross0[0]}" cy="${G.cross0[1]}" r=".3" fill="none" stroke="#ffd16699" stroke-width=".04" stroke-dasharray=".07 .07"/>`; }
+  G.trail.forEach(t => {
+    const [a, b] = [t.from, t.to], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, col = CATS[t.cat].hex;
+    const x1 = a[0] + ux * .22, y1 = a[1] + uy * .22, x2 = b[0] - ux * .3, y2 = b[1] - uy * .3, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    h += `<g opacity=".8"><circle cx="${a[0]}" cy="${a[1]}" r=".07" fill="${col}"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width=".06" stroke-linecap="round" marker-end="url(#ah${t.cat})"/>
+      <circle cx="${mx}" cy="${my}" r=".13" fill="#0d1135" stroke="${col}" stroke-width=".025"/>
+      <use href="#c${t.cat}" x="${mx - .09}" y="${my - .09}" width=".18" height=".18" style="color:${col}" class="pi"/></g>`;
+  });
+  $("trails").innerHTML = h;
 }
 function renderBoard() {
   if (!$("board").dataset.init) initBoard();
   const c = selChip();
   $("sun").classList.toggle("flaring", G.flare || G.pending);
-  $("sun").classList.toggle("can", !!c && (c.type === "flare" || (c.type === "stab" && G.flare)));
+  $("sun").classList.toggle("can", !!c && c.type !== "mv" && playable(0, c));
   const proj = c && c.type === "mv" && ui.target != null && ui.hover ? movedPos(G.pos, ui.target, ui.hover) : G.pos, pm = median(proj);
   $("cross").style.transform = `translate(${pm[0]}px,${pm[1]}px)`;
+  renderTrails();
   const off = clusterOffsets(G.pos), pg = $("pawns");
   G.pos.forEach((p, j) => {
     let el = pg.querySelector(`[data-j="${j}"]`);
     if (!el) { el = document.createElementNS(NS, "g"); el.dataset.j = j; pg.appendChild(el); }
     el.innerHTML = pawnInner(j);
-    const st = c && c.type === "mv" && ui.target == null ? (canTarget(c, j) ? "can" : "no") : "";
+    const st = c && c.type === "mv" && ui.target == null ? (affordable(0, c) && canTarget(c, j, maxExtra(0, c)) ? "can" : "no") : "";
     el.setAttribute("class", `pawn ${st} ${G.turn === j ? "turn" : ""} ${ui.target === j && c ? "hot" : ""}`);
     el.style.transform = `translate(${p[0] + off[j][0]}px,${p[1] + off[j][1]}px)`;
   });
@@ -470,42 +515,55 @@ function renderBoard() {
   if (c && c.type === "mv" && ui.target != null) {
     const p = G.pos[ui.target];
     for (const s of [1, -1]) {
-      const to = dest(p, c, s); if (to[0] === p[0] && to[1] === p[1]) continue;
+      const to = dest(p, c, s, ui.extra); if (to[0] === p[0] && to[1] === p[1]) continue;
       gh += `<g class="ghost" data-x="${to[0]}" data-y="${to[1]}"><path d="M${p[0]} ${p[1]} L${to[0]} ${to[1]}" stroke="${pcol(ui.target)}" stroke-width=".06" stroke-dasharray=".1 .08"/>
         <circle class="g" cx="${to[0]}" cy="${to[1]}" r=".32"/><use href="#${c.ax === "h" ? (to[0] > p[0] ? "iRight" : "iLeft") : (to[1] > p[1] ? "iDown" : "iUp")}" x="${to[0] - .16}" y="${to[1] - .16}" width=".32" height=".32" style="color:#fff1b8" class="pi"/></g>`;
     }
   }
   $("ghosts").innerHTML = gh;
 }
-function stoneSVG(c, extra = "") {
+function stoneSVG(c, extra = 0, pips = true) {
+  const pipRow = n => pips && n ? Array.from({length: n}, (_, q) => coinSVG((q - (n - 1) / 2) * .2, STONE_R + .17, .075)).join("") : "";
   if (c.type === "mv") {
     const col = CATS[c.cat].hex;
     return `<circle r="${STONE_R}" fill="url(#stoneG)" stroke="${col}" stroke-width=".07"/><circle r="${STONE_R - .09}" fill="none" stroke="#0d1135" stroke-width=".03"/>
       <use href="#c${c.cat}" x="-.19" y="-.47" width=".38" height=".38" style="color:${col}" class="pi"/>
       <use href="#${c.ax === "h" ? "iHoriz" : "iVert"}" x="-.4" y="-.02" width=".36" height=".36" style="color:#fff" class="pi"/>
-      <text x=".2" y=".32" font-family="Karantina,Rubik" font-size=".46" font-weight="700" fill="#fff" text-anchor="middle">${c.d}</text>${extra}`;
+      <text x=".2" y=".32" font-family="Karantina,Rubik" font-size=".46" font-weight="700" fill="${extra ? GOLD : "#fff"}" text-anchor="middle">${c.d + extra}</text>${pipRow(price(c) + extra * BOOST_COST)}`;
   }
   const M = c.type === "flare" ? ["iFlare", "#ff8a3d", "התלקחות"] : ["iStab", "#7fd8ff", "ייצוב"];
   return `<circle r="${STONE_R}" fill="url(#stoneG)" stroke="${M[1]}" stroke-width=".07"/>
     <use href="#${M[0]}" x="-.27" y="-.38" width=".54" height=".54" style="color:${M[1]}" class="pi"/>
-    <text y=".38" font-size=".17" fill="#dfe2ff" text-anchor="middle">${M[2]}</text>${extra}`;
+    <text y=".38" font-size=".17" fill="#dfe2ff" text-anchor="middle">${M[2]}</text>${pipRow(price(c))}`;
 }
 function renderTray() {
-  const me = G.players[0], my = !!ui.resolve;
-  let h = `<defs><radialGradient id="stoneG" cx=".35" cy=".3"><stop offset="0" stop-color="#3d49a0"/><stop offset="1" stop-color="#171d4e"/></radialGradient></defs>`;
-  me.hand.forEach((c, k) => {
-    const lift = ui.sel === k ? -.14 : 0;
-    h += `<g class="stone ${my ? "" : "off"} ${ui.sel === k ? "chosen" : ""}" data-k="${k}" transform="translate(${STONE_X[k]} ${STONE_Y + lift})">
-      <circle class="sel" r="${STONE_R + .08}"/>${stoneSVG(c)}</g>`;
+  const me = G.players[0], my = !!ui.resolve, c = selChip();
+  let h = "";
+  me.hand.forEach((s, k) => {
+    const lift = ui.sel === k ? -.14 : 0, poor = !affordable(0, s);
+    h += `<g class="stone ${my ? "" : "off"} ${poor && my ? "poor" : ""} ${ui.sel === k ? "chosen" : ""}" data-k="${k}" transform="translate(${STONE_X[k]} ${STONE_Y + lift})">
+      <circle class="sel" r="${STONE_R + .08}"/>${stoneSVG(s, ui.sel === k ? ui.extra : 0)}</g>`;
   });
-  // bin
-  h += `<g class="btnsvg bin" id="bin" transform="translate(${BIN[0]} ${BIN[1]})" style="${ui.sel != null && my ? "" : "opacity:.35"}">
-    <circle r=".38" fill="#ffffff10" stroke="#ffffff30" stroke-width=".03"/>
-    <path d="M-.14 -.08 h.28 l-.03 .26 h-.22 z M-.18 -.12 h.36 M-.05 -.17 h.1" fill="none" stroke="#c7cbf0" stroke-width=".035" stroke-linecap="round" stroke-linejoin="round"/>
-    <text y=".58" class="lab">השלך</text></g>`;
+  // purse: MAX_COINS slots
+  for (let q = 0; q < MAX_COINS; q++) h += coinSVG(PURSE[0] + ((q % 3) - 1) * .24, PURSE[1] + Math.floor(q / 3) * .24, .1, q < me.coins);
+  h += `<title>המטבעות שלך: ${me.coins} מתוך ${MAX_COINS}</title>`;
+  // the slot under the purse: boost (once a figure is chosen) or the sell bin
+  if (c && c.type === "mv" && ui.target != null) {
+    const can = maxExtra(0, c) > 0;
+    h += `<g class="btnsvg boost" id="boost" transform="translate(${BIN[0]} ${BIN[1]})" style="${can ? "" : "opacity:.35"}">
+      <circle r=".32" fill="${ui.extra ? "#ffc94d33" : "#ffffff10"}" stroke="${GOLD}" stroke-width=".035"/>
+      <text y=".12" text-anchor="middle" font-size=".34" font-weight="700" fill="${GOLD}" direction="ltr">${ui.extra ? "+" + ui.extra : "+"}</text>
+      <text y=".55" class="lab">חזק</text></g>`;
+  } else {
+    const sv = ui.sel != null ? sellValue(me.hand[ui.sel]) : null;
+    h += `<g class="btnsvg bin" id="bin" transform="translate(${BIN[0]} ${BIN[1]})" style="${ui.sel != null && my && canSell(ui.sel) ? "" : "opacity:.35"}">
+      <circle r=".32" fill="#ffffff10" stroke="#ffffff30" stroke-width=".03"/>
+      ${coinSVG(0, -.02, .15)}<text x=".2" y="-.12" font-size=".17" font-weight="700" fill="${GOLD}" direction="ltr">+${sv ?? ""}</text>
+      <text y=".55" class="lab">מכור</text></g>`;
+  }
   // goals
   me.goals.forEach((g, k) => {
-    const x = 6.15 + k * .78, y = 9.3;
+    const x = 6.15 + k * .78, y = 9.25;
     h += `<g transform="translate(${x} ${y})"><title>${esc(g.sign > 0 ? `${POS_PTS} נקודות אם ספינה מגיעה ל${PLANETS[g.planet].name}` : `${NEG_PTS} נקודות אם ספינה לא מגיעה ל${PLANETS[g.planet].name}`)}</title>
       <rect width=".7" height="1.12" rx=".1" fill="#3a2775" stroke="#ffffff33" stroke-width=".02"/>
       <use href="#p${g.planet}" x=".08" y=".06" width=".54" height=".54"/>
@@ -516,28 +574,27 @@ function renderTray() {
   });
   h += `<text class="lab" x="7.3" y="10.65">המטרות הסודיות שלך</text>`;
   $("tray").innerHTML = h;
-  $("bin").onclick = () => { if (ui.resolve && ui.sel != null) finish(null, true); };
+  if ($("bin")) $("bin").onclick = () => { if (ui.resolve && ui.sel != null && canSell(ui.sel)) finish({kind: "sell"}); };
+  if ($("boost")) $("boost").onclick = () => { const m = maxExtra(0, c); ui.extra = m ? (ui.extra + 1) % (m + 1) : 0; ui.hover = null; render(); };
   // prompt
-  const c = selChip();
   let t = "";
   if (!my) t = G.turn == null ? "" : "ממתין לתורך";
-  else if (!c) t = "תורך: גרור אבן אל דמות, או לחץ על אבן";
-  else if (!usable(c)) t = c.type === "stab" ? "אין התלקחות לדחות. אפשר להשליך" : "אין על מי להשתמש באבן הזו. אפשר להשליך";
+  else if (!c) t = "תורך: גרור אבן אל דמות, או מכור אבן";
+  else if (!affordable(0, c)) t = `חסרים מטבעות (צריך ${price(c)}). אפשר למכור אותה`;
+  else if (!playable(0, c)) t = c.type === "stab" ? "אין התלקחות לדחות. אפשר למכור" : c.type === "flare" ? "השמש כבר מתלקחת" : "אין על מי. אפשר למכור";
   else if (c.type === "mv" && ui.target == null) t = `על מי? דמות עם הסמל של ${CATS[c.cat].name}`;
-  else if (c.type === "mv") t = `לאן להזיז את ${pname(ui.target)}? לחץ על עיגול`;
-  else t = c.type === "flare" ? "גרור אל השמש, או לחץ עליה, כדי להצית התלקחות" : "גרור אל השמש, או לחץ עליה, כדי לדחות את ההתלקחות";
+  else if (c.type === "mv") t = maxExtra(0, c) ? `לאן להזיז את ${pname(ui.target)}? (+ מחזק ב־2 מטבעות)` : `לאן להזיז את ${pname(ui.target)}?`;
+  else t = c.type === "flare" ? "גרור אל השמש כדי להצית התלקחות" : "גרור אל השמש כדי לדחות את ההתלקחות";
   $("prompt").textContent = t;
 }
 function renderStatus() {
-  const pieces = [];
-  if (G.turn === 0) pieces.push([["תורך", "#ffd166"]]);
-  else if (G.turn != null) pieces.push([[G.players[G.turn].name, pcol(G.turn)], [" בוחר/ת אבן…", null]]);
   let h = "";
   const line = (parts, y) => `<text x="4" y="${y}">${parts.map(([t, col]) => `<tspan${col ? ` fill="${col}" font-weight="700"` : ""}>${esc(t)}</tspan>`).join("")}</text>`;
   if (G.msg.length) h += line(G.msg, -.78);
   if (G.flare) h += `<text x="4" y="-1.12" fill="#ffb380">☀ השמש מתלקחת: ספינה יוצאת בסוף הסבב</text>`;
   else if (G.pending) h += `<text x="4" y="-1.12" fill="#9fe0ff">⌛ ההתלקחות נדחתה לסוף הסבב</text>`;
-  else if (pieces.length) h += line(pieces[0], -1.12);
+  else if (G.turn === 0) h += line([["תורך", "#ffd166"]], -1.12);
+  else if (G.turn != null) h += line([[G.players[G.turn].name, pcol(G.turn)], [" חושב/ת…", null]], -1.12);
   $("status").innerHTML = h;
   $("ships").innerHTML = [0, 1, 2].map(k => { const d = G.ships[k];
     return `<g transform="translate(${5.4 + k * .45} -1.6) rotate(90)"><use href="#iShip" x="-.2" y="-.2" width=".4" height=".4" style="color:${d == null ? "#3a4486" : PLANETS[d].col}"/></g>`; }).join("");
@@ -553,7 +610,7 @@ function flyChip(from, c, to) {
     if (reduced()) return res();
     const a = G.pos[from], b = to >= 0 ? G.pos[to] : SUN, g = document.createElementNS(NS, "g");
     g.setAttribute("class", "flychip"); g.style.setProperty("--fly", FLY_MS + "ms");
-    g.innerHTML = `<g transform="scale(.45)">${stoneSVG(c)}</g>`;
+    g.innerHTML = `<g transform="scale(.45)">${stoneSVG(c, 0, false)}</g>`;
     g.style.transform = `translate(${a[0]}px,${a[1] - .3}px)`;
     $("fx").appendChild(g);
     requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${b[0]}px,${b[1] - (from === to ? .9 : .1)}px)`; }));
@@ -584,11 +641,11 @@ board.addEventListener("pointercancel", () => { ui.drag = null; render(); });
 board.addEventListener("click", e => {
   if (ui.drag) return;
   const g = e.target.closest(".ghost");
-  if (g && ui.target != null) { finish({on: ui.target, to: [+g.dataset.x, +g.dataset.y]}, false); return; }
+  if (g && ui.target != null) { finish({kind: "play", tg: {on: ui.target, to: [+g.dataset.x, +g.dataset.y]}, extra: ui.extra}); return; }
   const c = selChip(); if (!c) return;
-  if (e.target.closest("#sun") && (c.type === "flare" || (c.type === "stab" && G.flare))) { finish(null, false); return; }
+  if (e.target.closest("#sun") && c.type !== "mv" && playable(0, c)) { finish({kind: "play"}); return; }
   const p = e.target.closest(".pawn");
-  if (p && c.type === "mv" && canTarget(c, +p.dataset.j)) { ui.target = +p.dataset.j; ui.hover = null; render(); }
+  if (p && c.type === "mv" && affordable(0, c) && canTarget(c, +p.dataset.j, maxExtra(0, c))) { ui.target = +p.dataset.j; ui.extra = firstExtra(c, ui.target); ui.hover = null; render(); }
 });
 board.addEventListener("mouseover", e => {
   const g = e.target.closest(".ghost"), h = g ? [+g.dataset.x, +g.dataset.y] : null;
@@ -600,17 +657,19 @@ function rules() {
   <p>השמש גוססת, ושלוש ספינות יוצאות לעולמות חדשים. כל דמות על הלוח היא קול: לאן לטוס.</p>
   <ol>
     <li><b>המטרות הסודיות שלך</b> (בפינה למטה): ✓ = נקודות אם ספינה מגיעה לכוכב, ✕ = נקודות אם לא. בכל שיגור חושפים מטרה אחת.</li>
-    <li><b>משכנעים</b>: בתורך גוררים אבן אל דמות. היא זזה על הגריד, ימינה/שמאלה (↔) או למעלה/למטה (↕), כמה משבצות שכתוב. אבל רק אם הסמל של האבן מופיע ליד הדמות. הציבור מושפע מהכול.</li>
+    <li><b>בכל תור עושים אחד מהשניים</b>:
+      <br>• <b>משכנעים</b>: גוררים אבן אל דמות שיש לידה הסמל של האבן. היא זזה ↔ או ↕, כמה משבצות שכתוב. המחיר הוא המטבעות שמתחת לאבן (הזזה של 1 בחינם). אחרי שבוחרים דמות, <b>+</b> מוסיף צעד תמורת 2 מטבעות (עד 2 צעדים).
+      <br>• <b>מוכרים</b> אבן: גוררים אותה אל "מכור" ומקבלים מטבעות כמספר שעליה. אפשר להחזיק עד 6.</li>
     <li><b>הכוונת הצהובה</b> היא מרכז הצי: החציון של כל הדמויות, בכל ציר בנפרד. אבן התלקחות ${icon("iFlare")} שגוררים אל השמש: בסוף הסבב הספינה טסה לכוכב הכי קרוב לכוונת. ייצוב ${icon("iStab")} דוחה אותה בסבב.</li>
   </ol>
-  <p>טיפ: להזיז דמות קיצונית עוד יותר לקצה לא מזיז את הכוונת. המאבק הוא על מי שבאמצע.</p>
+  <p>החצים על הלוח מראים מה זז בסבב הזה. להזיז דמות קיצונית עוד יותר לקצה לא מזיז את הכוונת: המאבק הוא על מי שבאמצע.</p>
   <button class="btn" data-close>בוא נשחק</button>`);
 }
 
 newGame();
 (function intro() {
-  let seen = false; try { seen = localStorage.getItem("exodusIntro8") === "1"; } catch (e) {}
-  if (!seen) rules().then(() => { try { localStorage.setItem("exodusIntro8", "1"); } catch (e) {} });
+  let seen = false; try { seen = localStorage.getItem("exodusIntro9") === "1"; } catch (e) {}
+  if (!seen) rules().then(() => { try { localStorage.setItem("exodusIntro9", "1"); } catch (e) {} });
 })();
 </script>
 </body>
