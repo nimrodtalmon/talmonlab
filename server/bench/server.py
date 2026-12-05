@@ -107,7 +107,7 @@ def watchdog(lab_ok_at_start):
         with lock:
             state["samples"].append(s)
             state["samples"] = state["samples"][-60:]
-        temps = [x for x in (s.get("temps") or []) if isinstance(x, (int, float))]
+        temps = [x for x in (s.get("temps") or []) if isinstance(x, (int, float)) and 0 < x < 150]
         if temps and max(temps) > MAX_TEMP_C:
             abort("temperature %.1f C above %.0f C" % (max(temps), MAX_TEMP_C))
         if s.get("free_gb") is not None and s["free_gb"] < MIN_FREE_RAM_GB:
@@ -166,7 +166,11 @@ def run():
         return
     with lock:
         state["started"] = now()
-    lab_ok = sample().get("lab_s") is not None
+    first = sample()
+    lab_ok = first.get("lab_s") is not None
+    if not [x for x in (first.get("temps") or []) if isinstance(x, (int, float)) and 0 < x < 150]:
+        note("no temperature sensor readable from Windows; relying on the server's own thermal "
+             "protection, below-normal priority and the other limits")
     note("/lab answers at start: %s" % lab_ok)
     threading.Thread(target=watchdog, args=(lab_ok,), daemon=True).start()
     try:
@@ -178,9 +182,17 @@ def run():
                 exe = os.path.join(root, "llama-bench.exe")
         if not exe:
             set_phase("finding llama.cpp release")
-            rel = get_json("https://api.github.com/repos/ggml-org/llama.cpp/releases/latest")
-            asset = next(a for a in rel["assets"]
-                         if "bin-win-cpu-x64" in a["name"] and a["name"].endswith(".zip"))
+            rel, asset = None, None
+            for r in get_json("https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30"):
+                for a in r.get("assets", []):
+                    n = a["name"].lower()
+                    if "win" in n and "cpu" in n and "x64" in n and n.endswith(".zip"):
+                        rel, asset = r, a
+                        break
+                if asset:
+                    break
+            if not asset:
+                raise RuntimeError("no Windows CPU x64 zip in the last 30 llama.cpp releases")
             note("llama.cpp %s, %s" % (rel["tag_name"], asset["name"]))
             z = os.path.join(DATA, asset["name"])
             download(asset["browser_download_url"], z)
