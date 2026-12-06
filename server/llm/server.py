@@ -14,6 +14,8 @@ Users: each line of llm-key.txt in a folder of the private pages
 (C:\\sites\\privroot\\p\\*\\llm-key.txt) is "KEY NAME [PASSWORD-HASH]"; with no key file,
 everyone is refused. POST /api/login {name, password} checks the hash (pbkdf2_sha256$rounds$salt$hex)
 and returns the user's key; failed logins are slowed and limited per address.
+Self sign-up: llm-signup.txt (private pages) holds one password hash shared by the lab. Signing in
+with a new name and that password creates the account (users\\<name>\\account.json, with its key).
 Per user, on this server only (D:\\bench-data\\users\\<name>): settings.json (their instructions,
 added at the start of every conversation) and chats\\<id>.json.
 llama-server runs at below-normal priority on 24 of the 48 cores.
@@ -44,6 +46,7 @@ CTX_PER_SLOT = 16384
 LLM_ARGS = ["-t", "24", "-c", str(SLOTS * CTX_PER_SLOT), "-np", str(SLOTS),
             "--host", "127.0.0.1", "--port", str(LLM_PORT)]
 KEY_GLOB = "C:\\sites\\privroot\\p\\*\\llm-key.txt"
+SIGNUP_GLOB = "C:\\sites\\privroot\\p\\*\\llm-signup.txt"  # the lab's shared password hash
 MAX_TOKENS = 2048
 MAX_INPUT_CHARS = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -239,9 +242,35 @@ def accounts():
     return out
 
 
+SIGNUP_NAME = re.compile(r"^[a-z][a-z0-9_-]{1,29}$")
+
+
+def signup_hash():
+    for p in glob.glob(SIGNUP_GLOB):
+        try:
+            h = open(p, encoding="utf-8").read().split()
+            if h:
+                return h[0]
+        except OSError:
+            pass
+    return None
+
+
+def made_accounts():
+    """[(key, name)] of accounts made by self sign-up."""
+    out = []
+    for p in glob.glob(os.path.join(USERS, "*", "account.json")):
+        a = read_json(p, None)
+        if a and a.get("key") and a.get("name"):
+            out.append((a["key"], a["name"]))
+    return out
+
+
 def keys():
     """key -> user name."""
-    return {k: n for k, n, _ in accounts()}
+    d = {k: n for k, n in made_accounts()}
+    d.update({k: n for k, n, _ in accounts()})
+    return d
 
 
 def password_ok(stored, password):
@@ -434,9 +463,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
             who, pw = str(req.get("name", "")).strip().lower(), str(req.get("password", ""))
         except Exception:
             return self.jsend(400, {"error": "bad request"})
-        for k, n, h in accounts():
-            if h and n.lower() == who and password_ok(h, pw):
-                return self.jsend(200, {"key": k, "name": n})
+        listed = accounts()
+        for k, n, h in listed:
+            if n.lower() == who:
+                if h and password_ok(h, pw):
+                    return self.jsend(200, {"key": k, "name": n})
+                break
+        else:
+            shared = signup_hash()
+            if shared and password_ok(shared, pw):
+                for k, n in made_accounts():
+                    if n == who:
+                        return self.jsend(200, {"key": k, "name": n})
+                if SIGNUP_NAME.match(who):
+                    k = secrets.token_urlsafe(24)
+                    with lock:
+                        write_json(os.path.join(udir(who), "account.json"),
+                                   {"name": who, "key": k, "created": now()})
+                    note("new account: " + who)
+                    return self.jsend(200, {"key": k, "name": who, "new": True})
+                return self.jsend(400, {"error": "a name is 2 to 30 letters, digits, - or _, starting with a letter"})
         with lock:
             fails.setdefault(addr, []).append(nowt)
         time.sleep(1)

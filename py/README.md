@@ -8,9 +8,10 @@ histories and rules.
 
 ## 1. Get your key
 
-Sign in at https://talmonlab.bgu.ac.il/llm/, open the settings (the gear at the bottom left) and look
-under **For programs**: it shows the base URL, the model ID and your key. No account yet? Ask Nimrod.
-Keep the key to yourself: it is your identity on the server.
+Sign in at https://talmonlab.bgu.ac.il/llm/ with your name (for example your last name, in small
+letters) and the lab password; the first time, this makes your account. Then open the settings (the
+gear at the bottom left) and look under **For programs**: it shows the base URL, the model ID and your
+key. Keep the key to yourself: it is your identity on the server.
 
 ## 2. Install
 

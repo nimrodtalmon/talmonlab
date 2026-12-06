@@ -238,7 +238,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
 
   function signedOut() {
     me = null; $('composer').hidden = true; $('meName').textContent = 'Not signed in'; $('av').textContent = '?'; $('chats').innerHTML = '';
-    $('msgs').innerHTML = '<form class="signin" id="signin"><h2>Sign in</h2><p>To chat with the model on talmonlab.</p>' +
+    $('msgs').innerHTML = '<form class="signin" id="signin"><h2>Sign in</h2><p>To chat with the model on talmonlab. New here? Pick a name (for example your last name) and use the lab password: your account is made the first time you sign in.</p>' +
       '<label for="uname" class="hint">Name</label><input id="uname" type="text" autocomplete="username" autocapitalize="off">' +
       '<label for="upass" class="hint">Password</label><input id="upass" type="password" autocomplete="current-password">' +
       '<div class="row"><button type="submit" class="btn primary">Sign in</button><span class="hint err" id="uerr"></span></div></form>';
