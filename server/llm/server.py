@@ -8,6 +8,8 @@ Python standard library only. Two ports:
         /status       plain-text status
         /api/info     model, machine and live numbers (no prompts, nothing private)
         /api/me, /api/settings, /api/chats[/<id>], /api/chat   need a user's key (header X-Key)
+        /v1/models, /v1/chat/completions   OpenAI-compatible API for programs (Authorization:
+                      Bearer <user's key>); requests wait for a free slot (up to API_WAIT_S)
 Users: each line of llm-key.txt in a folder of the private pages
 (C:\\sites\\privroot\\p\\*\\llm-key.txt) is "KEY NAME [PASSWORD-HASH]"; with no key file,
 everyone is refused. POST /api/login {name, password} checks the hash (pbkdf2_sha256$rounds$salt$hex)
@@ -29,6 +31,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -46,6 +49,11 @@ MAX_INPUT_CHARS = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
 USERS = os.path.join(DATA, "users")
 MAX_PROMPT_CHARS = 8000
+MODEL_ID = "qwen3.6-35b-a3b"
+API_MAX_TOKENS = 4096
+API_WAIT_S = 300
+API_FIELDS = ("temperature", "top_p", "max_tokens", "stop", "seed", "presence_penalty",
+              "frequency_penalty", "stream", "stream_options", "response_format", "chat_template_kwargs")
 ID_OK = re.compile(r"^[a-f0-9]{16}$")
 NAME_OK = re.compile(r"[^A-Za-z0-9_-]")
 
@@ -68,7 +76,7 @@ MACHINE_INFO = {
 }
 
 state = {"phase": "starting", "server": None, "selftest": None, "last": None,
-         "served": 0, "build": None, "notes": []}
+         "served": 0, "api_calls": 0, "build": None, "notes": []}
 lock = threading.Lock()
 child = None
 busy = threading.Semaphore(SLOTS)
@@ -309,6 +317,9 @@ def info():
     with lock:
         return {"model": MODEL_INFO, "machine": dict(MACHINE_INFO, build=state["build"]),
                 "live": live(), "last": state["last"], "served": state["served"],
+                "api": {"base_url": "https://talmonlab.bgu.ac.il/llm/v1", "model": MODEL_ID,
+                        "calls": state["api_calls"], "max_tokens": API_MAX_TOKENS,
+                        "parallel": SLOTS},
                 "selftest": state["selftest"], "time": now()}
 
 
@@ -357,7 +368,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
 
     def user(self):
-        return keys().get(self.headers.get("X-Key", ""))
+        k = self.headers.get("X-Key", "")
+        auth = self.headers.get("Authorization", "")
+        if not k and auth.lower().startswith("bearer "):
+            k = auth[7:].strip()
+        return keys().get(k)
+
+    def oai_error(self, code, message, etype):
+        return self.jsend(code, {"error": {"message": message, "type": etype, "code": etype}})
 
     def body_json(self):
         n = int(self.headers.get("Content-Length") or 0)
@@ -372,6 +390,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send(200, status_text(), "text/plain; charset=utf-8")
         if path == "/api/info":
             return self.jsend(200, info())
+        if path == "/v1/models":
+            if not self.user():
+                return self.oai_error(401, "Invalid or missing API key.", "invalid_api_key")
+            return self.jsend(200, {"object": "list", "data": [
+                {"id": MODEL_ID, "object": "model", "created": 0, "owned_by": "talmonlab"}]})
         if not path.startswith("/api/"):
             return self.send(404, "not found\n", "text/plain")
         name = self.user()
@@ -419,8 +442,76 @@ class Handler(http.server.BaseHTTPRequestHandler):
         time.sleep(1)
         return self.jsend(403, {"error": "wrong name or password"})
 
+    def api_chat(self):
+        name = self.user()
+        if not name:
+            return self.oai_error(401, "Invalid or missing API key.", "invalid_api_key")
+        try:
+            req = self.body_json()
+        except Exception:
+            return self.oai_error(400, "The body is not valid JSON.", "invalid_request_error")
+        if req.get("model") not in (None, MODEL_ID):
+            return self.oai_error(404, "Unknown model; use %s." % MODEL_ID, "model_not_found")
+        msgs = [{"role": m["role"], "content": m["content"]} for m in (req.get("messages") or [])
+                if isinstance(m, dict) and m.get("role") in ("system", "user", "assistant")
+                and isinstance(m.get("content"), str)]
+        if not msgs:
+            return self.oai_error(400, "messages must be a non-empty list of {role, content}.",
+                                  "invalid_request_error")
+        body = {k: req[k] for k in API_FIELDS if k in req}
+        body["messages"] = msgs
+        mt = req.get("max_completion_tokens", body.get("max_tokens"))
+        body["max_tokens"] = min(int(mt), API_MAX_TOKENS) if isinstance(mt, int) and mt > 0 else 1024
+        body.setdefault("chat_template_kwargs", {"enable_thinking": False})
+        stream = bool(body.get("stream"))
+        if not busy.acquire(timeout=API_WAIT_S):
+            return self.oai_error(429, "The model is busy; try again soon.", "rate_limit_exceeded")
+        try:
+            try:
+                up = urllib.request.urlopen(urllib.request.Request(
+                    "http://127.0.0.1:%d/v1/chat/completions" % LLM_PORT,
+                    data=json.dumps(body).encode("utf-8"),
+                    headers={"Content-Type": "application/json"}), timeout=900)
+            except urllib.error.HTTPError as e:
+                return self.oai_error(e.code, "The model refused the request: %s" % e.read()[:300].decode(
+                    "utf-8", "replace"), "upstream_error")
+            except Exception as e:
+                note("api error: %r" % (e,))
+                return self.oai_error(502, "The model did not answer.", "upstream_error")
+            with lock:
+                state["api_calls"] += 1
+            if not stream:
+                r = json.loads(up.read().decode("utf-8"))
+                up.close()
+                r["model"] = MODEL_ID
+                return self.jsend(200, r)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Accel-Buffering", "no")
+            self.end_headers()
+            try:
+                for line in up:
+                    if line.startswith(b"data:") and b'"model"' in line:
+                        try:
+                            o = json.loads(line[5:].decode("utf-8"))
+                            o["model"] = MODEL_ID
+                            line = ("data: " + json.dumps(o, ensure_ascii=False) + "\n").encode("utf-8")
+                        except Exception:
+                            pass
+                    self.wfile.write(line)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            finally:
+                up.close()
+        finally:
+            busy.release()
+
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path == "/v1/chat/completions":
+            return self.api_chat()
         if path == "/api/login":
             return self.login()
         name = self.user()
@@ -446,7 +537,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         msgs = clean_messages(full)
         if not msgs:
             return self.jsend(400, {"error": "no messages"})
-        if not busy.acquire(timeout=1):
+        if not busy.acquire(timeout=30):
             return self.jsend(429, {"error": "all slots are busy, try again soon"})
         try:
             sp = settings(name).get("system_prompt", "").strip()

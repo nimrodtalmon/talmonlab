@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "talmonlab"
+version = "0.1.0"
+description = "Call the Digital Cooperation Lab's language model (on talmonlab) from Python, for simulations and experiments."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["openai>=1.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: needs a real key and reaches the server (skipped without TALMONLAB_API_KEY)"]

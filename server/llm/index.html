@@ -108,6 +108,8 @@ dialog h2 { margin: 0 0 4px; font-size: 20px; }
 dialog p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; height: 180px; max-height: none; background: var(--bg); }
 .dlgrow { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.api { font-size: 14px; grid-template-columns: 76px minmax(0,1fr); }
+.api code { font-size: 13px; word-break: break-all; }
 .linkish { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; }
 @media (max-width: 900px) {
   #sideBtn { display: inline-flex; }
@@ -198,6 +200,13 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   <p>Added at the start of every conversation, in all your chats. For example: who you are, how you like answers.</p>
   <label for="sp" style="position:absolute;width:1px;height:1px;overflow:hidden">Your instructions</label>
   <textarea id="sp" placeholder="Answer briefly, in plain words. I am a professor working on social choice."></textarea>
+  <h2 style="margin-top:20px">For programs</h2>
+  <p>Use the model from Python with the talmonlab package (or any OpenAI client). Keep the key to yourself.</p>
+  <div class="kv api">
+    <span>base URL</span><code id="apiUrl">https://talmonlab.bgu.ac.il/llm/v1</code>
+    <span>model</span><code id="apiModel">qwen3.6-35b-a3b</code>
+    <span>your key</span><span><code id="apiKey">••••••••</code> <button type="button" class="linkish" id="showKey">show</button> <button type="button" class="linkish" id="copyKey">copy</button></span>
+  </div>
   <div class="dlgrow">
     <span class="hint" id="signedAs"></span>
     <button type="button" class="linkish" id="outBtn">Sign out</button>
@@ -340,7 +349,9 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   }
 
   // settings
-  $('setBtn').onclick = function () { if (!me) return; $('sp').value = me.system_prompt || ''; $('dlg').showModal(); };
+  $('setBtn').onclick = function () { if (!me) return; $('sp').value = me.system_prompt || ''; $('apiKey').textContent = '••••••••'; $('showKey').textContent = 'show'; $('dlg').showModal(); };
+  $('showKey').onclick = function () { var s = this.textContent === 'show'; $('apiKey').textContent = s ? key : '••••••••'; this.textContent = s ? 'hide' : 'show'; };
+  $('copyKey').onclick = function () { var b = this; navigator.clipboard.writeText(key).then(function () { b.textContent = 'copied'; setTimeout(function () { b.textContent = 'copy'; }, 1500); }); };
   $('cancelBtn').onclick = function () { $('dlg').close(); };
   $('saveBtn').onclick = async function () {
     var v = $('sp').value; var r = await api('api/settings', { method: 'POST', body: JSON.stringify({ system_prompt: v }) });
@@ -361,6 +372,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
       var M = i.model, H = i.machine, L = i.live || {}, last = i.last;
       $('modelName').textContent = M.name; $('mName').textContent = M.name;
       $('mText').textContent = M.params + '. ' + M.quant + '. Runs on talmonlab\'s CPUs (no GPU), with llama.cpp.';
+      if (i.api) { $('apiUrl').textContent = i.api.base_url; $('apiModel').textContent = i.api.model; }
       kv($('hModel'), [['name', M.name], ['made by', M.maker], ['size', M.params], ['format', M.quant], ['context', M.context]]);
       kv($('hMachine'), [['host', H.host], ['box', H.box], ['cpu', H.cpu], ['memory', H.memory], ['gpu', H.gpu], ['engine', H.engine], ['build', H.build], ['privacy', H.privacy]]);
       $('hSlots').textContent = (L.slots_busy == null ? '–' : L.slots_busy) + ' of ' + L.slots_total;

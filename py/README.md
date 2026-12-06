@@ -1,0 +1,108 @@
+# talmonlab
+
+Python tools for the Digital Cooperation Lab. `talmonlab.llm` calls the lab's language model, the
+same one behind the chat page at https://talmonlab.bgu.ac.il/llm/, from your own computer, with your
+own key. Use it for independent agents, multi-round discussions, voting and other experiments: each
+call sends the messages you give it and returns the answer. Your experiment keeps its own agents,
+histories and rules.
+
+## 1. Get your key
+
+Sign in at https://talmonlab.bgu.ac.il/llm/, open the settings (the gear at the bottom left) and look
+under **For programs**: it shows the base URL, the model ID and your key. No account yet? Ask Nimrod.
+Keep the key to yourself: it is your identity on the server.
+
+## 2. Install
+
+```
+git clone https://github.com/nimrodtalmon/talmonlab
+cd talmonlab/py
+python -m pip install -e .
+```
+
+Python 3.9 or newer. This installs the `openai` package as well.
+
+## 3. Configure
+
+Three environment variables. Put your key where the example says `<your key>`.
+
+Windows PowerShell, for the current window:
+
+```
+$env:TALMONLAB_BASE_URL = "https://talmonlab.bgu.ac.il/llm/v1"
+$env:TALMONLAB_API_KEY  = "<your key>"
+$env:TALMONLAB_MODEL    = "qwen3.6-35b-a3b"
+```
+
+To keep them for new windows too, run once (then open a new window):
+
+```
+[Environment]::SetEnvironmentVariable("TALMONLAB_BASE_URL", "https://talmonlab.bgu.ac.il/llm/v1", "User")
+[Environment]::SetEnvironmentVariable("TALMONLAB_API_KEY", "<your key>", "User")
+[Environment]::SetEnvironmentVariable("TALMONLAB_MODEL", "qwen3.6-35b-a3b", "User")
+```
+
+macOS or Linux, for the current terminal (add the same lines to `~/.zshrc` or `~/.bashrc` to keep them):
+
+```
+export TALMONLAB_BASE_URL="https://talmonlab.bgu.ac.il/llm/v1"
+export TALMONLAB_API_KEY="<your key>"
+export TALMONLAB_MODEL="qwen3.6-35b-a3b"
+```
+
+The settings are read on the first call, so `import talmonlab` works before they are set.
+
+## 4. First call
+
+```python
+from talmonlab.llm import chat
+
+answer = chat(
+    [
+        {"role": "system", "content": "You are a simulated juror."},
+        {"role": "user", "content": "Assess this evidence independently."},
+    ],
+    temperature=0.7,
+)
+print(answer)
+```
+
+`chat(messages, model=None, temperature=None, max_tokens=None)` returns the answer's text.
+`messages` is the whole conversation the model should see, as a list of
+`{"role": "system" | "user" | "assistant", "content": "..."}`. Nothing is remembered between calls:
+for a multi-round discussion, append each answer to your own history and send it again.
+
+Errors are clear: `ConfigError` (a setting is missing or wrong), `AuthError` (the key was not
+accepted), `ServerBusyError` (the model stayed busy too long), all subclasses of `TalmonlabError`.
+Messages never include your key.
+
+## 5. Example: two agents, same prompt
+
+```
+python examples/two_agents.py
+```
+
+Two agents with different instructions answer the same question about a neighborhood budget, at the
+same time, each without seeing the other's answer.
+
+## 6. Tests
+
+```
+python -m pip install -e ".[test]"
+python -m pytest            # mocked tests: no network, no key
+python -m pytest -m live -v # live smoke test with your settings: lists models, one answer, two at once
+```
+
+## What to expect from the server
+
+- One model: Qwen3.6 35B-A3B (open weights), 4-bit, running on talmonlab's CPUs at BGU with llama.cpp.
+- Speed: about 10 tokens per second per answer; a short answer takes a few seconds.
+- At most 4 answers are written at once, for everyone together (the chat page included). Further
+  requests wait in line for up to 5 minutes, then fail with `ServerBusyError`. For big experiments,
+  run at most 4 requests in parallel and prefer nights.
+- An answer is at most 4096 tokens (1024 if you do not set `max_tokens`). A conversation can hold
+  about 16,000 tokens.
+- The model's step-by-step "thinking" is off, to keep answers fast.
+- Calls through this package are not stored on the server.
+
+Any OpenAI-compatible client works with the same base URL, key and model ID.
