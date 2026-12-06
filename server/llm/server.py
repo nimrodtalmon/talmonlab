@@ -9,13 +9,17 @@ Python standard library only. Two ports:
         /api/info     model, machine and live numbers (no prompts, nothing private)
         /api/me, /api/settings, /api/chats[/<id>], /api/chat   need a user's key (header X-Key)
 Users: each line of llm-key.txt in a folder of the private pages
-(C:\\sites\\privroot\\p\\*\\llm-key.txt) is "KEY NAME"; with no key file, everyone is refused.
+(C:\\sites\\privroot\\p\\*\\llm-key.txt) is "KEY NAME [PASSWORD-HASH]"; with no key file,
+everyone is refused. POST /api/login {name, password} checks the hash (pbkdf2_sha256$rounds$salt$hex)
+and returns the user's key; failed logins are slowed and limited per address.
 Per user, on this server only (D:\\bench-data\\users\\<name>): settings.json (their instructions,
 added at the start of every conversation) and chats\\<id>.json.
 llama-server runs at below-normal priority on 24 of the 48 cores.
 """
 import datetime
 import glob
+import hashlib
+import hmac
 import http.server
 import json
 import os
@@ -212,19 +216,40 @@ def keep_running():
         time.sleep(30)
 
 
-def keys():
-    """key -> user name, from every llm-key.txt line "KEY NAME"."""
-    out = {}
+def accounts():
+    """[(key, name, password_hash or None)] from every llm-key.txt line "KEY NAME [HASH]"."""
+    out = []
     for p in glob.glob(KEY_GLOB):
         try:
             for line in open(p, encoding="utf-8"):
                 parts = line.split()
                 if parts and len(parts[0]) >= 16:
                     name = NAME_OK.sub("", parts[1] if len(parts) > 1 else "owner")[:40] or "owner"
-                    out[parts[0]] = name
+                    out.append((parts[0], name, parts[2] if len(parts) > 2 else None))
         except OSError:
             pass
     return out
+
+
+def keys():
+    """key -> user name."""
+    return {k: n for k, n, _ in accounts()}
+
+
+def password_ok(stored, password):
+    try:
+        algo, rounds, salt, hexd = stored.split("$")
+        if algo != "pbkdf2_sha256":
+            return False
+        got = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), int(rounds))
+        return hmac.compare_digest(got.hex(), hexd)
+    except Exception:
+        return False
+
+
+fails = {}  # address -> [times of failed logins]
+MAX_FAILS = 10
+FAIL_WINDOW_S = 600
 
 
 def udir(name, *more):
@@ -373,8 +398,31 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.jsend(200, {"ok": True})
         return self.send(404, "not found\n", "text/plain")
 
+    def login(self):
+        addr = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        nowt = time.time()
+        with lock:
+            recent = [x for x in fails.get(addr, []) if nowt - x < FAIL_WINDOW_S]
+            fails[addr] = recent
+        if len(recent) >= MAX_FAILS:
+            return self.jsend(429, {"error": "too many tries; wait ten minutes"})
+        try:
+            req = self.body_json()
+            who, pw = str(req.get("name", "")).strip().lower(), str(req.get("password", ""))
+        except Exception:
+            return self.jsend(400, {"error": "bad request"})
+        for k, n, h in accounts():
+            if h and n.lower() == who and password_ok(h, pw):
+                return self.jsend(200, {"key": k, "name": n})
+        with lock:
+            fails.setdefault(addr, []).append(nowt)
+        time.sleep(1)
+        return self.jsend(403, {"error": "wrong name or password"})
+
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path == "/api/login":
+            return self.login()
         name = self.user()
         if not name:
             return self.jsend(403, {"error": "sign in needed"})

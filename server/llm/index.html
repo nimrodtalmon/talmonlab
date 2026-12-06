@@ -88,7 +88,8 @@ textarea { width: 100%; border: none; outline: none; resize: none; background: t
 .signin { max-width: 380px; margin: 16vh auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
 .signin h2 { margin: 0 0 4px; font-size: 20px; }
 .signin p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-input[type=password] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--bg); color: var(--text); font: inherit; margin-bottom: 10px; }
+.signin label { display: block; margin-bottom: 2px; }
+.signin input { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--bg); color: var(--text); font: inherit; margin-bottom: 10px; }
 .hood { width: 340px; flex: none; border-left: 1px solid var(--line); overflow-y: auto; padding: 18px 20px; display: none; font-size: 14px; }
 .hood.open { display: block; }
 .hood h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
@@ -228,10 +229,19 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
 
   function signedOut() {
     me = null; $('composer').hidden = true; $('meName').textContent = 'Not signed in'; $('av').textContent = '?'; $('chats').innerHTML = '';
-    $('msgs').innerHTML = '<div class="signin"><h2>Sign in</h2><p>Open your private link, or paste your key here.</p>' +
-      '<label for="key" style="position:absolute;width:1px;height:1px;overflow:hidden">Key</label>' +
-      '<input id="key" type="password" placeholder="Your key"><button type="button" class="btn primary" id="keyGo">Sign in</button></div>';
-    $('keyGo').onclick = function () { var v = $('key').value.trim(); if (v) { key = v; try { localStorage.setItem(KEY, v); } catch (e) {} start(); } };
+    $('msgs').innerHTML = '<form class="signin" id="signin"><h2>Sign in</h2><p>To chat with the model on talmonlab.</p>' +
+      '<label for="uname" class="hint">Name</label><input id="uname" type="text" autocomplete="username" autocapitalize="off">' +
+      '<label for="upass" class="hint">Password</label><input id="upass" type="password" autocomplete="current-password">' +
+      '<div class="row"><button type="submit" class="btn primary">Sign in</button><span class="hint err" id="uerr"></span></div></form>';
+    $('uname').focus();
+    $('signin').onsubmit = async function (e) {
+      e.preventDefault(); $('uerr').textContent = '';
+      var r = await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: $('uname').value, password: $('upass').value }) }).catch(function () { return null; });
+      var j = r ? await r.json().catch(function () { return {}; }) : {};
+      if (!r || !r.ok || !j.key) { $('uerr').textContent = j.error || 'Cannot reach the server.'; return; }
+      key = j.key; try { localStorage.setItem(KEY, key); } catch (e2) {} start();
+    };
   }
   async function start() {
     if (!key) return signedOut();
