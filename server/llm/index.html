@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>talmonlab · chat</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<style>
+:root { --bg:#f6f5f1; --card:#fff; --text:#1f2328; --muted:#6b6f76; --line:#e4e2dc; --soft:#eeece6;
+        --c1:#2f6f8f; --c2:#2f7a5e; --c3:#b5652d; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181b; --card:#1f2226; --text:#e8e6e1; --muted:#9a9ea5; --line:#2e3237; --soft:#262a2f;
+          --c1:#7fb3d5; --c2:#7cc2ad; --c3:#e3a170; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+       display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; cursor: pointer; }
+header { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+         border-bottom: 1px solid var(--line); }
+.brand { text-decoration: none; color: var(--text); font-weight: 700; font-size: 13px; letter-spacing: .12em;
+         display: flex; flex-direction: column; gap: 3px; }
+.brand::after { content: ""; width: 2.2em; height: 3px; border-radius: 2px;
+                background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); }
+.model { position: relative; }
+.model > button { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid transparent;
+                  border-radius: 10px; padding: 6px 10px; font-weight: 600; }
+.model > button:hover, .model.open > button { background: var(--soft); }
+.menu { position: absolute; top: 44px; left: 0; width: 340px; background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; padding: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.12); display: none; z-index: 5; }
+.model.open .menu { display: block; }
+.opt { display: flex; gap: 10px; padding: 10px; border-radius: 10px; background: var(--soft); }
+.opt b { display: block; }
+.opt small, .menu .more { color: var(--muted); font-size: 13px; line-height: 1.45; display: block; }
+.menu .more { padding: 8px 10px 2px; }
+.spacer { flex: 1; }
+.iconbtn { background: none; border: 1px solid var(--line); border-radius: 10px; height: 36px; padding: 0 12px;
+           display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.iconbtn:hover, .iconbtn[aria-pressed="true"] { background: var(--soft); }
+.wrap { flex: 1; min-height: 0; display: flex; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#log { flex: 1; overflow-y: auto; }
+.col { max-width: 760px; margin: 0 auto; padding: 24px 20px; }
+.empty { text-align: center; margin-top: 18vh; color: var(--muted); }
+.empty h2 { color: var(--text); font-weight: 600; font-size: 26px; margin: 0 0 6px; }
+.msg { margin: 0 0 22px; }
+.msg.user { display: flex; justify-content: flex-end; }
+.msg.user div { background: var(--soft); border-radius: 18px; padding: 10px 16px; max-width: 80%; white-space: pre-wrap; }
+.msg.bot .body > :first-child { margin-top: 0; }
+.msg.bot .body pre { background: var(--soft); padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 14px; }
+.msg.bot .body code { font-size: .92em; }
+.think { color: var(--muted); font-size: 14px; border-left: 2px solid var(--line); padding-left: 12px;
+         margin-bottom: 10px; white-space: pre-wrap; max-height: 9em; overflow-y: auto; }
+.meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.err { color: var(--c3); }
+.cursor::after { content: "▍"; color: var(--muted); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.composer { flex: none; padding: 0 20px 18px; }
+.box { max-width: 760px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+       padding: 12px 12px 10px 16px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+.box:focus-within { border-color: var(--muted); }
+textarea { width: 100%; border: none; outline: none; resize: none; background: transparent; color: var(--text);
+           font: inherit; max-height: 200px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.pill { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--muted); }
+.pill[aria-pressed="true"] { color: var(--text); border-color: var(--c2); background: var(--soft); }
+.hint { font-size: 12px; color: var(--muted); }
+.send { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--text); color: var(--bg);
+        display: flex; align-items: center; justify-content: center; }
+.send:disabled { opacity: .3; cursor: default; }
+.foot { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+aside { width: 340px; flex: none; border-left: 1px solid var(--line); overflow-y: auto; padding: 18px 20px; display: none;
+        font-size: 14px; }
+aside.open { display: block; }
+aside h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+aside h3:first-child { margin-top: 0; }
+.kv { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: 4px 10px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.big { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.big div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.big b { display: block; font-size: 20px; }
+.big small { color: var(--muted); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+.dot.ok { background: var(--c2); }
+.keyrow { display: flex; gap: 8px; }
+.keyrow input { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--card); color: var(--text); font: inherit; }
+@media (max-width: 860px) { aside.open { position: fixed; inset: 56px 0 0 auto; width: min(340px, 100%); background: var(--bg); z-index: 4; }
+                            .hint { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">TALMONLAB</a>
+  <div class="model" id="model">
+    <button type="button" id="modelBtn" aria-haspopup="true" aria-expanded="false"><span id="modelName">Qwen3.6 35B-A3B</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="menu" role="menu">
+      <div class="opt" role="menuitemradio" aria-checked="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M5 12l4 4 10-10"/></svg>
+        <span><b id="mName">Qwen3.6 35B-A3B</b><small id="mText">Loading…</small></span>
+      </div>
+      <span class="more">One model for now. More can sit beside it on the same machine.</span>
+    </div>
+  </div>
+  <span class="spacer"></span>
+  <button type="button" class="iconbtn" id="hoodBtn" aria-pressed="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>Under the hood</button>
+  <button type="button" class="iconbtn" id="newBtn" aria-label="New chat">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button>
+</header>
+<div class="wrap">
+  <main>
+    <div id="log"><div class="col" id="msgs">
+      <div class="empty" id="empty"><h2>Ask our own model</h2>
+        <div>It runs on talmonlab's CPUs at BGU. Nothing leaves the server, and chats are not stored.</div></div>
+    </div></div>
+    <div class="composer">
+      <div class="box" id="keybox" hidden>
+        <div class="row" style="margin-bottom:6px"><b>Access key</b></div>
+        <div class="keyrow">
+          <input id="key" type="password" aria-label="Access key" placeholder="Paste the key, or open the private link"><button type="button" class="iconbtn" id="keySave">Save</button></div>
+      </div>
+      <div class="box" id="chatbox">
+        <label for="input" style="position:absolute;width:1px;height:1px;overflow:hidden">Message</label>
+        <textarea id="input" rows="1" placeholder="Message the model"></textarea>
+        <div class="row">
+          <button type="button" class="pill" id="thinkBtn" aria-pressed="false" title="Let the model reason before it answers. Slower.">Think</button>
+          <span class="hint">Enter to send · Shift+Enter for a new line</span>
+          <span class="spacer"></span>
+          <button type="button" class="send" id="sendBtn" aria-label="Send" disabled>
+            <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="foot">An open model running locally. It can be wrong; check what matters.</div>
+    </div>
+  </main>
+  <aside id="hood" aria-label="Under the hood">
+    <h3>Right now</h3>
+    <div class="big">
+      <div><b id="hSlots">–</b><small>conversations being answered</small></div>
+      <div><b id="hServed">–</b><small>answers since start</small></div>
+    </div>
+    <div style="margin-top:8px"><span class="dot" id="hDot"></span><span id="hServer">checking…</span></div>
+    <h3>Last answer</h3>
+    <div class="big">
+      <div><b id="hGen">–</b><small>tokens/s writing</small></div>
+      <div><b id="hRead">–</b><small>tokens/s reading</small></div>
+      <div><b id="hFirst">–</b><small>s to first token</small></div>
+      <div><b id="hToks">–</b><small>tokens in / out</small></div>
+    </div>
+    <h3>Model</h3>
+    <div class="kv" id="hModel"></div>
+    <h3>Machine</h3>
+    <div class="kv" id="hMachine"></div>
+    <h3>How it works</h3>
+    <div style="color:var(--muted)">Your browser sends the conversation to talmonlab. A small Python app passes it to llama.cpp, which runs the model on the CPUs and streams the words back. The model and the conversation stay on the server; nothing is kept after the answer.</div>
+  </aside>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'talmonlab-llm-key';
+  var hash = location.hash.match(/k=([A-Za-z0-9_-]+)/);
+  try { if (hash) { localStorage.setItem(KEY, hash[1]); } } catch (e) {}
+  if (hash) history.replaceState(null, '', location.pathname);
+  var key = hash ? hash[1] : (function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
+  var messages = [], think = false, ctrl = null;
+
+  function showKey(need) { $('keybox').hidden = !need; $('chatbox').hidden = need; }
+  showKey(!key);
+  $('keySave').onclick = function () {
+    var v = $('key').value.trim(); if (!v) return;
+    key = v; try { localStorage.setItem(KEY, v); } catch (e) {} showKey(false); $('input').focus();
+  };
+
+  function md(text) {
+    if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(text));
+    var d = document.createElement('div'); d.style.whiteSpace = 'pre-wrap'; d.textContent = text; return d.outerHTML;
+  }
+  function scroll() { var l = $('log'); l.scrollTop = l.scrollHeight; }
+  function add(role, text) {
+    $('empty') && $('empty').remove();
+    var m = document.createElement('div'); m.className = 'msg ' + role;
+    if (role === 'user') { var b = document.createElement('div'); b.textContent = text; m.appendChild(b); }
+    else { m.innerHTML = '<div class="think" hidden></div><div class="body cursor"></div><div class="meta"></div>'; }
+    $('msgs').appendChild(m); scroll(); return m;
+  }
+
+  var input = $('input'), send = $('sendBtn');
+  function fit() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 200) + 'px'; }
+  function ready() { send.disabled = !ctrl && !input.value.trim(); }
+  input.addEventListener('input', function () { fit(); ready(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!ctrl) go(); }
+  });
+  send.onclick = function () { if (ctrl) ctrl.abort(); else go(); };
+  $('thinkBtn').onclick = function () { think = !think; this.setAttribute('aria-pressed', String(think)); };
+  $('newBtn').onclick = function () {
+    if (ctrl) ctrl.abort(); messages = [];
+    $('msgs').innerHTML = '<div class="empty" id="empty"><h2>Ask our own model</h2><div>It runs on talmonlab\'s CPUs at BGU. Nothing leaves the server, and chats are not stored.</div></div>';
+    input.focus();
+  };
+  function busy(on) {
+    $('sendIcon').innerHTML = on ? '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>' : '<path d="M12 19V5M6 11l6-6 6 6"/>';
+    send.setAttribute('aria-label', on ? 'Stop' : 'Send'); ready();
+  }
+
+  async function go() {
+    var text = input.value.trim(); if (!text) return;
+    input.value = ''; fit();
+    messages.push({ role: 'user', content: text }); add('user', text);
+    var m = add('bot'), body = m.querySelector('.body'), th = m.querySelector('.think'), meta = m.querySelector('.meta');
+    var answer = '', reasoning = '', t0 = performance.now(), last = null;
+    ctrl = new AbortController(); busy(true);
+    try {
+      var r = await fetch('api/chat', { method: 'POST', signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', 'X-Key': key || '' },
+        body: JSON.stringify({ messages: messages, think: think }) });
+      if (r.status === 403) { showKey(true); throw new Error('The access key is missing or wrong.'); }
+      if (!r.ok) { var j = await r.json().catch(function () { return {}; }); throw new Error(j.error || ('Error ' + r.status)); }
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = '';
+      while (true) {
+        var x = await reader.read(); if (x.done) break;
+        buf += dec.decode(x.value, { stream: true });
+        var lines = buf.split('\n'); buf = lines.pop();
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i].trim(); if (!ln.startsWith('data:')) continue;
+          var d = ln.slice(5).trim(); if (d === '[DONE]') continue;
+          try { var o = JSON.parse(d); } catch (e) { continue; }
+          if (o.timings) last = o.timings;
+          var delta = o.choices && o.choices[0] && o.choices[0].delta;
+          if (!delta) continue;
+          if (delta.reasoning_content) { reasoning += delta.reasoning_content; th.hidden = false; th.textContent = reasoning; th.scrollTop = th.scrollHeight; }
+          if (delta.content) { answer += delta.content; body.innerHTML = md(answer); }
+          scroll();
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') { body.innerHTML = '<span class="err"></span>'; body.firstChild.textContent = e.message; }
+    }
+    body.classList.remove('cursor');
+    if (answer) messages.push({ role: 'assistant', content: answer }); else if (!body.textContent) body.textContent = '(stopped)';
+    var secs = ((performance.now() - t0) / 1000).toFixed(1);
+    meta.textContent = last ? (last.predicted_n + ' tokens · ' + last.predicted_per_second.toFixed(1) + ' tok/s · ' + secs + ' s')
+                            : (secs + ' s');
+    ctrl = null; busy(false); refresh();
+  }
+
+  function kv(el, rows) {
+    el.innerHTML = '';
+    rows.forEach(function (r) { if (!r[1]) return; var a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = r[0]; b.textContent = r[1]; el.appendChild(a); el.appendChild(b); });
+  }
+  async function refresh() {
+    try {
+      var i = await (await fetch('api/info', { cache: 'no-store' })).json();
+      var M = i.model, H = i.machine, L = i.live || {}, last = i.last;
+      $('modelName').textContent = M.name; $('mName').textContent = M.name;
+      $('mText').textContent = M.params + '. ' + M.quant + '. Runs on talmonlab\'s CPUs (no GPU), with llama.cpp.';
+      kv($('hModel'), [['name', M.name], ['made by', M.maker], ['size', M.params], ['format', M.quant], ['context', M.context]]);
+      kv($('hMachine'), [['host', H.host], ['box', H.box], ['cpu', H.cpu], ['memory', H.memory], ['gpu', H.gpu], ['engine', H.engine], ['build', H.build], ['privacy', H.privacy]]);
+      $('hSlots').textContent = (L.slots_busy == null ? '–' : L.slots_busy) + ' of ' + L.slots_total;
+      $('hServed').textContent = i.served;
+      $('hDot').className = 'dot' + (L.server === 'healthy' ? ' ok' : '');
+      $('hServer').textContent = L.server === 'healthy' ? 'model loaded and ready' : 'model is starting';
+      var s = last || (i.selftest && { answer_tok_per_s: i.selftest.gen_tok_per_s, prompt_tok_per_s: i.selftest.prompt_tok_per_s });
+      if (s) {
+        $('hGen').textContent = s.answer_tok_per_s; $('hRead').textContent = s.prompt_tok_per_s;
+        $('hFirst').textContent = last ? last.first_token_s : '–';
+        $('hToks').textContent = last ? (last.prompt_tokens + ' / ' + last.answer_tokens) : '–';
+      }
+    } catch (e) { $('hServer').textContent = 'cannot reach the server'; }
+  }
+  var timer = null;
+  $('hoodBtn').onclick = function () {
+    var open = $('hood').classList.toggle('open'); this.setAttribute('aria-pressed', String(open));
+    clearInterval(timer); if (open) { refresh(); timer = setInterval(refresh, 3000); }
+  };
+  var mb = $('modelBtn');
+  mb.onclick = function (e) { e.stopPropagation(); var o = $('model').classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); };
+  document.addEventListener('click', function (e) { if (!$('model').contains(e.target)) { $('model').classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); } });
+  refresh(); input.focus();
+})();
+</script>
+</body>
+</html>
