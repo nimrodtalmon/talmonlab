@@ -8,6 +8,7 @@ Python standard library only. Two ports:
         /status       plain-text status
         /api/info     model, machine and live numbers (no prompts, nothing private)
         /api/me, /api/settings, /api/chats[/<id>], /api/chat   need a user's key (header X-Key)
+        /help         what the settings do, and how to use the API
         /v1/models, /v1/chat/completions   OpenAI-compatible API for programs (Authorization:
                       Bearer <user's key>); requests wait for a free slot (up to API_WAIT_S)
 Users: each line of llm-key.txt in a folder of the private pages
@@ -55,8 +56,27 @@ MAX_PROMPT_CHARS = 8000
 MODEL_ID = "qwen3.6-35b-a3b"
 API_MAX_TOKENS = 4096
 API_WAIT_S = 300
-API_FIELDS = ("temperature", "top_p", "max_tokens", "stop", "seed", "presence_penalty",
-              "frequency_penalty", "stream", "stream_options", "response_format", "chat_template_kwargs")
+API_FIELDS = ("temperature", "top_p", "top_k", "min_p", "repeat_penalty", "max_tokens", "stop", "seed",
+              "presence_penalty", "frequency_penalty", "stream", "stream_options", "response_format",
+              "chat_template_kwargs")
+# Sampling settings a user may tune in the web chat: name -> (default, low, high, integer?)
+PARAMS = {"temperature": (0.7, 0.0, 2.0, False), "top_p": (0.9, 0.0, 1.0, False),
+          "top_k": (40, 0, 200, True), "min_p": (0.05, 0.0, 1.0, False),
+          "repeat_penalty": (1.0, 1.0, 2.0, False), "max_tokens": (MAX_TOKENS, 16, 4096, True),
+          "seed": (-1, -1, 2**31 - 1, True)}
+
+
+def clean_params(p):
+    """Defaults, overridden by any valid value in p, each kept within its range."""
+    out = {}
+    for k, (d, lo, hi, integer) in PARAMS.items():
+        v = p.get(k, d) if isinstance(p, dict) else d
+        try:
+            v = int(v) if integer else float(v)
+        except (TypeError, ValueError):
+            v = d
+        out[k] = min(max(v, lo), hi)
+    return out
 ID_OK = re.compile(r"^[a-f0-9]{16}$")
 NAME_OK = re.compile(r"[^A-Za-z0-9_-]")
 
@@ -415,6 +435,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path in ("/help", "/help/"):
+            with open(os.path.join(HERE, "help.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8")
         if path == "/status":
             return self.send(200, status_text(), "text/plain; charset=utf-8")
         if path == "/api/info":
@@ -430,7 +453,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not name:
             return self.jsend(403, {"error": "sign in needed"})
         if path == "/api/me":
-            return self.jsend(200, {"name": name, "system_prompt": settings(name).get("system_prompt", "")})
+            s = settings(name)
+            return self.jsend(200, {"name": name, "system_prompt": s.get("system_prompt", ""),
+                                    "params": clean_params(s.get("params")),
+                                    "defaults": clean_params({})})
         if path == "/api/chats":
             return self.jsend(200, chat_list(name))
         if path.startswith("/api/chats/") and ID_OK.match(path[11:]):
@@ -508,6 +534,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         body["messages"] = msgs
         mt = req.get("max_completion_tokens", body.get("max_tokens"))
         body["max_tokens"] = min(int(mt), API_MAX_TOKENS) if isinstance(mt, int) and mt > 0 else 1024
+        if "think" in req and "chat_template_kwargs" not in req:
+            body["chat_template_kwargs"] = {"enable_thinking": bool(req["think"])}
         body.setdefault("chat_template_kwargs", {"enable_thinking": False})
         stream = bool(body.get("stream"))
         if not busy.acquire(timeout=API_WAIT_S):
@@ -568,11 +596,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except Exception:
             return self.jsend(400, {"error": "bad request"})
         if path == "/api/settings":
-            sp = req.get("system_prompt", "")
-            if not isinstance(sp, str):
-                return self.jsend(400, {"error": "bad request"})
-            write_json(os.path.join(udir(name), "settings.json"), {"system_prompt": sp[:MAX_PROMPT_CHARS]})
-            return self.jsend(200, {"ok": True})
+            s = settings(name)
+            if "system_prompt" in req:
+                if not isinstance(req["system_prompt"], str):
+                    return self.jsend(400, {"error": "bad request"})
+                s["system_prompt"] = req["system_prompt"][:MAX_PROMPT_CHARS]
+            if "params" in req:
+                s["params"] = clean_params(req["params"])
+            write_json(os.path.join(udir(name), "settings.json"), s)
+            return self.jsend(200, {"ok": True, "params": clean_params(s.get("params"))})
         if path != "/api/chat":
             return self.send(404, "not found\n", "text/plain")
         cid = req.get("chat_id") if isinstance(req.get("chat_id"), str) and ID_OK.match(req.get("chat_id")) \
@@ -586,11 +618,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not busy.acquire(timeout=30):
             return self.jsend(429, {"error": "all slots are busy, try again soon"})
         try:
-            sp = settings(name).get("system_prompt", "").strip()
+            s = settings(name)
+            sp = s.get("system_prompt", "").strip()
             sent = ([{"role": "system", "content": sp}] if sp else []) + msgs
-            body = {"messages": sent, "stream": True, "max_tokens": MAX_TOKENS,
-                    "temperature": 0.7, "top_p": 0.9,
-                    "chat_template_kwargs": {"enable_thinking": bool(req.get("think"))}}
+            pr = clean_params(s.get("params"))
+            body = dict(pr, messages=sent, stream=True,
+                        chat_template_kwargs={"enable_thinking": bool(req.get("think"))})
+            if body["seed"] < 0:
+                del body["seed"]
             try:
                 up = urllib.request.urlopen(urllib.request.Request(
                     "http://127.0.0.1:%d/v1/chat/completions" % LLM_PORT,

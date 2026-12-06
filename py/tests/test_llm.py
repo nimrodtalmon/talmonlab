@@ -116,7 +116,19 @@ def test_optional_arguments_left_out(monkeypatch):
     llm.chat([{"role": "user", "content": "hi"}], model="another")
     body = json.loads(seen[0].content)
     assert body["model"] == "another"
-    assert "temperature" not in body and "max_tokens" not in body
+    for k in ("temperature", "max_tokens", "top_p", "top_k", "min_p", "repeat_penalty", "seed", "stop", "think"):
+        assert k not in body
+
+
+def test_tuning_settings_sent(monkeypatch):
+    seen = fake_server(monkeypatch, lambda r: completion("ok"))
+    configure(monkeypatch)
+    llm.chat([{"role": "user", "content": "hi"}], temperature=0.9, top_p=0.95, top_k=20, min_p=0.1,
+             repeat_penalty=1.1, seed=7, stop=["\n"], think=True, max_tokens=64)
+    body = json.loads(seen[0].content)
+    assert body["top_p"] == 0.95 and body["seed"] == 7 and body["stop"] == ["\n"]
+    assert body["top_k"] == 20 and body["min_p"] == 0.1 and body["repeat_penalty"] == 1.1
+    assert body["think"] is True and body["max_tokens"] == 64
 
 
 def test_messages_not_changed(monkeypatch):

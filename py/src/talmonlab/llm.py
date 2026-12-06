@@ -103,13 +103,22 @@ def _translate(e):
     return None
 
 
-def chat(messages, model=None, temperature=None, max_tokens=None):
+def chat(messages, model=None, temperature=None, max_tokens=None, *, top_p=None, top_k=None,
+         min_p=None, repeat_penalty=None, seed=None, stop=None, think=None):
     """Send a conversation to the model and return the text of its answer.
 
-    messages     list of {"role": "system" | "user" | "assistant", "content": str}
-    model        model ID; default TALMONLAB_MODEL
-    temperature  sampling temperature (e.g. 0.0 for near-deterministic, 0.7 for varied)
-    max_tokens   cap on the answer's length (the server allows up to 4096)
+    messages        list of {"role": "system" | "user" | "assistant", "content": str}
+    model           model ID; default TALMONLAB_MODEL
+    temperature     how adventurous the word choice is: 0 steady and repeatable, ~1 varied
+    max_tokens      cap on the answer's length (1024 if not set; the server allows up to 4096)
+    top_p           keep only the most likely words whose chances add up to this share (0-1)
+    top_k           keep only this many most likely words (0 = no limit)
+    min_p           drop words far less likely than the best one (0-1)
+    repeat_penalty  above 1, fewer repeated phrases (1 = off)
+    seed            same seed, settings and messages usually give the same answer
+    stop            a string or list of strings at which to stop writing
+    think           True to let the model reason step by step first (slower; off by default)
+    Left as None, a setting takes the server's default. See https://talmonlab.bgu.ac.il/llm/help/
     """
     msgs = _check_messages(messages)
     client, default_model = _client()
@@ -118,6 +127,23 @@ def chat(messages, model=None, temperature=None, max_tokens=None):
         kwargs["temperature"] = float(temperature)
     if max_tokens is not None:
         kwargs["max_tokens"] = int(max_tokens)
+    if top_p is not None:
+        kwargs["top_p"] = float(top_p)
+    if seed is not None:
+        kwargs["seed"] = int(seed)
+    if stop is not None:
+        kwargs["stop"] = stop
+    extra = {}
+    if top_k is not None:
+        extra["top_k"] = int(top_k)
+    if min_p is not None:
+        extra["min_p"] = float(min_p)
+    if repeat_penalty is not None:
+        extra["repeat_penalty"] = float(repeat_penalty)
+    if think is not None:
+        extra["think"] = bool(think)
+    if extra:
+        kwargs["extra_body"] = extra
     try:
         r = client.chat.completions.create(**kwargs)
     except Exception as e:

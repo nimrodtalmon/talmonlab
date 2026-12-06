@@ -81,6 +81,21 @@ textarea { width: 100%; border: none; outline: none; resize: none; background: t
 .pill { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--muted); }
 .pill[aria-pressed="true"] { color: var(--text); border-color: var(--t2); background: var(--soft); }
 .hint { font-size: 12px; color: var(--muted); }
+.box { position: relative; }
+.tune { position: absolute; bottom: calc(100% + 8px); left: 0; width: min(380px, calc(100vw - 40px)); background: var(--card);
+        border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.12); z-index: 6; }
+.tune h4 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+.trow { margin-bottom: 10px; }
+.trow .top { display: flex; justify-content: space-between; font-size: 14px; }
+.trow .top b { font-weight: 500; }
+.trow .top span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.trow input[type=range] { width: 100%; margin: 2px 0 0; accent-color: var(--t2); }
+.trow small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.seed { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.seed input[type=number] { width: 120px; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; background: var(--bg); color: var(--text); font: inherit; }
+.tfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; font-size: 13px; }
+.tfoot a { color: var(--muted); }
+.pill .dot { width: 6px; height: 6px; margin: 0 0 1px 6px; background: var(--t1); }
 .mine { font-size: 12px; color: var(--t2); }
 .send { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; }
 .send:disabled { opacity: .3; cursor: default; }
@@ -161,10 +176,21 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
     <div id="log"><div class="col" id="msgs"></div></div>
     <div class="composer" id="composer">
       <div class="box">
+        <div class="tune" id="tune" hidden>
+          <h4>Tune the model <span class="hint">saved for your account</span></h4>
+          <div id="tuneRows"></div>
+          <div class="seed trow"><b style="font-weight:500">Seed</b>
+            <label><input type="checkbox" id="seedRand"> random</label>
+            <label for="seedNum" style="position:absolute;width:1px;height:1px;overflow:hidden">Seed</label>
+            <input type="number" id="seedNum" min="0" step="1"></div>
+          <div class="trow" style="margin-top:-6px"><small>Same seed and settings: usually the same answer.</small></div>
+          <div class="tfoot"><button type="button" class="linkish" id="tuneReset">Back to defaults</button><a href="help/" target="_blank">What do these do?</a></div>
+        </div>
         <label for="input" style="position:absolute;width:1px;height:1px;overflow:hidden">Message</label>
         <textarea id="input" rows="1" placeholder="Message the model"></textarea>
         <div class="row">
           <button type="button" class="pill" id="thinkBtn" aria-pressed="false" title="Let the model reason before it answers. Slower.">Think</button>
+          <button type="button" class="pill" id="tuneBtn" aria-expanded="false" title="Temperature, length and other settings">Tune<span class="dot" id="tuneDot" hidden></span></button>
           <span class="mine" id="mineTag" hidden>with your instructions</span>
           <span class="hint">Enter to send · Shift+Enter for a new line</span>
           <span class="spacer"></span>
@@ -201,7 +227,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   <label for="sp" style="position:absolute;width:1px;height:1px;overflow:hidden">Your instructions</label>
   <textarea id="sp" placeholder="Answer briefly, in plain words. I am a professor working on social choice."></textarea>
   <h2 style="margin-top:20px">For programs</h2>
-  <p>Use the model from Python with the talmonlab package (or any OpenAI client). Keep the key to yourself.</p>
+  <p>Use the model from Python with the talmonlab package (or any OpenAI client). Keep the key to yourself. <a href="help/" target="_blank" style="color:var(--muted)">How to use the API</a></p>
   <div class="kv api">
     <span>base URL</span><code id="apiUrl">https://talmonlab.bgu.ac.il/llm/v1</code>
     <span>model</span><code id="apiModel">qwen3.6-35b-a3b</code>
@@ -260,6 +286,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
     $('composer').hidden = false; $('meName').textContent = me.name;
     $('av').textContent = me.name.charAt(0).toUpperCase(); $('signedAs').textContent = 'Signed in as ' + me.name;
     $('mineTag').hidden = !me.system_prompt.trim();
+    params = Object.assign({}, me.params); defaults = Object.assign({}, me.defaults); buildTune();
     newChat();
   }
 
@@ -359,6 +386,54 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   };
   $('outBtn').onclick = function () { try { localStorage.removeItem(KEY); } catch (e) {} key = null; $('dlg').close(); signedOut(); };
   $('sideBtn').onclick = function () { $('side').classList.toggle('open'); };
+
+  // tuning
+  var SL = [
+    ['temperature', 'Temperature', 0, 2, 0.05, 'Lower: steady and repeatable. Higher: more varied.'],
+    ['top_p', 'Top-p', 0, 1, 0.01, 'Lower keeps only the safest words.'],
+    ['top_k', 'Top-k', 0, 200, 1, 'Only the k most likely words (0 = no limit).'],
+    ['min_p', 'Min-p', 0, 1, 0.01, 'Drops words far less likely than the best one.'],
+    ['repeat_penalty', 'Repeat penalty', 1, 2, 0.01, 'Above 1: fewer repeated phrases.'],
+    ['max_tokens', 'Answer length', 16, 4096, 16, 'Longest answer, in tokens (about 3/4 word each).']];
+  var params = null, defaults = null, saveT = null;
+  function buildTune() {
+    var box = $('tuneRows'); box.innerHTML = '';
+    SL.forEach(function (s) {
+      var row = document.createElement('div'); row.className = 'trow';
+      row.innerHTML = '<div class="top"><b></b><span></span></div><input type="range"><small></small>';
+      var b = row.querySelector('b'), v = row.querySelector('span'), r = row.querySelector('input'), sm = row.querySelector('small');
+      b.textContent = s[1]; sm.textContent = s[5]; r.min = s[2]; r.max = s[3]; r.step = s[4]; r.value = params[s[0]];
+      r.id = 'tune_' + s[0]; r.setAttribute('aria-label', s[1]); v.textContent = params[s[0]];
+      r.oninput = function () { params[s[0]] = Number(r.value); v.textContent = r.value; changed(); };
+      box.appendChild(row);
+    });
+    $('seedRand').checked = params.seed < 0; $('seedNum').disabled = params.seed < 0;
+    $('seedNum').value = params.seed < 0 ? '' : params.seed;
+    markTune();
+  }
+  function markTune() {
+    var diff = defaults && Object.keys(defaults).some(function (k) { return Number(params[k]) !== Number(defaults[k]); });
+    $('tuneDot').hidden = !diff;
+  }
+  function changed() {
+    markTune(); clearTimeout(saveT);
+    saveT = setTimeout(function () { api('api/settings', { method: 'POST', body: JSON.stringify({ params: params }) }); }, 500);
+  }
+  $('seedRand').onchange = function () {
+    if (this.checked) { params.seed = -1; $('seedNum').value = ''; $('seedNum').disabled = true; }
+    else { params.seed = 42; $('seedNum').value = 42; $('seedNum').disabled = false; }
+    changed();
+  };
+  $('seedNum').oninput = function () { var n = parseInt(this.value, 10); if (n >= 0) { params.seed = n; changed(); } };
+  $('tuneReset').onclick = function () { params = Object.assign({}, defaults); buildTune(); changed(); };
+  $('tuneBtn').onclick = function (e) {
+    e.stopPropagation(); if (!params) return;
+    var open = $('tune').hidden; $('tune').hidden = !open; this.setAttribute('aria-expanded', String(open));
+  };
+  document.addEventListener('click', function (e) {
+    if (!$('tune').hidden && !$('tune').contains(e.target)) { $('tune').hidden = true; $('tuneBtn').setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('tune').hidden = true; } });
 
   // under the hood
   function kv(el, rows) {

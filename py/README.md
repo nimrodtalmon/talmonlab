@@ -73,6 +73,26 @@ print(answer)
 `{"role": "system" | "user" | "assistant", "content": "..."}`. Nothing is remembered between calls:
 for a multi-round discussion, append each answer to your own history and send it again.
 
+### Tuning
+
+`chat()` also takes `top_p`, `top_k`, `min_p`, `repeat_penalty`, `seed`, `stop` and `think`
+(keyword-only). In short:
+
+| setting | default | what it does |
+|---|---|---|
+| `temperature` | 0.7 | 0: steady, repeatable answers; around 1: more varied ones |
+| `top_p` | 0.9 | keep only the most likely words whose chances add up to this share |
+| `top_k` | 40 | keep only this many most likely words (0 = no limit) |
+| `min_p` | 0.05 | drop words far less likely than the best one |
+| `repeat_penalty` | 1.0 | above 1, fewer repeated phrases |
+| `max_tokens` | 1024 | longest answer, in tokens (at most 4096) |
+| `seed` | random | the same seed, settings and messages usually give the same answer |
+| `think` | off | let the model reason step by step first (slower) |
+
+The full explanation, with advice for experiments, is at https://talmonlab.bgu.ac.il/llm/help/.
+For experiments, record every setting you use: agents from one model stay correlated even at a high
+temperature.
+
 Errors are clear: `ConfigError` (a setting is missing or wrong), `AuthError` (the key was not
 accepted), `ServerBusyError` (the model stayed busy too long), all subclasses of `TalmonlabError`.
 Messages never include your key.

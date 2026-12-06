@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>talmonlab · model settings and API</title>
+<style>
+:root { --bg:#f6f5f1; --card:#fff; --text:#1f2328; --muted:#6b6f76; --line:#e4e2dc; --soft:#eeece6;
+        --t1:#b4520f; --t2:#2f7a64; --t3:#6a5acd; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181b; --card:#1f2226; --text:#e8e6e1; --muted:#9a9ea5; --line:#2e3237; --soft:#262a2f;
+          --t1:#d9935f; --t2:#8cbfad; --t3:#b2a8e6; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 13px; letter-spacing: .12em; }
+.brand svg { transition: transform .3s; } .brand:hover svg { transform: rotate(120deg); }
+header a.back { margin-left: auto; color: var(--muted); font-size: 14px; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 28px; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 36px 0 10px; }
+.lead { color: var(--muted); margin: 0 0 10px; }
+.p { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 10px 0; }
+.p b { font-size: 17px; }
+.p .d { float: right; color: var(--muted); font-size: 13px; }
+.p p { margin: 6px 0 0; }
+.p .use { color: var(--muted); font-size: 14px; }
+code { font-size: .9em; background: var(--soft); padding: 1px 5px; border-radius: 5px; }
+pre { background: var(--soft); border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.note { border-left: 3px solid var(--t2); padding: 4px 0 4px 14px; color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/" title="talmonlab">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+      <g style="stroke:var(--muted)" stroke-width="2" stroke-linecap="round" opacity=".55">
+        <line x1="9" y1="12" x2="23" y2="12"/><line x1="9" y1="12" x2="16" y2="24"/><line x1="23" y1="12" x2="16" y2="24"/></g>
+      <circle cx="9" cy="12" r="5" style="fill:var(--t1)"/><circle cx="23" cy="12" r="5" style="fill:var(--t2)"/><circle cx="16" cy="24" r="5" style="fill:var(--t3)"/>
+    </svg>TALMONLAB</a>
+  <a class="back" href="/llm/">← back to the chat</a>
+</header>
+<main>
+<h1>How to tune the model</h1>
+<p class="lead">The model writes one token (about ¾ of a word) at a time. At each step it scores every possible next token, and the settings below decide how it picks among them. In the chat, change them under <b>Tune</b>, next to Think; they are saved for your account. From a program, send them with each request.</p>
+
+<div class="p"><span class="d">default 0.7 · range 0–2</span><b>Temperature</b>
+<p>How adventurous the choice of words is. At 0 the model always takes its top choice: steady, repeatable, a bit dry. Higher values let less likely words in: more varied and creative, and more mistakes. Above about 1.2 it starts to ramble.</p>
+<p class="use">Use 0–0.2 for extracting, grading and classifying; 0.7–1.0 for simulated people who should not all sound the same.</p></div>
+
+<div class="p"><span class="d">default 0.9 · range 0–1</span><b>Top-p</b>
+<p>Keeps only the most likely tokens whose chances add up to this share, and drops the long tail. 1 keeps everything; 0.5 keeps only the safest choices.</p>
+<p class="use">Usually change temperature or top-p, not both.</p></div>
+
+<div class="p"><span class="d">default 40 · range 0–200 (0 = off)</span><b>Top-k</b>
+<p>Keeps only this many of the most likely tokens at each step. A blunt cut; top-p and min-p usually do the job better.</p></div>
+
+<div class="p"><span class="d">default 0.05 · range 0–1</span><b>Min-p</b>
+<p>Drops tokens far less likely than the best one: anything below this share of the top token's chance. It cuts nonsense while keeping variety, so it pairs well with a higher temperature.</p></div>
+
+<div class="p"><span class="d">default 1.0 (off) · range 1–2</span><b>Repeat penalty</b>
+<p>Above 1, makes the model less willing to reuse tokens it has just written. Helps if answers loop or repeat phrases; too high makes the wording odd.</p>
+<p class="use">Try 1.05–1.15 only if you see repetition.</p></div>
+
+<div class="p"><span class="d">default 2048 in the chat, 1024 by program · up to 4096</span><b>Answer length</b>
+<p>The most tokens one answer may have. The model usually stops earlier by itself. At about 10 tokens a second, 1000 tokens take well over a minute.</p></div>
+
+<div class="p"><span class="d">default random</span><b>Seed</b>
+<p>The random starting point. With the same seed, settings and conversation, the answer usually comes out the same, which helps when you want to repeat an experiment. Leave it random for fresh answers.</p></div>
+
+<div class="p"><span class="d">default off</span><b>Think</b>
+<p>The model first reasons step by step (shown in grey), then answers. Better on hard questions, but much slower here, since the reasoning is written at the same 10 tokens a second.</p></div>
+
+<div class="p"><span class="d">default empty</span><b>Your instructions</b>
+<p>Text added at the start of every conversation (in the settings, under the gear): who you are, how you like answers. By program, this is the <code>system</code> message you send yourself.</p></div>
+
+<p class="note">For experiments: write down every setting you used. Many agents from one model stay correlated even at a high temperature; different instructions and seeds add variety but do not make them independent.</p>
+
+<h2>Use it from a program</h2>
+<p>Base URL <code>https://talmonlab.bgu.ac.il/llm/v1</code>, model <code>qwen3.6-35b-a3b</code>, and your own key (in the chat: the gear, under <b>For programs</b>). The lab's Python package and its README: <a href="https://github.com/nimrodtalmon/talmonlab/tree/main/py">github.com/nimrodtalmon/talmonlab/tree/main/py</a>.</p>
+
+<p>With the <b>talmonlab</b> package (settings from <code>TALMONLAB_BASE_URL</code>, <code>TALMONLAB_API_KEY</code>, <code>TALMONLAB_MODEL</code>):</p>
+<pre><code>from talmonlab.llm import chat
+
+answer = chat(
+    [{"role": "system", "content": "You are a cautious voter."},
+     {"role": "user", "content": "Option A or option B? One sentence."}],
+    temperature=0.9, top_p=0.95, min_p=0.05, seed=7, max_tokens=100,
+)</code></pre>
+<p><code>chat()</code> takes <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code>, <code>repeat_penalty</code>, <code>max_tokens</code>, <code>seed</code>, <code>stop</code> and <code>think</code>.</p>
+
+<p>With the OpenAI SDK, the settings it does not know go in <code>extra_body</code>:</p>
+<pre><code>from openai import OpenAI
+client = OpenAI(base_url="https://talmonlab.bgu.ac.il/llm/v1", api_key=MY_KEY)
+r = client.chat.completions.create(
+    model="qwen3.6-35b-a3b",
+    messages=[{"role": "user", "content": "Hello"}],
+    temperature=0.7, top_p=0.9, seed=7, max_tokens=200,
+    extra_body={"top_k": 40, "min_p": 0.05, "repeat_penalty": 1.1, "think": False},
+)
+print(r.choices[0].message.content)</code></pre>
+
+<h3>What the API accepts</h3>
+<table>
+<tr><th>field</th><th>meaning</th></tr>
+<tr><td><code>messages</code></td><td>the conversation: roles <code>system</code>, <code>user</code>, <code>assistant</code></td></tr>
+<tr><td><code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code>, <code>repeat_penalty</code>, <code>seed</code></td><td>as above</td></tr>
+<tr><td><code>max_tokens</code></td><td>answer length, 1024 if left out, at most 4096</td></tr>
+<tr><td><code>stop</code></td><td>text(s) at which to stop writing</td></tr>
+<tr><td><code>presence_penalty</code>, <code>frequency_penalty</code></td><td>OpenAI-style penalties for reusing tokens</td></tr>
+<tr><td><code>think</code></td><td>true to let the model reason first (off by default)</td></tr>
+<tr><td><code>stream</code></td><td>true to receive the answer as it is written</td></tr>
+<tr><td><code>response_format</code></td><td><code>{"type": "json_object"}</code> to get JSON</td></tr>
+</table>
+
+<h3>Limits</h3>
+<p>About 10 tokens a second per answer. At most 4 answers at once for everyone together, the chat included; more requests wait in line up to 5 minutes, then get a "busy" error. So run at most 4 requests in parallel. A conversation holds about 16,000 tokens. Calls by program are not stored.</p>
+</main>
+</body>
+</html>
