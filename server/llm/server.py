@@ -7,9 +7,11 @@ Python standard library only. Two ports:
         /             the chat page (index.html)
         /status       plain-text status
         /api/info     model, machine and live numbers (no prompts, nothing private)
-        /api/chat     chat, streamed; needs the access key (header X-Key)
-The access key is read from llm-key.txt in a folder of the private pages
-(C:\\sites\\privroot\\p\\*\\llm-key.txt); with no key file, /api/chat refuses everyone.
+        /api/me, /api/settings, /api/chats[/<id>], /api/chat   need a user's key (header X-Key)
+Users: each line of llm-key.txt in a folder of the private pages
+(C:\\sites\\privroot\\p\\*\\llm-key.txt) is "KEY NAME"; with no key file, everyone is refused.
+Per user, on this server only (D:\\bench-data\\users\\<name>): settings.json (their instructions,
+added at the start of every conversation) and chats\\<id>.json.
 llama-server runs at below-normal priority on 24 of the 48 cores.
 """
 import datetime
@@ -17,6 +19,8 @@ import glob
 import http.server
 import json
 import os
+import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -36,6 +40,10 @@ KEY_GLOB = "C:\\sites\\privroot\\p\\*\\llm-key.txt"
 MAX_TOKENS = 2048
 MAX_INPUT_CHARS = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
+USERS = os.path.join(DATA, "users")
+MAX_PROMPT_CHARS = 8000
+ID_OK = re.compile(r"^[a-f0-9]{16}$")
+NAME_OK = re.compile(r"[^A-Za-z0-9_-]")
 
 MODEL_INFO = {
     "id": "qwen3.6-35b-a3b",
@@ -52,7 +60,7 @@ MACHINE_INFO = {
     "memory": "512 GB",
     "gpu": "none: runs on the CPUs",
     "engine": "llama.cpp (llama-server), below-normal priority",
-    "privacy": "nothing leaves the server; chats are not stored",
+    "privacy": "nothing leaves the server; your chats are kept on it, for you only",
 }
 
 state = {"phase": "starting", "server": None, "selftest": None, "last": None,
@@ -205,15 +213,61 @@ def keep_running():
 
 
 def keys():
-    out = set()
+    """key -> user name, from every llm-key.txt line "KEY NAME"."""
+    out = {}
     for p in glob.glob(KEY_GLOB):
         try:
-            k = open(p, encoding="utf-8").read().strip()
-            if len(k) >= 16:
-                out.add(k)
+            for line in open(p, encoding="utf-8"):
+                parts = line.split()
+                if parts and len(parts[0]) >= 16:
+                    name = NAME_OK.sub("", parts[1] if len(parts) > 1 else "owner")[:40] or "owner"
+                    out[parts[0]] = name
         except OSError:
             pass
     return out
+
+
+def udir(name, *more):
+    d = os.path.join(USERS, name, *more)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def settings(name):
+    return read_json(os.path.join(udir(name), "settings.json"), {"system_prompt": ""})
+
+
+def chat_list(name):
+    out = []
+    for fn in os.listdir(udir(name, "chats")):
+        if fn.endswith(".json"):
+            c = read_json(os.path.join(udir(name, "chats"), fn), None)
+            if c:
+                out.append({"id": c["id"], "title": c.get("title", ""), "updated": c.get("updated", "")})
+    return sorted(out, key=lambda c: c["updated"], reverse=True)
+
+
+def save_chat(name, cid, msgs):
+    path = os.path.join(udir(name, "chats"), cid + ".json")
+    c = read_json(path, None) or {"id": cid, "created": now()}
+    first = next((m["content"] for m in msgs if m["role"] == "user"), "")
+    c.update({"title": " ".join(first.split())[:60] or "Untitled", "updated": now(), "messages": msgs})
+    write_json(path, c)
 
 
 def live():
@@ -274,37 +328,82 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def jsend(self, code, obj):
+        self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
+
+    def user(self):
+        return keys().get(self.headers.get("X-Key", ""))
+
+    def body_json(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(min(n, 2 * 2**20)).decode("utf-8") or "{}")
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
-                self.send(200, f.read(), "text/html; charset=utf-8")
-        elif path == "/status":
-            self.send(200, status_text(), "text/plain; charset=utf-8")
-        elif path == "/api/info":
-            self.send(200, json.dumps(info()), "application/json")
-        else:
-            self.send(404, "not found\n", "text/plain")
+                return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path == "/status":
+            return self.send(200, status_text(), "text/plain; charset=utf-8")
+        if path == "/api/info":
+            return self.jsend(200, info())
+        if not path.startswith("/api/"):
+            return self.send(404, "not found\n", "text/plain")
+        name = self.user()
+        if not name:
+            return self.jsend(403, {"error": "sign in needed"})
+        if path == "/api/me":
+            return self.jsend(200, {"name": name, "system_prompt": settings(name).get("system_prompt", "")})
+        if path == "/api/chats":
+            return self.jsend(200, chat_list(name))
+        if path.startswith("/api/chats/") and ID_OK.match(path[11:]):
+            c = read_json(os.path.join(udir(name, "chats"), path[11:] + ".json"), None)
+            return self.jsend(200, c) if c else self.jsend(404, {"error": "no such chat"})
+        return self.send(404, "not found\n", "text/plain")
+
+    def do_DELETE(self):
+        path = self.path.split("?")[0]
+        name = self.user()
+        if not name:
+            return self.jsend(403, {"error": "sign in needed"})
+        if path.startswith("/api/chats/") and ID_OK.match(path[11:]):
+            p = os.path.join(udir(name, "chats"), path[11:] + ".json")
+            if os.path.exists(p):
+                os.remove(p)
+            return self.jsend(200, {"ok": True})
+        return self.send(404, "not found\n", "text/plain")
 
     def do_POST(self):
-        if self.path.split("?")[0] != "/api/chat":
-            return self.send(404, "not found\n", "text/plain")
-        k = keys()
-        if not k or self.headers.get("X-Key", "") not in k:
-            return self.send(403, json.dumps({"error": "access key needed"}), "application/json")
+        path = self.path.split("?")[0]
+        name = self.user()
+        if not name:
+            return self.jsend(403, {"error": "sign in needed"})
         try:
-            n = int(self.headers.get("Content-Length") or 0)
-            req = json.loads(self.rfile.read(min(n, 2 * 2**20)).decode("utf-8"))
+            req = self.body_json()
         except Exception:
-            return self.send(400, json.dumps({"error": "bad request"}), "application/json")
-        msgs = clean_messages(req.get("messages"))
+            return self.jsend(400, {"error": "bad request"})
+        if path == "/api/settings":
+            sp = req.get("system_prompt", "")
+            if not isinstance(sp, str):
+                return self.jsend(400, {"error": "bad request"})
+            write_json(os.path.join(udir(name), "settings.json"), {"system_prompt": sp[:MAX_PROMPT_CHARS]})
+            return self.jsend(200, {"ok": True})
+        if path != "/api/chat":
+            return self.send(404, "not found\n", "text/plain")
+        cid = req.get("chat_id") if isinstance(req.get("chat_id"), str) and ID_OK.match(req.get("chat_id")) \
+            else secrets.token_hex(8)
+        full = [{"role": m["role"], "content": m["content"]} for m in (req.get("messages") or [])
+                if isinstance(m, dict) and m.get("role") in ("user", "assistant")
+                and isinstance(m.get("content"), str)]
+        msgs = clean_messages(full)
         if not msgs:
-            return self.send(400, json.dumps({"error": "no messages"}), "application/json")
+            return self.jsend(400, {"error": "no messages"})
         if not busy.acquire(timeout=1):
-            return self.send(429, json.dumps({"error": "all slots are busy, try again soon"}),
-                             "application/json")
+            return self.jsend(429, {"error": "all slots are busy, try again soon"})
         try:
-            body = {"messages": msgs, "stream": True, "max_tokens": MAX_TOKENS,
+            sp = settings(name).get("system_prompt", "").strip()
+            sent = ([{"role": "system", "content": sp}] if sp else []) + msgs
+            body = {"messages": sent, "stream": True, "max_tokens": MAX_TOKENS,
                     "temperature": 0.7, "top_p": 0.9,
                     "chat_template_kwargs": {"enable_thinking": bool(req.get("think"))}}
             try:
@@ -320,10 +419,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("X-Accel-Buffering", "no")
+            self.send_header("X-Chat-Id", cid)
             self.end_headers()
-            t0, first = time.time(), None
+            t0, first, answer = time.time(), None, []
             try:
                 for line in up:
+                    if line.startswith(b"data:") and b'"content"' in line:
+                        try:
+                            d = json.loads(line[5:].decode("utf-8"))["choices"][0]["delta"].get("content")
+                            if d:
+                                answer.append(d)
+                        except Exception:
+                            pass
                     if first is None and line.startswith(b"data:"):
                         first = time.time() - t0
                     if b'"timings"' in line:
@@ -347,6 +454,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 pass
             finally:
                 up.close()
+                if answer:
+                    full.append({"role": "assistant", "content": "".join(answer)})
+                try:
+                    save_chat(name, cid, full)
+                except Exception as e:
+                    note("save error: %r" % (e,))
         except Exception as e:
             note("chat error: %r" % (e,))
         finally:
