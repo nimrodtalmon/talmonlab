@@ -52,6 +52,10 @@ text{font-family:Rubik,sans-serif}
 .stone.dragging{cursor:grabbing;transition:none}
 .stone.off{opacity:.45;cursor:default}
 .stone.poor>circle:not(.sel),.stone.poor>use,.stone.poor>text{opacity:.55}
+.arrow{cursor:pointer}.arrow use,.arrow text{pointer-events:none}
+.arrow.dead{opacity:.25;cursor:default}
+.arrow.on circle,.arrow.hot circle{stroke:#fff1b8;stroke-width:.08}
+.arrow circle{animation:ring 1.4s ease-in-out infinite}
 .stone .sel{fill:none;stroke:var(--focus);stroke-width:.06;opacity:0}
 .stone.chosen .sel{opacity:1}
 .btnsvg{cursor:pointer}
@@ -224,24 +228,35 @@ function newGame() {
   for (let x = 2; x <= 6; x++) for (let y = 2; y <= 6; y++) if (x !== 4 || y !== 4) cells.push([x, y]);
   G = {
     n, players: PLAYERS.map(p => ({...p, w: shuffle([1, 1, 1, 0, 0]), goals: [newGoal(), newGoal(), newGoal()], score: 0, coins: START_COINS, hand: []})),
-    pos: Array.from({length: n + (n % 2 === 0 ? 1 : 0)}, () => [...cells[rnd(cells.length)]]),
+    pos: shuffle(cells).slice(0, n + (n % 2 === 0 ? 1 : 0)).map(p => [...p]),
     deck: makeDeck(n), flare: false, pending: false, flareBy: null, start: 0, turn: null, ships: [], over: false, msg: [],
     trail: [], cross0: null,
   };
   for (const p of G.players) for (let i = 0; i < HAND; i++) p.hand.push(G.deck.shift());
-  Object.assign(ui, {sel: null, target: null, extra: 0, resolve: null, hover: null, drag: null});
+  Object.assign(ui, {sel: null, side: null, extra: 0, resolve: null, hover: null, drag: null});
   $("board").dataset.init = ""; render(); loop();
 }
 const weights = j => j < G.n ? G.players[j].w : [1, 1, 1, 1, 1];
 const susceptible = (j, cat) => !!weights(j)[cat];
-const dest = (p, c, sgn, extra = 0) => c.ax === "h" ? [clamp(p[0] + sgn * (c.d + extra)), p[1]] : [p[0], clamp(p[1] + sgn * (c.d + extra))];
-const movedPos = (ps, j, to) => ps.map((p, k) => k === j ? to : p);
-const movesWith = (c, j, e) => [1, -1].some(s => { const t = dest(G.pos[j], c, s, e); return t[0] !== G.pos[j][0] || t[1] !== G.pos[j][1]; });
-const canTarget = (c, j, maxE = 0) => c.type === "mv" && susceptible(j, c.cat) && movesWith(c, j, maxE);
-const firstExtra = (c, j) => { for (let e = 0; e <= BOOST_MAX; e++) if (movesWith(c, j, e)) return e; return 0; };
+// a stone moves EVERY figure that has its icon, all the same way; figures never share a cell:
+// the front ones move first and each stops before an occupied cell or the edge
+const affected = c => G.pos.map((_, j) => j).filter(j => susceptible(j, c.cat));
+function slide(ps, c, s, extra = 0) {
+  const q = ps.map(p => [...p]), ax = c.ax === "h" ? [1, 0] : [0, 1], steps = c.d + extra;
+  const js = affected(c).sort((a, b) => s * ((q[b][0] * ax[0] + q[b][1] * ax[1]) - (q[a][0] * ax[0] + q[a][1] * ax[1])));
+  for (const j of js) for (let t = 0; t < steps; t++) {
+    const nx = [q[j][0] + s * ax[0], q[j][1] + s * ax[1]];
+    if (nx[0] < 0 || nx[0] >= N || nx[1] < 0 || nx[1] >= N || q.some(p => p[0] === nx[0] && p[1] === nx[1])) break;
+    q[j] = nx;
+  }
+  return q;
+}
+const changed = (a, b) => a.some((p, j) => p[0] !== b[j][0] || p[1] !== b[j][1]);
+const sideWorks = (c, s, e) => changed(slide(G.pos, c, s, e), G.pos);
+const firstExtra = c => { for (let e = 0; e <= BOOST_MAX; e++) if (sideWorks(c, 1, e) || sideWorks(c, -1, e)) return e; return 0; };
 const affordable = (i, c) => price(c) <= G.players[i].coins;
 const maxExtra = (i, c) => Math.max(0, Math.min(BOOST_MAX, Math.floor((G.players[i].coins - price(c)) / BOOST_COST)));
-const playable = (i, c) => affordable(i, c) && (c.type === "mv" ? G.pos.some((_, j) => canTarget(c, j, maxExtra(i, c))) : c.type === "stab" ? G.flare : !G.flare);
+const playable = (i, c) => affordable(i, c) && (c.type === "mv" ? [1, -1].some(s => sideWorks(c, s, maxExtra(i, c))) : c.type === "stab" ? G.flare : !G.flare);
 
 /* ================= bots ================= */
 // one-step greedy: board utility + value of the coins it would hold afterwards
@@ -260,7 +275,7 @@ function botChoose(i) {
     if (c.type === "mv") {
       for (let e = 0; e <= maxExtra(i, c); e++) {
         const pay = price(c) + e * BOOST_COST;
-        G.pos.forEach((p, j) => { if (!susceptible(j, c.cat)) return; for (const s of [1, -1]) { const to = dest(p, c, s, e); if (to[0] !== p[0] || to[1] !== p[1]) consider(util(movedPos(G.pos, j, to)) + V(me.coins - pay), {k, kind: "play", tg: {on: j, to}, extra: e}); } });
+        for (const s of [1, -1]) { const q = slide(G.pos, c, s, e); if (changed(q, G.pos)) consider(util(q) + V(me.coins - pay), {k, kind: "play", side: s, extra: e}); }
       }
     } else if (c.type === "flare" && !G.flare) consider(util(G.pos) + V(me.coins - price(c)) + (good ? 8 : -8), {k, kind: "play"});
     else if (c.type === "stab" && G.flare) consider(util(G.pos) + V(me.coins - price(c)) + (good ? -8 : 8), {k, kind: "play"});
@@ -272,20 +287,24 @@ function botChoose(i) {
 // a message is a list of [text, color] pieces, drawn as SVG tspans
 function describe(i, c, act) {
   const who = [pname(i), pcol(i)];
-  if (act.kind === "sell") return [who, [` מכר/ה אבן ‎+${sellValue(c) ?? 0}`, null], ["●", GOLD]];
+  if (act.kind === "sell") return [who, [` מכר/ה אבן וקיבל/ה ${sellValue(c) ?? 0} `, null], ["●", GOLD]];
   if (c.type === "mv") {
-    const from = G.pos[act.tg.on], to = act.tg.to, dx = to[0] - from[0], dy = to[1] - from[1];
-    const dir = dx > 0 ? "ימינה" : dx < 0 ? "שמאלה" : dy > 0 ? "למטה" : "למעלה";
-    return [who, [" הזיז/ה את ", null], [pname(act.tg.on), pcol(act.tg.on)], [` ${Math.abs(dx || dy)} ${dir} (`, null], [CATS[c.cat].name, CATS[c.cat].hex], [act.extra ? ", מחוזק)" : ")", null]];
+    return [who, [" הזיז/ה את כל ", null], [CATS[c.cat].name, CATS[c.cat].hex], [` ${c.d + (act.extra || 0)} ${dirWord(c, act.side)}${act.extra ? " (מחוזק)" : ""}`, null]];
   }
   return [who, [c.type === "flare" ? " הצית/ה התלקחות" : " דחה/תה את ההתלקחות", null]];
 }
+const dirWord = (c, s) => c.ax === "h" ? (s > 0 ? "ימינה" : "שמאלה") : (s > 0 ? "למטה" : "למעלה");
 function applyMove(i, act) {
   const me = G.players[i], c = me.hand.splice(act.k, 1)[0];
   if (act.kind === "sell") me.coins = Math.min(MAX_COINS, me.coins + (sellValue(c) ?? 0));
   else {
     me.coins -= price(c) + (act.extra || 0) * BOOST_COST;
-    if (c.type === "mv") { G.trail.push({from: G.pos[act.tg.on], to: act.tg.to, cat: c.cat}); G.pos[act.tg.on] = act.tg.to; stamp(act.tg.on, c); }
+    if (c.type === "mv") {
+      const q = slide(G.pos, c, act.side, act.extra || 0);
+      q.forEach((p, j) => { if (p[0] !== G.pos[j][0] || p[1] !== G.pos[j][1]) { G.trail.push({from: G.pos[j], to: p, cat: c.cat}); } });
+      const moved = q.map((p, j) => j).filter(j => q[j][0] !== G.pos[j][0] || q[j][1] !== G.pos[j][1]);
+      G.pos = q; moved.forEach(j => stamp(j, c));
+    }
     else if (c.type === "flare") { G.flare = true; G.flareBy = i; }
     else if (c.type === "stab") { G.flare = false; G.pending = true; }
   }
@@ -304,7 +323,7 @@ async function loop() {
       else { act = await humanTurn(); if (G !== me) return; }
       const c = G.players[i].hand[act.k];
       G.msg = describe(i, c, act);
-      if (G.players[i].bot) await flyChip(i, c, act.kind === "sell" ? i : act.tg ? act.tg.on : -1);
+      if (G.players[i].bot) await flyChip(i, c, act.kind === "sell" ? i : -1);
       if (G !== me) return;
       applyMove(i, act);
       render();
@@ -318,9 +337,9 @@ async function loop() {
 }
 
 /* ================= your turn: tap or drag ================= */
-const ui = {sel: null, target: null, extra: 0, resolve: null, hover: null, drag: null};
+const ui = {sel: null, side: null, extra: 0, resolve: null, hover: null, drag: null, ptr: "mouse"};
 function humanTurn() { return new Promise(res => { ui.resolve = res; clearSel(); render(); }); }
-function clearSel() { ui.sel = null; ui.target = null; ui.extra = 0; ui.hover = null; }
+function clearSel() { ui.sel = null; ui.side = null; ui.extra = 0; ui.hover = null; }
 const selChip = () => ui.resolve && ui.sel != null ? G.players[0].hand[ui.sel] : null;
 function finish(act) {
   const r = ui.resolve; if (!r) return;
@@ -336,22 +355,28 @@ function svgPoint(e) {
   const svg = $("board"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
   return pt.matrixTransform(svg.getScreenCTM().inverse());
 }
-function pawnAt(p, c) {
-  const off = clusterOffsets(G.pos); let best = -1, bd = .45;
-  G.pos.forEach((q, j) => { const d = Math.hypot(q[0] + off[j][0] - p.x, q[1] + off[j][1] - p.y); if (d < bd && (!c || canTarget(c, j, maxExtra(0, c)))) { bd = d; best = j; } });
-  return best;
-}
+// the two big direction arrows on the board (shown when a movement stone is chosen)
+const ARROW_R = .42;
+const arrowPos = (c, sd) => c.ax === "h" ? [sd > 0 ? 8.05 : -.05, 4] : [4, sd > 0 ? 8.05 : -.05];
+function arrowAt(c, p) { for (const sd of [1, -1]) { const a = arrowPos(c, sd); if (Math.hypot(p.x - a[0], p.y - a[1]) < ARROW_R + .15) return sd; } return 0; }
+const onBoard = p => p.x > -.5 && p.x < 8.5 && p.y > -.5 && p.y < 8.5;
 const nearSun = p => Math.hypot(p.x - SUN[0], p.y - SUN[1]) < .7;
 const nearBin = p => Math.hypot(p.x - BIN[0], p.y - BIN[1]) < .45;
 function dropTargetFor(k, p) {
   const c = G.players[0].hand[k];
   if (nearBin(p)) return canSell(k) ? {kind: "bin"} : null;
   if (!affordable(0, c)) return null;
-  if (c.type === "mv") { const j = pawnAt(p, c); return j >= 0 ? {kind: "pawn", j} : null; }
+  if (c.type === "mv") {
+    if (!playable(0, c)) return null;
+    const sd = arrowAt(c, p);
+    if (sd && sideWorks(c, sd, maxExtra(0, c))) return {kind: "arrow", sd};
+    return onBoard(p) ? {kind: "board"} : null;
+  }
   if (playable(0, c) && nearSun(p)) return {kind: "sun"};
   return null;
 }
 function onDown(e) {
+  ui.ptr = e.pointerType || "mouse";
   if (!ui.resolve) return;
   const st = e.target.closest(".stone"); if (!st) return;
   const k = +st.dataset.k, p = svgPoint(e);
@@ -362,24 +387,27 @@ function onMove(e) {
   const d = ui.drag; if (!d) return;
   const p = svgPoint(e);
   if (!d.moved && Math.hypot(p.x - d.x0, p.y - d.y0) < .15) return;
-  if (!d.moved) { d.moved = true; clearSel(); ui.sel = d.k; renderBoard(); renderTray(); d.el = $("tray").querySelector(`[data-k="${d.k}"]`); d.el.classList.add("dragging"); }
+  if (!d.moved) { d.moved = true; clearSel(); ui.sel = d.k; ui.extra = firstExtra(G.players[0].hand[d.k]); renderBoard(); renderTray(); d.el = $("tray").querySelector(`[data-k="${d.k}"]`); d.el.classList.add("dragging"); }
   d.el.setAttribute("transform", `translate(${p.x} ${p.y}) scale(.8)`);
   const t = dropTargetFor(d.k, p);
-  document.querySelectorAll(".pawn.hot").forEach(x => x.classList.remove("hot"));
+  document.querySelectorAll(".arrow.hot").forEach(x => x.classList.remove("hot"));
   $("sun").classList.toggle("drop", !!t && t.kind === "sun");
   $("bin") && $("bin").classList.toggle("hot", !!t && t.kind === "bin");
-  if (t && t.kind === "pawn") { const el = $("pawns").querySelector(`[data-j="${t.j}"]`); el && el.classList.add("hot"); }
+  const sd = t && t.kind === "arrow" ? t.sd : null;
+  if (sd !== ui.side) { ui.side = sd; renderBoard(); }
+  if (sd) { const el = $("ghosts").querySelector(`.arrow[data-s="${sd}"]`); el && el.classList.add("hot"); }
 }
 function onUp(e) {
   const d = ui.drag; if (!d) return;
   ui.drag = null;
   $("sun").classList.remove("drop");
-  if (!d.moved) { const was = ui.sel === d.k; clearSel(); if (!was) ui.sel = d.k; render(); return; }
+  if (!d.moved) { const was = ui.sel === d.k; clearSel(); if (!was) { ui.sel = d.k; ui.extra = firstExtra(G.players[0].hand[d.k]); } render(); return; }
   const t = dropTargetFor(d.k, svgPoint(e));
   ui.sel = d.k;
   if (t && t.kind === "bin") { finish({kind: "sell"}); return; }
   if (t && t.kind === "sun") { finish({kind: "play"}); return; }
-  if (t && t.kind === "pawn") { ui.target = t.j; ui.extra = firstExtra(G.players[0].hand[d.k], t.j); render(); return; }
+  if (t && t.kind === "arrow") { finish({kind: "play", side: t.sd, extra: ui.extra}); return; }
+  if (t && t.kind === "board") { ui.side = null; render(); return; }
   clearSel(); render();
 }
 
@@ -499,7 +527,8 @@ function renderBoard() {
   const c = selChip();
   $("sun").classList.toggle("flaring", G.flare || G.pending);
   $("sun").classList.toggle("can", !!c && c.type !== "mv" && playable(0, c));
-  const proj = c && c.type === "mv" && ui.target != null && ui.hover ? movedPos(G.pos, ui.target, ui.hover) : G.pos, pm = median(proj);
+  const mvOn = c && c.type === "mv" && playable(0, c);
+  const proj = mvOn && ui.side ? slide(G.pos, c, ui.side, ui.extra) : G.pos, pm = median(proj);
   $("cross").style.transform = `translate(${pm[0]}px,${pm[1]}px)`;
   renderTrails();
   const off = clusterOffsets(G.pos), pg = $("pawns");
@@ -507,17 +536,23 @@ function renderBoard() {
     let el = pg.querySelector(`[data-j="${j}"]`);
     if (!el) { el = document.createElementNS(NS, "g"); el.dataset.j = j; pg.appendChild(el); }
     el.innerHTML = pawnInner(j);
-    const st = c && c.type === "mv" && ui.target == null ? (affordable(0, c) && canTarget(c, j, maxExtra(0, c)) ? "can" : "no") : "";
-    el.setAttribute("class", `pawn ${st} ${G.turn === j ? "turn" : ""} ${ui.target === j && c ? "hot" : ""}`);
+    const st = c && c.type === "mv" ? (susceptible(j, c.cat) ? "can" : "no") : "";
+    el.setAttribute("class", `pawn ${st} ${G.turn === j ? "turn" : ""}`);
     el.style.transform = `translate(${p[0] + off[j][0]}px,${p[1] + off[j][1]}px)`;
   });
   let gh = "";
-  if (c && c.type === "mv" && ui.target != null) {
-    const p = G.pos[ui.target];
-    for (const s of [1, -1]) {
-      const to = dest(p, c, s, ui.extra); if (to[0] === p[0] && to[1] === p[1]) continue;
-      gh += `<g class="ghost" data-x="${to[0]}" data-y="${to[1]}"><path d="M${p[0]} ${p[1]} L${to[0]} ${to[1]}" stroke="${pcol(ui.target)}" stroke-width=".06" stroke-dasharray=".1 .08"/>
-        <circle class="g" cx="${to[0]}" cy="${to[1]}" r=".32"/><use href="#${c.ax === "h" ? (to[0] > p[0] ? "iRight" : "iLeft") : (to[1] > p[1] ? "iDown" : "iUp")}" x="${to[0] - .16}" y="${to[1] - .16}" width=".32" height=".32" style="color:#fff1b8" class="pi"/></g>`;
+  if (mvOn) {
+    if (ui.side) {   // preview: where every affected figure lands
+      proj.forEach((to, j) => { const p = G.pos[j]; if (to[0] === p[0] && to[1] === p[1]) return;
+        gh += `<g class="ghost"><path d="M${p[0]} ${p[1]} L${to[0]} ${to[1]}" stroke="${pcol(j)}" stroke-width=".06" stroke-dasharray=".1 .08"/>
+          <circle class="g" cx="${to[0]}" cy="${to[1]}" r=".28" style="stroke:${pcol(j)}"/></g>`; });
+    }
+    for (const sd of [1, -1]) {
+      const a = arrowPos(c, sd), ok = sideWorks(c, sd, ui.extra), id = c.ax === "h" ? (sd > 0 ? "iRight" : "iLeft") : (sd > 0 ? "iDown" : "iUp");
+      gh += `<g class="arrow ${ok ? "" : "dead"} ${ui.side === sd ? "on" : ""}" data-s="${sd}" transform="translate(${a[0]} ${a[1]})">
+        <circle r="${ARROW_R}" fill="${CATS[c.cat].hex}33" stroke="${CATS[c.cat].hex}" stroke-width=".05"/>
+        <use href="#${id}" x="-.26" y="-.26" width=".52" height=".52" style="color:#fff" class="pi"/>
+        ${ui.side === sd && ui.ptr !== "mouse" ? `<text y="${ARROW_R + .26}" class="lab" style="fill:#fff1b8">לחץ שוב לאישור</text>` : ""}</g>`;
     }
   }
   $("ghosts").innerHTML = gh;
@@ -547,19 +582,20 @@ function renderTray() {
   // purse: MAX_COINS slots
   for (let q = 0; q < MAX_COINS; q++) h += coinSVG(PURSE[0] + ((q % 3) - 1) * .24, PURSE[1] + Math.floor(q / 3) * .24, .1, q < me.coins);
   h += `<title>המטבעות שלך: ${me.coins} מתוך ${MAX_COINS}</title>`;
-  // the slot under the purse: boost (once a figure is chosen) or the sell bin
-  if (c && c.type === "mv" && ui.target != null) {
-    const can = maxExtra(0, c) > 0;
-    h += `<g class="btnsvg boost" id="boost" transform="translate(${BIN[0]} ${BIN[1]})" style="${can ? "" : "opacity:.35"}">
-      <circle r=".32" fill="${ui.extra ? "#ffc94d33" : "#ffffff10"}" stroke="${GOLD}" stroke-width=".035"/>
-      <text y=".12" text-anchor="middle" font-size=".34" font-weight="700" fill="${GOLD}" direction="ltr">${ui.extra ? "+" + ui.extra : "+"}</text>
-      <text y=".55" class="lab">חזק</text></g>`;
-  } else {
+  // sell bin
+  {
     const sv = ui.sel != null ? sellValue(me.hand[ui.sel]) : null;
     h += `<g class="btnsvg bin" id="bin" transform="translate(${BIN[0]} ${BIN[1]})" style="${ui.sel != null && my && canSell(ui.sel) ? "" : "opacity:.35"}">
       <circle r=".32" fill="#ffffff10" stroke="#ffffff30" stroke-width=".03"/>
       ${coinSVG(0, -.02, .15)}<text x=".2" y="-.12" font-size=".17" font-weight="700" fill="${GOLD}" direction="ltr">+${sv ?? ""}</text>
       <text y=".55" class="lab">מכור</text></g>`;
+  }
+  // boost badge on the chosen movement stone
+  if (my && c && c.type === "mv" && playable(0, c)) {
+    const can = maxExtra(0, c) > 0, x = STONE_X[ui.sel] + .5, y = STONE_Y - .14 - .5;
+    h += `<g class="btnsvg boost" id="boost" transform="translate(${x} ${y})" style="${can ? "" : "opacity:.35"}">
+      <circle r=".2" fill="${ui.extra ? GOLD : "#2a3170"}" stroke="${GOLD}" stroke-width=".035"/>
+      <text y=".08" text-anchor="middle" font-size=".24" font-weight="700" fill="${ui.extra ? "#3a2600" : GOLD}" direction="ltr">${ui.extra ? "+" + ui.extra : "+"}</text></g>`;
   }
   // goals
   me.goals.forEach((g, k) => {
@@ -575,15 +611,14 @@ function renderTray() {
   h += `<text class="lab" x="7.3" y="10.65">המטרות הסודיות שלך</text>`;
   $("tray").innerHTML = h;
   if ($("bin")) $("bin").onclick = () => { if (ui.resolve && ui.sel != null && canSell(ui.sel)) finish({kind: "sell"}); };
-  if ($("boost")) $("boost").onclick = () => { const m = maxExtra(0, c); ui.extra = m ? (ui.extra + 1) % (m + 1) : 0; ui.hover = null; render(); };
+  if ($("boost")) $("boost").onclick = () => { const m = maxExtra(0, c); ui.extra = m ? (ui.extra + 1) % (m + 1) : 0; if (ui.extra < firstExtra(c)) ui.extra = firstExtra(c); render(); };
   // prompt
   let t = "";
   if (!my) t = G.turn == null ? "" : "ממתין לתורך";
-  else if (!c) t = "תורך: גרור אבן אל דמות, או מכור אבן";
+  else if (!c) t = "תורך: גרור אבן אל הלוח, או מכור אבן";
   else if (!affordable(0, c)) t = `חסרים מטבעות (צריך ${price(c)}). אפשר למכור אותה`;
   else if (!playable(0, c)) t = c.type === "stab" ? "אין התלקחות לדחות. אפשר למכור" : c.type === "flare" ? "השמש כבר מתלקחת" : "אין על מי. אפשר למכור";
-  else if (c.type === "mv" && ui.target == null) t = `על מי? דמות עם הסמל של ${CATS[c.cat].name}`;
-  else if (c.type === "mv") t = maxExtra(0, c) ? `לאן להזיז את ${pname(ui.target)}? (+ מחזק ב־2 מטבעות)` : `לאן להזיז את ${pname(ui.target)}?`;
+  else if (c.type === "mv") t = `כל מי שמושפע מ${CATS[c.cat].name} זז. גרור אל חץ${maxExtra(0, c) ? " (+ מחזק, 2 מטבעות)" : ""}`
   else t = c.type === "flare" ? "גרור אל השמש כדי להצית התלקחות" : "גרור אל השמש כדי לדחות את ההתלקחות";
   $("prompt").textContent = t;
 }
@@ -640,17 +675,20 @@ board.addEventListener("pointerup", onUp);
 board.addEventListener("pointercancel", () => { ui.drag = null; render(); });
 board.addEventListener("click", e => {
   if (ui.drag) return;
-  const g = e.target.closest(".ghost");
-  if (g && ui.target != null) { finish({kind: "play", tg: {on: ui.target, to: [+g.dataset.x, +g.dataset.y]}, extra: ui.extra}); return; }
   const c = selChip(); if (!c) return;
+  const ar = e.target.closest(".arrow");
+  if (ar && c.type === "mv" && !ar.classList.contains("dead")) {
+    const sd = +ar.dataset.s;
+    if (ui.ptr === "mouse" || ui.side === sd) { finish({kind: "play", side: sd, extra: ui.extra}); return; }
+    ui.side = sd; render(); return;
+  }
   if (e.target.closest("#sun") && c.type !== "mv" && playable(0, c)) { finish({kind: "play"}); return; }
-  const p = e.target.closest(".pawn");
-  if (p && c.type === "mv" && affordable(0, c) && canTarget(c, +p.dataset.j, maxExtra(0, c))) { ui.target = +p.dataset.j; ui.extra = firstExtra(c, ui.target); ui.hover = null; render(); }
+
 });
 board.addEventListener("mouseover", e => {
-  const g = e.target.closest(".ghost"), h = g ? [+g.dataset.x, +g.dataset.y] : null;
-  if (ui.target == null) return;
-  if (JSON.stringify(h) !== JSON.stringify(ui.hover)) { ui.hover = h; const pm = median(h ? movedPos(G.pos, ui.target, h) : G.pos); $("cross").style.transform = `translate(${pm[0]}px,${pm[1]}px)`; }
+  if (ui.ptr !== "mouse" || ui.drag) return;
+  const ar = e.target.closest(".arrow"), sd = ar && !ar.classList.contains("dead") ? +ar.dataset.s : null;
+  if (sd !== ui.side && selChip() && selChip().type === "mv") { ui.side = sd; renderBoard(); }
 });
 function rules() {
   return showDialog(`<h2>איך משחקים</h2>
@@ -658,7 +696,7 @@ function rules() {
   <ol>
     <li><b>המטרות הסודיות שלך</b> (בפינה למטה): ✓ = נקודות אם ספינה מגיעה לכוכב, ✕ = נקודות אם לא. בכל שיגור חושפים מטרה אחת.</li>
     <li><b>בכל תור עושים אחד מהשניים</b>:
-      <br>• <b>משכנעים</b>: גוררים אבן אל דמות שיש לידה הסמל של האבן. היא זזה ↔ או ↕, כמה משבצות שכתוב. המחיר הוא המטבעות שמתחת לאבן (הזזה של 1 בחינם). אחרי שבוחרים דמות, <b>+</b> מוסיף צעד תמורת 2 מטבעות (עד 2 צעדים).
+      <br>• <b>משכנעים</b>: אבן מזיזה את <b>כל</b> הדמויות שיש לידן הסמל שלה (והציבור תמיד), כמה משבצות שכתוב. גוררים אותה אל אחד משני החיצים שעל הלוח (↔ או ↕). המחיר הוא המטבעות שמתחת לאבן (הזזה של 1 בחינם); <b>+</b> על האבן מוסיף צעד תמורת 2 מטבעות (עד 2). שתי דמויות לא חולקות משבצת: מי שנתקע עוצר לפני.
       <br>• <b>מוכרים</b> אבן: גוררים אותה אל "מכור" ומקבלים מטבעות כמספר שעליה. אפשר להחזיק עד 6.</li>
     <li><b>הכוונת הצהובה</b> היא מרכז הצי: החציון של כל הדמויות, בכל ציר בנפרד. אבן התלקחות ${icon("iFlare")} שגוררים אל השמש: בסוף הסבב הספינה טסה לכוכב הכי קרוב לכוונת. ייצוב ${icon("iStab")} דוחה אותה בסבב.</li>
   </ol>
@@ -668,8 +706,8 @@ function rules() {
 
 newGame();
 (function intro() {
-  let seen = false; try { seen = localStorage.getItem("exodusIntro9") === "1"; } catch (e) {}
-  if (!seen) rules().then(() => { try { localStorage.setItem("exodusIntro9", "1"); } catch (e) {} });
+  let seen = false; try { seen = localStorage.getItem("exodusIntro10") === "1"; } catch (e) {}
+  if (!seen) rules().then(() => { try { localStorage.setItem("exodusIntro10", "1"); } catch (e) {} });
 })();
 </script>
 </body>
