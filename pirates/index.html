@@ -23,6 +23,7 @@ h1{white-space:nowrap;font-family:Karantina,Rubik,sans-serif;font-size:36px;line
 .top-r{top:10px;right:12px}
 .rulesbtn{background:var(--panel);border:0;border-radius:999px;padding:5px 13px;cursor:pointer;color:var(--dim)}
 .rulesbtn:hover{color:var(--text)}
+.tlb{display:flex;gap:6px}a.rulesbtn{text-decoration:none}
 .tide{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:700}
 .tide svg{width:20px;height:20px;color:#8fd8ff}
 .toast{font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;box-shadow:0 6px 16px #0007;max-width:280px}
@@ -159,7 +160,7 @@ svg.st{width:26px;height:26px;opacity:.22;filter:grayscale(1)}svg.st.on{opacity:
 
 <svg class="board" id="board" aria-label="מפת הים"></svg>
 
-<div class="hud top-l"><h1>אוצר הפיראטים</h1><div class="tide" id="tide"></div><button class="rulesbtn" id="rulesBtn">איך משחקים</button><div class="toast" id="toast" hidden></div></div>
+<div class="hud top-l"><h1>אוצר הפיראטים</h1><div class="tide" id="tide"></div><div class="tlb"><button class="rulesbtn" id="rulesBtn">איך משחקים</button><a class="rulesbtn" href="en/" lang="en">English</a></div><div class="toast" id="toast" hidden></div></div>
 <div class="hud top-r"><div class="crew" id="crew"></div></div>
 <div class="hud compass" id="compass" aria-label="מצפן"></div>
 <div class="prompt" id="prompt"></div>
@@ -274,7 +275,7 @@ async function sail() {
   // your vote
   const e = chainEnd(0, voters);
   let note = null;
-  if (e == null && c.played[0] == null) note = {cls: "lost", txt: "הקול שלך לא נספר: אף אחד בשרשרת שלך לא שיחק קלף"};
+  if (e == null && c.played[0] == null) note = {cls: "lost", txt: "הקול שלך לא נספר: אף אחד בשרשרת שלך לא הניח אבן"};
   else if (e != null && e !== 0) note = angDiff(ang(c.played[e]), ang(want[0])) < .8 ? {cls: "good", txt: `${P[e].name} משך/ה עם הקול שלך לכיוון שרצית`}
                                                                                   : {cls: "bad", txt: `${P[e].name} לקח/ה את הקול שלך לכיוון אחר!`};
   if (note) toast(note.cls, note.txt);
