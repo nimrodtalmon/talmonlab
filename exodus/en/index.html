@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exodus: a space persuasion game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--text:#eef0ff;--dim:#a3a9d6;--you:#ffd166;--focus:#fff1b8;
+  --sci:#4fd6f0;--res:#ffc94d;--safe:#6fe39a;--faith:#c59bff;--adv:#ff7f73}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d2c}
+body{color:var(--text);font:15px/1.4 Rubik,system-ui,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit}
+svg.i{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.board{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;user-select:none;-webkit-user-select:none}
+text{font-family:Rubik,sans-serif}
+.pi{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cell{fill:none;stroke:#ffffff14;stroke-width:.012}
+.star{fill:#fff}.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.pl text{font-size:.22px;fill:#c9cdf2;text-anchor:middle}
+.corona{transform-box:fill-box;transform-origin:center;animation:breathe 4s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.06)}}
+.sun.flaring .corona{animation:flare 1.1s ease-in-out infinite}@keyframes flare{50%{transform:scale(1.5)}}
+.sun.drop .corona{animation:flare .8s ease-in-out infinite}
+.sun.can{cursor:pointer}
+.rays{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pawn{transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.pawn .ring{fill:none;stroke:transparent;stroke-width:.05}
+.pawn.can{cursor:pointer}.pawn.can .ring{stroke:var(--focus);animation:ring 1.2s ease-in-out infinite}
+.pawn.hot .ring{stroke:#ffd166;stroke-width:.09;animation:none}
+@keyframes ring{50%{stroke-opacity:.3}}
+.pawn.no{opacity:.4}
+.pawn .halo{opacity:0;transition:opacity .2s}.pawn.turn .halo{opacity:1}
+.pawn text{text-anchor:middle}
+.pawn .nm{font-size:.2px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0a0d2c;stroke-width:.06}
+.ghost{cursor:pointer}
+.ghost use,.ghost path{pointer-events:none}
+.ghost circle.g{fill:#fff1b826;stroke:var(--focus);stroke-width:.04;stroke-dasharray:.08 .06}
+.ghost:hover circle.g{fill:#fff1b85c}
+.cross{transition:transform .45s ease;pointer-events:none}
+.cross .pulse{transform-box:fill-box;transform-origin:center;animation:cpulse 1.6s ease-in-out infinite}
+@keyframes cpulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.flyship{transition:transform 1.8s cubic-bezier(.55,0,.25,1)}
+.trail{stroke:#ffd166;stroke-width:.05;stroke-dasharray:.14 .1;fill:none}
+.flychip{transition:transform var(--fly) cubic-bezier(.4,0,.2,1)}
+.stamp{animation:stamp 1.6s ease-out forwards}
+@keyframes stamp{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+/* tray */
+.stone{cursor:grab;transition:transform .15s}
+.stone.dragging{cursor:grabbing;transition:none}
+.stone.off{opacity:.45;cursor:default}
+.stone.poor>circle:not(.sel),.stone.poor>use,.stone.poor>text{opacity:.55}
+.arrow{cursor:pointer}.arrow use,.arrow text{pointer-events:none}
+.arrow.dead{opacity:.25;cursor:default}
+.arrow.on circle,.arrow.hot circle{stroke:#fff1b8;stroke-width:.08}
+.arrow circle{animation:ring 1.4s ease-in-out infinite}
+.stone .sel{fill:none;stroke:var(--focus);stroke-width:.06;opacity:0}
+.stone.chosen .sel{opacity:1}
+.btnsvg{cursor:pointer}
+.btnsvg:hover rect,.btnsvg:hover circle{filter:brightness(1.25)}
+.bin.hot>circle{stroke:#ffc94d;stroke-width:.06}
+.status text{font-size:.25px;text-anchor:middle;fill:#e6e8ff}
+.prompt{font-size:.24px;text-anchor:middle;fill:#c7cbf0}
+.title{font-family:Karantina,Rubik,sans-serif;font-size:.62px;font-weight:700;fill:url(#titleG)}
+.lab{font-size:.17px;fill:#a3a9d6;text-anchor:middle}
+/* overlay */
+.overlay{position:fixed;inset:0;background:#080b22cc;display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.overlay[hidden]{display:none}
+.dialog{background:linear-gradient(180deg,#2a3170,#1c2257);border:1px solid #ffffff22;border-radius:20px;max-width:560px;width:100%;padding:18px 20px;max-height:90vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.dialog h2{font-family:Karantina,sans-serif;font-size:38px;line-height:1;margin:0 0 6px}
+.dialog p,.dialog li{margin:6px 0}.dialog ol{padding-inline-start:20px;margin:8px 0}
+.landing{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.dialog{text-align:left}.landing svg{width:64px;height:64px;flex:none}
+.choose{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.gc{width:96px;height:134px;border-radius:12px;border:0;cursor:pointer;padding:6px 3px 0;position:relative;text-align:center;
+  background:linear-gradient(170deg,#4a2f86,#26194f);box-shadow:0 4px 12px #0008,inset 0 0 0 1px #ffffff2e}
+.gc .gp{width:56px;height:56px;margin:0 auto;position:relative}.gc .gp svg{width:100%;height:100%}
+.gc .gpts{font-family:Karantina,sans-serif;font-size:30px;line-height:1;direction:ltr;unicode-bidi:isolate}
+.gc .gsub{font-size:11px;color:var(--dim)}.gc .now{font-size:13px;margin-top:3px;color:var(--focus)}
+.gc:hover{box-shadow:0 0 0 3px var(--focus)}
+.badge{position:absolute;inset-inline-end:-5px;bottom:-3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px}
+.badge.yes{background:#6fe39a;color:#0d3a1f}.badge.no{background:#ff6b6b;color:#3a0d0d}
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0}
+.rv{border-radius:14px;padding:10px;text-align:center;background:#ffffff0d;border-top:4px solid var(--pc)}
+.rv .gp{width:48px;height:48px;margin:0 auto;position:relative}.rv .gp svg{width:100%;height:100%}
+.rv .nm{font-weight:700;margin-top:4px}
+.rv .pts{font-family:Karantina,sans-serif;font-size:32px;line-height:1;direction:ltr;unicode-bidi:isolate}
+.rv .pts.zero{color:var(--dim)}
+.btn{border:0;border-radius:999px;padding:9px 20px;font-weight:700;cursor:pointer;background:var(--you);color:#241a00;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="g0" cx=".35" cy=".3"><stop offset="0" stop-color="#9fe0ff"/><stop offset=".6" stop-color="#2f7fe0"/><stop offset="1" stop-color="#173a8a"/></radialGradient>
+    <radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe0a8"/><stop offset=".6" stop-color="#e98a3d"/><stop offset="1" stop-color="#8a3d1c"/></radialGradient>
+    <radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#b9e6f7"/><stop offset="1" stop-color="#5f9fc2"/></radialGradient>
+    <radialGradient id="g3" cx=".35" cy=".3"><stop offset="0" stop-color="#f1f3f8"/><stop offset=".6" stop-color="#9aa2b4"/><stop offset="1" stop-color="#444b5c"/></radialGradient>
+    <radialGradient id="g4" cx=".35" cy=".3"><stop offset="0" stop-color="#f0d9ff"/><stop offset=".6" stop-color="#9b5cf0"/><stop offset="1" stop-color="#4a218f"/></radialGradient>
+    <radialGradient id="sunCore"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".8" stop-color="#ff7a2e"/><stop offset="1" stop-color="#e8431f"/></radialGradient>
+    <radialGradient id="sunGlow"><stop offset="0" stop-color="#ffb45a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff6a2a" stop-opacity=".25"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="neb1"><stop offset="0" stop-color="#7a4bd6" stop-opacity=".35"/><stop offset="1" stop-color="#7a4bd6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="neb2"><stop offset="0" stop-color="#2a8ad6" stop-opacity=".28"/><stop offset="1" stop-color="#2a8ad6" stop-opacity="0"/></radialGradient>
+    <clipPath id="clipP"><circle r="1"/></clipPath>
+  </defs>
+  <!-- planets, drawn in a -1.4..1.4 box, body radius 1 -->
+  <symbol style="overflow:visible" id="p0" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g0)"/>
+    <g clip-path="url(#clipP)" fill="none" stroke="#d8f3ff" stroke-width=".11" stroke-linecap="round" opacity=".75">
+      <path d="M-.8 -.3 q.3 -.2 .6 0 t.6 0"/><path d="M-.6 .25 q.3 -.2 .6 0 t.6 0"/><path d="M-.3 .7 q.25 -.15 .5 0"/></g></symbol>
+  <symbol style="overflow:visible" id="p1" viewBox="-1.4 -1.4 2.8 2.8">
+    <path d="M-1.35 .1 A1.35 .38 -12 0 1 1.35 -.1" fill="none" stroke="#f2c08a" stroke-width=".12" opacity=".9"/>
+    <circle r="1" fill="url(#g1)"/>
+    <g clip-path="url(#clipP)" fill="#7a3415" opacity=".35"><rect x="-1" y="-.5" width="2" height=".16"/><rect x="-1" y=".05" width="2" height=".22"/><rect x="-1" y=".55" width="2" height=".12"/></g>
+    <path d="M-1.35 .1 A1.35 .38 -12 0 0 1.35 -.1" fill="none" stroke="#f2c08a" stroke-width=".12"/></symbol>
+  <symbol style="overflow:visible" id="p2" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g2)"/>
+    <g clip-path="url(#clipP)"><ellipse cy="-.95" rx=".9" ry=".35" fill="#fff"/></g>
+    <path d="M-.4 .1 l.25 .2 l.2 -.1 l.25 .3 M.35 -.2 l.15 .2" fill="none" stroke="#6aa8cc" stroke-width=".07" stroke-linecap="round"/></symbol>
+  <symbol style="overflow:visible" id="p3" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g3)"/>
+    <g clip-path="url(#clipP)" fill="none" stroke="#3b4150" stroke-width=".06" opacity=".7">
+      <path d="M-.3 -1 L-.1 -.4 L.45 -.35 L.6 .2 L.1 .55 L-.45 .35 L-.6 -.2 L-.1 -.4 M.45 -.35 L1 -.6 M.6 .2 L1 .4 M.1 .55 L.2 1 M-.45 .35 L-1 .5 M-.6 -.2 L-1 -.4"/></g></symbol>
+  <symbol style="overflow:visible" id="p4" viewBox="-1.4 -1.4 2.8 2.8"><circle r="1" fill="url(#g4)"/>
+    <circle cx=".25" cy="-.2" r=".18" fill="#f5e8ff" opacity=".85"/>
+    <g fill="none" stroke="#e2c7ff" stroke-width=".09" stroke-linecap="round"><path d="M1.12 -.45 a.6 .6 0 0 1 0 .9"/><path d="M1.28 -.75 a1 1 0 0 1 0 1.5" opacity=".6"/></g></symbol>
+  <!-- category icons (24 box, stroke) -->
+  <symbol id="c0" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="c1" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12"/></symbol>
+  <symbol id="c2" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="c3" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-2.5 4-2.5 5.5C11 9 10 7 10 4 6.5 7 5 11 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="c4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <!-- other icons -->
+  <symbol id="iRefute" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="iBoost" viewBox="0 0 24 24"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></symbol>
+  <symbol id="iFlare" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M4.2 19.8L7 17M17 7l2.8-2.8"/></symbol>
+  <symbol id="iStab" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></symbol>
+  <symbol id="iShip" viewBox="0 0 24 24"><path d="M12 2c3 3 4.5 7 4.5 11l2.5 3v3l-4-1.5h-6L5 19v-3l2.5-3C7.5 9 9 5 12 2z" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.8" fill="#0e1236" stroke="none"/></symbol>
+  <symbol id="iCrowd" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2.6" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="3" fill="currentColor" stroke="none"/><path d="M2 19c0-3 2.5-5 5-5M22 19c0-3-2.5-5-5-5M6.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="iBook" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+  <symbol id="rock" viewBox="-1 -1 2 2"><path d="M-.85 -.15 L-.35 -.8 L.45 -.65 L.9 .05 L.45 .75 L-.5 .65 Z" fill="#9095ad" stroke="#5d6178" stroke-width=".14"/><circle cx=".15" cy="-.1" r=".2" fill="#6e7390"/></symbol>
+  <symbol id="iIn" viewBox="0 0 24 24"><circle cx="18" cy="12" r="4.5"/><path d="M2 12h9M8 8l4 4-4 4"/></symbol>
+  <symbol id="iOut" viewBox="0 0 24 24"><circle cx="18" cy="12" r="4.5"/><path d="M12 12H3M6 8l-4 4 4 4"/></symbol>
+  <symbol id="iHoriz" viewBox="0 0 24 24"><path d="M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5"/></symbol>
+  <symbol id="iVert" viewBox="0 0 24 24"><path d="M12 3v18M7 7l5-5 5 5M7 17l5 5 5-5"/></symbol>
+  <symbol id="iRight" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="iLeft" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="iUp" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="iDown" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+</svg>
+<svg class="board" id="board" viewBox="-0.65 -2.2 9.3 13.55" role="img" aria-label="Game board"></svg>
+<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+
+<script>
+"use strict";
+/* ================= rules ================= */
+const N = 9, SUN = [4, 4];
+const PLANETS = [
+  {name:"Water World",   pos:[1,5], col:"#5fb4ff"},
+  {name:"Gas Giant",   pos:[2,2], col:"#f0a050"},
+  {name:"Ice World",   pos:[4,7], col:"#cdefff"},
+  {name:"Iron Giant",   pos:[5,1], col:"#b8bfcc"},
+  {name:"Violet Planet", pos:[7,5], col:"#b98cff"},
+];
+const CATS = [
+  {name:"Science", hex:"#4fd6f0"}, {name:"Resources", hex:"#ffc94d"}, {name:"Security", hex:"#6fe39a"},
+  {name:"Faith", hex:"#c59bff"}, {name:"Adventure", hex:"#ff7f73"},
+];
+const POS_GOAL = .7, POS_PTS = 5, NEG_PTS = 2, HAND = 4, TOKENS_PER_STACK = 20, DISTS = [1, 2, 3];
+// economy (tuned by simulation, v0.9)
+const START_COINS = 2, MAX_COINS = 6, BOOST_COST = 2, BOOST_MAX = 2, STAB_COST = 2, FLARE_COST = 0, STAB_SELL = 1;
+const PLAYERS = [
+  {name:"You",   bot:false, col:"#ffd166"},
+  {name:"Nova", bot:true,  col:"#4fd6f0"},
+  {name:"Gil",  bot:true,  col:"#ff8f84"},
+  {name:"Tamar",  bot:true,  col:"#8be37a"},
+];
+const PUBLIC_COL = "#cfd3ee", GOLD = "#ffc94d";
+const BOT_DELAY = 1000, FLY_MS = 700;
+// tray layout (board units)
+const STONE_X = [0.35, 1.7, 3.05, 4.4], STONE_Y = 9.8, STONE_R = .58, BIN = [5.5, 10.3], PURSE = [5.5, 9.25];
+
+/* ================= helpers ================= */
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduced() ? Math.min(ms, 60) : ms));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
+const clamp = v => Math.min(Math.max(v, 0), N - 1);
+function median(ps) {
+  const xs = ps.map(p => p[0]).sort((a, b) => a - b), ys = ps.map(p => p[1]).sort((a, b) => a - b), m = Math.floor(xs.length / 2);
+  return xs.length % 2 ? [xs[m], ys[m]] : [(xs[m-1] + xs[m]) / 2, (ys[m-1] + ys[m]) / 2];
+}
+function tied(ps) {
+  const m = median(ps), d = PLANETS.map(P => (P.pos[0] - m[0]) ** 2 + (P.pos[1] - m[1]) ** 2), b = Math.min(...d);
+  return d.map((v, k) => [v, k]).filter(([v]) => Math.abs(v - b) < 1e-9).map(([, k]) => k);
+}
+const goalScore = (g, d) => g.sign > 0 ? (d === g.planet ? POS_PTS : 0) : (d !== g.planet ? NEG_PTS : 0);
+const expScore = (g, ps) => { const t = tied(ps); return t.reduce((s, k) => s + goalScore(g, k), 0) / t.length; };
+const newGoal = () => ({planet: rnd(PLANETS.length), sign: Math.random() < POS_GOAL ? 1 : -1});
+const planetSVG = k => `<svg viewBox="-1.4 -1.4 2.8 2.8"><use href="#p${k}" x="-1.4" y="-1.4" width="2.8" height="2.8"/></svg>`;
+const icon = id => `<svg class="i"><use href="#${id}"/></svg>`;
+const pcol = j => j < G.n ? G.players[j].col : PUBLIC_COL;
+const pname = j => j < G.n ? G.players[j].name : "Public";
+const coinSVG = (x, y, r, filled = true) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${filled ? GOLD : "none"}" stroke="${filled ? "#a8741a" : "#ffffff40"}" stroke-width="${r * .22}"/>${filled ? `<circle cx="${x}" cy="${y}" r="${r * .45}" fill="none" stroke="#a8741a" stroke-width="${r * .14}"/>` : ""}`;
+
+/* ================= economy ================= */
+const price = c => c.type === "mv" ? c.d - 1 : c.type === "stab" ? STAB_COST : FLARE_COST;
+const sellValue = c => c.type === "mv" ? c.d : c.type === "stab" ? STAB_SELL : null;   // a flare cannot be sold
+
+/* ================= state ================= */
+let G;
+function makeDeck(n) {
+  const deck = [];
+  for (let s = 0; s < 3; s++) {
+    const st = [];
+    for (let i = 0; i < Math.round(TOKENS_PER_STACK * n / 4); i++) st.push({type:"mv", cat:rnd(5), ax: Math.random() < .5 ? "h" : "v", d: DISTS[rnd(DISTS.length)]});
+    st.push({type:"stab"});
+    shuffle(st);
+    const k = Math.floor(st.length / 2);
+    deck.push(...st.slice(0, k), ...shuffle(st.slice(k).concat([{type:"flare"}])));
+  }
+  return deck;
+}
+function newGame() {
+  const n = PLAYERS.length, cells = [];
+  for (let x = 2; x <= 6; x++) for (let y = 2; y <= 6; y++) if (x !== 4 || y !== 4) cells.push([x, y]);
+  G = {
+    n, players: PLAYERS.map(p => ({...p, w: shuffle([1, 1, 1, 0, 0]), goals: [newGoal(), newGoal(), newGoal()], score: 0, coins: START_COINS, hand: []})),
+    pos: shuffle(cells).slice(0, n + (n % 2 === 0 ? 1 : 0)).map(p => [...p]),
+    deck: makeDeck(n), flare: false, pending: false, flareBy: null, start: 0, turn: null, ships: [], over: false, msg: [],
+    trail: [], cross0: null,
+  };
+  for (const p of G.players) for (let i = 0; i < HAND; i++) p.hand.push(G.deck.shift());
+  Object.assign(ui, {sel: null, side: null, extra: 0, resolve: null, hover: null, drag: null});
+  $("board").dataset.init = ""; render(); loop();
+}
+const weights = j => j < G.n ? G.players[j].w : [1, 1, 1, 1, 1];
+const susceptible = (j, cat) => !!weights(j)[cat];
+// a stone moves EVERY figure that has its icon, all the same way; figures never share a cell:
+// the front ones move first and each stops before an occupied cell or the edge
+const affected = c => G.pos.map((_, j) => j).filter(j => susceptible(j, c.cat));
+function slide(ps, c, s, extra = 0) {
+  const q = ps.map(p => [...p]), ax = c.ax === "h" ? [1, 0] : [0, 1], steps = c.d + extra;
+  const js = affected(c).sort((a, b) => s * ((q[b][0] * ax[0] + q[b][1] * ax[1]) - (q[a][0] * ax[0] + q[a][1] * ax[1])));
+  for (const j of js) for (let t = 0; t < steps; t++) {
+    const nx = [q[j][0] + s * ax[0], q[j][1] + s * ax[1]];
+    if (nx[0] < 0 || nx[0] >= N || nx[1] < 0 || nx[1] >= N || q.some(p => p[0] === nx[0] && p[1] === nx[1])) break;
+    q[j] = nx;
+  }
+  return q;
+}
+const changed = (a, b) => a.some((p, j) => p[0] !== b[j][0] || p[1] !== b[j][1]);
+const sideWorks = (c, s, e) => changed(slide(G.pos, c, s, e), G.pos);
+const firstExtra = c => { for (let e = 0; e <= BOOST_MAX; e++) if (sideWorks(c, 1, e) || sideWorks(c, -1, e)) return e; return 0; };
+const affordable = (i, c) => price(c) <= G.players[i].coins;
+const maxExtra = (i, c) => Math.max(0, Math.min(BOOST_MAX, Math.floor((G.players[i].coins - price(c)) / BOOST_COST)));
+const playable = (i, c) => affordable(i, c) && (c.type === "mv" ? [1, -1].some(s => sideWorks(c, s, maxExtra(i, c))) : c.type === "stab" ? G.flare : !G.flare);
+
+/* ================= bots ================= */
+// one-step greedy: board utility + value of the coins it would hold afterwards
+function botChoose(i) {
+  const me = G.players[i];
+  const best = ps => me.goals.reduce((b, g) => { const v = expScore(g, ps); return !b || v > b.v || (v === b.v && g.sign > b.g.sign) ? {g, v} : b; }, null);
+  const util = ps => { const {g, v} = best(ps), m = median(ps), P = PLANETS[g.planet].pos, d = Math.hypot(m[0] - P[0], m[1] - P[1]); return 10 * v + (g.sign > 0 ? -d : d); };
+  const V = c => Math.min(c, 5) + .1 * Math.max(0, c - 5);
+  const cur = best(G.pos), good = cur.v >= .5 * (cur.g.sign > 0 ? POS_PTS : NEG_PTS);
+  let pick = null;
+  const consider = (u, act) => { u += Math.random() * .01; if (!pick || u > pick.u) pick = {u, ...act}; };
+  me.hand.forEach((c, k) => {
+    const sv = sellValue(c);
+    if (sv != null) consider(util(G.pos) + V(Math.min(MAX_COINS, me.coins + sv)), {k, kind: "sell"});
+    if (!affordable(i, c)) return;
+    if (c.type === "mv") {
+      for (let e = 0; e <= maxExtra(i, c); e++) {
+        const pay = price(c) + e * BOOST_COST;
+        for (const s of [1, -1]) { const q = slide(G.pos, c, s, e); if (changed(q, G.pos)) consider(util(q) + V(me.coins - pay), {k, kind: "play", side: s, extra: e}); }
+      }
+    } else if (c.type === "flare" && !G.flare) consider(util(G.pos) + V(me.coins - price(c)) + (good ? 8 : -8), {k, kind: "play"});
+    else if (c.type === "stab" && G.flare) consider(util(G.pos) + V(me.coins - price(c)) + (good ? -8 : 8), {k, kind: "play"});
+  });
+  return pick || {k: 0, kind: "sell"};
+}
+
+/* ================= turns ================= */
+// a message is a list of [text, color] pieces, drawn as SVG tspans
+function describe(i, c, act) {
+  const who = [pname(i), pcol(i)];
+  if (act.kind === "sell") return [who, [` sold a stone for ${sellValue(c) ?? 0} `, null], ["●", GOLD]];
+  if (c.type === "mv") {
+    return [who, [" moved all ", null], [CATS[c.cat].name, CATS[c.cat].hex], [` ${c.d + (act.extra || 0)} ${dirWord(c, act.side)}${act.extra ? " (boosted)" : ""}`, null]];
+  }
+  return [who, [c.type === "flare" ? " lit a flare" : " delayed the flare", null]];
+}
+const dirWord = (c, s) => c.ax === "h" ? (s > 0 ? "right" : "left") : (s > 0 ? "down" : "up");
+function applyMove(i, act) {
+  const me = G.players[i], c = me.hand.splice(act.k, 1)[0];
+  if (act.kind === "sell") me.coins = Math.min(MAX_COINS, me.coins + (sellValue(c) ?? 0));
+  else {
+    me.coins -= price(c) + (act.extra || 0) * BOOST_COST;
+    if (c.type === "mv") {
+      const q = slide(G.pos, c, act.side, act.extra || 0);
+      q.forEach((p, j) => { if (p[0] !== G.pos[j][0] || p[1] !== G.pos[j][1]) { G.trail.push({from: G.pos[j], to: p, cat: c.cat}); } });
+      const moved = q.map((p, j) => j).filter(j => q[j][0] !== G.pos[j][0] || q[j][1] !== G.pos[j][1]);
+      G.pos = q; moved.forEach(j => stamp(j, c));
+    }
+    else if (c.type === "flare") { G.flare = true; G.flareBy = i; }
+    else if (c.type === "stab") { G.flare = false; G.pending = true; }
+  }
+  if (G.deck.length) me.hand.push(G.deck.shift());
+}
+async function loop() {
+  const me = G;
+  while (!G.over && G === me) {
+    G.flare = G.pending; G.flareBy = null; G.trail = []; G.cross0 = median(G.pos);
+    for (let o = 0; o < G.n; o++) {
+      const i = (G.start + o) % G.n;
+      if (!G.players[i].hand.length) continue;
+      G.turn = i; render();
+      let act;
+      if (G.players[i].bot) { await sleep(BOT_DELAY); if (G !== me) return; act = botChoose(i); }
+      else { act = await humanTurn(); if (G !== me) return; }
+      const c = G.players[i].hand[act.k];
+      G.msg = describe(i, c, act);
+      if (G.players[i].bot) await flyChip(i, c, act.kind === "sell" ? i : -1);
+      if (G !== me) return;
+      applyMove(i, act);
+      render();
+      await sleep(350);
+    }
+    G.turn = null;
+    if (G.flare) { await sleep(500); await launchShip(); if (G !== me) return; G.pending = false; G.start = ((G.flareBy ?? G.start) + 1) % G.n; }
+    else G.start = (G.start + 1) % G.n;
+    if (!G.deck.length && G.players.every(p => !p.hand.length)) G.over = true;
+  }
+}
+
+/* ================= your turn: tap or drag ================= */
+const ui = {sel: null, side: null, extra: 0, resolve: null, hover: null, drag: null, ptr: "mouse"};
+function humanTurn() { return new Promise(res => { ui.resolve = res; clearSel(); render(); }); }
+function clearSel() { ui.sel = null; ui.side = null; ui.extra = 0; ui.hover = null; }
+const selChip = () => ui.resolve && ui.sel != null ? G.players[0].hand[ui.sel] : null;
+function finish(act) {
+  const r = ui.resolve; if (!r) return;
+  act.k = ui.sel; ui.resolve = null; clearSel();
+  r(act);
+}
+function canSell(k) {
+  const c = G.players[0].hand[k];
+  if (sellValue(c) != null) return true;
+  return !G.players[0].hand.some((x, kk) => sellValue(x) != null || playable(0, x));   // stuck with flares only
+}
+function svgPoint(e) {
+  const svg = $("board"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+// the two big direction arrows on the board (shown when a movement stone is chosen)
+const ARROW_R = .42;
+const arrowPos = (c, sd) => c.ax === "h" ? [sd > 0 ? 8.05 : -.05, 4] : [4, sd > 0 ? 8.05 : -.05];
+function arrowAt(c, p) { for (const sd of [1, -1]) { const a = arrowPos(c, sd); if (Math.hypot(p.x - a[0], p.y - a[1]) < ARROW_R + .15) return sd; } return 0; }
+const onBoard = p => p.x > -.5 && p.x < 8.5 && p.y > -.5 && p.y < 8.5;
+const nearSun = p => Math.hypot(p.x - SUN[0], p.y - SUN[1]) < .7;
+const nearBin = p => Math.hypot(p.x - BIN[0], p.y - BIN[1]) < .45;
+function dropTargetFor(k, p) {
+  const c = G.players[0].hand[k];
+  if (nearBin(p)) return canSell(k) ? {kind: "bin"} : null;
+  if (!affordable(0, c)) return null;
+  if (c.type === "mv") {
+    if (!playable(0, c)) return null;
+    const sd = arrowAt(c, p);
+    if (sd && sideWorks(c, sd, maxExtra(0, c))) return {kind: "arrow", sd};
+    return onBoard(p) ? {kind: "board"} : null;
+  }
+  if (playable(0, c) && nearSun(p)) return {kind: "sun"};
+  return null;
+}
+function onDown(e) {
+  ui.ptr = e.pointerType || "mouse";
+  if (!ui.resolve) return;
+  const st = e.target.closest(".stone"); if (!st) return;
+  const k = +st.dataset.k, p = svgPoint(e);
+  ui.drag = {k, x0: p.x, y0: p.y, moved: false, el: st, id: e.pointerId};
+  st.setPointerCapture(e.pointerId);
+}
+function onMove(e) {
+  const d = ui.drag; if (!d) return;
+  const p = svgPoint(e);
+  if (!d.moved && Math.hypot(p.x - d.x0, p.y - d.y0) < .15) return;
+  if (!d.moved) { d.moved = true; clearSel(); ui.sel = d.k; ui.extra = firstExtra(G.players[0].hand[d.k]); renderBoard(); renderTray(); d.el = $("tray").querySelector(`[data-k="${d.k}"]`); d.el.classList.add("dragging"); }
+  d.el.setAttribute("transform", `translate(${p.x} ${p.y}) scale(.8)`);
+  const t = dropTargetFor(d.k, p);
+  document.querySelectorAll(".arrow.hot").forEach(x => x.classList.remove("hot"));
+  $("sun").classList.toggle("drop", !!t && t.kind === "sun");
+  $("bin") && $("bin").classList.toggle("hot", !!t && t.kind === "bin");
+  const sd = t && t.kind === "arrow" ? t.sd : null;
+  if (sd !== ui.side) { ui.side = sd; renderBoard(); }
+  if (sd) { const el = $("ghosts").querySelector(`.arrow[data-s="${sd}"]`); el && el.classList.add("hot"); }
+}
+function onUp(e) {
+  const d = ui.drag; if (!d) return;
+  ui.drag = null;
+  $("sun").classList.remove("drop");
+  if (!d.moved) { const was = ui.sel === d.k; clearSel(); if (!was) { ui.sel = d.k; ui.extra = firstExtra(G.players[0].hand[d.k]); } render(); return; }
+  const t = dropTargetFor(d.k, svgPoint(e));
+  ui.sel = d.k;
+  if (t && t.kind === "bin") { finish({kind: "sell"}); return; }
+  if (t && t.kind === "sun") { finish({kind: "play"}); return; }
+  if (t && t.kind === "arrow") { finish({kind: "play", side: t.sd, extra: ui.extra}); return; }
+  if (t && t.kind === "board") { ui.side = null; render(); return; }
+  clearSel(); render();
+}
+
+/* ================= ship launch ================= */
+async function launchShip() {
+  const t = tied(G.pos), d = t[rnd(t.length)];
+  await flyShip(d);
+  G.ships.push(d);
+  const last = G.ships.length === 3, me = G.players[0];
+  let mine = 0;
+  const gcHTML = g => `<div class="gp">${planetSVG(g.planet)}<span class="badge ${g.sign > 0 ? "yes" : "no"}">${g.sign > 0 ? "✓" : "✕"}</span></div>
+    <div class="gpts">+${g.sign > 0 ? POS_PTS : NEG_PTS}</div><div class="gsub">${g.sign > 0 ? "if a ship lands" : "if none lands"}</div>`;
+  if (me.goals.length > 1) mine = await new Promise(res => {
+    showDialog(`<div class="landing">${planetSVG(d)}<div><h2>Ship ${G.ships.length} lands on ${PLANETS[d].name}</h2>
+      <div>${t.length > 1 ? "By lot: the crosshair was equally close to several planets. " : ""}Which goal do you reveal?</div></div></div>
+      <div class="choose">${me.goals.map((g, k) => `<button class="gc" data-g="${k}">${gcHTML(g)}<div class="now">now: ${goalScore(g, d)} pts</div></button>`).join("")}</div>
+      <p style="color:var(--dim);font-size:13px">The goal you reveal scores now and leaves the game. The others stay for the next ships.</p>`);
+    $("dialog").onclick = e => { const b = e.target.closest("[data-g]"); if (b) res(+b.dataset.g); };
+  });
+  const rows = G.players.map((p, j) => {
+    const k = j === 0 ? mine : p.goals.reduce((bi, g, gi, arr) => goalScore(g, d) > goalScore(arr[bi], d) || (goalScore(g, d) === goalScore(arr[bi], d) && g.sign < arr[bi].sign) ? gi : bi, 0);
+    const g = p.goals.splice(k, 1)[0], pts = goalScore(g, d); p.score += pts; return {p, g, pts};
+  });
+  render();
+  await showDialog(`<div class="landing">${planetSVG(d)}<div><h2>${last ? "The last ship has landed" : `Ship ${G.ships.length} has landed`}</h2><div>On <b>${PLANETS[d].name}</b>. The revealed goals:</div></div></div>
+    <div class="reveal">${rows.map(r => `<div class="rv" style="--pc:${r.p.col}">
+      <div class="gp">${planetSVG(r.g.planet)}<span class="badge ${r.g.sign > 0 ? "yes" : "no"}">${r.g.sign > 0 ? "✓" : "✕"}</span></div>
+      <div class="nm">${esc(r.p.name)}</div><div class="pts ${r.pts ? "" : "zero"}">+${r.pts}</div></div>`).join("")}</div>
+    ${last ? finalText() : ""}<button class="btn" data-close>${last ? "New game" : "Continue"}</button>`);
+  if (last) { G.over = true; newGame(); return; }
+  render();
+}
+function finalText() {
+  const s = [...G.players].sort((a, b) => b.score - a.score), top = s[0].score, w = s.filter(p => p.score === top);
+  const head = w.length > 1 ? `Tie at the top: ${w.map(p => p.name).join(" and ")}` : (w[0].bot ? `${w[0].name} wins` : "You win!");
+  return `<p style="font-size:18px"><b>${esc(head)}</b></p><p>${s.map(p => `${esc(p.name)} ${p.score}`).join(", ")}</p>`;
+}
+function showDialog(html) {
+  return new Promise(res => {
+    $("dialog").innerHTML = html; $("overlay").hidden = false;
+    const b = $("dialog").querySelector("[data-close],[data-g]"); b && b.focus();
+    $("dialog").onclick = e => { if (e.target.closest("[data-close]")) { $("overlay").hidden = true; res(); } };
+  });
+}
+
+/* ================= drawing ================= */
+function initBoard() {
+  let h = `<defs><linearGradient id="titleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff9a4a"/></linearGradient>
+    <radialGradient id="stoneG" cx=".35" cy=".3"><stop offset="0" stop-color="#3d49a0"/><stop offset="1" stop-color="#171d4e"/></radialGradient>
+    ${CATS.map((c, k) => `<marker id="ah${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c.hex}"/></marker>`).join("")}</defs>
+    <rect x="-50" y="-50" width="120" height="120" fill="#0a0d2c"/>
+    <circle cx="1" cy="7" r="5" fill="url(#neb1)"/><circle cx="8" cy="1" r="5" fill="url(#neb2)"/>`;
+  let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 320; i++) h += `<circle class="star ${i % 9 === 0 ? "tw" : ""}" style="animation-delay:${(r() * 3).toFixed(2)}s" cx="${(r() * 24 - 8).toFixed(2)}" cy="${(r() * 20 - 5).toFixed(2)}" r="${(r() * .025 + .008).toFixed(3)}" opacity="${(r() * .6 + .2).toFixed(2)}"/>`;
+  // top bar
+  h += `<text class="title" x="8.5" y="-1.45" text-anchor="end">EXODUS</text>
+    <g id="ships"></g>
+    <g class="btnsvg" id="rulesBtn" transform="translate(-0.15 -1.62)"><circle r=".27" fill="#ffffff14" stroke="#ffffff33" stroke-width=".02"/>
+      <text y=".1" text-anchor="middle" font-size=".3" fill="#c7cbf0" font-weight="700">?</text></g>
+    <a href="../" aria-label="עברית"><g class="btnsvg" transform="translate(0.5 -1.62)"><circle r=".27" fill="#ffffff14" stroke="#ffffff33" stroke-width=".02"/>
+      <text y=".08" text-anchor="middle" font-size=".2" fill="#c7cbf0" font-weight="700">עב</text></g></a>
+    <g class="status" id="status"></g>`;
+  // board
+  h += `<rect x="-.5" y="-.5" width="9" height="9" rx=".25" fill="#0d1240aa" stroke="#ffffff26" stroke-width=".03"/>`;
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) h += `<rect class="cell" x="${x - .5}" y="${y - .5}" width="1" height="1"/>`;
+  h += `<g class="sun" id="sun"><circle class="corona" cx="4" cy="4" r="1.15" fill="url(#sunGlow)"/>
+    <g class="rays" stroke="#ffb45a" stroke-width=".045" stroke-linecap="round" opacity=".55">${Array.from({length:12}, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${4 + .5 * Math.cos(a)}" y1="${4 + .5 * Math.sin(a)}" x2="${4 + (k % 2 ? .66 : .78) * Math.cos(a)}" y2="${4 + (k % 2 ? .66 : .78) * Math.sin(a)}"/>`; }).join("")}</g>
+    <circle cx="4" cy="4" r=".4" fill="url(#sunCore)"/></g>`;
+  h += PLANETS.map((P, k) => `<g class="pl"><use href="#p${k}" x="${P.pos[0] - .5}" y="${P.pos[1] - .5}" width="1" height="1"/>
+      <text x="${P.pos[0]}" y="${P.pos[1] + .44}">${P.name}</text></g>`).join("");
+  h += `<g id="trails"></g>
+    <g class="cross" id="cross"><circle class="pulse" r=".38" fill="none" stroke="#ffd166" stroke-width=".06"/>
+      <circle r=".38" fill="#ffd16622" stroke="#ffd166" stroke-width=".07"/>
+      <path d="M0 -.6 V-.24 M0 .24 V.6 M-.6 0 H-.24 M.24 0 H.6" stroke="#ffd166" stroke-width=".085" stroke-linecap="round"/>
+      <circle r=".065" fill="#ffd166"/></g>
+    <g id="pawns"></g><g id="ghosts"></g>`;
+  // tray
+  h += `<rect x="-.5" y="8.75" width="9" height="2.4" rx=".25" fill="#141a4a" stroke="#ffffff1c" stroke-width=".02"/>
+    <text class="prompt" id="prompt" x="4" y="9.03"></text>
+    <g id="tray"></g><g id="fx"></g>`;
+  const svg = $("board"); svg.innerHTML = h; svg.dataset.init = "1";
+  $("rulesBtn").addEventListener("click", rules);
+}
+function clusterOffsets(ps) {
+  const groups = {}; ps.forEach((p, j) => (groups[p.join(",")] = groups[p.join(",")] || []).push(j));
+  const off = ps.map(() => [0, 0]);
+  for (const js of Object.values(groups)) if (js.length > 1) js.forEach((j, i) => {
+    const a = 2 * Math.PI * i / js.length - Math.PI / 2, r = [0, 0, .22, .26, .29, .31][Math.min(js.length, 5)];
+    off[j] = [r * Math.cos(a), r * Math.sin(a)];
+  });
+  return off;
+}
+function pawnInner(j) {
+  const w = weights(j), cats = w.map((v, c) => v ? c : -1).filter(c => c >= 0), pub = j >= G.n;
+  const ic = pub ? "" : cats.map((c, k) => { const a = Math.PI / 2 + (k - (cats.length - 1) / 2) * .62, x = .3 * Math.cos(a), y = .3 * Math.sin(a);
+    return `<circle cx="${x}" cy="${y}" r=".1" fill="#0d1135" stroke="${CATS[c].hex}" stroke-width=".02"/><use href="#c${c}" x="${x - .07}" y="${y - .07}" width=".14" height=".14" style="color:${CATS[c].hex}" class="pi"/>`; }).join("");
+  const coin = pub ? "" : `${coinSVG(.29, -.08, .1)}<text x=".29" y="-.04" font-size=".12" font-weight="700" fill="#3a2600">${G.players[j].coins}</text>`;
+  return `<circle class="halo" r=".34" fill="${pcol(j)}" fill-opacity=".35"/>
+    <circle class="ring" r=".27"/><circle r=".2" fill="${pcol(j)}" stroke="#0e1236" stroke-width=".03"/>
+    <use href="#${pub ? "iCrowd" : "iShip"}" x="-.14" y="-.14" width=".28" height=".28" style="color:#0e1236"/>
+    ${ic}${coin}<text class="nm" y="-.3">${esc(pname(j))}${j < G.n ? " " + G.players[j].score : ""}</text>`;
+}
+function renderTrails() {
+  let h = "";
+  if (G.cross0) { const m = median(G.pos); if (m[0] !== G.cross0[0] || m[1] !== G.cross0[1])
+    h += `<circle cx="${G.cross0[0]}" cy="${G.cross0[1]}" r=".3" fill="none" stroke="#ffd16699" stroke-width=".04" stroke-dasharray=".07 .07"/>`; }
+  G.trail.forEach(t => {
+    const [a, b] = [t.from, t.to], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, col = CATS[t.cat].hex;
+    const x1 = a[0] + ux * .22, y1 = a[1] + uy * .22, x2 = b[0] - ux * .3, y2 = b[1] - uy * .3, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    h += `<g opacity=".8"><circle cx="${a[0]}" cy="${a[1]}" r=".07" fill="${col}"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width=".06" stroke-linecap="round" marker-end="url(#ah${t.cat})"/>
+      <circle cx="${mx}" cy="${my}" r=".13" fill="#0d1135" stroke="${col}" stroke-width=".025"/>
+      <use href="#c${t.cat}" x="${mx - .09}" y="${my - .09}" width=".18" height=".18" style="color:${col}" class="pi"/></g>`;
+  });
+  $("trails").innerHTML = h;
+}
+function renderBoard() {
+  if (!$("board").dataset.init) initBoard();
+  const c = selChip();
+  $("sun").classList.toggle("flaring", G.flare || G.pending);
+  $("sun").classList.toggle("can", !!c && c.type !== "mv" && playable(0, c));
+  const mvOn = c && c.type === "mv" && playable(0, c);
+  const proj = mvOn && ui.side ? slide(G.pos, c, ui.side, ui.extra) : G.pos, pm = median(proj);
+  $("cross").style.transform = `translate(${pm[0]}px,${pm[1]}px)`;
+  renderTrails();
+  const off = clusterOffsets(G.pos), pg = $("pawns");
+  G.pos.forEach((p, j) => {
+    let el = pg.querySelector(`[data-j="${j}"]`);
+    if (!el) { el = document.createElementNS(NS, "g"); el.dataset.j = j; pg.appendChild(el); }
+    el.innerHTML = pawnInner(j);
+    const st = c && c.type === "mv" ? (susceptible(j, c.cat) ? "can" : "no") : "";
+    el.setAttribute("class", `pawn ${st} ${G.turn === j ? "turn" : ""}`);
+    el.style.transform = `translate(${p[0] + off[j][0]}px,${p[1] + off[j][1]}px)`;
+  });
+  let gh = "";
+  if (mvOn) {
+    if (ui.side) {   // preview: where every affected figure lands
+      proj.forEach((to, j) => { const p = G.pos[j]; if (to[0] === p[0] && to[1] === p[1]) return;
+        gh += `<g class="ghost"><path d="M${p[0]} ${p[1]} L${to[0]} ${to[1]}" stroke="${pcol(j)}" stroke-width=".06" stroke-dasharray=".1 .08"/>
+          <circle class="g" cx="${to[0]}" cy="${to[1]}" r=".28" style="stroke:${pcol(j)}"/></g>`; });
+    }
+    for (const sd of [1, -1]) {
+      const a = arrowPos(c, sd), ok = sideWorks(c, sd, ui.extra), id = c.ax === "h" ? (sd > 0 ? "iRight" : "iLeft") : (sd > 0 ? "iDown" : "iUp");
+      gh += `<g class="arrow ${ok ? "" : "dead"} ${ui.side === sd ? "on" : ""}" data-s="${sd}" transform="translate(${a[0]} ${a[1]})">
+        <circle r="${ARROW_R}" fill="${CATS[c.cat].hex}33" stroke="${CATS[c.cat].hex}" stroke-width=".05"/>
+        <use href="#${id}" x="-.26" y="-.26" width=".52" height=".52" style="color:#fff" class="pi"/>
+        ${ui.side === sd && ui.ptr !== "mouse" ? `<text y="${ARROW_R + .26}" class="lab" style="fill:#fff1b8">tap again to confirm</text>` : ""}</g>`;
+    }
+  }
+  $("ghosts").innerHTML = gh;
+}
+function stoneSVG(c, extra = 0, pips = true) {
+  const pipRow = n => pips && n ? Array.from({length: n}, (_, q) => coinSVG((q - (n - 1) / 2) * .2, STONE_R + .17, .075)).join("") : "";
+  if (c.type === "mv") {
+    const col = CATS[c.cat].hex;
+    return `<circle r="${STONE_R}" fill="url(#stoneG)" stroke="${col}" stroke-width=".07"/><circle r="${STONE_R - .09}" fill="none" stroke="#0d1135" stroke-width=".03"/>
+      <use href="#c${c.cat}" x="-.19" y="-.47" width=".38" height=".38" style="color:${col}" class="pi"/>
+      <use href="#${c.ax === "h" ? "iHoriz" : "iVert"}" x="-.4" y="-.02" width=".36" height=".36" style="color:#fff" class="pi"/>
+      <text x=".2" y=".32" font-family="Karantina,Rubik" font-size=".46" font-weight="700" fill="${extra ? GOLD : "#fff"}" text-anchor="middle">${c.d + extra}</text>${pipRow(price(c) + extra * BOOST_COST)}`;
+  }
+  const M = c.type === "flare" ? ["iFlare", "#ff8a3d", "flare"] : ["iStab", "#7fd8ff", "stabilize"];
+  return `<circle r="${STONE_R}" fill="url(#stoneG)" stroke="${M[1]}" stroke-width=".07"/>
+    <use href="#${M[0]}" x="-.27" y="-.38" width=".54" height=".54" style="color:${M[1]}" class="pi"/>
+    <text y=".38" font-size=".17" fill="#dfe2ff" text-anchor="middle">${M[2]}</text>${pipRow(price(c))}`;
+}
+function renderTray() {
+  const me = G.players[0], my = !!ui.resolve, c = selChip();
+  let h = "";
+  me.hand.forEach((s, k) => {
+    const lift = ui.sel === k ? -.14 : 0, poor = !affordable(0, s);
+    h += `<g class="stone ${my ? "" : "off"} ${poor && my ? "poor" : ""} ${ui.sel === k ? "chosen" : ""}" data-k="${k}" transform="translate(${STONE_X[k]} ${STONE_Y + lift})">
+      <circle class="sel" r="${STONE_R + .08}"/>${stoneSVG(s, ui.sel === k ? ui.extra : 0)}</g>`;
+  });
+  // purse: MAX_COINS slots
+  for (let q = 0; q < MAX_COINS; q++) h += coinSVG(PURSE[0] + ((q % 3) - 1) * .24, PURSE[1] + Math.floor(q / 3) * .24, .1, q < me.coins);
+  h += `<title>Your coins: ${me.coins} of ${MAX_COINS}</title>`;
+  // sell bin
+  {
+    const sv = ui.sel != null ? sellValue(me.hand[ui.sel]) : null;
+    h += `<g class="btnsvg bin" id="bin" transform="translate(${BIN[0]} ${BIN[1]})" style="${ui.sel != null && my && canSell(ui.sel) ? "" : "opacity:.35"}">
+      <circle r=".32" fill="#ffffff10" stroke="#ffffff30" stroke-width=".03"/>
+      ${coinSVG(0, -.02, .15)}<text x=".2" y="-.12" font-size=".17" font-weight="700" fill="${GOLD}" direction="ltr">+${sv ?? ""}</text>
+      <text y=".55" class="lab">sell</text></g>`;
+  }
+  // boost badge on the chosen movement stone
+  if (my && c && c.type === "mv" && playable(0, c)) {
+    const can = maxExtra(0, c) > 0, x = STONE_X[ui.sel] + .5, y = STONE_Y - .14 - .5;
+    h += `<g class="btnsvg boost" id="boost" transform="translate(${x} ${y})" style="${can ? "" : "opacity:.35"}">
+      <circle r=".2" fill="${ui.extra ? GOLD : "#2a3170"}" stroke="${GOLD}" stroke-width=".035"/>
+      <text y=".08" text-anchor="middle" font-size=".24" font-weight="700" fill="${ui.extra ? "#3a2600" : GOLD}" direction="ltr">${ui.extra ? "+" + ui.extra : "+"}</text></g>`;
+  }
+  // goals
+  me.goals.forEach((g, k) => {
+    const x = 6.15 + k * .78, y = 9.25;
+    h += `<g transform="translate(${x} ${y})"><title>${esc(g.sign > 0 ? `${POS_PTS} points if a ship lands on ${PLANETS[g.planet].name}` : `${NEG_PTS} points if no ship lands on ${PLANETS[g.planet].name}`)}</title>
+      <rect width=".7" height="1.12" rx=".1" fill="#3a2775" stroke="#ffffff33" stroke-width=".02"/>
+      <use href="#p${g.planet}" x=".08" y=".06" width=".54" height=".54"/>
+      <circle cx=".56" cy=".54" r=".11" fill="${g.sign > 0 ? "#6fe39a" : "#ff6b6b"}"/>
+      <text x=".56" y=".59" font-size=".15" font-weight="700" text-anchor="middle" fill="#0d1135">${g.sign > 0 ? "✓" : "✕"}</text>
+      <text x=".35" y=".86" font-family="Karantina,Rubik" font-size=".3" font-weight="700" text-anchor="middle" fill="#fff" direction="ltr">+${g.sign > 0 ? POS_PTS : NEG_PTS}</text>
+      <text x=".35" y="1.03" font-size=".12" text-anchor="middle" fill="#a3a9d6">${g.sign > 0 ? "if it lands" : "if not"}</text></g>`;
+  });
+  h += `<text class="lab" x="7.3" y="10.65">your secret goals</text>`;
+  $("tray").innerHTML = h;
+  if ($("bin")) $("bin").onclick = () => { if (ui.resolve && ui.sel != null && canSell(ui.sel)) finish({kind: "sell"}); };
+  if ($("boost")) $("boost").onclick = () => { const m = maxExtra(0, c); ui.extra = m ? (ui.extra + 1) % (m + 1) : 0; if (ui.extra < firstExtra(c)) ui.extra = firstExtra(c); render(); };
+  // prompt
+  let t = "";
+  if (!my) t = G.turn == null ? "" : "waiting for your turn";
+  else if (!c) t = "Your turn: drag a stone onto the board, or sell one";
+  else if (!affordable(0, c)) t = `Not enough coins (needs ${price(c)}). You can sell it`;
+  else if (!playable(0, c)) t = c.type === "stab" ? "No flare to delay. You can sell it" : c.type === "flare" ? "The sun is already flaring" : "Nobody would move. You can sell it";
+  else if (c.type === "mv") t = `Everyone moved by ${CATS[c.cat].name} moves. Drag to an arrow${maxExtra(0, c) ? " (+ boosts, 2 coins)" : ""}`
+  else t = c.type === "flare" ? "Drag to the sun to light a flare" : "Drag to the sun to delay the flare";
+  $("prompt").textContent = t;
+}
+function renderStatus() {
+  let h = "";
+  const line = (parts, y) => `<text x="4" y="${y}">${parts.map(([t, col]) => `<tspan${col ? ` fill="${col}" font-weight="700"` : ""}>${esc(t)}</tspan>`).join("")}</text>`;
+  if (G.msg.length) h += line(G.msg, -.78);
+  if (G.flare) h += `<text x="4" y="-1.12" fill="#ffb380">☀ The sun is flaring: a ship leaves at the end of the round</text>`;
+  else if (G.pending) h += `<text x="4" y="-1.12" fill="#9fe0ff">⌛ The flare was delayed to the end of the round</text>`;
+  else if (G.turn === 0) h += line([["Your turn", "#ffd166"]], -1.12);
+  else if (G.turn != null) h += line([[G.players[G.turn].name, pcol(G.turn)], [" is thinking…", null]], -1.12);
+  $("status").innerHTML = h;
+  $("ships").innerHTML = [0, 1, 2].map(k => { const d = G.ships[k];
+    return `<g transform="translate(${5.4 + k * .45} -1.6) rotate(90)"><use href="#iShip" x="-.2" y="-.2" width=".4" height=".4" style="color:${d == null ? "#3a4486" : PLANETS[d].col}"/></g>`; }).join("");
+}
+function stamp(j, c) {
+  const p = G.pos[j], g = document.createElementNS(NS, "g");
+  g.setAttribute("transform", `translate(${p[0] + .32} ${p[1] - .32})`);
+  g.innerHTML = `<g class="stamp"><circle r=".17" fill="#1b2156" stroke="${CATS[c.cat].hex}" stroke-width=".04"/><use href="#c${c.cat}" x="-.1" y="-.1" width=".2" height=".2" style="color:${CATS[c.cat].hex}" class="pi"/></g>`;
+  $("fx").appendChild(g); setTimeout(() => g.remove(), 1700);
+}
+function flyChip(from, c, to) {
+  return new Promise(res => {
+    if (reduced()) return res();
+    const a = G.pos[from], b = to >= 0 ? G.pos[to] : SUN, g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "flychip"); g.style.setProperty("--fly", FLY_MS + "ms");
+    g.innerHTML = `<g transform="scale(.45)">${stoneSVG(c, 0, false)}</g>`;
+    g.style.transform = `translate(${a[0]}px,${a[1] - .3}px)`;
+    $("fx").appendChild(g);
+    requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${b[0]}px,${b[1] - (from === to ? .9 : .1)}px)`; }));
+    setTimeout(() => { g.remove(); res(); }, FLY_MS + 60);
+  });
+}
+function flyShip(d) {
+  return new Promise(res => {
+    const P = PLANETS[d].pos, trail = document.createElementNS(NS, "path"), g = document.createElementNS(NS, "g");
+    trail.setAttribute("d", `M${SUN[0]} ${SUN[1]} L${P[0]} ${P[1]}`); trail.setAttribute("class", "trail");
+    g.setAttribute("class", "flyship");
+    const ang = Math.atan2(P[1] - SUN[1], P[0] - SUN[0]) * 180 / Math.PI + 90;
+    g.innerHTML = `<g transform="rotate(${ang})"><use href="#iShip" x="-.45" y="-.45" width=".9" height=".9" style="color:#ffd166"/></g>`;
+    g.style.transform = `translate(${SUN[0]}px,${SUN[1]}px)`;
+    $("fx").append(trail, g);
+    requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${P[0]}px,${P[1]}px)`; }));
+    setTimeout(() => { g.remove(); trail.remove(); res(); }, reduced() ? 60 : 1900);
+  });
+}
+function render() { renderBoard(); renderStatus(); renderTray(); }
+
+/* ================= events ================= */
+const board = $("board");
+board.addEventListener("pointerdown", onDown);
+board.addEventListener("pointermove", onMove);
+board.addEventListener("pointerup", onUp);
+board.addEventListener("pointercancel", () => { ui.drag = null; render(); });
+board.addEventListener("click", e => {
+  if (ui.drag) return;
+  const c = selChip(); if (!c) return;
+  const ar = e.target.closest(".arrow");
+  if (ar && c.type === "mv" && !ar.classList.contains("dead")) {
+    const sd = +ar.dataset.s;
+    if (ui.ptr === "mouse" || ui.side === sd) { finish({kind: "play", side: sd, extra: ui.extra}); return; }
+    ui.side = sd; render(); return;
+  }
+  if (e.target.closest("#sun") && c.type !== "mv" && playable(0, c)) { finish({kind: "play"}); return; }
+
+});
+board.addEventListener("mouseover", e => {
+  if (ui.ptr !== "mouse" || ui.drag) return;
+  const ar = e.target.closest(".arrow"), sd = ar && !ar.classList.contains("dead") ? +ar.dataset.s : null;
+  if (sd !== ui.side && selChip() && selChip().type === "mv") { ui.side = sd; renderBoard(); }
+});
+function rules() {
+  return showDialog(`<h2>How to play</h2>
+  <p>The sun is dying, and three ships leave for new worlds. Every figure on the board is a voice on where to fly.</p>
+  <ol>
+    <li><b>Your secret goals</b> (bottom corner): ✓ = points if a ship lands on that planet, ✕ = points if none does. At each launch you reveal one goal.</li>
+    <li><b>On your turn, do one of two things</b>:
+      <br>• <b>Persuade</b>: a stone moves <b>every</b> figure that shows its icon (and always the Public) by the number on it. Drag it to one of the two arrows on the board (↔ or ↕). It costs the coins shown under it (a 1-step move is free); <b>+</b> on the stone adds a step for 2 coins (up to 2). Figures never share a cell: a blocked figure stops just before.
+      <br>• <b>Sell</b> a stone: drag it to "sell" and get coins equal to its number. You can hold up to 6.</li>
+    <li><b>The yellow crosshair</b> is the fleet's center: the median of all figures, on each axis separately. Drag a flare stone ${icon("iFlare")} to the sun, and at the end of the round a ship flies to the planet nearest the crosshair. Stabilize ${icon("iStab")} delays it by a round.</li>
+  </ol>
+  <p>The arrows on the board show what moved this round. Pushing an extreme figure further out does not move the crosshair: the fight is over the ones in the middle.</p>
+  <button class="btn" data-close>Let's play</button>`);
+}
+
+newGame();
+(function intro() {
+  let seen = false; try { seen = localStorage.getItem("exodusIntro10en") === "1"; } catch (e) {}
+  if (!seen) rules().then(() => { try { localStorage.setItem("exodusIntro10en", "1"); } catch (e) {} });
+})();
+</script>
+</body>
+</html>
