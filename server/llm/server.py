@@ -3,6 +3,8 @@
 Python standard library only. Two ports:
   - 127.0.0.1:5902   llama-server (llama.cpp), OpenAI-style API, for apps on this machine
                      only; it has no Caddy route, so it is not reachable from outside.
+  - 127.0.0.1:5903   a second llama-server for the uncensored model (UNC_ID), started on the
+                     first request for it and stopped after UNC_IDLE_S without requests.
   - 127.0.0.1:<port> this script, at /llm/:
         /             the chat page (index.html)
         /status       plain-text status
@@ -19,7 +21,9 @@ Self sign-up: llm-signup.txt (private pages) holds one password hash shared by t
 with a new name and that password creates the account (users\\<name>\\account.json, with its key).
 Per user, on this server only (D:\\bench-data\\users\\<name>): settings.json (their instructions,
 added at the start of every conversation) and chats\\<id>.json.
-llama-server runs at below-normal priority on 24 of the 48 cores.
+Each llama-server runs at below-normal priority with 24 threads (the machine has 48 cores).
+Two models: MODEL_ID (always loaded) and UNC_ID, the same model with its refusals removed
+(huihui-ai's abliteration, mradermacher's GGUF), chosen by "model" in a request.
 """
 import datetime
 import glob
@@ -54,6 +58,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 USERS = os.path.join(DATA, "users")
 MAX_PROMPT_CHARS = 8000
 MODEL_ID = "qwen3.6-35b-a3b"
+UNC_ID = "qwen3.6-35b-a3b-uncensored"
+UNC_REPO = "mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF"
+UNC_QUANT = "Q4_K_M"
+UNC_DIR = "models-uncensored"  # apart from "models": ensure_model picks the first matching file there
+UNC_PORT = 5903
+UNC_IDLE_S = 1800
+UNC_ARGS = ["-t", "24", "-c", str(SLOTS * CTX_PER_SLOT), "-np", str(SLOTS),
+            "--host", "127.0.0.1", "--port", str(UNC_PORT)]
 API_MAX_TOKENS = 4096
 API_WAIT_S = 300
 API_FIELDS = ("temperature", "top_p", "top_k", "min_p", "repeat_penalty", "max_tokens", "stop", "seed",
@@ -87,11 +99,23 @@ MODEL_INFO = {
     "params": "34.7B in total, about 3B active per token (mixture of experts)",
     "quant": "Q4_K_M, 4-bit, 19.1 GiB",
     "context": "%d tokens per conversation" % CTX_PER_SLOT,
+    "about": "The default. Always loaded.",
 }
+UNC_INFO = {
+    "id": UNC_ID,
+    "name": "Qwen3.6 35B-A3B uncensored",
+    "maker": "Qwen (Alibaba), refusals removed by huihui-ai (abliteration); open weights, Apache 2.0",
+    "params": MODEL_INFO["params"],
+    "quant": "Q4_K_M, 4-bit, 19.7 GiB (quantized by mradermacher)",
+    "context": MODEL_INFO["context"],
+    "about": "The same model with its refusals removed. Wakes on the first message (about a minute) "
+             "and sleeps after %d idle minutes." % (UNC_IDLE_S // 60),
+}
+MODELS = {MODEL_ID: MODEL_INFO, UNC_ID: UNC_INFO}
 MACHINE_INFO = {
     "host": "talmonlab.bgu.ac.il, at Ben-Gurion University",
     "box": "Lenovo ThinkSystem SR650",
-    "cpu": "2 x Intel Xeon Gold 6248R, 48 cores (24 used)",
+    "cpu": "2 x Intel Xeon Gold 6248R, 48 cores (24 per loaded model)",
     "memory": "512 GB",
     "gpu": "none: runs on the CPUs",
     "engine": "llama.cpp (llama-server), below-normal priority",
@@ -103,6 +127,9 @@ state = {"phase": "starting", "server": None, "selftest": None, "last": None,
 lock = threading.Lock()
 child = None
 busy = threading.Semaphore(SLOTS)
+unc = {"phase": "waiting to download", "child": None, "file": None, "last_used": 0.0, "inflight": 0}
+unc_lock = threading.Lock()  # guards unc; held while starting or stopping its llama-server
+unc_busy = threading.Semaphore(SLOTS)
 
 
 def now():
@@ -135,7 +162,13 @@ def download(url, path):
     req = urllib.request.Request(url, headers={"User-Agent": "talmonlab-llm"})
     if have:
         req.add_header("Range", "bytes=%d-" % have)
-    with urllib.request.urlopen(req, timeout=120) as r:
+    try:
+        r = urllib.request.urlopen(req, timeout=120)
+    except urllib.error.HTTPError as e:
+        if e.code == 416 and have:  # nothing left to fetch: the file is complete
+            return
+        raise
+    with r:
         if have and r.status != 206:
             have = 0
         with open(path, "ab" if have else "wb") as f:
@@ -171,29 +204,116 @@ def ensure_binary():
     raise RuntimeError("no Windows CPU x64 build in the last 30 llama.cpp releases")
 
 
-def ensure_model():
-    mdir = os.path.join(DATA, "models")
+def ensure_model(repo=MODEL_REPO, quant=MODEL_QUANT, sub="models", say=None):
+    say = say or set_phase
+    mdir = os.path.join(DATA, sub)
     os.makedirs(mdir, exist_ok=True)
-    have = sorted(f for f in os.listdir(mdir) if MODEL_QUANT in f and f.endswith(".gguf"))
-    if have:
+    # complete.txt marks a finished download; "models" has none (its file predates the marker)
+    done = os.path.join(mdir, "complete.txt")
+    have = sorted(f for f in os.listdir(mdir)
+                  if quant in f and f.endswith(".gguf") and "mmproj" not in f)
+    if have and (sub == "models" or os.path.exists(done)):
         return os.path.join(mdir, have[0])
-    info = get_json("https://huggingface.co/api/models/" + MODEL_REPO)
+    info = get_json("https://huggingface.co/api/models/" + repo)
     files = sorted(s["rfilename"] for s in info["siblings"]
-                   if MODEL_QUANT in s["rfilename"] and s["rfilename"].endswith(".gguf")
+                   if quant in s["rfilename"] and s["rfilename"].endswith(".gguf")
                    and "mmproj" not in s["rfilename"])
     for fn in files:
         path = os.path.join(mdir, os.path.basename(fn))
-        if not os.path.exists(path):
-            set_phase("downloading " + fn)
-            download("https://huggingface.co/%s/resolve/main/%s" % (MODEL_REPO, fn), path)
+        if not os.path.exists(path) or sub != "models":  # download() resumes a partial file
+            say("downloading " + fn)
+            download("https://huggingface.co/%s/resolve/main/%s" % (repo, fn), path)
+    if sub != "models":
+        with open(done, "w") as f:
+            f.write(now() + "\n")
     return os.path.join(mdir, os.path.basename(files[0]))
 
 
-def healthy():
+def healthy(port=LLM_PORT):
     try:
-        return get_json("http://127.0.0.1:%d/health" % LLM_PORT, timeout=5).get("status") == "ok"
+        return get_json("http://127.0.0.1:%d/health" % port, timeout=5).get("status") == "ok"
     except Exception:
         return False
+
+
+def unc_phase(p):
+    with lock:
+        changed = unc["phase"] != p
+        unc["phase"] = p
+    if changed:
+        note("uncensored: " + p)
+
+
+def unc_wake(timeout):
+    """The uncensored model's port once its llama-server is healthy (starting it if asleep), else None.
+    The caller counts itself in unc["inflight"] first, so the idle check never stops it meanwhile."""
+    with unc_lock:
+        unc["last_used"] = time.time()
+        if healthy(UNC_PORT):
+            unc_phase("ready")
+            return UNC_PORT
+        c = unc["child"]
+        if c is None or c.poll() is not None:
+            exe = find(os.path.join(DATA, "llama"), "llama-server.exe")
+            if not unc["file"] or not exe:
+                return None
+            unc_phase("loading")
+            flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+            log = open(os.path.join(DATA, "llama-server-uncensored.log"), "ab")
+            unc["child"] = subprocess.Popen([exe, "-m", unc["file"]] + UNC_ARGS, stdout=log,
+                                            stderr=subprocess.STDOUT, creationflags=flags)
+        c = unc["child"]
+    end = time.time() + timeout
+    while time.time() < end:
+        if healthy(UNC_PORT):
+            unc_phase("ready")
+            return UNC_PORT
+        if c.poll() is not None:
+            unc_phase("failed to load; see llama-server-uncensored.log")
+            return None
+        time.sleep(2)
+    return None
+
+
+def unc_enter():
+    with unc_lock:
+        unc["inflight"] += 1
+        unc["last_used"] = time.time()
+
+
+def unc_leave():
+    with unc_lock:
+        unc["inflight"] -= 1
+        unc["last_used"] = time.time()
+
+
+def unc_keep():
+    """Download the uncensored model once; stop its llama-server after UNC_IDLE_S without requests."""
+    while True:
+        try:
+            if not unc["file"]:
+                f = ensure_model(UNC_REPO, UNC_QUANT, UNC_DIR, say=unc_phase)
+                with unc_lock:
+                    unc["file"] = f
+                unc_phase("asleep")
+            with unc_lock:
+                c = unc["child"]
+                if c is not None and c.poll() is not None:
+                    unc["child"] = None
+                    if unc["phase"] == "ready":
+                        unc_phase("asleep (it had stopped)")
+                elif c is not None and unc["inflight"] == 0 \
+                        and time.time() - unc["last_used"] > UNC_IDLE_S:
+                    c.terminate()
+                    try:
+                        c.wait(30)
+                    except Exception:
+                        pass
+                    unc["child"] = None
+                    unc_phase("asleep")
+        except Exception as e:
+            note("uncensored error: %r" % (e,))
+        time.sleep(60)
 
 
 def selftest():
@@ -344,18 +464,23 @@ def chat_list(name):
     return sorted(out, key=lambda c: c["updated"], reverse=True)
 
 
-def save_chat(name, cid, msgs):
+def save_chat(name, cid, msgs, model=MODEL_ID):
     path = os.path.join(udir(name, "chats"), cid + ".json")
     c = read_json(path, None) or {"id": cid, "created": now()}
     first = next((m["content"] for m in msgs if m["role"] == "user"), "")
-    c.update({"title": " ".join(first.split())[:60] or "Untitled", "updated": now(), "messages": msgs})
+    c.update({"title": " ".join(first.split())[:60] or "Untitled", "updated": now(), "messages": msgs,
+              "model": model})
     write_json(path, c)
 
 
-def live():
+def live(port=LLM_PORT):
     out = {"server": state["server"], "slots_total": SLOTS, "slots_busy": None}
+    if port != LLM_PORT:
+        out["server"] = "healthy" if unc["phase"] == "ready" else unc["phase"]
+        if unc["phase"] != "ready":
+            return out
     try:
-        slots = get_json("http://127.0.0.1:%d/slots" % LLM_PORT, timeout=3)
+        slots = get_json("http://127.0.0.1:%d/slots" % port, timeout=3)
         out["slots_busy"] = sum(1 for s in slots if s.get("is_processing"))
     except Exception:
         pass
@@ -363,9 +488,11 @@ def live():
 
 
 def info():
+    lv, lu = live(), live(UNC_PORT)
     with lock:
         return {"model": MODEL_INFO, "machine": dict(MACHINE_INFO, build=state["build"]),
-                "live": live(), "last": state["last"], "served": state["served"],
+                "models": [dict(MODEL_INFO, live=lv), dict(UNC_INFO, live=lu)],
+                "live": lv, "last": state["last"], "served": state["served"],
                 "api": {"base_url": "https://talmonlab.bgu.ac.il/llm/v1", "model": MODEL_ID,
                         "calls": state["api_calls"], "max_tokens": API_MAX_TOKENS,
                         "parallel": SLOTS},
@@ -378,6 +505,9 @@ def status_text():
                  "phase:  " + state["phase"],
                  "model:  %s %s" % (MODEL_REPO, MODEL_QUANT),
                  "server: %s  (127.0.0.1:%d, this machine only)" % (state["server"], LLM_PORT),
+                 "uncensored: %s %s: %s, port %d, %d in flight, idle %d min" % (
+                     UNC_REPO, UNC_QUANT, unc["phase"], UNC_PORT, unc["inflight"],
+                     (time.time() - unc["last_used"]) // 60 if unc["last_used"] else -1),
                  "flags:  " + " ".join(LLM_ARGS),
                  "chats served since start: %d" % state["served"], ""]
         st = state["selftest"]
@@ -446,7 +576,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not self.user():
                 return self.oai_error(401, "Invalid or missing API key.", "invalid_api_key")
             return self.jsend(200, {"object": "list", "data": [
-                {"id": MODEL_ID, "object": "model", "created": 0, "owned_by": "talmonlab"}]})
+                {"id": m, "object": "model", "created": 0, "owned_by": "talmonlab"} for m in MODELS]})
         if not path.startswith("/api/"):
             return self.send(404, "not found\n", "text/plain")
         name = self.user()
@@ -522,8 +652,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             req = self.body_json()
         except Exception:
             return self.oai_error(400, "The body is not valid JSON.", "invalid_request_error")
-        if req.get("model") not in (None, MODEL_ID):
-            return self.oai_error(404, "Unknown model; use %s." % MODEL_ID, "model_not_found")
+        mid = req.get("model") or MODEL_ID
+        if mid not in MODELS:
+            return self.oai_error(404, "Unknown model; use one of: %s." % ", ".join(MODELS),
+                                  "model_not_found")
         msgs = [{"role": m["role"], "content": m["content"]} for m in (req.get("messages") or [])
                 if isinstance(m, dict) and m.get("role") in ("system", "user", "assistant")
                 and isinstance(m.get("content"), str)]
@@ -538,12 +670,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body["chat_template_kwargs"] = {"enable_thinking": bool(req["think"])}
         body.setdefault("chat_template_kwargs", {"enable_thinking": False})
         stream = bool(body.get("stream"))
-        if not busy.acquire(timeout=API_WAIT_S):
+        if mid == UNC_ID:
+            unc_enter()
+            try:
+                port = unc_wake(API_WAIT_S)
+                if port is None:
+                    return self.oai_error(503, "The uncensored model is not available now (%s); try "
+                                          "again later." % unc["phase"], "model_unavailable")
+                return self.api_forward(body, mid, port, unc_busy, stream)
+            finally:
+                unc_leave()
+        return self.api_forward(body, mid, LLM_PORT, busy, stream)
+
+    def api_forward(self, body, mid, port, sem, stream):
+        if not sem.acquire(timeout=API_WAIT_S):
             return self.oai_error(429, "The model is busy; try again soon.", "rate_limit_exceeded")
         try:
             try:
                 up = urllib.request.urlopen(urllib.request.Request(
-                    "http://127.0.0.1:%d/v1/chat/completions" % LLM_PORT,
+                    "http://127.0.0.1:%d/v1/chat/completions" % port,
                     data=json.dumps(body).encode("utf-8"),
                     headers={"Content-Type": "application/json"}), timeout=900)
             except urllib.error.HTTPError as e:
@@ -557,7 +702,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not stream:
                 r = json.loads(up.read().decode("utf-8"))
                 up.close()
-                r["model"] = MODEL_ID
+                r["model"] = mid
                 return self.jsend(200, r)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -569,7 +714,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     if line.startswith(b"data:") and b'"model"' in line:
                         try:
                             o = json.loads(line[5:].decode("utf-8"))
-                            o["model"] = MODEL_ID
+                            o["model"] = mid
                             line = ("data: " + json.dumps(o, ensure_ascii=False) + "\n").encode("utf-8")
                         except Exception:
                             pass
@@ -580,7 +725,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             finally:
                 up.close()
         finally:
-            busy.release()
+            sem.release()
 
     def do_POST(self):
         path = self.path.split("?")[0]
@@ -615,7 +760,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         msgs = clean_messages(full)
         if not msgs:
             return self.jsend(400, {"error": "no messages"})
-        if not busy.acquire(timeout=30):
+        mid = req.get("model") if req.get("model") in MODELS else MODEL_ID
+        if mid == UNC_ID:
+            unc_enter()
+            try:
+                port = unc_wake(240)
+                if port is None:
+                    return self.jsend(503, {"error": "the uncensored model is not available now (%s)"
+                                                     % unc["phase"]})
+                return self.web_chat(name, cid, full, msgs, req, mid, port, unc_busy)
+            finally:
+                unc_leave()
+        return self.web_chat(name, cid, full, msgs, req, mid, LLM_PORT, busy)
+
+    def web_chat(self, name, cid, full, msgs, req, mid, port, sem):
+        if not sem.acquire(timeout=30):
             return self.jsend(429, {"error": "all slots are busy, try again soon"})
         try:
             s = settings(name)
@@ -628,7 +787,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 del body["seed"]
             try:
                 up = urllib.request.urlopen(urllib.request.Request(
-                    "http://127.0.0.1:%d/v1/chat/completions" % LLM_PORT,
+                    "http://127.0.0.1:%d/v1/chat/completions" % port,
                     data=json.dumps(body).encode("utf-8"),
                     headers={"Content-Type": "application/json"}), timeout=600)
             except Exception as e:
@@ -677,13 +836,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if answer:
                     full.append({"role": "assistant", "content": "".join(answer)})
                 try:
-                    save_chat(name, cid, full)
+                    save_chat(name, cid, full, mid)
                 except Exception as e:
                     note("save error: %r" % (e,))
         except Exception as e:
             note("chat error: %r" % (e,))
         finally:
-            busy.release()
+            sem.release()
 
     def log_message(self, fmt, *args):
         pass
@@ -692,4 +851,5 @@ class Handler(http.server.BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 5901
     threading.Thread(target=keep_running, daemon=True).start()
+    threading.Thread(target=unc_keep, daemon=True).start()
     http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

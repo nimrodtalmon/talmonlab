@@ -116,9 +116,13 @@ python -m pytest -m live -v # live smoke test with your settings: lists models, 
 
 ## What to expect from the server
 
-- One model: Qwen3.6 35B-A3B (open weights), 4-bit, running on talmonlab's CPUs at BGU with llama.cpp.
+- Two models, both Qwen3.6 35B-A3B (open weights), 4-bit, running on talmonlab's CPUs at BGU with
+  llama.cpp: `qwen3.6-35b-a3b`, always loaded, and `qwen3.6-35b-a3b-uncensored`, the same model with
+  its refusals removed (huihui-ai's abliteration). The uncensored one wakes on its first request (that
+  answer takes about a minute more) and sleeps after 30 minutes without requests. Choose with
+  `TALMONLAB_MODEL` or `chat(..., model=...)`.
 - Speed: about 10 tokens per second per answer; a short answer takes a few seconds.
-- At most 4 answers are written at once, for everyone together (the chat page included). Further
+- At most 4 answers per model are written at once, for everyone together (the chat page included). Further
   requests wait in line for up to 5 minutes, then fail with `ServerBusyError`. For big experiments,
   run at most 4 requests in parallel and prefer nights.
 - An answer is at most 4096 tokens (1024 if you do not set `max_tokens`). A conversation can hold

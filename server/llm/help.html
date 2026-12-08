@@ -80,7 +80,7 @@ th { color: var(--muted); font-weight: 600; }
 <p class="note">For experiments: write down every setting you used. Many agents from one model stay correlated even at a high temperature; different instructions and seeds add variety but do not make them independent.</p>
 
 <h2>Use it from a program</h2>
-<p>Base URL <code>https://talmonlab.bgu.ac.il/llm/v1</code>, model <code>qwen3.6-35b-a3b</code>, and your own key (in the chat: the gear, under <b>For programs</b>). The lab's Python package and its README: <a href="https://github.com/nimrodtalmon/talmonlab/tree/main/py">github.com/nimrodtalmon/talmonlab/tree/main/py</a>.</p>
+<p>Base URL <code>https://talmonlab.bgu.ac.il/llm/v1</code>, model <code>qwen3.6-35b-a3b</code> (or <code>qwen3.6-35b-a3b-uncensored</code>: the same model with its refusals removed; it wakes on its first request, which then takes about a minute, and sleeps after 30 idle minutes), and your own key (in the chat: the gear, under <b>For programs</b>). The lab's Python package and its README: <a href="https://github.com/nimrodtalmon/talmonlab/tree/main/py">github.com/nimrodtalmon/talmonlab/tree/main/py</a>.</p>
 
 <p>With the <b>talmonlab</b> package (settings from <code>TALMONLAB_BASE_URL</code>, <code>TALMONLAB_API_KEY</code>, <code>TALMONLAB_MODEL</code>):</p>
 <pre><code>from talmonlab.llm import chat

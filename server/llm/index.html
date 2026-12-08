@@ -30,7 +30,11 @@ body.busy .brand svg { animation: spin 2.4s linear infinite; }
 .menu { position: absolute; top: 44px; left: 0; width: 340px; background: var(--card); border: 1px solid var(--line);
         border-radius: 14px; padding: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.12); display: none; z-index: 6; }
 .model.open .menu { display: block; }
-.opt { display: flex; gap: 10px; padding: 10px; border-radius: 10px; background: var(--soft); }
+.opt { display: flex; gap: 10px; padding: 10px; border-radius: 10px; cursor: pointer; }
+.opt + .opt { margin-top: 4px; }
+.opt:hover, .opt[aria-checked="true"] { background: var(--soft); }
+.opt .tick { flex: none; margin-top: 3px; visibility: hidden; }
+.opt[aria-checked="true"] .tick { visibility: visible; }
 .opt b { display: block; }
 .opt small, .menu .more { color: var(--muted); font-size: 13px; line-height: 1.45; display: block; }
 .menu .more { padding: 8px 10px 2px; }
@@ -149,13 +153,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   <div class="model" id="model">
     <button type="button" id="modelBtn" aria-haspopup="true" aria-expanded="false"><span id="modelName">Qwen3.6 35B-A3B</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div class="menu" role="menu">
-      <div class="opt" role="menuitemradio" aria-checked="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M5 12l4 4 10-10"/></svg>
-        <span><b id="mName">Qwen3.6 35B-A3B</b><small id="mText">Loading…</small></span>
-      </div>
-      <span class="more">One model for now. More can sit beside it on the same machine.</span>
-    </div>
+    <div class="menu" role="menu" id="opts"></div>
   </div>
   <span class="spacer"></span>
   <button type="button" class="btn" id="hoodBtn" aria-pressed="false">
@@ -250,6 +248,9 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   if (hash) history.replaceState(null, '', location.pathname);
   var key = hash ? hash[1] : (function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
   var me = null, messages = [], chatId = null, think = false, ctrl = null;
+  var DEFAULT = 'qwen3.6-35b-a3b', model = DEFAULT, phases = {};
+  var models = [{ id: DEFAULT, name: 'Qwen3.6 35B-A3B', about: 'Loading…' }];
+  try { model = localStorage.getItem('llm-model') || DEFAULT; } catch (e) {}
   var EMPTY = '<div class="empty"><h2>Ask our own model</h2><div>It runs on talmonlab\'s CPUs at BGU. Nothing leaves the server.</div></div>';
 
   function api(path, opt) {
@@ -317,6 +318,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
     if (ctrl) ctrl.abort();
     var r = await api('api/chats/' + id); if (!r.ok) return;
     var c = await r.json(); chatId = c.id; messages = c.messages || [];
+    if (c.model) pick(c.model, true);
     $('msgs').innerHTML = ''; messages.forEach(function (m) { add(m.role === 'user' ? 'user' : 'bot', m.content); });
     if (!messages.length) $('msgs').innerHTML = EMPTY;
     loadList(); scroll(); $('side').classList.remove('open');
@@ -343,9 +345,11 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
     var m = add('bot'), body = m.querySelector('.body'), th = m.querySelector('.think'), meta = m.querySelector('.meta');
     body.classList.add('cursor'); scroll();
     var answer = '', reasoning = '', t0 = performance.now(), last = null;
+    var waking = model !== DEFAULT && phases[model] !== 'healthy';
+    if (waking) body.textContent = 'Waking the model; this takes about a minute…';
     ctrl = new AbortController(); busy(true);
     try {
-      var r = await api('api/chat', { method: 'POST', signal: ctrl.signal, body: JSON.stringify({ chat_id: chatId, messages: messages, think: think }) });
+      var r = await api('api/chat', { method: 'POST', signal: ctrl.signal, body: JSON.stringify({ chat_id: chatId, messages: messages, think: think, model: model }) });
       if (r.status === 403) { signedOut(); throw new Error('Please sign in again.'); }
       if (!r.ok) { var j = await r.json().catch(function () { return {}; }); throw new Error(j.error || ('Error ' + r.status)); }
       chatId = r.headers.get('X-Chat-Id') || chatId;
@@ -356,6 +360,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
         var lines = buf.split('\n'); buf = lines.pop();
         for (var i = 0; i < lines.length; i++) {
           var ln = lines[i].trim(); if (!ln.startsWith('data:')) continue;
+          if (waking) { waking = false; body.textContent = ''; }
           var d = ln.slice(5).trim(); if (d === '[DONE]') continue;
           try { var o = JSON.parse(d); } catch (e) { continue; }
           if (o.timings) last = o.timings;
@@ -444,16 +449,19 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   async function refresh() {
     try {
       var i = await (await fetch('api/info', { cache: 'no-store' })).json();
-      var M = i.model, H = i.machine, L = i.live || {}, last = i.last;
-      $('modelName').textContent = M.name; $('mName').textContent = M.name;
-      $('mText').textContent = M.params + '. ' + M.quant + '. Runs on talmonlab\'s CPUs (no GPU), with llama.cpp.';
-      if (i.api) { $('apiUrl').textContent = i.api.base_url; $('apiModel').textContent = i.api.model; }
+      if (i.models) { models = i.models; models.forEach(function (x) { phases[x.id] = (x.live || {}).server; }); }
+      var M = models.filter(function (x) { return x.id === model; })[0] || i.model, H = i.machine,
+          L = M.live || i.live || {}, last = i.last;
+      if (M.id !== model) pick(M.id, true); drawModels();
+      $('modelName').textContent = M.name; $('apiModel').textContent = M.id;
+      if (i.api) { $('apiUrl').textContent = i.api.base_url; }
       kv($('hModel'), [['name', M.name], ['made by', M.maker], ['size', M.params], ['format', M.quant], ['context', M.context]]);
       kv($('hMachine'), [['host', H.host], ['box', H.box], ['cpu', H.cpu], ['memory', H.memory], ['gpu', H.gpu], ['engine', H.engine], ['build', H.build], ['privacy', H.privacy]]);
       $('hSlots').textContent = (L.slots_busy == null ? '–' : L.slots_busy) + ' of ' + L.slots_total;
       $('hServed').textContent = i.served;
       $('hDot').className = 'dot' + (L.server === 'healthy' ? ' ok' : '');
-      $('hServer').textContent = L.server === 'healthy' ? 'model loaded and ready' : 'model is starting';
+      $('hServer').textContent = L.server === 'healthy' ? 'model loaded and ready'
+        : L.server === 'asleep' ? 'asleep; wakes on the next message' : (L.server || 'model is starting');
       var s = last || (i.selftest && { answer_tok_per_s: i.selftest.gen_tok_per_s, prompt_tok_per_s: i.selftest.prompt_tok_per_s });
       if (s) { $('hGen').textContent = s.answer_tok_per_s; $('hRead').textContent = s.prompt_tok_per_s;
                $('hFirst').textContent = last ? last.first_token_s : '–'; $('hToks').textContent = last ? (last.prompt_tokens + ' / ' + last.answer_tokens) : '–'; }
@@ -464,10 +472,28 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
     var open = $('hood').classList.toggle('open'); this.setAttribute('aria-pressed', String(open));
     clearInterval(timer); if (open) { refresh(); timer = setInterval(refresh, 3000); }
   };
+  function drawModels() {
+    var box = $('opts'); box.innerHTML = '';
+    models.forEach(function (M) {
+      var o = document.createElement('div'); o.className = 'opt'; o.setAttribute('role', 'menuitemradio');
+      o.setAttribute('aria-checked', String(M.id === model));
+      o.innerHTML = '<svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><span><b></b><small></small></span>';
+      o.querySelector('b').textContent = M.name; o.querySelector('small').textContent = M.about || '';
+      o.onclick = function (e) { e.stopPropagation(); pick(M.id); };
+      box.appendChild(o);
+    });
+  }
+  function pick(id, quiet) {
+    if (!models.some(function (x) { return x.id === id; })) id = DEFAULT;
+    model = id; try { localStorage.setItem('llm-model', id); } catch (e) {}
+    var M = models.filter(function (x) { return x.id === id; })[0];
+    $('modelName').textContent = M.name; $('apiModel').textContent = id; drawModels();
+    if (!quiet) { $('model').classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); refresh(); }
+  }
   var mb = $('modelBtn');
-  mb.onclick = function (e) { e.stopPropagation(); var o = $('model').classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); };
+  mb.onclick = function (e) { e.stopPropagation(); var o = $('model').classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)); if (o) refresh(); };
   document.addEventListener('click', function (e) { if (!$('model').contains(e.target)) { $('model').classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); } });
-  refresh(); start();
+  drawModels(); refresh(); start();
 })();
 </script>
 </body>
