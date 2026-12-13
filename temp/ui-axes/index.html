@@ -158,6 +158,37 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .empty .big{font-size:18px;color:var(--ink);font-weight:600;margin:0 0 6px}
 .empty .btns{justify-content:center}
 
+/* design 5: swipe (TikTok/Instagram-like): one entry per screen, flick up for the next */
+.body.swp{padding:0;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.swipe{display:contents}
+.sw{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:14px 64px 18px 16px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 78%,#000),#0c0e11 85%);color:#fff;overflow:hidden}
+.sw.sw0{background:linear-gradient(165deg,#1f6b4b,#1c2e4a);padding-right:16px}
+.sw.swa{padding-right:16px}
+.swn{position:absolute;top:14px;right:16px;font-size:12px;opacity:.7}
+.swh{display:flex;align-items:center;gap:10px;padding-right:30px}
+.swh .ri{width:40px;height:40px;font-size:16px}.swh .ri.k .ic{width:20px;height:20px}
+.swh .ri>.av{width:18px;height:18px;font-size:9px;box-shadow:none}
+.swh>span:last-child{display:flex;flex-direction:column;line-height:1.25}
+.swh small{opacity:.75;font-size:13px}
+.swh .y{color:#7ee2a8;font-weight:600;opacity:1}
+.swui{margin-top:12px;background:var(--surf);color:var(--ink);border-radius:18px;padding:12px;max-height:calc(100% - 64px);overflow:auto}
+.swc{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.swc .ri{width:112px;height:112px;font-size:46px;border:3px solid #ffffff40}.swc .ri.k{border-radius:30px}.swc .ri.k .ic{width:54px;height:54px}
+.swc h2{margin:6px 0 0;font-size:26px}
+.swc .sub2{opacity:.8;font-size:14px;margin:0}
+.swl{display:flex;flex-direction:column;gap:6px;margin:8px 0;width:100%;max-width:280px}
+.swl small{display:flex;align-items:center;gap:6px;justify-content:center;font-size:14px;background:#ffffff1a;border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden}
+.swl small>span{overflow:hidden;text-overflow:ellipsis}
+.swl small.y{color:#7ee2a8;font-weight:600}
+.swl .kic{width:18px;height:18px}
+.swc .btn{background:#fff!important;color:#111}
+.swrail{position:absolute;right:10px;bottom:26px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.swrail button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600}
+.swrail i{width:44px;height:44px;border-radius:50%;background:#ffffff2b;display:grid;place-items:center;font-style:normal}
+.swrail .av{width:44px;height:44px;font-size:18px;border:2px solid #fff}
+.swhint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12.5px;opacity:.75;pointer-events:none}
+.sw0 .wel{margin-top:auto}.sw0 .swhint{position:static;margin:auto 0 0;padding-top:10px}
+
 /* contract UIs */
 .st{color:var(--mut);font-size:14px;display:block}
 .st.y{color:var(--acc);font-weight:600}
@@ -216,7 +247,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .page{padding-top:12px}
 
 /* banner (alerts = banners) */
-.ban{position:absolute;left:8px;right:8px;top:64px;z-index:4;display:flex;align-items:center;gap:10px;background:light-dark(#1f2328f2,#e9ecefef);color:light-dark(#fff,#111);border-radius:16px;padding:9px 8px 9px 10px;font-size:14px;box-shadow:0 10px 30px -10px #0007}
+.ban{position:absolute;left:8px;right:8px;bottom:72px;z-index:4;display:flex;align-items:center;gap:10px;background:light-dark(#1f2328f2,#e9ecefef);color:light-dark(#fff,#111);border-radius:16px;padding:9px 8px 9px 10px;font-size:14px;box-shadow:0 10px 30px -10px #0007}
 .ban .av{width:34px;height:34px;font-size:14px}
 .ban p{flex:1;margin:0;line-height:1.3;overflow:hidden}
 .ban p b,.ban p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -334,11 +365,11 @@ const firstDay=()=>({wallet:40,people:[],kinds:['chat','coins','ride','chess'],f
 let S,seq=0;
 
 /* ================= choices: the design (UI style) and the logical ones (UI structure) ================= */
-const DESIGNS=[['whatsapp','WhatsApp-like','Lists, a line per person or activity'],['home','Home screen','Icons, like apps on a phone'],['browser','Browser','Pages with addresses and links'],['feed','Feed','Cards with what each activity shows']];
+const DESIGNS=[['whatsapp','WhatsApp-like','Lists, a line per person or activity'],['home','Home screen','Icons, like apps on a phone'],['browser','Browser','Pages with addresses and links'],['feed','Feed','Cards, like a social feed'],['swipe','Swipe','One thing per screen; flick up for the next']];
 const TABS=[['home','Home','home'],['person','People','people'],['contract','Contracts','kinds'],['flat','Activities','acts']];
 const ROOT={home:{v:'home'},person:{v:'people'},contract:{v:'contracts'},flat:{v:'all'}};
 const X={d:'whatsapp',t:'person+contract+flat',a:'badge'};
-const U={tab:'home',st:{},sel:null,dis:new Set(),sheet:null,draft:null,world:'busy'};
+const U={recent:new Set(),tab:'home',st:{},sel:null,dis:new Set(),sheet:null,draft:null,world:'busy'};
 const tabsOn=()=>['home'].concat(X.t.split('+').filter(Boolean));
 const resetStacks=()=>{for(const t in ROOT)U.st[t]=[ROOT[t]]};
 const stack=()=>U.st[U.tab];
@@ -446,7 +477,20 @@ const LOOK={
    if(f.A)return `<article class="card">${head}<div class="cb">${UI.pre(f.A)}</div></article>`;
    if(f.inv)return `<article class="card">${head}<div class="btns"><button class="btn pri" data-a="inv:yes">Join</button><button class="btn" data-a="inv:no">Not now</button></div></article>`;
    return `<article class="card">${head}${f.more&&f.more.length?`<div class="cl2">${f.more.map(m=>`<small class="${m.y?'y':''}">${m.h}</small>`).join('')}</div>`:''}</article>`}}};
-const coll=es=>{if(!es.length)return '';const L=LOOK[X.d];return `<div class="${L.wrap}">${es.map(e=>L.one(info(e))).join('')}</div>`};
+LOOK.swipe={wrap:'swipe',one:(f,i,n)=>{
+  const cnt=`<span class="swn">${i+1} / ${n}</span>`;
+  if(f.shape==='add')return `<section class="sw swa" style="--c:#3a4048">${cnt}<div class="swc"><span class="ri add" style="width:96px;height:96px;border-color:#fff8;color:#fff">${f.glyph}</span><h2>${esc(f.title)}</h2><p class="sub2">${f.sub}</p><button class="btn" data-a="${f.a}">${esc(f.short)}</button></div></section>`;
+  if(f.A||f.inv){const A=f.A,v=S.inv,k=A?A.k:v.k,w=A?A.with:v.from;
+    const head=`<div class="swh"><span class="ri k" style="--c:${K[k].c}">${ic(k)}${av(w,18)}</span><span><b>${esc(nm(w))} · ${K[k].n}</b><small class="${f.y?'y':''}">${A?esc(st(A).t):'Invites you'} · ${tl(f.t)}</small></span></div>`;
+    const mid=A?`<div class="swui">${UI.full(A)}</div>`:`<div class="swui"><p class="big">${esc(nm(v.from))} invites you to ${K[v.k].n}</p><p class="mut">A contract you have not joined yet.</p><ul class="cl">${C[v.k].map(([m,t])=>`<li><span class="mk2">${m}</span><span>${t}</span></li>`).join('')}</ul><div class="btns"><button class="btn pri" data-a="inv:yes">Join</button><button class="btn" data-a="inv:no">Not now</button></div></div>`;
+    const rail=`<div class="swrail"><button data-a="person:${w}">${av(w,44)}<span>${esc(isG(w)?nm(w).split(' ')[0]:nm(w))}</span></button><button data-a="contract:${k}"><i>${ic(k)}</i><span>${K[k].n}</span></button><button data-a="explain:${k}"><i>${ic('info')}</i><span>Terms</span></button></div>`;
+    return `<section class="sw" style="--c:${K[k].c}">${cnt}${head}${mid}${rail}${i===0&&n>1?'<span class="swhint">Swipe up for more</span>':''}</section>`}
+  const lines=[{h:f.sub,y:f.y}].concat(f.more||[]);
+  const plus=f.a.startsWith('person:')?`add:${f.a.slice(7)}`:`add:${f.a.slice(9)}`;
+  return `<section class="sw" style="--c:${f.c}">${cnt}<div class="swc">${ri(f)}<h2>${esc(f.title)}</h2>${f.n?`<p class="sub2">${f.n} waiting for you</p>`:''}<div class="swl">${lines.map(m=>`<small class="${m.y?'y':''}">${m.h}</small>`).join('')}</div><button class="btn" data-a="${f.a}">Open</button></div><div class="swrail"><button data-a="${plus}"><i>${ic('plus')}</i><span>Start</span></button></div>${i===0&&n>1?'<span class="swhint">Swipe up for more</span>':''}</section>`}};
+const ekey=e=>e.t+':'+(e.id||e.a);
+const tag=(h,e)=>X.d==='swipe'?h.replace('<section class="sw','<section data-k="'+ekey(e)+'" class="sw'):h;
+const coll=es=>{if(!es.length)return '';const L=LOOK[X.d];return `<div class="${L.wrap}">${es.map((e,i)=>tag(L.one(info(e),i,es.length),e)).join('')}</div>`};
 
 /* ================= pages ================= */
 const members=id=>P[id].mem?P[id].mem.map(nm).join(', '):`${P[id].g} members`;
@@ -477,9 +521,13 @@ function heading(p){if(X.d!=='browser')return '';
   const A=act(p.id);if(!A)return '';
   return `<h1 class="ph1">${kic(A.k,1)}${K[A.k].n}</h1><p class="mut">with <button class="pl" data-a="person:${A.with}">${esc(slug(A.with))}</button> · contract <button class="pl" data-a="contract:${A.k}">alice/${kname(A.k)}</button></p>`}
 function body(p){const T=tabsOn();
-  if(p.v==='home'){const all=allIds(),waiting=all.filter(need),np=S.people.length,ks=kindKeys(),na=S.acts.length;
+  if(p.v==='home'){const all=allIds(),waiting=all.filter(i=>need(i)||U.recent.has(i)),np=S.people.length,ks=kindKeys(),na=S.acts.length;
     let h=`<div class="wel"><h2>Welcome to Grassroots</h2><p>${np?`You have ${plural(np,'person').replace('persons','people')}, ${plural(S.kinds.length,'contract')} and ${plural(na,'activity').replace('activitys','activities')}. ${waiting.length?`${plural(waiting.length,'thing')} ${waiting.length===1?'waits':'wait'} for you.`:'Nothing waits for you.'}`:'Your app is ready. It works with the people you know, directly, with no server in the middle.'}</p></div>`;
     if(!np&&!na)h+=`<div class="empty" style="padding-top:12px"><p class="big">Add your first person</p><p>Meet, show your code, and you're connected.</p><div class="btns"><button class="btn pri" data-a="addp">${ic('addp')}Add someone</button></div></div>`;
+    if(X.d==='swipe'){let w=h;const stat=(n,l,t)=>`<button class="stat" ${T.includes(t)?`data-a="tab:${t}"`:'disabled'}><b>${n}</b><span>${l}</span></button>`;
+      w+=`<div class="stats">${stat(np,np===1?'person':'people','person')}${stat(S.kinds.length,'contracts','contract')}${stat(na,'activities','flat')}</div>`;
+      if(waiting.length)w+=`<p class="swhint">Swipe up: ${plural(waiting.length,'thing')} waiting for you</p>`;
+      const L=LOOK.swipe;return `<div class="swipe"><section class="sw sw0 wall" style="--c:#1f6b4b">${w}</section>${waiting.map((id,i)=>tag(L.one(info({t:'a',id}),i,waiting.length),{t:'a',id})).join('')}</div>`}
     if(waiting.length)h+=`<div class="sec"><h2>Waiting for you</h2>${X.a==='badge'?`<i class="bdg">${waiting.length}</i>`:''}</div>`+coll(waiting.map(id=>({t:'a',id})));
     const stat=(n,l,t)=>`<button class="stat" ${T.includes(t)?`data-a="tab:${t}"`:'disabled'}><b>${n}</b><span>${l}</span></button>`;
     h+=`<div class="sec"><h2>Your world</h2></div><div class="stats">${stat(np,np===1?'person':'people','person')}${stat(S.kinds.length,'contracts','contract')}${stat(na,'activities','flat')}</div>`;
@@ -506,11 +554,12 @@ function render(){
   let ph=$('#phone');if(!ph){ph=document.createElement('div');ph.id='phone';ph.className='phone';$('#stage').appendChild(ph)}
   const p=top(),key=X.d+U.tab+JSON.stringify(p),wall=X.d==='home'&&p.v!=='act';
   const ob=ph.querySelector('.body'),keep=ob&&ph.dataset.key===key?ob.scrollTop:0;
+  let vis=null;if(ob&&ph.dataset.key===key&&X.d==='swipe'){const cs=[...ob.querySelectorAll('.sw')];const c=cs.find(c=>Math.abs(c.offsetTop-ob.scrollTop)<c.clientHeight/2);vis=c&&c.dataset.k}
   const fe=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.say');
   const fsel=fe?`.say[data-id="${fe.dataset.id}"] input`:null;
   ph.dataset.key=key;
-  ph.innerHTML=`<div class="sbar"><span>${hm(Date.now())}</span>${SB}</div><div class="scr">${header(p)}<div class="body${wall?' wall':''}">${body(p)}</div><nav class="tabs">${tabbar()}</nav>${banner()}<datalist id="addrs">${X.d==='browser'?Object.keys(addrTable()).map(a=>`<option value="${esc(a)}">`).join(''):''}</datalist><div class="sheet" id="sheet"><div class="sh" id="shc"></div></div><div class="toast" id="toast"></div></div>`;
-  ph.querySelector('.body').scrollTop=keep;
+  ph.innerHTML=`<div class="sbar"><span>${hm(Date.now())}</span>${SB}</div><div class="scr">${header(p)}<div class="body${wall?' wall':''}${X.d==='swipe'&&p.v!=='act'?' swp':''}">${body(p)}</div><nav class="tabs">${tabbar()}</nav>${banner()}<datalist id="addrs">${X.d==='browser'?Object.keys(addrTable()).map(a=>`<option value="${esc(a)}">`).join(''):''}</datalist><div class="sheet" id="sheet"><div class="sh" id="shc"></div></div><div class="toast" id="toast"></div></div>`;
+  const nb=ph.querySelector('.body');nb.scrollTop=keep;if(vis){const c=nb.querySelector(`[data-k="${vis}"]`);if(c)nb.scrollTop=c.offsetTop}
   if(U.sheet){$('#shc').innerHTML=U.sheet;$('#sheet').classList.add('on')}
   if(fsel){const n=ph.querySelector(fsel);if(n){n.focus();if(U.draft)n.value=U.draft}}}
 
@@ -572,6 +621,7 @@ const pRow=(p,a)=>`<button class="row" data-a="${a}"><span class="ri${isG(p)?' g
 const pickWho=k=>`<h3>${K[k].n} with whom?</h3>`+(S.people.length?`<div class="rows">${S.people.map(p=>pRow(p,`newfor:${p}`)).join('')}</div>`:`<p class="mut">No one yet.</p><div class="btns"><button class="btn pri" data-a="addp">Add someone</button></div>`);
 const pickKind=x=>`<h3>Start something${x?' with '+esc(nm(x)):''}</h3><div class="kg">${S.kinds.filter(k=>k!=='chat'||!x||!S.acts.some(a=>a.k==='chat'&&a.with===x)).map(k=>`<button class="kd" data-a="${x?'new':'pickk'}:${k}">${kic(k,1)}<span>${K[k].n}</span></button>`).join('')}<button class="kd" data-a="store">${ic('store')}<span>More…</span></button></div><p class="mut">Picking one sends ${x?esc(nm(x)):'them'} an invitation.</p>`;
 function H(a,x){const[id,y]=x.split('.'),A=act(id);
+  if(['tab','back','act','person','contract'].includes(a))U.recent.clear();else if(A)U.recent.add(A.id);
   switch(a){
   case'tab':if(U.tab===x)U.st[x]=[ROOT[x]];else U.tab=x;U.sel=null;close();break;
   case'back':if(stack().length>1)stack().pop();U.sel=null;close();break;
