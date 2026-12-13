@@ -4,25 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grassroots UI: the design space</title>
-<meta name="claude:search" content="A clickable phone mockup of one person's grassroots app: a home page about Alice, tabs for people, contracts and everything, threads with friends, chess, coins, rides, votes and barter. A side panel switches the logical design choices: which tabs exist, whether a person's page is one thread or separate activities, badges or banners for alerts, and how much of the signed messaging shows.">
+<meta name="claude:search" content="A clickable phone mockup of one person's grassroots app: a home page summarizing Alice's people, contracts and activities with shortcuts to what waits for her, and tabs for people, contracts and activities such as chess, coins, rides, votes and barter. A side panel switches the design (WhatsApp-like, home screen, browser, feed) and the logical choices: which tabs exist and how alerts reach her.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#eef0f3,#0e1012);--panel:light-dark(#ffffff,#16181b);--ink:light-dark(#111418,#eceef0);--mut:light-dark(#6b7280,#9aa1a9);
  --line:light-dark(#e5e7eb,#2a2e33);--surf:light-dark(#ffffff,#141618);--surf2:light-dark(#f3f4f6,#1e2124);
- --acc:light-dark(#0f8a4a,#3fc483);--accink:light-dark(#ffffff,#06140c);--red:#ef4444;--tick:light-dark(#1c8fe0,#53bdeb);
- --chat:light-dark(#efeae2,#0f1513);--mine:light-dark(#d9f6cc,#1d4630)}
+ --acc:light-dark(#0f8a4a,#3fc483);--accink:light-dark(#ffffff,#06140c);--red:#ef4444;--tick:light-dark(#1c8fe0,#53bdeb);--link:light-dark(#1a5fd0,#7aa7ff);
+ --mine:light-dark(#d9f6cc,#1d4630)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;display:grid;grid-template-columns:320px minmax(0,1fr);overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- design panel: only the logical choices ---------- */
+/* ---------- design panel ---------- */
 #panel{height:100vh;overflow:auto;padding:22px 18px 24px;background:var(--panel);border-right:1px solid var(--line)}
 #panel h1{font-size:18px;font-weight:700;margin:0 0 4px}
 #panel .lead{margin:0 0 18px;color:var(--mut);font-size:13px;line-height:1.4}
@@ -46,13 +45,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 /* ---------- the phone ---------- */
 #stage{height:100vh;display:grid;place-items:center;padding:20px;overflow:hidden}
 .phone{width:392px;height:min(844px,calc(100vh - 40px));border-radius:50px;border:11px solid light-dark(#1b1d20,#383c41);background:var(--surf);box-shadow:0 30px 60px -30px #0006;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.sbar{height:36px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 32px;font-weight:600;font-size:14px}
+.sbar{grid-row:1;height:36px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 32px;font-weight:600;font-size:14px}
 .sbar svg{height:12px}
-.scr{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0}
-.sbar{grid-row:1}.scr{grid-row:2}
-.hd{grid-row:1}.body{grid-row:2}.comp{grid-row:3}.tabs{grid-row:4}
+.scr{grid-row:2;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.hd{grid-row:1}.body{grid-row:2}.tabs{grid-row:3}
 
-/* header: root pages get a big title, deeper pages a back arrow and what the page is about */
+/* header */
 .hd{display:flex;align-items:center;gap:6px;min-height:58px;padding:6px 10px 6px 16px;border-bottom:1px solid var(--line);background:var(--surf)}
 .hd.root{border-bottom-color:transparent;padding-top:10px}
 .ht{flex:1;font-size:26px;font-weight:700;letter-spacing:-.01em}
@@ -63,9 +61,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .hc b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
-.ib:hover{background:var(--surf2)}
+.ib:hover{background:var(--surf2)}.ib:disabled{opacity:.25;cursor:default;background:none}
+/* browser design: an address bar on every page */
+.hd.brw{padding-left:4px;gap:4px}
+.addr{flex:1;display:flex;align-items:center;min-height:38px;border-radius:19px;background:var(--surf2);padding:0 6px 0 12px;gap:6px}
+.addr .ic{width:15px;height:15px;color:var(--mut)}
+.addr input{flex:1;border:0;background:none;font:15px Inter,sans-serif;color:var(--ink);min-height:36px;outline:none}
+.ph1{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin:12px 0 2px}
+.ph1+.mut{margin:0 0 6px}
+.pl{color:var(--link);text-decoration:underline;text-underline-offset:2px;font-weight:600}
 .body{overflow:auto;padding:4px 16px 24px}
-.body.thr{background:var(--chat);padding:12px 12px 16px}
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--surf);padding-bottom:6px}
 .tabs button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mut);position:relative}
 .tabs button[aria-current=true]{color:var(--acc)}
@@ -80,25 +85,25 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .bdg{min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:var(--accink);font:700 11px/20px Inter,sans-serif;text-align:center;padding:0 6px;font-style:normal}
 .tk{font-size:12px;letter-spacing:-3px;color:var(--mut);margin-left:4px;padding-right:3px;font-weight:600}
 .tk.ok{color:var(--tick)}
-.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 8px}
-.sec h2{margin:0;font-size:17px;font-weight:700}
-.sec button{font-size:14px;font-weight:600;color:var(--acc)}
-.note{color:var(--mut);font-size:13.5px;margin:6px 0 12px}
+.sec{display:flex;align-items:center;gap:8px;margin:20px 0 8px}
+.sec h2{margin:0;font-size:17px;font-weight:700;flex:1}
+.sec .bdg{background:var(--red);color:#fff}
+.note{color:var(--mut);font-size:14px;margin:6px 0 12px}
 
-/* home: people strip */
-.strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
-.pp{display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;flex:none;position:relative;font-size:12.5px;font-weight:500}
-.pp span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp .bdg,.app .bdg{position:absolute;top:-3px;right:0;background:var(--red);color:#fff;box-shadow:0 0 0 2px var(--surf)}
-/* contracts: icon grid */
-.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding:6px 0}
-.app{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:12.5px;font-weight:500}
-.app .ai{width:60px;height:60px;border-radius:17px;background:var(--c);color:#fff;display:grid;place-items:center;position:relative}
-.app .ai .ic{width:28px;height:28px}
-.app .bdg{right:calc(50% - 38px)}
-.app.add .ai{background:none;border:1.5px dashed var(--line);color:var(--mut)}
-.app span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* rows */
+/* home summary */
+.wel{margin:6px 0 14px}
+.wel h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.wel p{margin:4px 0 0;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surf2);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;line-height:1.15}
+.stat b{font-size:26px;font-weight:700}.stat span{font-size:13px;color:var(--mut);font-weight:500}
+.stat:disabled{cursor:default}
+.kcs{display:flex;flex-wrap:wrap;gap:8px}
+.kc{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border-radius:999px;background:var(--surf2);font-size:13.5px;font-weight:600}
+.kc .kic{width:24px;height:24px;border-radius:999px}.kc .kic .ic{width:14px;height:14px}
+.kc i{font-style:normal;color:var(--mut);font-weight:500}
+
+/* collection, design 1: rows (WhatsApp-like) */
 .rows{display:flex;flex-direction:column}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
@@ -112,21 +117,48 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .rt small>span{overflow:hidden;text-overflow:ellipsis}
 .rt small.y{color:var(--acc);font-weight:600}
 .rt small .kic{width:16px;height:16px;border-radius:5px}.rt small .kic .ic{width:11px;height:11px}
-.rt code{font-size:11.5px;color:var(--mut)}
 .rr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 .rr time{font-size:12px;color:var(--mut)}.rr time.y{color:var(--acc);font-weight:600}
-/* cards */
-.cards{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+/* design 2: icon tiles (home screen) */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding:6px 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:12.5px;font-weight:500}
+.tile .ti{width:60px;height:60px;border-radius:17px;background:var(--c);color:#fff;display:grid;place-items:center;position:relative;font-size:24px;font-weight:600}
+.tile .ti.p{border-radius:50%}.tile .ti.g{border-radius:30%}
+.tile .ti .ic{width:28px;height:28px}
+.tile .ti>.av{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;font-size:11px;box-shadow:0 0 0 2px #0002}
+.tile .ti.add{background:none;border:1.5px dashed currentColor;opacity:.7}
+.tile>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .bdg{position:absolute;top:-4px;right:calc(50% - 38px);background:var(--red);color:#fff}
+.body.wall{background:linear-gradient(165deg,light-dark(#2f6f57,#173b2d),light-dark(#3f5f93,#1d2b47));color:#fff}
+.wall .tile>span:last-child{text-shadow:0 1px 2px #0007}
+.wall .sec h2,.wall .wel h2{color:#fff}.wall .wel p,.wall .note{color:#ffffffcc}
+.wall .stat,.wall .kc{background:#ffffffe0;color:#111418}.wall .stat span,.wall .kc i{color:#5b6470}
+.wall .empty{color:#ffffffcc}.wall .empty .big{color:#fff}
+/* design 3: links (browser) */
+.links{display:flex;flex-direction:column}
+.lk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lk:last-child{border-bottom:0}
+.lk .rt b{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+.lk .li{width:28px;height:28px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none;font-size:13px;font-weight:600}
+.lk .li.p{border-radius:50%}.lk .li .ic{width:16px;height:16px}.lk .li.add{background:none;border:1.5px dashed var(--line);color:var(--mut)}
+.lk .rt small{font-size:13.5px}
+/* design 4: cards (feed) */
+.cards{display:flex;flex-direction:column;gap:12px;padding-top:4px}
 .card{background:var(--surf2);border-radius:18px;padding:12px}
 .card .row{padding:0;border:0}
 .card .ri{width:44px;height:44px}.card .ri.k .ic{width:22px;height:22px}
 .card .ri>.av{box-shadow:0 0 0 2px var(--surf2)}
 .cb{padding-top:10px}
-.empty{text-align:center;padding:36px 12px;color:var(--mut)}
+.cl2{display:flex;flex-direction:column;gap:4px;padding:8px 0 0 56px}
+.cl2 small{color:var(--mut);font-size:13.5px;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden}
+.cl2 small>span{overflow:hidden;text-overflow:ellipsis}
+.cl2 small.y{color:var(--acc);font-weight:600}
+.cl2 .kic{width:16px;height:16px;border-radius:5px}.cl2 .kic .ic{width:11px;height:11px}
+.empty{text-align:center;padding:30px 12px;color:var(--mut)}
 .empty .big{font-size:18px;color:var(--ink);font-weight:600;margin:0 0 6px}
 .empty .btns{justify-content:center}
 
-/* contract UIs (the contract's own screens) */
+/* contract UIs */
 .st{color:var(--mut);font-size:14px;display:block}
 .st.y{color:var(--acc);font-weight:600}
 .mb{display:grid;grid-template-columns:repeat(8,1fr);width:120px;border-radius:5px;overflow:hidden;flex:none}
@@ -155,13 +187,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn{min-height:40px;padding:0 16px;border-radius:12px;background:var(--surf2);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .btn .ic{width:16px;height:16px}
-.card .btn,.lc .btn{background:var(--surf)}
+.card .btn{background:var(--surf)}
 .btn.pri{background:var(--acc)!important;color:var(--accink)}
 .btn:disabled{opacity:.45;cursor:default}
 .bal{display:flex;flex-direction:column;align-items:flex-start}
 .bal .num{font-size:44px}
 .box{list-style:none;margin:8px 0 0;padding:2px 12px;background:var(--surf2);border-radius:12px;max-height:170px;overflow:auto;font-size:14px}
-.card .box,.lc .box{background:var(--surf)}
+.card .box{background:var(--surf)}
 .box li{padding:7px 0;border-bottom:1px solid var(--line)}.box li:last-child{border:0}
 .box small{display:block;color:var(--mut);font-size:12px}
 .when{font-size:28px;font-weight:700;line-height:1}
@@ -172,44 +204,18 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .q{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 6px}
 .chatb{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
 .say{display:flex;gap:8px;margin-top:8px}
-.say input,.comp input{flex:1;font:15px Inter,sans-serif;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:0 14px}
+.say input{flex:1;font:15px Inter,sans-serif;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:0 14px}
 .send{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;flex:none}
 .off{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .ok{color:var(--acc);font-weight:600;font-size:14px;white-space:nowrap}
 .bgb{width:100%;height:auto;border-radius:10px;display:block;margin:4px 0}
 .dice{display:flex;gap:8px;margin:6px 0}
 .die{width:40px;height:40px;border-radius:10px;background:var(--surf2);display:grid;place-items:center;font-size:20px;font-weight:700}
-.card .die,.lc .die{background:var(--surf)}
+.card .die{background:var(--surf)}
 .wait{border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mut);background:var(--surf2);margin:0 0 8px}
 .page{padding-top:12px}
-.proto{margin:18px 0 0}
-.proto h4{display:flex;justify-content:space-between;margin:0;font-size:13px;color:var(--mut)}
-.proto h4 span{font-weight:500}
-.proto li{display:grid;grid-template-columns:44px 1fr auto;gap:2px 8px;font-size:13px;align-items:baseline}
-.proto li time{color:var(--mut);font-size:12px}
-.proto li code{grid-column:2;font-size:12.5px;color:var(--acc);word-break:break-all}
-.proto li .tk{grid-row:1/3;grid-column:3}
 
-/* thread: one conversation carries every activity with a person */
-.thread{display:flex;flex-direction:column;gap:5px}
-.tb{max-width:80%;padding:6px 10px 5px;border-radius:12px;background:var(--surf);box-shadow:0 1px 0 #0000000d;font-size:15px;align-self:flex-start;line-height:1.35}
-.tb.me{align-self:flex-end;background:var(--mine)}
-.tb small.snd{display:block;font-size:12.5px;font-weight:600;color:var(--c)}
-.meta{float:right;margin:7px 0 -3px 12px;font-size:11px;color:var(--mut);white-space:nowrap}
-.tb code,.lc code,.sys code{display:block;clear:both;font-size:11.5px;color:var(--acc);padding-top:2px}
-.sys{align-self:center;max-width:90%;font-size:12.5px;color:var(--mut);background:var(--surf);padding:4px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;text-align:center}
-.sys code{padding:0;flex-basis:100%}
-.lc{align-self:flex-start;width:min(320px,88%);background:var(--surf);border-radius:14px;padding:10px 12px 6px;box-shadow:0 1px 0 #0000000d}
-.lc.me{align-self:flex-end;background:var(--mine)}
-.lc.me .btn,.lc.me .box,.lc.me .die{background:var(--surf)}
-.lch{display:flex;align-items:center;gap:8px;width:100%}
-.lch .kic{width:26px;height:26px;border-radius:8px}.lch .kic .ic{width:16px;height:16px}
-.lch>span:not(.kic){display:flex;flex-direction:column;line-height:1.25;flex:1;overflow:hidden}
-.lch small{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lcb{padding-top:8px}
-.comp{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:var(--surf)}
-
-/* banner (alerts = banners): one at a time, on top */
+/* banner (alerts = banners) */
 .ban{position:absolute;left:8px;right:8px;top:64px;z-index:4;display:flex;align-items:center;gap:10px;background:light-dark(#1f2328f2,#e9ecefef);color:light-dark(#fff,#111);border-radius:16px;padding:9px 8px 9px 10px;font-size:14px;box-shadow:0 10px 30px -10px #0007}
 .ban .av{width:34px;height:34px;font-size:14px}
 .ban p{flex:1;margin:0;line-height:1.3;overflow:hidden}
@@ -263,6 +269,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const tl=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'now':m<60?m+'m':m<1440?hm(t):m<2880?'Yesterday':Math.floor(m/1440)+'d'};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 /* ================= the world ================= */
 const P={me:{n:'Alice',c:'#0f8a4a'},dana:{n:'Dana',c:'#6d3fd9'},yossi:{n:'Yossi',c:'#0e7490'},maya:{n:'Maya',c:'#be185d'},noa:{n:'Noa',c:'#a15c07'},ron:{n:'Ron',c:'#4d7c0f'},mira:{n:'Mira',c:'#9a3412'},
@@ -273,7 +280,7 @@ const slug=id=>id==='me'?'alice':P[id]?(P[id].w||P[id].n.toLowerCase()):String(i
 const isG=x=>!!(P[x]&&P[x].g);
 const colorOf=x=>P[x]?P[x].c:['#0e7490','#9a3412','#6d3fd9','#be185d','#4d7c0f'][String(x).length%5];
 const I={chess:'<circle cx="12" cy="6.5" r="2.5"/><path d="M9.5 11h5l1.5 6.5h-8zM7 20.5h10"/>',coins:'<circle cx="9.5" cy="9.5" r="5.5"/><path d="M17.2 9.6A5.5 5.5 0 1 1 9.6 17.2"/>',ride:'<path d="M4 16.5h16v-4l-2.3-5H6.3L4 12.5zM4 12.5h16"/><circle cx="8" cy="16.5" r="1.8"/><circle cx="16" cy="16.5" r="1.8"/>',chat:'<path d="M4 5h16v11H10l-6 4z"/>',vote:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',barter:'<path d="M4 8.5h14l-3.5-3.5M20 15.5H6l3.5 3.5"/>',bg:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/><circle cx="15" cy="9" r=".8"/><circle cx="9" cy="15" r=".8"/>',
-  back:'<path d="M15 5l-7 7 7 7"/>',fwd:'<path d="M9 5l7 7-7 7"/>',home:'<path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5"/>',people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 20.5 19"/>',kinds:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',all:'<path d="M5 7h14M5 12h14M5 17h14"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',send:'<path d="M5 12h13M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',home:'<path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5"/>',people:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 20.5 19"/>',kinds:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',acts:'<path d="M5 7h14M5 12h14M5 17h9"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',send:'<path d="M5 12h13M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
   addp:'<circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',store:'<path d="M4 9l1.5-4.5h13L20 9M4 9v10h16V9M4 9h16M9 13h6"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M18 14h2M14 18v2h2M18 18h2v2"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 const K={chat:{n:'Chat',c:'#1f9d55',d:'Messages between people'},chess:{n:'Chess',c:'#3b4047',d:'Chess with the rules enforced'},coins:{n:'Coins',c:'#c08a12',d:'Pay and owe, every payment signed'},
@@ -303,7 +310,7 @@ function moves(b,i){const p=b[i];if(!p)return[];const w=isW(p),t=p.toLowerCase()
 const allMoves=(b,white)=>{const o=[];for(let j=0;j<64;j++)if(b[j]&&!!isW(b[j])===white)for(const t of moves(b,j))o.push([j,t]);return o};
 function play(s,f,t){const cap=s.b[t];s.b[t]=s.b[f];s.b[f]='';if(s.b[t]==='P'&&t<8)s.b[t]='Q';if(s.b[t]==='p'&&t>55)s.b[t]='q';s.last=[f,t];s.n++;if(cap&&cap.toLowerCase()==='k')s.over=isW(cap)?'Lost: your king was taken':'You won';return cap}
 const chess0=()=>({b:newBoard(),turn:'w',last:null,n:0,over:''});
-/* every activity keeps its log: the signed messages of its contract, as exchanged */
+/* every activity keeps its log: the signed messages of its contract */
 const short=x=>x.length>26?x.slice(0,25)+'…':x;
 function mk(id,k,w,s,log){log.forEach(e=>{if(e.term==='say')e.term=`say("${short(e.x)}")`});return{id,k,with:w,s,log,t:log[log.length-1].t}}
 function busyWorld(){const N=Date.now(),a=m=>N-m*60000,E=(f,x,term,m)=>({f,x,term,t:a(m),st:'ok'});
@@ -314,22 +321,23 @@ function busyWorld(){const N=Date.now(),a=m=>N-m*60000,E=(f,x,term,m)=>({f,x,ter
   return{wallet:40,people:['dana','yossi','maya','hood','garden'],kinds:['chat','chess','coins','ride','barter','vote'],fresh:['eli','tal'],inv:{from:'yossi',k:'bg',t:a(1)},
   acts:[mk('c1','chess','dana',c1,L1),
    mk('t1','chat','dana',{unread:1},[E('dana','Your move, no rush','say',8),E('me','Thinking about it','say',7),E('dana','Still on for Thursday?','say',6)]),
-   mk('r1','ride','dana',{when:'Thu 08:10',from:'Rehovot',to:'Beer Sheva',driver:'dana',going:['dana','me'],inv:[]},[E('dana','offered a ride, Thu 08:10 to Beer Sheva','offer_ride(thu_0810,rehovot,beer_sheva)',75),E('me','joined the ride','join',70)]),
+   mk('r1','ride','dana',{when:'Thu 08:10',from:'Rehovot',to:'Beer Sheva',driver:'dana',going:['dana','me'],inv:[]},[E('dana','offered a ride, Thu 08:10 to Beer Sheva','offer_ride',75),E('me','joined the ride','join',70)]),
    mk('m1','coins','dana',{bal:12},[E('me','paid 20','pay(20)',2000),E('dana','paid 8','pay(8)',300)]),
    mk('v1','vote','hood',{q:'Fix the playground fence, 4,000 coins from the shared fund',yes:9,no:3,of:23,due:'tomorrow 20:00',mine:''},LV),
    mk('t3','chat','hood',{unread:0},[E('Shira','The fence vote closes tomorrow evening','say',130),E('Avi','I can get a quote from the welder','say',120)]),
    mk('t2','chat','yossi',{unread:1},[E('yossi','Sent you an invite, try it','say',2)]),
    mk('b1','barter','garden',{seen:false,offers:[{who:'noa',give:'Lemons, 2 kg',want:'Eggs, 10'},{who:'ron',give:'Basil seedlings',want:'A jar of jam'},{who:'mira',give:'Bike pump, to lend',want:'Anything'}]},
-     [E('noa','offers lemons, 2 kg, for eggs','offer(lemons,eggs)',200),E('ron','offers basil seedlings for a jar of jam','offer(basil,jam)',100),E('mira','offers to lend a bike pump','offer(pump,any)',48)]),
+     [E('noa','offers lemons, 2 kg, for eggs','offer',200),E('ron','offers basil seedlings for a jar of jam','offer',100),E('mira','offers to lend a bike pump','offer',48)]),
    mk('t4','chat','garden',{unread:0},[E('noa','Lemon tree went crazy this year','say',400)]),
    mk('m2','coins','maya',{bal:-5},[E('maya','paid 5','pay(5)',1600)])]}}
 const firstDay=()=>({wallet:40,people:[],kinds:['chat','coins','ride','chess'],fresh:['eli','tal'],inv:null,acts:[]});
 let S,seq=0;
 
-/* ================= the logical design choices ================= */
-const TABS=[['home','Home','home'],['person','People','people'],['contract','Contracts','kinds'],['flat','Everything','all']];
+/* ================= choices: the design (UI style) and the logical ones (UI structure) ================= */
+const DESIGNS=[['whatsapp','WhatsApp-like','Lists, a line per person or activity'],['home','Home screen','Icons, like apps on a phone'],['browser','Browser','Pages with addresses and links'],['feed','Feed','Cards with what each activity shows']];
+const TABS=[['home','Home','home'],['person','People','people'],['contract','Contracts','kinds'],['flat','Activities','acts']];
 const ROOT={home:{v:'home'},person:{v:'people'},contract:{v:'contracts'},flat:{v:'all'}};
-const X={t:'person+contract',c:'thread',a:'badge',p:'ticks'};
+const X={d:'whatsapp',t:'person+contract+flat',a:'badge'};
 const U={tab:'home',st:{},sel:null,dis:new Set(),sheet:null,draft:null,world:'busy'};
 const tabsOn=()=>['home'].concat(X.t.split('+').filter(Boolean));
 const resetStacks=()=>{for(const t in ROOT)U.st[t]=[ROOT[t]]};
@@ -344,7 +352,6 @@ const byT=(a,b)=>tOf(b)-tOf(a);
 const kOf=id=>id==='inv'?S.inv.k:act(id).k;
 const wOf=id=>id==='inv'?S.inv.from:act(id).with;
 const who=A=>nm(A.with);
-const allIds=()=>S.acts.map(a=>a.id).concat(S.inv?['inv']:[]).sort(byT);
 function st(A){const s=A.s,o=who(A);
   if(A.wait)return{t:`Waiting for ${o} to join`};
   switch(A.k){
@@ -358,12 +365,16 @@ function st(A){const s=A.s,o=who(A);
 const need=id=>id==='inv'||!!st(act(id)).y;
 const cnt=id=>id==='inv'?1:act(id).k==='chat'?(act(id).s.unread||0):st(act(id)).y?1:0;
 const sumCnt=ids=>X.a==='badge'?ids.reduce((a,i)=>a+cnt(i),0):0;
-const evLine=(A,e)=>A.k==='chat'?(e.f==='me'?'You: ':isG(A.with)?nm(e.f)+': ':'')+e.x:nm(e.f)+' '+e.x;
-const tick=e=>X.p==='hidden'||!e||e.f!=='me'?'':`<span class="tk${e.st==='ok'?' ok':''}" title="${e.st==='ok'?'Signed by both':'Sent'}">${e.st==='ok'?'✓✓':'✓'}</span>`;
-const term=e=>X.p==='full'&&e?`<code>${esc(e.term)}</code>`:'';
-const peopleKeys=()=>{const ids=allIds(),ks=[...new Set(ids.map(wOf).concat(S.people))],last=k=>Math.max(0,...ids.filter(i=>wOf(i)===k).map(tOf));return ks.sort((a,b)=>last(b)-last(a))};
-const kindKeys=()=>[...new Set(S.kinds.concat(allIds().map(kOf)))];
+/* ordering, everywhere: what needs Alice first (newest first), then the rest (newest first) */
+const ordered=ids=>ids.filter(need).sort(byT).concat(ids.filter(i=>!need(i)).sort(byT));
+const allIds=()=>ordered(S.acts.map(a=>a.id).concat(S.inv?['inv']:[]));
 const idsOfP=p=>allIds().filter(i=>wOf(i)===p),idsOfK=k=>allIds().filter(i=>kOf(i)===k);
+const rank=ids=>{const n=ids.filter(need);return n.length?[0,-Math.max(...n.map(tOf))]:[1,ids.length?-Math.max(...ids.map(tOf)):0]};
+const cmpR=(a,b)=>a[0]-b[0]||a[1]-b[1];
+const peopleKeys=()=>{const ks=[...new Set(allIds().map(wOf).concat(S.people))];return ks.map(k=>[k,rank(idsOfP(k))]).sort((a,b)=>cmpR(a[1],b[1])).map(x=>x[0])};
+const kindKeys=()=>{const ks=[...new Set(S.kinds.concat(allIds().map(kOf)))];return ks.map((k,i)=>[k,rank(idsOfK(k)),i]).sort((a,b)=>a[1][0]-b[1][0]||(a[1][0]===0?a[1][1]-b[1][1]:a[2]-b[2])).map(x=>x[0])};
+const tick=e=>!e||e.f!=='me'?'':`<span class="tk${e.st==='ok'?' ok':''}" title="${e.st==='ok'?'Signed by both':'Sent'}">${e.st==='ok'?'✓✓':'✓'}</span>`;
+const evLine=(A,e)=>A.k==='chat'?(e.f==='me'?'You: ':isG(A.with)?nm(e.f)+': ':'')+e.x:nm(e.f)+' '+e.x;
 
 /* ================= the contract's own UI ================= */
 const wait=A=>A.wait?`<div class="wait">Starts when ${esc(who(A))} joins.</div>`:'';
@@ -400,103 +411,106 @@ function bgBoard(){const W=340,Hh=200,pw=(W-28)/12;let g=`<svg class="bgb" viewB
   for(const[k,b,n,c]of[[0,0,5,'#fff'],[4,0,3,'#222'],[6,0,5,'#222'],[11,0,2,'#fff'],[0,1,5,'#222'],[4,1,3,'#fff'],[6,1,5,'#fff'],[11,1,2,'#222']])for(let j=0;j<n;j++){const x=8+k*pw+(k>5?12:0)+pw/2,y=b?Hh-19-j*13:19+j*13;g+=`<circle cx="${x}" cy="${y}" r="9.5" fill="${c}" stroke="#0005"/>`}
   return g+'</svg>'}
 
-/* ================= building blocks ================= */
+/* ================= entries: one description, four looks ================= */
 const av=(id,s)=>`<span class="av${isG(id)?' g':''}" style="--c:${colorOf(id)};width:${s}px;height:${s}px;font-size:${Math.round(s*.42)}px" aria-hidden="true">${esc(id==='me'?'A':nm(id)[0])}</span>`;
 const kic=(k,big)=>`<span class="kic${big?' kbig':''}" style="--c:${K[k].c}">${ic(k)}</span>`;
+/* the line an entry shows about one activity; ctx = the page it sits on, so it leaves out what the page already says */
+function line(id,ctx){
+  if(id==='inv'){const v=S.inv;return{h:ctx==='person'?`${kic(v.k)}<span>Invites you to ${K[v.k].n}</span>`:ctx==='contract'?`<span>${esc(nm(v.from))} invites you</span>`:`<span>Invites you to ${K[v.k].n}</span>`,y:1}}
+  const A=act(id),s=st(A),e=lastE(A);
+  const pre=ctx==='person'?(A.k==='chat'?'':kic(A.k)):'',txt=ctx==='contract'?`${who(A)}: ${s.t}`:s.t;
+  return{h:`${pre}<span>${esc(txt)}</span>${tick(e)}`,y:s.y}}
+/* an entry is a person (p), a contract (k), an activity (a) or an "add" action; info() is its meaning, the look draws it */
+function info(e){
+  if(e.t==='p'){const ids=idsOfP(e.id),L=ids.length?line(ids[0],'person'):{h:'<span>Nothing together yet</span>'};
+    return{a:`person:${e.id}`,shape:isG(e.id)?'g':'p',c:colorOf(e.id),glyph:esc(nm(e.id)[0]),title:nm(e.id),short:isG(e.id)?nm(e.id).split(' ')[0]:nm(e.id),sub:L.h,y:L.y,t:ids.length?tOf(ids[0]):0,n:sumCnt(ids),more:ids.slice(1,3).map(i=>line(i,'person'))}}
+  if(e.t==='k'){const ids=idsOfK(e.id),L=ids.length?line(ids[0],'contract'):{h:'<span>Nothing yet</span>'};
+    return{a:`contract:${e.id}`,shape:'k',c:K[e.id].c,glyph:ic(e.id),title:K[e.id].n,short:K[e.id].n,sub:L.h,y:L.y,t:ids.length?Math.max(...ids.map(tOf)):0,n:sumCnt(ids),more:ids.slice(1,3).map(i=>line(i,'contract'))}}
+  if(e.t==='add')return{a:e.a,shape:'add',glyph:ic(e.icon||'plus'),title:e.title,short:e.short||e.title,sub:`<span>${esc(e.sub)}</span>`};
+  const id=e.id,ctx=e.ctx;
+  if(id==='inv'){const v=S.inv,L=line('inv',ctx);
+    return ctx==='contract'?{a:'invsheet',shape:'p',c:colorOf(v.from),glyph:esc(nm(v.from)[0]),title:nm(v.from),short:nm(v.from),sub:L.h,y:1,t:v.t,n:X.a==='badge'?1:0,inv:1}
+      :{a:'invsheet',shape:'k',c:K[v.k].c,glyph:ic(v.k),over:ctx==='person'?'':v.from,title:ctx==='person'?K[v.k].n:nm(v.from),short:ctx==='person'?K[v.k].n:nm(v.from),sub:L.h,y:1,t:v.t,n:X.a==='badge'?1:0,inv:1}}
+  const A=act(id),L=line(id,ctx==='contract'?'cpage':ctx),en=lastE(A),n=X.a==='badge'?cnt(id):0;
+  const base={a:`act:${id}`,sub:L.h,y:L.y,t:A.t,n,A,cardSub:A.k==='chat'||!en?(ctx==='person'?'':K[A.k].n):(ctx==='person'?evLine(A,en):`${K[A.k].n} · ${evLine(A,en)}`)};
+  if(ctx==='contract')return{...base,shape:isG(A.with)?'g':'p',c:colorOf(A.with),glyph:esc(who(A)[0]),title:who(A),short:who(A).split(' ')[0]};
+  return{...base,shape:'k',c:K[A.k].c,glyph:ic(A.k),over:ctx==='person'?'':A.with,title:ctx==='person'?K[A.k].n:who(A),short:ctx==='person'?K[A.k].n:who(A).split(' ')[0]}}
 const rr=(t,n)=>`<span class="rr"><time${n?' class="y"':''}>${t?tl(t):''}</time>${n?`<i class="bdg">${n}</i>`:''}</span>`;
-const pIcon=p=>`<span class="ri${isG(p)?' g':''}" style="--c:${colorOf(p)}">${esc(nm(p)[0])}</span>`;
-const kIcon=(k,p)=>`<span class="ri k" style="--c:${K[k].c}">${ic(k)}${p?av(p,22):''}</span>`;
-/* the line under a person: in a thread, the newest event; otherwise what needs you first */
-function personLine(p){const ids=idsOfP(p);if(!ids.length)return{h:'<span>Nothing together yet</span>'};
-  const id=X.c==='thread'?ids[0]:(ids.filter(need)[0]||ids[0]);
-  if(id==='inv')return{h:`${kic(S.inv.k)}<span>Invites you to ${K[S.inv.k].n}</span>`,y:1};
-  const A=act(id),e=lastE(A);
-  if(X.c==='thread'&&e)return{h:`${A.k==='chat'?'':kic(A.k)}<span>${esc(evLine(A,e))}</span>${tick(e)}`,y:need(id),e};
-  const s=st(A);return{h:`${A.k==='chat'?'':kic(A.k)}<span>${esc(s.t)}</span>${tick(e)}`,y:s.y,e}}
-function personRow(p){const ids=idsOfP(p),L=personLine(p),n=sumCnt(ids),t=ids.length?tOf(ids[0]):0;
-  return `<button class="row" data-a="person:${p}">${pIcon(p)}<span class="rt"><b>${esc(nm(p))}</b><small class="${L.y?'y':''}">${L.h}</small>${term(L.e)}</span>${rr(t,n)}</button>`}
-/* an activity as a row; ctx says which page it sits on, so it leaves out what the page already says */
-function actRow(id,ctx){
-  if(id==='inv'){const v=S.inv;return `<button class="row" data-a="invsheet">${ctx==='contract'?pIcon(v.from):kIcon(v.k,ctx==='person'?null:v.from)}<span class="rt"><b>${ctx==='person'?K[v.k].n:esc(nm(v.from))}</b><small class="y"><span>Invites you${ctx==='contract'?'':' to '+K[v.k].n}</span></small></span>${rr(v.t,X.a==='badge'?1:0)}</button>`}
-  const A=act(id),s=st(A);
-  return `<button class="row" data-a="act:${id}">${ctx==='contract'?pIcon(A.with):kIcon(A.k,ctx==='person'?null:A.with)}<span class="rt"><b>${esc(ctx==='person'?K[A.k].n:who(A))}</b><small class="${s.y?'y':''}">${ctx?'':`${kic(A.k)}`}<span>${esc(s.t)}</span>${tick(lastE(A))}</small>${term(lastE(A))}</span>${rr(A.t,X.a==='badge'?cnt(id):0)}</button>`}
-/* an activity as a card: its row plus the contract's preview */
-function actCard(id,ctx){
-  if(id==='inv')return `<article class="card">${actRow('inv',ctx)}<div class="btns"><button class="btn pri" data-a="inv:yes">Join</button><button class="btn" data-a="inv:no">Not now</button></div></article>`;
-  const A=act(id),e=lastE(A),sub=ctx==='person'?(A.k==='chat'||!e?'':esc(evLine(A,e))):K[A.k].n;
-  return `<article class="card"><button class="row" data-a="act:${id}">${ctx==='person'?kIcon(A.k):kIcon(A.k,A.with)}<span class="rt"><b>${esc(ctx==='person'?K[A.k].n:who(A))}</b>${sub?`<small><span>${sub}</span></small>`:''}</span>${rr(A.t,X.a==='badge'?cnt(id):0)}</button><div class="cb">${UI.pre(A)}</div></article>`}
-const appTile=k=>{const n=sumCnt(idsOfK(k));return `<button class="app" data-a="contract:${k}"><span class="ai" style="--c:${K[k].c}">${ic(k)}</span>${n?`<i class="bdg">${n}</i>`:''}<span>${K[k].n}</span></button>`};
-const personTile=p=>{const n=sumCnt(idsOfP(p));return `<button class="pp" data-a="person:${p}">${av(p,58)}${n?`<i class="bdg">${n}</i>`:''}<span>${esc(isG(p)?nm(p).split(' ')[0]:nm(p))}</span></button>`};
-
-/* ================= the thread ================= */
-function thread(pid){
-  const evs=[];for(const A of S.acts.filter(a=>a.with===pid))A.log.forEach((e,i)=>evs.push({A,e,last:i===A.log.length-1,t:e.t}));
-  if(S.inv&&S.inv.from===pid)evs.push({inv:1,t:S.inv.t});
-  evs.sort((a,b)=>a.t-b.t);
-  let h='',run=null;
-  const sysRun=r=>{const A=r.A,e=r.es[0];return `<button class="sys" data-a="act:${A.id}">${kic(A.k)}<span>${esc(evLine(A,e))}${r.es.length>1?` · ${r.es.length-1} more`:''}</span>${term(e)}</button>`};
-  const flush=()=>{if(run){h+=sysRun(run);run=null}};
-  for(const v of evs){
-    if(v.inv){flush();const iv=S.inv;h+=`<div class="lc"><div class="lch">${kic(iv.k)}<span><b>${K[iv.k].n}</b><small>${esc(nm(iv.from))} invites you · a new contract</small></span></div><div class="btns"><button class="btn pri" data-a="inv:yes">Join</button><button class="btn" data-a="inv:no">Not now</button><button class="btn" data-a="explain:${iv.k}">Terms</button></div><span class="meta">${hm(iv.t)}</span><div style="clear:both"></div></div>`;continue}
-    const{A,e,last}=v;
-    if(A.k==='chat'){flush();h+=`<div class="tb${e.f==='me'?' me':''}">${isG(pid)&&e.f!=='me'?`<small class="snd" style="--c:${colorOf(e.f)}">${esc(nm(e.f))}</small>`:''}${esc(e.x)}<span class="meta">${hm(e.t)}${tick(e)}</span>${term(e)}</div>`;continue}
-    if(last){flush();
-      h+=`<div class="lc${e.f==='me'?' me':''}"><button class="lch" data-a="act:${A.id}">${kic(A.k)}<span><b>${K[A.k].n}</b><small>${esc(evLine(A,e))}</small></span><span style="color:var(--mut)">${ic('fwd')}</span></button><div class="lcb">${UI.pre(A)}</div><span class="meta">${hm(e.t)}${tick(e)}</span>${term(e)}<div style="clear:both"></div></div>`;continue}
-    if(run&&run.A===A)run.es.push(e);else{flush();run={A,es:[e]}}}
-  flush();
-  return h?`<div class="thread">${h}</div>`:`<div class="empty"><p class="big">Nothing together yet</p><p>Say hi, or start something with ＋.</p></div>`}
-function protoBox(A){if(X.p!=='full')return '';const dest=e=>isG(A.with)?slug(A.with):e.f==='me'?slug(A.with):'alice';
-  return `<section class="proto"><h4>Signed messages<span>✓ sent · ✓✓ signed by both</span></h4><ol class="box">${A.log.slice().reverse().map(e=>`<li><time>${hm(e.t)}</time><span>${esc(slug(e.f))} → ${esc(dest(e))}</span><b class="tk${e.st==='ok'?' ok':''}">${e.st==='ok'?'✓✓':'✓'}</b><code>${esc(e.term)}</code></li>`).join('')}</ol></section>`}
+const ri=(f,cls='ri')=>f.shape==='add'?`<span class="${cls} add">${f.glyph}</span>`:`<span class="${cls}${f.shape==='k'?' k':f.shape==='g'?' g':' p'}" style="--c:${f.c}">${f.glyph}${f.over?av(f.over,22):''}</span>`;
+const LOOK={
+ whatsapp:{wrap:'rows',one:f=>`<button class="row" data-a="${f.a}">${ri(f)}<span class="rt"><b>${esc(f.title)}</b><small class="${f.y?'y':''}">${f.sub}</small></span>${rr(f.t,f.n)}</button>`},
+ home:{wrap:'tiles',one:f=>`<button class="tile" data-a="${f.a}">${f.shape==='add'?`<span class="ti add">${f.glyph}</span>`:`<span class="ti${f.shape==='p'?' p':f.shape==='g'?' g':''}" style="--c:${f.c}">${f.glyph}${f.over?av(f.over,24):''}</span>`}${f.n?`<i class="bdg">${f.n}</i>`:''}<span>${esc(f.short)}</span></button>`},
+ browser:{wrap:'links',one:f=>`<div class="lk">${ri(f,'li')}<span class="rt"><button data-a="${f.a}"><b>${esc(f.title)}</b></button><small class="${f.y?'y':''}">${f.sub}</small></span>${rr(f.t,f.n)}</div>`},
+ feed:{wrap:'cards',one:f=>{
+   const head=`<button class="row" data-a="${f.a}">${ri(f)}<span class="rt"><b>${esc(f.title)}</b>${f.A?(f.cardSub?`<small><span>${esc(f.cardSub)}</span></small>`:''):`<small class="${f.y?'y':''}">${f.sub}</small>`}</span>${rr(f.t,f.n)}</button>`;
+   if(f.A)return `<article class="card">${head}<div class="cb">${UI.pre(f.A)}</div></article>`;
+   if(f.inv)return `<article class="card">${head}<div class="btns"><button class="btn pri" data-a="inv:yes">Join</button><button class="btn" data-a="inv:no">Not now</button></div></article>`;
+   return `<article class="card">${head}${f.more&&f.more.length?`<div class="cl2">${f.more.map(m=>`<small class="${m.y?'y':''}">${m.h}</small>`).join('')}</div>`:''}</article>`}}};
+const coll=es=>{if(!es.length)return '';const L=LOOK[X.d];return `<div class="${L.wrap}">${es.map(e=>L.one(info(e))).join('')}</div>`};
 
 /* ================= pages ================= */
 const members=id=>P[id].mem?P[id].mem.map(nm).join(', '):`${P[id].g} members`;
+const PAGE={home:['Home','alice'],people:['People','alice/people'],contracts:['Contracts','alice/contracts'],all:['Activities','alice/activities']};
+function addrOf(p){if(PAGE[p.v])return PAGE[p.v][1];if(p.v==='person')return slug(p.id);if(p.v==='contract')return 'alice/'+kname(p.k);
+  const A=act(p.id);if(!A)return 'alice';const L=S.acts.filter(a=>a.k===A.k&&a.with===A.with),n=L.length>1?'-'+(L.indexOf(A)+1):'';return slug(A.with)+'/'+kname(A.k)+n}
+function addrTable(){const T={};T.alice={tab:'home'};T['alice/people']={tab:'person'};T['alice/contracts']={tab:'contract'};T['alice/activities']={tab:'flat'};
+  for(const p of new Set(allIds().map(wOf).concat(S.people)))T[slug(p)]={v:'person',id:p};
+  for(const k of S.kinds)T['alice/'+kname(k)]={v:'contract',k};for(const A of S.acts)T[addrOf({v:'act',id:A.id})]={v:'act',id:A.id};return T}
+const ACT={home:['code','My code','qr'],people:['addp','Add someone','addp'],contracts:['store','Get contracts','store'],all:['start','Start something','plus']};
 function header(p){
-  const root=(t,a)=>`<div class="hd root"><span class="ht">${t}</span>${a?`<button class="ib" data-a="${a[0]}" aria-label="${a[1]}" title="${a[1]}">${ic(a[2])}</button>`:''}</div>`;
-  if(p.v==='home')return `<div class="hd root"><span class="hme">${av('me',38)}<span class="ht">Alice</span></span><button class="ib" data-a="code" aria-label="My code" title="My code">${ic('qr')}</button></div>`;
-  if(p.v==='people')return root('People',['addp','Add someone','addp']);
-  if(p.v==='contracts')return root('Contracts',['store','Get contracts','store']);
-  if(p.v==='all')return root('Everything',['start','Start something','plus']);
-  const back=`<button class="ib" data-a="back" aria-label="Back">${ic('back')}</button>`,plus=a=>`<button class="ib" data-a="${a}" aria-label="Start something" title="Start something">${ic('plus')}</button>`;
-  if(p.v==='person')return `<div class="hd sub">${back}<span class="hc">${av(p.id,36)}<span><b>${esc(nm(p.id))}</b>${isG(p.id)?`<small>${esc(members(p.id))}</small>`:''}</span></span>${plus('add:'+p.id)}</div>`;
-  if(p.v==='contract')return `<div class="hd sub">${back}<span class="hc">${kic(p.k,1)}<span><b>${K[p.k].n}</b><small>${esc(K[p.k].d)}</small></span></span>${plus('add:'+p.k)}</div>`;
+  const back=`<button class="ib" data-a="back" aria-label="Back" ${stack().length>1?'':'disabled'}>${ic('back')}</button>`;
+  const aOf=p=>ACT[p.v]||(p.v==='person'?[`add:${p.id}`,'Start something','plus']:p.v==='contract'?[`add:${p.k}`,`New ${K[p.k].n}`,'plus']:p.v==='act'&&act(p.id)?[`explain:${act(p.id).k}`,'The contract','info']:null);
+  const a=aOf(p),btn=a?`<button class="ib" data-a="${a[0]}" aria-label="${a[1]}" title="${a[1]}">${ic(a[2])}</button>`:'';
+  if(X.d==='browser')return `<div class="hd brw">${back}<form class="addr" data-addr="1">${ic('lock')}<input aria-label="Address" value="${esc(addrOf(p))}" list="addrs" autocomplete="off" spellcheck="false"></form>${btn}</div>`;
+  if(p.v==='home')return `<div class="hd root"><span class="hme">${av('me',38)}<span class="ht">Alice</span></span>${btn}</div>`;
+  if(PAGE[p.v])return `<div class="hd root"><span class="ht">${PAGE[p.v][0]}</span>${btn}</div>`;
+  if(p.v==='person')return `<div class="hd sub">${back}<span class="hc">${av(p.id,36)}<span><b>${esc(nm(p.id))}</b>${isG(p.id)?`<small>${esc(members(p.id))}</small>`:''}</span></span>${btn}</div>`;
+  if(p.v==='contract')return `<div class="hd sub">${back}<span class="hc">${kic(p.k,1)}<span><b>${K[p.k].n}</b><small>${esc(K[p.k].d)}</small></span></span>${btn}</div>`;
   const A=act(p.id);if(!A)return `<div class="hd sub">${back}</div>`;
-  return `<div class="hd sub">${back}<button class="hc" data-a="person:${A.with}" title="Open ${esc(who(A))}">${kic(A.k,1)}<span><b>${K[A.k].n}</b><small>with ${esc(who(A))}</small></span></button><button class="ib" data-a="explain:${A.k}" aria-label="The contract" title="The contract">${ic('info')}</button></div>`}
+  return `<div class="hd sub">${back}<button class="hc" data-a="person:${A.with}" title="Open ${esc(who(A))}">${kic(A.k,1)}<span><b>${K[A.k].n}</b><small>with ${esc(who(A))}</small></span></button>${btn}</div>`}
+/* in the browser design the page names itself, and links to what it is about */
+function heading(p){if(X.d!=='browser')return '';
+  if(p.v==='home')return '';
+  if(PAGE[p.v])return `<h1 class="ph1">${PAGE[p.v][0]}</h1>`;
+  if(p.v==='person')return `<h1 class="ph1">${av(p.id,34)}${esc(nm(p.id))}</h1>`+(P[p.id]&&P[p.id].mem?`<p class="mut">Members: ${P[p.id].mem.map(m=>`<button class="pl" data-a="person:${m}">${esc(slug(m))}</button>`).join(', ')}</p>`:isG(p.id)?`<p class="mut">${esc(members(p.id))}</p>`:'');
+  if(p.v==='contract')return `<h1 class="ph1">${kic(p.k,1)}${K[p.k].n}</h1><p class="mut">${esc(K[p.k].d)}</p>`;
+  const A=act(p.id);if(!A)return '';
+  return `<h1 class="ph1">${kic(A.k,1)}${K[A.k].n}</h1><p class="mut">with <button class="pl" data-a="person:${A.with}">${esc(slug(A.with))}</button> · contract <button class="pl" data-a="contract:${A.k}">alice/${kname(A.k)}</button></p>`}
 function body(p){const T=tabsOn();
-  if(p.v==='home'){let h='';
-    if(!S.people.length&&!S.acts.length)h+=`<div class="empty"><p class="big">Welcome, Alice</p><p>No one here yet. Meet someone, show your code, and you're connected: no server, no phone number.</p><div class="btns"><button class="btn pri" data-a="addp">${ic('addp')}Add someone</button></div></div>`;
-    if(T.includes('person')&&S.people.length)h+=`<div class="sec"><h2>People</h2><button data-a="tab:person">See all</button></div><div class="strip">${peopleKeys().map(personTile).join('')}</div>`;
-    if(T.includes('contract'))h+=`<div class="sec"><h2>Contracts</h2><button data-a="tab:contract">See all</button></div><div class="apps">${kindKeys().map(appTile).join('')}</div>`;
-    if(T.includes('flat')&&allIds().length)h+=`<div class="sec"><h2>Latest</h2><button data-a="tab:flat">See all</button></div><div class="rows">${allIds().slice(0,3).map(i=>actRow(i)).join('')}</div>`;
+  if(p.v==='home'){const all=allIds(),waiting=all.filter(need),np=S.people.length,ks=kindKeys(),na=S.acts.length;
+    let h=`<div class="wel"><h2>Welcome to Grassroots</h2><p>${np?`You have ${plural(np,'person').replace('persons','people')}, ${plural(S.kinds.length,'contract')} and ${plural(na,'activity').replace('activitys','activities')}. ${waiting.length?`${plural(waiting.length,'thing')} ${waiting.length===1?'waits':'wait'} for you.`:'Nothing waits for you.'}`:'Your app is ready. It works with the people you know, directly, with no server in the middle.'}</p></div>`;
+    if(!np&&!na)h+=`<div class="empty" style="padding-top:12px"><p class="big">Add your first person</p><p>Meet, show your code, and you're connected.</p><div class="btns"><button class="btn pri" data-a="addp">${ic('addp')}Add someone</button></div></div>`;
+    if(waiting.length)h+=`<div class="sec"><h2>Waiting for you</h2>${X.a==='badge'?`<i class="bdg">${waiting.length}</i>`:''}</div>`+coll(waiting.map(id=>({t:'a',id})));
+    const stat=(n,l,t)=>`<button class="stat" ${T.includes(t)?`data-a="tab:${t}"`:'disabled'}><b>${n}</b><span>${l}</span></button>`;
+    h+=`<div class="sec"><h2>Your world</h2></div><div class="stats">${stat(np,np===1?'person':'people','person')}${stat(S.kinds.length,'contracts','contract')}${stat(na,'activities','flat')}</div>`;
+    if(na)h+=`<p class="note" style="margin:14px 0 8px">Activities in each contract</p><div class="kcs">${S.kinds.map(k=>`<button class="kc" data-a="contract:${k}">${kic(k)}${K[k].n} <i>${idsOfK(k).filter(i=>i!=='inv').length}</i></button>`).join('')}</div>`;
     return h}
-  if(p.v==='people')return S.people.length?`<div class="rows">${peopleKeys().map(personRow).join('')}</div>`:`<div class="empty"><p class="big">No one yet</p><div class="btns"><button class="btn pri" data-a="addp">${ic('addp')}Add someone</button></div></div>`;
-  if(p.v==='contracts')return `<div class="apps">${kindKeys().map(appTile).join('')}<button class="app add" data-a="store"><span class="ai">${ic('plus')}</span><span>Get more</span></button></div>`;
-  if(p.v==='all'){const ids=allIds();return ids.length?`<div class="cards">${ids.map(i=>actCard(i)).join('')}</div>`:`<div class="empty"><p class="big">Nothing yet</p></div>`}
-  if(p.v==='person'){if(X.c==='thread')return thread(p.id);
-    return `<div class="cards">${idsOfP(p.id).map(i=>actCard(i,'person')).join('')}<article class="card add"><button class="row" data-a="add:${p.id}"><span class="ri add">${ic('plus')}</span><span class="rt"><b>Start something</b><small><span>Sends ${esc(nm(p.id))} an invitation</span></small></span></button></article></div>`}
-  if(p.v==='contract')return `<div class="rows">${idsOfK(p.k).map(i=>actRow(i,'contract')).join('')}<button class="row" data-a="add:${p.k}"><span class="ri add">${ic('plus')}</span><span class="rt"><b>New ${K[p.k].n.toLowerCase()}</b><small><span>Pick who to invite</span></small></span></button></div>`;
-  if(p.v==='act'){const A=act(p.id);return A?`<div class="page">${UI.full(A)}</div>${protoBox(A)}`:''}
+  if(p.v==='people')return heading(p)+(S.people.length?coll(peopleKeys().map(id=>({t:'p',id}))):`<div class="empty"><p class="big">No one yet</p><div class="btns"><button class="btn pri" data-a="addp">${ic('addp')}Add someone</button></div></div>`);
+  if(p.v==='contracts')return heading(p)+coll(kindKeys().map(id=>({t:'k',id})).concat([{t:'add',a:'store',icon:'store',title:'Get more contracts',short:'Get more',sub:'From friends or the store'}]));
+  if(p.v==='all'){const ids=allIds();return heading(p)+(ids.length?coll(ids.map(id=>({t:'a',id}))):`<div class="empty"><p class="big">No activities yet</p></div>`)}
+  if(p.v==='person')return heading(p)+coll(idsOfP(p.id).map(id=>({t:'a',id,ctx:'person'})).concat([{t:'add',a:`add:${p.id}`,title:'Start something',short:'Start',sub:`Sends ${nm(p.id)} an invitation`}]));
+  if(p.v==='contract')return heading(p)+coll(idsOfK(p.k).map(id=>({t:'a',id,ctx:'contract'})).concat([{t:'add',a:`add:${p.k}`,title:`New ${kname(p.k)}`,short:'New',sub:'Pick who to invite'}]));
+  if(p.v==='act'){const A=act(p.id);return A?heading(p)+`<div class="page">${UI.full(A)}</div>`:''}
   return ''}
-const viewingId=id=>{const p=top();if(id==='inv')return false;const A=act(id);return p.v==='act'&&p.id===id||X.c==='thread'&&p.v==='person'&&A&&p.id===A.with};
+const viewingId=id=>{const p=top();return id!=='inv'&&p.v==='act'&&p.id===id};
 function banner(){if(X.a!=='notify')return '';const L=allIds().filter(need).filter(i=>!U.dis.has(i)&&!viewingId(i));if(!L.length)return '';
   const id=L[0],more=L.length>1?` · ${L.length-1} more`:'';
   if(id==='inv')return `<div class="ban">${av(S.inv.from,34)}<p><b>${esc(nm(S.inv.from))}</b><span>Invites you to ${K[S.inv.k].n}${more}</span></p><button class="go" data-a="invsheet">Open</button><button class="x" data-a="dis:inv" aria-label="Dismiss">${ic('x')}</button></div>`;
   const A=act(id);return `<div class="ban">${av(A.with,34)}<p><b>${esc(who(A))} · ${K[A.k].n}</b><span>${esc(st(A).t)}${more}</span></p><button class="go" data-a="act:${id}">Open</button><button class="x" data-a="dis:${id}" aria-label="Dismiss">${ic('x')}</button></div>`}
 function tabbar(){const any=allIds().some(need);
   return tabsOn().map(t=>{const d=TABS.find(x=>x[0]===t);return `<button data-a="tab:${t}" aria-current="${U.tab===t}">${ic(d[2])}${t!=='home'&&any&&X.a==='badge'?'<i class="dot"></i>':''}${d[1]}</button>`}).join('')}
-const compOf=pid=>`<form class="comp" data-pid="${pid}"><button type="button" class="ib" data-a="add:${pid}" aria-label="Start something" title="Start something">${ic('plus')}</button><input aria-label="Message" placeholder="Message" autocomplete="off"><button class="send" type="submit" aria-label="Send">${ic('send')}</button></form>`;
 
 /* ================= render ================= */
 const SB=`<svg viewBox="0 0 64 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="1" width="3" height="11" rx="1" fill="currentColor"/><rect x="36" y="1" width="23" height="10.5" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="38" y="3" width="16" height="6.5" rx="1.5" fill="currentColor"/><rect x="60.5" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>`;
 function render(){
   let ph=$('#phone');if(!ph){ph=document.createElement('div');ph.id='phone';ph.className='phone';$('#stage').appendChild(ph)}
-  const p=top(),key=U.tab+JSON.stringify(p),thr=p.v==='person'&&X.c==='thread';
-  const ob=ph.querySelector('.body'),keep=ob?{key:ph.dataset.key,top:ob.scrollTop,bottom:ob.scrollHeight-ob.scrollTop-ob.clientHeight<60}:null;
-  const fe=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.comp,.say');
-  const fsel=fe?(fe.dataset.pid?`.comp[data-pid="${fe.dataset.pid}"] input`:`.say[data-id="${fe.dataset.id}"] input`):null;
+  const p=top(),key=X.d+U.tab+JSON.stringify(p),wall=X.d==='home'&&p.v!=='act';
+  const ob=ph.querySelector('.body'),keep=ob&&ph.dataset.key===key?ob.scrollTop:0;
+  const fe=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.say');
+  const fsel=fe?`.say[data-id="${fe.dataset.id}"] input`:null;
   ph.dataset.key=key;
-  ph.innerHTML=`<div class="sbar"><span>${hm(Date.now())}</span>${SB}</div><div class="scr">${header(p)}<div class="body${thr?' thr':''}">${body(p)}</div>${thr?compOf(p.id):''}<nav class="tabs">${tabbar()}</nav>${banner()}<div class="sheet" id="sheet"><div class="sh" id="shc"></div></div><div class="toast" id="toast"></div></div>`;
-  const b=ph.querySelector('.body');
-  if(keep&&keep.key===key)b.scrollTop=thr&&keep.bottom?b.scrollHeight:keep.top;else b.scrollTop=thr?b.scrollHeight:0;
+  ph.innerHTML=`<div class="sbar"><span>${hm(Date.now())}</span>${SB}</div><div class="scr">${header(p)}<div class="body${wall?' wall':''}">${body(p)}</div><nav class="tabs">${tabbar()}</nav>${banner()}<datalist id="addrs">${X.d==='browser'?Object.keys(addrTable()).map(a=>`<option value="${esc(a)}">`).join(''):''}</datalist><div class="sheet" id="sheet"><div class="sh" id="shc"></div></div><div class="toast" id="toast"></div></div>`;
+  ph.querySelector('.body').scrollTop=keep;
   if(U.sheet){$('#shc').innerHTML=U.sheet;$('#sheet').classList.add('on')}
   if(fsel){const n=ph.querySelector(fsel);if(n){n.focus();if(U.draft)n.value=U.draft}}}
 
@@ -504,22 +518,16 @@ function render(){
 const CHK='<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const opt=(k,v,b,s,on,cb,fixed)=>`<button class="opt${cb?' cb':''}${fixed?' fixed':''}" role="${cb?'checkbox':'radio'}" aria-checked="${on}" ${fixed?'aria-disabled="true"':`data-o="${k}.${v}"`}><span class="mk">${cb?CHK:''}</span><span><b>${b}</b>${s?`<small>${s}</small>`:''}</span></button>`;
 function panel(){const T=tabsOn();
-  $('#panel').innerHTML=`<h1>Grassroots UI</h1><p class="lead">Alice's app, from the same contracts and the same world. The choices below are the logical design choices; the phone follows them.</p>
+  $('#panel').innerHTML=`<h1>Grassroots UI</h1><p class="lead">Alice's app: one world, one set of contracts. The design changes how it looks; the other choices change what is there.</p>
+  <div class="grp"><h2>Design</h2>${DESIGNS.map(([v,b,s])=>opt('d',v,b,s,X.d===v)).join('')}</div>
   <div class="grp"><h2>Tabs at the bottom</h2>
-   ${opt('t','home','Home','Alice: her people, contracts and latest',true,1,1)}
+   ${opt('t','home','Home','A summary, and what waits for Alice',true,1,1)}
    ${opt('t','person','People','Everyone Alice is connected to',T.includes('person'),1)}
-   ${opt('t','contract','Contracts','Every contract, like apps on a phone',T.includes('contract'),1)}
-   ${opt('t','flat','Everything','All activities in one stream',T.includes('flat'),1)}</div>
-  <div class="grp"><h2>A person's page</h2>
-   ${opt('c','thread','One thread','Chat carries the chess, coins, rides…',X.c==='thread')}
-   ${opt('c','separate','Separate activities','Each activity is its own card',X.c==='separate')}</div>
+   ${opt('t','contract','Contracts','Every contract she has',T.includes('contract'),1)}
+   ${opt('t','flat','Activities','Every activity, what needs her first',T.includes('flat'),1)}</div>
   <div class="grp"><h2>When something needs Alice</h2>
-   ${opt('a','badge','Badges','Counts on people and contracts',X.a==='badge')}
+   ${opt('a','badge','Badges','Counts on people, contracts and tabs',X.a==='badge')}
    ${opt('a','notify','Banners','One banner on top, until dismissed',X.a==='notify')}</div>
-  <div class="grp"><h2>The messaging underneath</h2>
-   ${opt('p','hidden','Hidden','Just the app',X.p==='hidden')}
-   ${opt('p','ticks','Ticks','✓ sent, ✓✓ signed by both',X.p==='ticks')}
-   ${opt('p','full','Messages','The signed messages themselves',X.p==='full')}</div>
   <div class="grp"><h2>World</h2>
    ${opt('w','busy','A busy day','Friends, games, a vote, a swap',U.world==='busy')}
    ${opt('w','first','First day','Just installed, knows no one',U.world==='first')}
@@ -539,30 +547,29 @@ $('#scrim').addEventListener('click',()=>{$('#panel').classList.remove('open');$
 /* ================= acting: every act is a signed message in its activity's log ================= */
 let tt=0;const toast=t=>{const e=$('#toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{const n=$('#toast');n&&n.classList.remove('on')},1700)};
 const sheet=h=>{U.sheet=h;$('#shc').innerHTML=h;$('#sheet').classList.add('on')},close=()=>{U.sheet=null;const s=$('#sheet');s&&s.classList.remove('on')};
-const viewing=A=>{const p=top();return p.v==='act'&&p.id===A.id||X.c==='thread'&&p.v==='person'&&p.id===A.with};
+const viewing=A=>{const p=top();return p.v==='act'&&p.id===A.id};
 const later=(fn,ms)=>setTimeout(()=>{if(fn()!==false)render()},ms);
 function mine(A,x,termS){const e={f:'me',x,term:termS,t:Date.now(),st:'sent'};A.log.push(e);A.t=e.t;later(()=>{e.st='ok'},900);return e}
 function theirs(A,f,x,termS){const e={f,x,term:termS,t:Date.now(),st:'ok'};A.log.push(e);A.t=e.t;if(A.k==='chat'&&!viewing(A))A.s.unread=(A.s.unread||0)+1;return e}
-function seen(p){if(p.v==='act'){const A=act(p.id);if(A){A.s.unread=0;A.s.seen=true}}
-  if(p.v==='person'&&X.c==='thread')S.acts.filter(a=>a.with===p.id).forEach(a=>{a.s.unread=0;a.s.seen=true})}
-function go(p){U.sel=null;close();seen(p);const t=top();if(JSON.stringify(t)===JSON.stringify(p))return;stack().push(p)}
+function seen(p){if(p.v==='act'){const A=act(p.id);if(A){A.s.unread=0;A.s.seen=true}}}
+function go(p){U.sel=null;close();seen(p);if(JSON.stringify(top())===JSON.stringify(p))return;stack().push(p)}
 const member=A=>isG(A.with)?(A.with==='garden'?['noa','ron','mira'][Math.floor(Math.random()*3)]:['Shira','Avi','Rina','Gil'][Math.floor(Math.random()*4)]):A.with;
 function newAct(k,c){if(!S.kinds.includes(k))S.kinds.push(k);
   const g=isG(c),B={id:'n'+(++seq),k,with:c,wait:k!=='chat',t:Date.now(),log:[],s:k==='chess'?chess0():k==='coins'?{bal:0}:k==='ride'?{when:'Fri 09:00',from:'Rehovot',to:'Tel Aviv',driver:'me',going:['me'],inv:[]}:k==='vote'?{q:'Plant two trees by the gate',yes:0,no:0,of:g?P[c].g:2,due:'Sunday',mine:''}:k==='barter'?{seen:true,offers:[]}:k==='bg'?{turn:'me'}:{unread:0}};
   S.acts.push(B);
-  if(k!=='chat'){mine(B,`invited ${g?'the group':nm(c)} to ${kname(k)}`,`invite(${slug(c)},${kname(k)})`);
-    later(()=>{B.wait=false;theirs(B,member(B),'joined',`join(${kname(k)})`);if(k==='ride'&&!g)B.s.going.push(c)},1400)}
-  close();return B}
-function openNew(B){const p=top();if(X.c==='thread'&&p.v==='person'&&p.id===B.with){render();return}go({v:'act',id:B.id});render()}
+  if(k!=='chat'){mine(B,`invited ${g?'the group':nm(c)} to ${kname(k)}`,'invite');
+    later(()=>{B.wait=false;theirs(B,member(B),'joined','join');if(k==='ride'&&!g)B.s.going.push(c)},1400)}
+  close();go({v:'act',id:B.id});render()}
 function chessReply(A){const s=A.s;later(()=>{const L=allMoves(s.b,false);if(!L.length){s.over='Draw';return}let best=L[0],bs=-1;for(const m of L){const v=(s.b[m[1]]?V[s.b[m[1]].toLowerCase()]:0)+Math.random()*.9;if(v>bs){bs=v;best=m}}
-  play(s,best[0],best[1]);theirs(A,A.with,`moved ${sqn(best[0])}–${sqn(best[1])}`,`move(${sqn(best[0])},${sqn(best[1])})`);if(!s.over)s.turn='w'},1800)}
-function myMove(A,f,t){play(A.s,f,t);A.s.turn='b';mine(A,`moved ${sqn(f)}–${sqn(t)}`,`move(${sqn(f)},${sqn(t)})`);if(!A.s.over)chessReply(A)}
+  play(s,best[0],best[1]);theirs(A,A.with,`moved ${sqn(best[0])}–${sqn(best[1])}`,'move');if(!s.over)s.turn='w'},1800)}
+function myMove(A,f,t){play(A.s,f,t);A.s.turn='b';mine(A,`moved ${sqn(f)}–${sqn(t)}`,'move');if(!A.s.over)chessReply(A)}
 const REPL=['Sounds good','Ha, fine','See you then','Sure, why not','On it','👍'];
-function say(A,v){if(A.wait)return;mine(A,v,`say("${short(v)}")`);const r=member(A),rp=REPL[Math.floor(Math.random()*REPL.length)];later(()=>{theirs(A,r,rp,`say("${rp}")`)},1500)}
+function say(A,v){if(A.wait)return;mine(A,v,'say');const r=member(A),rp=REPL[Math.floor(Math.random()*REPL.length)];later(()=>{theirs(A,r,rp,'say')},1500)}
 const OF=[['Jam, 2 jars','Lemons'],['Mint cuttings','Anything'],['Ladder, to lend','Help on Friday']];
 const QR=()=>{let r=7,h='';const cell=(x,y)=>h+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;for(let y=0;y<25;y++)for(let x=0;x<25;x++){const f=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);if(f){const a=x>17?x-18:x,b=y>17?y-18:y;if(a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5))cell(x,y)}else{r=(r*1103515245+12345)&0x7fffffff;if(r%5<2)cell(x,y)}}return `<svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="Alice's code"><g fill="#111">${h}</g></svg>`};
 const codeSheet=()=>`<h3 class="center">Add someone</h3><p class="mut center">Meet in person. One of you shows a code, the other scans it. That's the whole sign-up.</p>${QR()}<p class="mut center" style="margin-top:0">Alice's code</p><div class="btns" style="justify-content:center"><button class="btn pri" data-a="scan">Scan their code</button></div>`;
-const pickWho=k=>`<h3>${K[k].n} with whom?</h3>`+(S.people.length?`<div class="rows">${S.people.map(p=>`<button class="row" data-a="newfor:${p}">${pIcon(p)}<span class="rt"><b>${esc(nm(p))}</b>${isG(p)?`<small><span>${esc(members(p))}</span></small>`:''}</span></button>`).join('')}</div>`:`<p class="mut">No one yet.</p><div class="btns"><button class="btn pri" data-a="addp">Add someone</button></div>`);
+const pRow=(p,a)=>`<button class="row" data-a="${a}"><span class="ri${isG(p)?' g':' p'}" style="--c:${colorOf(p)}">${esc(nm(p)[0])}</span><span class="rt"><b>${esc(nm(p))}</b>${isG(p)?`<small><span>${esc(members(p))}</span></small>`:''}</span></button>`;
+const pickWho=k=>`<h3>${K[k].n} with whom?</h3>`+(S.people.length?`<div class="rows">${S.people.map(p=>pRow(p,`newfor:${p}`)).join('')}</div>`:`<p class="mut">No one yet.</p><div class="btns"><button class="btn pri" data-a="addp">Add someone</button></div>`);
 const pickKind=x=>`<h3>Start something${x?' with '+esc(nm(x)):''}</h3><div class="kg">${S.kinds.filter(k=>k!=='chat'||!x||!S.acts.some(a=>a.k==='chat'&&a.with===x)).map(k=>`<button class="kd" data-a="${x?'new':'pickk'}:${k}">${kic(k,1)}<span>${K[k].n}</span></button>`).join('')}<button class="kd" data-a="store">${ic('store')}<span>More…</span></button></div><p class="mut">Picking one sends ${x?esc(nm(x)):'them'} an invitation.</p>`;
 function H(a,x){const[id,y]=x.split('.'),A=act(id);
   switch(a){
@@ -576,8 +583,8 @@ function H(a,x){const[id,y]=x.split('.'),A=act(id);
   case'add':if(P[x]){U.addFor=x;sheet(pickKind(x))}else{U.addK=x;sheet(pickWho(x))}return;
   case'start':sheet(pickKind(null));return;
   case'pickk':U.addK=x;sheet(pickWho(x));return;
-  case'new':openNew(newAct(x,U.addFor));return;
-  case'newfor':openNew(newAct(U.addK,x));return;
+  case'new':newAct(x,U.addFor);return;
+  case'newfor':newAct(U.addK,x);return;
   case'code':case'addp':sheet(codeSheet());return;
   case'scan':{const n=S.fresh.find(p=>!S.people.includes(p));if(!n){close();toast('No one else around');return}
     sheet(`<h3 class="center">Scanning…</h3><p class="mut center">Hold the phone over their code.</p>`);
@@ -586,41 +593,42 @@ function H(a,x){const[id,y]=x.split('.'),A=act(id);
   case'inst':S.kinds.push(x);H('store','');render();toast(`${K[x].n} installed`);return;
   case'invsheet':{const v=S.inv;if(!v)return;sheet(`<h3>${esc(nm(v.from))} invites you to ${K[v.k].n}</h3><p class="mut">A contract you have not joined yet. Joining installs it and starts a game with ${esc(nm(v.from))}.</p><ul class="cl">${C[v.k].map(([m,t])=>`<li><span class="mk2">${m}</span><span>${t}</span></li>`).join('')}</ul><div class="btns"><button class="btn pri" data-a="inv:yes">Join</button><button class="btn" data-a="inv:no">Not now</button></div>`);return}
   case'inv':{close();const v=S.inv;if(!v)return;S.inv=null;if(x==='no')break;
-    const B={id:'g1',k:v.k,with:v.from,wait:false,t:v.t,s:{turn:'them'},log:[{f:v.from,x:'invited you to backgammon',term:'invite(alice,backgammon)',t:v.t,st:'ok'}]};
-    S.acts.push(B);if(!S.kinds.includes(v.k))S.kinds.push(v.k);mine(B,'joined','join(backgammon)');
-    later(()=>{B.s.d=[3,1];theirs(B,v.from,'rolled 3 and 1','roll(3,1)');B.s.turn='me'},1800);
-    if(!(X.c==='thread'&&top().v==='person'&&top().id===v.from))go({v:'act',id:'g1'});break}
+    const B={id:'g1',k:v.k,with:v.from,wait:false,t:v.t,s:{turn:'them'},log:[{f:v.from,x:'invited you to backgammon',term:'invite',t:v.t,st:'ok'}]};
+    S.acts.push(B);if(!S.kinds.includes(v.k))S.kinds.push(v.k);mine(B,'joined','join');
+    later(()=>{B.s.d=[3,1];theirs(B,v.from,'rolled 3 and 1','roll');B.s.turn='me'},1800);go({v:'act',id:'g1'});break}
   case'sq':{const s=A.s,i=+y;if(s.turn!=='w'||s.over||A.wait)return;
     if(U.sel&&U.sel.id===id&&moves(s.b,U.sel.i).includes(i)){const f=U.sel.i;U.sel=null;myMove(A,f,i);break}
     U.sel=s.b[i]&&isW(s.b[i])&&!(U.sel&&U.sel.id===id&&U.sel.i===i)?{id,i}:null;break}
   case'paysheet':sheet(`<h3>Pay ${esc(who(A))}</h3><div class="chips">${[1,5,10,20].map(v=>`<button class="chip" data-a="pay:${id}.${v}" ${v>S.wallet?'disabled':''}>${v}</button>`).join('')}</div><p class="mut">You hold ${S.wallet} coins.</p>`);return;
-  case'pay':{const v=+y;if(v>S.wallet)return;S.wallet-=v;A.s.bal+=v;close();mine(A,`paid ${v}`,`pay(${v})`);break}
-  case'req':mine(A,'asked for 10','request(10)');later(()=>{A.s.bal-=10;S.wallet+=10;theirs(A,A.with,'paid 10','pay(10)')},1600);toast(`Asked ${who(A)} for 10`);break;
+  case'pay':{const v=+y;if(v>S.wallet)return;S.wallet-=v;A.s.bal+=v;close();mine(A,`paid ${v}`,'pay');break}
+  case'req':mine(A,'asked for 10','request');later(()=>{A.s.bal-=10;S.wallet+=10;theirs(A,A.with,'paid 10','pay')},1600);toast(`Asked ${who(A)} for 10`);break;
   case'rinv':{const s=A.s,full=s.going.length+s.inv.length>=4,L=['noa','yossi','maya','ron','mira'].filter(p=>!s.going.includes(p)&&!s.inv.includes(p));
-    sheet(`<h3>Invite to the ride</h3>${full?'<p class="mut">The ride is full.</p>':''}<div class="rows">`+L.map(p=>`<button class="row" data-a="rinvp:${id}.${p}" ${full?'disabled':''}>${pIcon(p)}<span class="rt"><b>${esc(nm(p))}</b></span></button>`).join('')+'</div>');return}
-  case'rinvp':{const s=A.s;if(s.going.length+s.inv.length>=4)return;s.inv.push(y);close();mine(A,`invited ${nm(y)}`,`invite(${y})`);later(()=>{s.inv=s.inv.filter(p=>p!==y);s.going.push(y);theirs(A,y,'joined the ride','join')},1500);break}
+    sheet(`<h3>Invite to the ride</h3>${full?'<p class="mut">The ride is full.</p>':''}<div class="rows">`+L.map(p=>pRow(p,`rinvp:${id}.${p}`)).join('')+'</div>');return}
+  case'rinvp':{const s=A.s;if(s.going.length+s.inv.length>=4)return;s.inv.push(y);close();mine(A,`invited ${nm(y)}`,'invite');later(()=>{s.inv=s.inv.filter(p=>p!==y);s.going.push(y);theirs(A,y,'joined the ride','join')},1500);break}
   case'rleave':A.s.going=A.s.going.filter(p=>p!=='me');mine(A,'left the ride','leave');break;
   case'rjoin':if(A.s.going.length>=4)return;A.s.going.push('me');mine(A,'joined the ride','join');break;
-  case'vote':{const s=A.s;if(s.mine)return;s.mine=y;y==='Yes'?s.yes++:s.no++;mine(A,`voted ${y.toLowerCase()}`,`vote(${y.toLowerCase()})`);later(()=>{s.yes++;theirs(A,'Noga','voted yes','vote(yes)')},1600);break}
-  case'acc':{const o=A.s.offers[+y];close();o.pend=true;A.s.seen=true;mine(A,`accepted ${nm(o.who)}'s ${o.give.toLowerCase()}`,`accept(${o.who})`);later(()=>{o.pend=false;o.done=true;theirs(A,o.who,'confirmed the deal','confirm')},1400);break}
+  case'vote':{const s=A.s;if(s.mine)return;s.mine=y;y==='Yes'?s.yes++:s.no++;mine(A,`voted ${y.toLowerCase()}`,'vote');later(()=>{s.yes++;theirs(A,'Noga','voted yes','vote')},1600);break}
+  case'acc':{const o=A.s.offers[+y];close();o.pend=true;A.s.seen=true;mine(A,`accepted ${nm(o.who)}'s ${o.give.toLowerCase()}`,'accept');later(()=>{o.pend=false;o.done=true;theirs(A,o.who,'confirmed the deal','confirm')},1400);break}
   case'boffer':sheet(`<h3>Make an offer</h3><div class="rows">`+OF.map((p,i)=>`<button class="row" data-a="bpick:${id}.${i}"><span class="rt"><b>${p[0]}</b><small><span>for ${p[1]}</span></small></span></button>`).join('')+'</div>');return;
-  case'bpick':{const p=OF[+y],o={who:'me',give:p[0],want:p[1]};A.s.offers.unshift(o);close();mine(A,`offers ${p[0].toLowerCase()} for ${p[1].toLowerCase()}`,'offer(…)');later(()=>{o.int='Mira is interested';theirs(A,'mira','is interested in your offer','interest')},1800);break}
-  case'roll':{const s=A.s;if(s.turn!=='me')return;const r=()=>1+Math.floor(Math.random()*6);s.d=[r(),r()];s.turn='them';mine(A,`rolled ${s.d[0]} and ${s.d[1]}`,`roll(${s.d[0]},${s.d[1]})`);
-    later(()=>{s.d=[r(),r()];s.turn='me';theirs(A,A.with,`rolled ${s.d[0]} and ${s.d[1]}`,`roll(${s.d[0]},${s.d[1]})`)},2200);break}}
+  case'bpick':{const p=OF[+y],o={who:'me',give:p[0],want:p[1]};A.s.offers.unshift(o);close();mine(A,`offers ${p[0].toLowerCase()} for ${p[1].toLowerCase()}`,'offer');later(()=>{o.int='Mira is interested';theirs(A,'mira','is interested in your offer','interest')},1800);break}
+  case'roll':{const s=A.s;if(s.turn!=='me')return;const r=()=>1+Math.floor(Math.random()*6);s.d=[r(),r()];s.turn='them';mine(A,`rolled ${s.d[0]} and ${s.d[1]}`,'roll');
+    later(()=>{s.d=[r(),r()];s.turn='me';theirs(A,A.with,`rolled ${s.d[0]} and ${s.d[1]}`,'roll')},2200);break}}
   render()}
 const stage=$('#stage');
 stage.addEventListener('click',e=>{if(e.target.id==='sheet'){close();return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();
   const s=b.dataset.a,i=s.indexOf(':');H(i<0?s:s.slice(0,i),i<0?'':s.slice(i+1))});
-stage.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;U.draft='';
-  if(f.dataset.pid){const pid=f.dataset.pid;let A=S.acts.find(a=>a.k==='chat'&&a.with===pid);if(!A)A=newAct('chat',pid);say(A,v)}
-  else{const A=act(f.dataset.id);if(!A)return;say(A,v)}
-  render()});
-stage.addEventListener('input',e=>{if(e.target.closest('.comp,.say'))U.draft=e.target.value});
+stage.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
+  if(f.dataset.addr){const T=addrTable(),k=v.toLowerCase().replace(/^\/+|\/+$/g,''),p=T[k];
+    if(!p){toast(`No page at “${v}”`);return}
+    if(p.tab){if(tabsOn().includes(p.tab)){U.tab=p.tab;U.st[p.tab]=[ROOT[p.tab]]}else toast('That tab is off')}else go(p);render();return}
+  U.draft='';const A=act(f.dataset.id);if(!A)return;say(A,v);render()});
+stage.addEventListener('input',e=>{if(e.target.closest('.say'))U.draft=e.target.value});
 setInterval(()=>{const a=document.activeElement;if(!U.sheet&&!(a&&a.tagName==='INPUT'))render()},30000);
 /* start */
 (function(){const h=new URLSearchParams(location.hash.slice(1));
+  if(DESIGNS.some(d=>d[0]===h.get('d')))X.d=h.get('d');
   const t=h.get('t');if(t!=null){X.t=['person','contract','flat'].filter(x=>t.split(/[+ ]/).includes(x)).join('+')}
-  if(['thread','separate'].includes(h.get('c')))X.c=h.get('c');if(['badge','notify'].includes(h.get('a')))X.a=h.get('a');if(['hidden','ticks','full'].includes(h.get('p')))X.p=h.get('p');
+  if(['badge','notify'].includes(h.get('a')))X.a=h.get('a');
   setWorld(h.get('w')==='first'?'first':'busy')})();
 panel();render();
 window.GR={X,U,get S(){return S},render,setOpt,H};
