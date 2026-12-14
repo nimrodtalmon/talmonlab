@@ -123,17 +123,5 @@
     "port": 5901,
     "workdir": "C:\\sites\\llm\\server\\llm",
     "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 5901"
-  },
-  {
-    "name": "gbot",
-    "repo": "https://github.com/nimrodtalmon/GLP-nimrod.git",
-    "branch": "gbot-deploy",
-    "port": 6001,
-    "build": "build-gbot.ps1",
-    "workdir": "C:\\sites\\gbot\\servers\\gbot",
-    "env": {
-      "LIBSODIUM_PATH": "C:\\sites\\gbot\\servers\\gbot\\libsodium.dll"
-    },
-    "start": "C:\\tools\\dart-sdk\\bin\\dart.exe bin\\gbot.dart --programs C:\\sites\\gbot\\programs --data C:\\sites\\gbot-data --port 6001"
   }
 ]
