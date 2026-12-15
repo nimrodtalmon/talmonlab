@@ -22,7 +22,7 @@
     <li>Open the downloaded file on your phone; if Android asks, allow installing apps from your browser.</li>
     <li><b>Settings</b>, at the foot of every screen: your name and key, the layout (List or Grid), the colours (Night, Light, Paper, and Rose, a light red for testing), the devices you accepted, and the packages on the phone. Chess is drawn by the same UI package as the rest of the app, in your colours (try Rose).</li>
   </ol>
-  <p><b>Chess with a Grassroots Bot</b> (a scripted player; <a href="https://github.com/nimrodtalmon/grassroots-bots">its code</a>). There are two; befriend either or both:</p>
+  <p><b>Chess and Tic-Tac-Toe with a Grassroots Bot</b> (a scripted player; <a href="https://github.com/nimrodtalmon/grassroots-bots">its code</a>). There are two; befriend either or both:</p>
   <ul>
     <li><a href="https://raw.githubusercontent.com/nimrodtalmon/grassroots-bots/studio/bot.txt">The studio bot</a>, on Nimrod's PC: its key stays the same.</li>
     <li><a href="https://raw.githubusercontent.com/nimrodtalmon/grassroots-bots/cloud/bot.txt">The cloud bot</a>, on GitHub's machines: a new key every six hours.</li>
@@ -31,13 +31,15 @@
     <li>Open the bot's page (above): its key and current link. Settings → <b>Accept a device</b>, and paste its key.</li>
     <li>Home → Add someone → <b>Open a link you got</b> → Open, and paste its current link (a link lasts an hour and admits one person).</li>
     <li>Under <b>Ready to befriend</b>: Befriend. The bot says yes.</li>
-    <li>Contracts → Get more contracts → Chess: <b>Get</b>. Then People → the bot → Start something → Chess.</li>
-    <li>In Chess: <b>Set up my identity</b>, say Yes to what the bot asks, and play white.</li>
+    <li>The bot gives you its apps: on Home, <b>“… offers you the program chess”</b> → Yes (and the same for tictactoe). Or get them yourself: Contracts → Get more contracts.</li>
+    <li>People → the bot → Start something → Chess (or Tic-Tac-Toe).</li>
+    <li>In the app: <b>Set up my identity</b>, say Yes to what the bot asks, and play.</li>
+    <li>To give an app to a friend: People → the friend → <b>Give them an app</b>.</li>
   </ol>
   <p class="note">A bot's page can lag a few minutes behind it; if a link is refused, reload the page for a newer one. On the same home network as the studio PC, use the cloud bot (a home router does not connect two devices behind it).</p>
   <p><b>Grassroots here:</b> each phone runs its own agent; apps are compiled contracts; acts are agreed phone to phone; packages (chess rules, the chess board, the app's screens) are WebAssembly, named by their hash, sandboxed, with no network.</p>
-  <p><b>Not grassroots, or not done yet:</b> people find each other through one rendezvous server; packages are built into the app, not yet passed between friends; people are shown by their keys unless you name them; the store offers Chess only, until the other apps have screens of their own.</p>
-  <p class="note">A test build by Nimrod Talmon from his fork of <a href="https://github.com/EShapiro2/GLP">the GLP repository</a>, branch <a href="https://github.com/nimrodtalmon/GLP-nimrod/tree/apk-build">apk-build</a> (commit 7aea3ed), built on GitHub Actions; not reviewed by Udi Shapiro. Signed with Flutter's debug key. SHA-256 of the file: <code>806c9466e6825f527a0701a95602c28231dfb4493b052093458a5102f2ea9f66</code>.</p>
+  <p><b>Not grassroots, or not done yet:</b> people find each other through one rendezvous server; apps pass from friend to friend, but the packages they use are still built into the app; people are shown by their keys unless you name them; Home, People and Settings are still laid out by the app, not yet by a UI description of their own.</p>
+  <p class="note">A test build by Nimrod Talmon from his fork of <a href="https://github.com/EShapiro2/GLP">the GLP repository</a>, branch <a href="https://github.com/nimrodtalmon/GLP-nimrod/tree/apk-build">apk-build</a> (commit 6f714b1), built on GitHub Actions; not reviewed by Udi Shapiro. Signed with Flutter's debug key. SHA-256 of the file: <code>071973fef81eeaf073cb3a280258f5ebe5626e10dffc30368c1871dc22a38ebc</code>.</p>
 </main>
 </body>
 </html>
