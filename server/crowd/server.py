@@ -2,7 +2,8 @@
 
 Python standard library only. Run:  python server.py 6101
 Environment: DATA (folder for guesses.json; default ./data).
-Phones open /crowd/?r=<round>; the slide reads /crowd/api/stats?r=<round> (CORS open).
+Phones open /crowd/?r=<round>; the slide reads /crowd/api/stats?r=<round> and /crowd/api/values?r=<round>
+(all guesses, in the order they arrived; CORS open).
 """
 import json, os, re, sys, threading, statistics
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -76,6 +77,12 @@ class H(BaseHTTPRequestHandler):
         elif p == "/jar.svg":
             with open(os.path.join(HERE, "jar.svg"), encoding="utf-8") as f:
                 self.send(200, f.read(), "image/svg+xml")
+        elif p == "/api/values":
+            r = self.query().get("r", "")
+            if not ROUND.match(r):
+                return self.js({"error": "bad round"}, 400)
+            with LOCK:
+                self.js({"values": list(DB.get(r, {}).values())})
         elif p == "/api/stats":
             r = self.query().get("r", "")
             if not ROUND.match(r):
