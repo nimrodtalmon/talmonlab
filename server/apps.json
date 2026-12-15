@@ -123,5 +123,15 @@
     "port": 5901,
     "workdir": "C:\\sites\\llm\\server\\llm",
     "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 5901"
+  },
+  {
+    "name": "crowd",
+    "repo": "https://github.com/nimrodtalmon/talmonlab.git",
+    "port": 6101,
+    "workdir": "C:\\sites\\crowd\\server\\crowd",
+    "env": {
+      "DATA": "C:\\sites\\crowd-data"
+    },
+    "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 6101"
   }
 ]

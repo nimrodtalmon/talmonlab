@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כמה סוכריות?</title>
+<style>
+  body { margin: 0; font-family: Heebo, Arial, sans-serif; background: #F3F3F1; color: #26282C; }
+  main { max-width: 420px; margin: 0 auto; padding: 24px 20px; text-align: center; }
+  h1 { font-size: 30px; margin: 8px 0 4px; }
+  p { color: #5F6368; margin: 4px 0 16px; }
+  img { width: 62%; max-width: 240px; }
+  form { display: flex; gap: 10px; margin-top: 14px; }
+  input { flex: 1; font-size: 28px; padding: 12px; border: 2px solid #B9BCC1; border-radius: 12px; text-align: center; min-width: 0; }
+  button { font-size: 24px; font-weight: 700; padding: 0 22px; border: 0; border-radius: 12px; background: #F7941D; color: #26282C; }
+  #msg { min-height: 30px; font-size: 20px; font-weight: 700; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>כמה סוכריות יש בצנצנת?</h1>
+  <p>ניחוש אחד לכל טלפון. אפשר לשנות עד שנחשוף את התוצאה.</p>
+  <img src="jar.svg" alt="צנצנת סוכריות">
+  <form id="f">
+    <input id="v" type="number" inputmode="numeric" min="1" max="100000" placeholder="הניחוש שלי" required>
+    <button>שליחה</button>
+  </form>
+  <div id="msg"></div>
+</main>
+<script>
+  const r = (new URLSearchParams(location.search).get('r') || 'demo').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'demo';
+  let t = null;
+  try { t = localStorage.getItem('crowd-token'); } catch (e) {}
+  if (!t) { t = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('crowd-token', t); } catch (e) {} }
+  const msg = document.getElementById('msg');
+  document.getElementById('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = parseInt(document.getElementById('v').value, 10);
+    if (!(v >= 1 && v <= 100000)) { msg.textContent = 'מספר בין 1 ל-100,000'; return; }
+    try {
+      const res = await fetch('api/guess', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r, t, v }) });
+      msg.textContent = res.ok ? `נקלט: ${v}` : 'משהו השתבש, נסו שוב';
+    } catch (err) { msg.textContent = 'אין חיבור, נסו שוב'; }
+  });
+</script>
+</body>
+</html>
