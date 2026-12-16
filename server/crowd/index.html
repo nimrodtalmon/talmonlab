@@ -19,7 +19,7 @@
 <body>
 <main>
   <h1>כמה סוכריות יש בצנצנת?</h1>
-  <p>ניחוש אחד לכל טלפון. אפשר לשנות עד שנחשוף את התוצאה.</p>
+  <p>מסתכלים, מנחשים, שולחים.</p>
   <img src="jar.svg" alt="צנצנת סוכריות">
   <form id="f">
     <input id="v" type="number" inputmode="numeric" min="1" max="100000" placeholder="הניחוש שלי" required>
@@ -29,17 +29,16 @@
 </main>
 <script>
   const r = (new URLSearchParams(location.search).get('r') || 'demo').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'demo';
-  let t = null;
-  try { t = localStorage.getItem('crowd-token'); } catch (e) {}
-  if (!t) { t = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('crowd-token', t); } catch (e) {} }
   const msg = document.getElementById('msg');
   document.getElementById('f').addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = parseInt(document.getElementById('v').value, 10);
     if (!(v >= 1 && v <= 100000)) { msg.textContent = 'מספר בין 1 ל-100,000'; return; }
+    const t = Math.random().toString(36).slice(2) + Date.now().toString(36);
     try {
       const res = await fetch('api/guess', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r, t, v }) });
-      msg.textContent = res.ok ? `נקלט: ${v}` : 'משהו השתבש, נסו שוב';
+      msg.textContent = res.ok ? `נקלט: ${v}. תודה!` : 'משהו השתבש, נסו שוב';
+      if (res.ok) document.getElementById('v').value = '';
     } catch (err) { msg.textContent = 'אין חיבור, נסו שוב'; }
   });
 </script>
