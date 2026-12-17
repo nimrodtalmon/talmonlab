@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Michroma&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#121214;--panel:#1c1d21;--panel2:#24252a;--line:#2e3036;--ink:#eeeae2;--muted:#8e9099;--red:#d3203b;--red2:#a3162c;--acc:#f4b23c;--ok:#47c486}
+:root{color-scheme:dark;--bg:#121214;--panel:#1c1d21;--panel2:#25262b;--line:#2e3036;--ink:#eeeae2;--muted:#8e9099;--red:#d3203b;--acc:#f4b23c;--ok:#47c486}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 "Archivo Narrow",system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:12px;user-select:none;overscroll-behavior:none}
@@ -17,16 +17,16 @@ button{background:var(--panel);border:1px solid var(--line);border-radius:12px;p
 button:active{transform:translateY(1px)}
 select,input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 
-/* top bar */
 .bar{display:flex;align-items:center;gap:10px;min-height:40px}
 .logo{font:400 21px/1 Michroma,sans-serif;letter-spacing:.04em;margin:0}
 .logo b{color:var(--red);font-weight:400}
-#back{display:none;font-size:26px;line-height:1;padding:2px 14px 6px;border-radius:12px}
+#back{display:none;font-size:26px;line-height:1;padding:2px 14px 6px}
 body.app #back{display:block}
 #title{flex:1;font:400 17px/1 Michroma,sans-serif;letter-spacing:.04em}
 body:not(.app) #title{display:none}
 body.app .logo{display:none}
 .spacer{flex:1}
+#chn{color:var(--muted);font-size:13px}
 .dot{width:11px;height:11px;border-radius:50%;background:#4a4b52;flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 9px var(--ok)}
 
@@ -35,6 +35,10 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .screen.show{display:flex}
 .hint{margin:0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;padding:3px;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 6px;border-radius:9px}
+.seg button.sel{background:var(--ink);color:var(--bg);font-weight:700}
 
 /* home */
 .conn{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#2a1217,#1c1d21 60%);border:1px solid #3a1d24}
@@ -49,70 +53,91 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 #ports{display:none;gap:8px}
 #ports.show{display:flex}
 #ports select{flex:1}
-.seg{display:flex;padding:3px;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:9px}
-.seg button.sel{background:var(--ink);color:var(--bg);font-weight:700}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:16px;border-radius:18px;background:var(--panel);min-height:132px}
-.tile svg{width:38px;height:38px;color:var(--acc)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;max-height:420px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:16px;border-radius:18px;background:var(--panel)}
+.tile svg{width:40px;height:40px;color:var(--acc)}
 .tile .tn{font:400 15px/1 Michroma,sans-serif;letter-spacing:.03em}
-.tile .ts{color:var(--muted);font-size:14px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile .ts{color:var(--muted);font-size:14px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile.live .ts{color:var(--acc)}
-.tile:first-child{grid-column:1/-1;min-height:112px;flex-direction:row;align-items:center}
-.tile:first-child svg{width:46px;height:46px}
 
 /* maqam */
-.row{display:flex;gap:8px;align-items:center}
 .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border-radius:999px;padding:7px 14px;color:var(--muted)}
 .chip.sel{color:#1a1205;background:var(--acc);border-color:var(--acc);font-weight:700}
 #root{flex:none}
-#kb{position:relative;flex:1;min-height:220px;max-height:560px;touch-action:none}
-.key{position:absolute;top:0;touch-action:none}
+#kb{position:relative;flex:1;min-height:220px;max-height:560px;touch-action:none;overflow:hidden}
+.key{position:absolute;top:0;touch-action:none;transition:left .4s cubic-bezier(.3,.8,.3,1),width .4s}
 .key.w{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(#efe9dc,#e4dccb 85%,#cfc6b2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);border:1px solid #9c9584;border-top:0}
-.key.b{height:60%;z-index:2;border-radius:0 0 9px 9px;background:linear-gradient(#2a2b31,#131417 80%,#0b0b0d);border:1px solid #000;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 -5px 0 rgba(255,255,255,.06)}
-.key .mk{position:absolute;left:14%;right:14%;height:4px;margin-top:-2px;border-radius:3px;background:rgba(0,0,0,.14);transition:top .08s}
-.key.b .mk{background:rgba(255,255,255,.16)}
-.key.moved .mk{background:var(--acc);box-shadow:0 0 12px rgba(244,178,60,.85);height:5px}
-.key .zero{position:absolute;left:30%;right:30%;border-top:1px dashed rgba(0,0,0,.18)}
-.key.b .zero{border-color:rgba(255,255,255,.12)}
+.key.b{height:58%;z-index:2;border-radius:0 0 9px 9px;background:linear-gradient(#2a2b31,#131417 80%,#0b0b0d);border:1px solid #000;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 -5px 0 rgba(255,255,255,.06)}
+.gl{position:absolute;left:18%;right:18%;height:0;border-top:1px dotted rgba(0,0,0,.22)}
+.gl.z{border-top:1px solid rgba(0,0,0,.28);left:10%;right:10%}
+.gl.h{border-top-style:dashed}
+.key.b .gl{border-color:rgba(255,255,255,.16)}
+.key.b .gl.z{border-color:rgba(255,255,255,.28)}
+.key .mk{position:absolute;left:10%;right:10%;height:4px;margin-top:-2px;border-radius:3px;background:rgba(0,0,0,.18);transition:top .08s}
+.key.b .mk{background:rgba(255,255,255,.2)}
+.key.moved .mk{background:var(--acc);box-shadow:0 0 12px rgba(244,178,60,.85);height:5px;margin-top:-2.5px}
 .key .lab{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:700;font-size:15px;color:#4b463c;line-height:1.05}
 .key .lab small{display:block;font-weight:500;font-size:11px;color:#8a8373}
 .key.b .lab{bottom:6px;color:#d9d6cf;font-size:12px}
 .key.b .lab small{color:#7d7f88;font-size:10px}
+.key.root .lab{color:var(--red)}
+.key.root .lab::after{content:"";display:block;width:14px;height:3px;margin:3px auto 0;border-radius:2px;background:var(--red)}
 .key .v{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:#a36300;opacity:0}
 .key.b .v{color:var(--acc)}
 .key.moved .v{opacity:1}
 .key.w.live{background:linear-gradient(#ffe0a3,#f4c870)}
 .key.b.live{background:linear-gradient(#5a4520,#2c2312);border-color:var(--acc)}
 
-/* wheel */
-#pad{position:relative;flex:1;border-radius:22px;background:var(--panel);border:1px solid var(--line);overflow:hidden;touch-action:none}
-#fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(211,32,59,.95),rgba(244,178,60,.85));transition:height .04s}
-#wv{position:absolute;inset:0;display:grid;place-items:center;font:400 54px/1 Michroma,sans-serif;color:rgba(255,255,255,.92);pointer-events:none}
-#wv small{display:block;font:500 15px "Archivo Narrow",sans-serif;color:var(--muted);text-align:center;margin-top:8px}
+/* xy pad */
+#pad{position:relative;flex:1;border-radius:22px;background:radial-gradient(circle at 50% 100%,#2a1a1e,#18191c 70%);border:1px solid var(--line);overflow:hidden;touch-action:none}
+#pad .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:25% 12.5%;background-position:-1px -1px}
+#pad .mid{position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed rgba(255,255,255,.18)}
+#hx,#hy{position:absolute;background:rgba(244,178,60,.35)}
+#hx{left:0;right:0;height:1px}
+#hy{top:0;bottom:0;width:1px}
+#puck{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle,#ffd27a,#f4b23c 45%,rgba(211,32,59,.85) 70%,rgba(211,32,59,0) 72%);box-shadow:0 0 30px rgba(244,178,60,.6)}
+.axis{position:absolute;color:var(--muted);font-size:13px;pointer-events:none}
+#readout{position:absolute;top:12px;left:0;right:0;text-align:center;font:400 13px/1.2 Michroma,sans-serif;color:rgba(255,255,255,.8);pointer-events:none}
 .toggles{display:flex;gap:8px}
 .tg{flex:1;color:var(--muted)}
 .tg.on{background:var(--acc);border-color:var(--acc);color:#1a1205;font-weight:700}
 
 /* setlist */
-#songs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;padding-bottom:2px}
-.song{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel);text-align:left;width:100%}
-.song .n{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--muted);font-size:14px;font-weight:700}
-.song .s{flex:1;overflow:hidden}
-.song .s b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.song .s span{color:var(--muted);font-size:14px;white-space:nowrap}
+#songs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;position:relative}
+.song{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 8px;border-radius:14px;background:var(--panel);border:1px solid transparent}
+.song .play{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:0;padding:0;color:var(--muted);font-weight:700}
+.song .mid{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.song .nm{font-size:17px;font-weight:700;background:transparent;border:0;border-radius:6px;padding:2px 4px;margin-left:-4px;width:100%}
+.song .nm:focus{background:var(--panel2);outline:1px solid var(--line)}
+.song .pg{position:relative;align-self:flex-start;color:var(--muted);font-size:14px;padding:1px 22px 1px 0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.song .pg::after{content:"▾";position:absolute;right:6px;top:0}
+.song .pg select{position:absolute;inset:0;opacity:0;width:100%}
+.song .del{display:none;border:0;background:transparent;color:#ff8597;padding:6px 8px}
+.song.editing .del{display:block}
+.song .h{flex:none;width:36px;height:40px;display:grid;place-items:center;color:#5d5f67;font-size:22px;touch-action:none;cursor:grab}
 .song.cur{background:#3a1820;border-color:var(--red)}
-.song.cur .n{background:var(--red);color:#fff}
-.song .x{flex:none;padding:6px 10px;display:none}
-.editing .song .x{display:block}
+.song.cur .play{background:var(--red);color:#fff}
+.song.drag{box-shadow:0 10px 26px rgba(0,0,0,.6);border-color:var(--acc);position:relative;z-index:5}
 .empty{color:var(--muted);text-align:center;margin:auto 0;padding:20px}
 #next{flex:1;background:var(--red);border-color:var(--red);font-weight:700;font-size:18px;padding:12px}
-#form{display:none;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--panel2)}
-#form.show{display:flex}
-#form .row input{flex:1}
-#form select{width:100%}
+
+/* panel */
+#knobs{flex:1;overflow-y:auto;min-height:0;border-radius:18px;background:linear-gradient(#b7142c,#9c1126);padding:14px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}
+.knob{display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none}
+.knob svg{width:74px;height:74px}
+.knob .kl{font-size:13px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.04em;text-align:center;line-height:1.1}
+.knob .kv{font-size:12px;color:rgba(255,255,255,.7);min-height:15px}
+.dbars{display:flex;justify-content:space-between;gap:4px;height:230px;margin-bottom:16px;padding:0 2px}
+.db{flex:1;position:relative;touch-action:none;display:flex;flex-direction:column;align-items:center}
+.db .slot{position:absolute;top:0;bottom:22px;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:rgba(0,0,0,.45)}
+.db .rod{position:absolute;top:0;left:50%;width:12px;margin-left:-6px;background:linear-gradient(90deg,#c9c9c9,#f4f4f4,#bdbdbd);border-radius:0 0 3px 3px}
+.db .cap{position:absolute;left:50%;width:30px;height:28px;margin-left:-15px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;box-shadow:0 3px 6px rgba(0,0,0,.45)}
+.db .cap.br{background:#6b3a1f;color:#f2e0cf}.db .cap.wh{background:#efebe2;color:#333}.db .cap.bk{background:#1a1a1a;color:#ddd}
+.db .ft{position:absolute;bottom:0;font-size:11px;color:rgba(255,255,255,.85)}
+.ksec{font:400 11px/1 Michroma,sans-serif;color:rgba(255,255,255,.75);letter-spacing:.08em;margin:4px 0 10px 4px}
 
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
@@ -126,6 +151,7 @@ footer{display:flex}
   <h1 class="logo"><b>NORD</b> LIVE</h1>
   <span id="title"></span>
   <span class="spacer"></span>
+  <span id="chn"></span>
   <span class="dot" id="dot"></span>
 </div>
 <div id="msg"></div>
@@ -146,39 +172,48 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="4"/><path d="M14 8v32M24 8v32M34 8v32"/><rect x="10.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><rect x="30.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><path d="M17 33h14" stroke-width="3.5" stroke-linecap="round"/></svg>
         <div><div class="tn">Maqam</div><div class="ts" id="tsMaqam"></div></div>
       </button>
-      <button class="tile" data-go="wheel">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="15" y="4" width="18" height="40" rx="9"/><path d="M19 28h10M19 33h10M19 38h10" stroke-width="2"/><path d="M24 10v8M20 14l4-4 4 4"/></svg>
-        <div class="tn">Wheel</div><div class="ts">Slide or tilt</div>
+      <button class="tile" data-go="xy">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M24 9v30M9 24h30" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="31" cy="17" r="5" fill="currentColor"/></svg>
+        <div><div class="tn">XY Pad</div><div class="ts">Bend and mod wheel</div></div>
       </button>
       <button class="tile" data-go="setlist">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 12h24M18 24h24M18 36h24"/><circle cx="8" cy="12" r="3" fill="currentColor"/><circle cx="8" cy="24" r="3"/><circle cx="8" cy="36" r="3"/></svg>
-        <div class="tn">Setlist</div><div class="ts" id="tsSet"></div>
+        <div><div class="tn">Setlist</div><div class="ts" id="tsSet"></div></div>
+      </button>
+      <button class="tile" data-go="panel">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="24" cy="26" r="14"/><path d="M24 26l7-8"/><path d="M9 40l3-3M39 40l-3-3" stroke-width="2"/><path d="M24 6v3" stroke-width="2"/></svg>
+        <div><div class="tn">Panel</div><div class="ts">Knobs and drawbars</div></div>
       </button>
     </div>
   </section>
 
   <!-- MAQAM -->
   <section class="screen" id="maqam">
-    <p class="hint">Tap a key: <b>¼ tone down</b> · drag it up or down to fine-tune</p>
+    <p class="hint">Tap a key: <b>¼ tone down</b> · drag up or down to fine-tune</p>
     <div class="row"><div class="chips" id="chips"></div><select id="root" aria-label="Tonic"></select></div>
     <div id="kb"></div>
   </section>
 
-  <!-- WHEEL -->
-  <section class="screen" id="wheel">
-    <p class="hint">Mod wheel: <b>slide up</b> on the pad, or turn on tilt</p>
-    <div id="pad"><div id="fill"></div><div id="wv"><div>0<small>mod wheel</small></div></div></div>
+  <!-- XY -->
+  <section class="screen" id="xy">
+    <p class="hint">Up: <b>mod wheel</b> · left and right: <b>pitch bend</b></p>
+    <div id="pad"><div class="grid"></div><div class="mid"></div><div id="hx"></div><div id="hy"></div><div id="puck"></div>
+      <span class="axis" style="left:10px;bottom:8px">♭ bend</span><span class="axis" style="right:10px;bottom:8px">bend ♯</span>
+      <div id="readout"></div></div>
     <div class="toggles"><button class="tg" id="tgTilt">Tilt</button><button class="tg" id="tgSpring">Spring back</button></div>
   </section>
 
   <!-- SETLIST -->
   <section class="screen" id="setlist">
-    <div id="form">
-      <div class="row"><input id="fName" placeholder="Song name" autocomplete="off"><button id="fSave">Save</button></div>
-      <select id="fProg" aria-label="Program"></select>
-    </div>
+    <p class="hint">Tap ● to play · tap a name or program to change it · drag ≡ to reorder</p>
     <div id="songs"></div>
-    <div class="row"><button id="add">+ Song</button><button id="edit">Edit</button><button id="next">Next ▸</button></div>
+    <div class="row"><button id="add">+ Song</button><button id="next">Next ▸</button></div>
+  </section>
+
+  <!-- PANEL -->
+  <section class="screen" id="panel">
+    <div class="seg" id="ptabs"><button data-t="organ">Organ</button><button data-t="piano">Piano</button><button data-t="synth">Synth</button><button data-t="fx">Effects</button></div>
+    <div id="knobs"></div>
   </section>
 </main>
 
@@ -196,12 +231,12 @@ const store = {
 // ================= MIDI core =================
 let access = null, input = null, output = null;
 let mode = store.get("mode", "precise");
-let lastCh = store.get("ch", 0);          // the Nord's channel, learned from its notes
+let lastCh = store.get("ch", 0);            // the Nord's panel channel, learned from its notes
 const chans = {};
 const ch = c => chans[c] || (chans[c] = {held:[], user:0, off:0, sent:null});
 function send(bytes){ if(output) try{ output.send(bytes); }catch(e){} }
 
-const UNITS_PER_CENT = 8192/200;            // the Nord's bend range is fixed at ±2 semitones
+const UNITS_PER_CENT = 8192/200;              // the Nord's bend range is fixed at ±2 semitones
 function sendBend(c, force){
   const s = ch(c);
   let v = s.user + Math.round(s.off * UNITS_PER_CENT);
@@ -227,8 +262,9 @@ function onMidi(e){
   } else if(type === 0xE0){
     s.user = ((d[2] << 7) | d[1]) - 8192;
     if(precise) sendBend(c);
-  } else if(precise){
-    send(d);
+  } else {
+    if(type === 0xB0) knobFromNord(d[1], d[2]);
+    if(precise) send(d);
   }
 }
 function retuneHeld(){
@@ -239,7 +275,7 @@ function panic(){
     const s = ch(c); s.held = []; s.user = 0; s.off = 0;
     send([0xB0|c, 64, 0]); send([0xB0|c, 123, 0]); send([0xB0|c, 1, 0]); sendBend(c, true);
   }
-  wheelSet(0, true); showLive();
+  xyPut(0.5, 0, true); showLive();
 }
 
 async function connect(){
@@ -266,6 +302,7 @@ function showConn(){
   $("dot").classList.toggle("on", ok); $("conn").classList.toggle("on", ok);
   $("cbig").textContent = ok ? "Connected" : (access ? "No MIDI cable found" : "Not connected");
   $("csmall").textContent = ok ? `${input.name} · channel ${lastCh + 1}` : "Plug the MIDI cable into the phone";
+  $("chn").textContent = ok ? `ch ${lastCh + 1}` : "";
   if(ok) hideMsg();
 }
 let lock = null;
@@ -285,15 +322,16 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", wheel:"WHEEL", setlist:"SETLIST"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", panel:"PANEL"};
 function route(){
-  const s = location.hash.slice(1);
-  const scr = TITLES[s] ? s : "home";
+  const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
   document.body.classList.toggle("app", scr !== "home");
   $("title").textContent = TITLES[scr] || "";
-  if(scr === "maqam") layoutKb();
-  if(scr !== "wheel" && tilt) setTilt(false);
+  if(scr === "maqam") layoutKb(true);
+  if(scr === "xy") xyDraw();
+  if(scr === "panel") drawPanel();
+  if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
 }
 window.addEventListener("hashchange", route);
@@ -301,10 +339,11 @@ for(const t of document.querySelectorAll("[data-go]")) t.onclick = () => locatio
 $("back").onclick = () => history.length > 1 ? history.back() : (location.hash = "");
 function homeInfo(){
   const tm = $("tsMaqam"), moved = offsets.some(v => v);
-  tm.textContent = !moved ? "Plain tuning" : (preset && preset !== "Off" ? `${preset} on ${NAMES[root]}` : "Custom tuning");
-  tm.parentElement.parentElement.classList.toggle("live", moved);
+  tm.textContent = !moved ? "Plain tuning" : (preset && preset !== "Off" ? `${preset} on ${NAMES[root]}` : `Custom, on ${NAMES[root]}`);
+  tm.closest(".tile").classList.toggle("live", moved);
   const cur = songs[curSong];
   $("tsSet").textContent = cur ? `Now: ${cur.name}` : (songs.length ? `${songs.length} songs` : "Program changes");
+  $("tsSet").closest(".tile").classList.toggle("live", !!cur);
 }
 
 // ================= maqam =================
@@ -318,8 +357,8 @@ const PRESETS = [
   {name:"Sikah",  root:4, rel:{0:-50, 7:-50}},
   {name:"Huzam",  root:4, rel:{0:-50}},
 ];
-const CENTS_MAX = 100, PX_PER_100 = 120;
-let offsets = store.get("offsets", new Array(12).fill(0));
+const CENTS_MAX = 50, PX_PER_50 = 90;
+let offsets = store.get("offsets", new Array(12).fill(0)).map(v => Math.max(-CENTS_MAX, Math.min(CENTS_MAX, v)));
 let root    = store.get("root", 0);
 let preset  = store.get("preset", "Off");
 let customs = store.get("customs", []);
@@ -343,7 +382,7 @@ function saveCustom(){
 }
 function tuned(){
   store.set("offsets", offsets); store.set("root", root); store.set("preset", preset);
-  drawChips(); drawKb(); retuneHeld(); homeInfo();
+  drawChips(); layoutKb(); drawKb(); retuneHeld(); homeInfo();
 }
 function drawChips(){
   const box = $("chips"); box.innerHTML = "";
@@ -366,46 +405,56 @@ function longPress(el, fn){
   el.addEventListener("contextmenu", e => e.preventDefault());
 }
 
-// the octave, drawn as a keyboard
-const WHITE = [0,2,4,5,7,9,11], BLACKPOS = {1:1, 3:2, 6:4, 8:5, 10:6};
+// one octave drawn as a keyboard that starts on the tonic
+const isBlack = i => [1,3,6,8,10].includes(i);
 const keys = [];
-// where the marker moves: [center, half-span] as a fraction of the key's height
-const ZONE = {w:[0.71, 0.11], b:[0.44, 0.30]};
+const ZONE = {w:[0.725, 0.115], b:[0.43, 0.30]};   // marker zone: [center, half-span for 50 cents]
 function buildKb(){
   const kb = $("kb");
   for(let i = 0; i < 12; i++){
-    const black = i in BLACKPOS, k = document.createElement("div");
-    k.className = "key " + (black ? "b" : "w");
-    const [c] = ZONE[black ? "b" : "w"];
-    k.innerHTML = `<div class="zero" style="top:${c*100}%"></div><div class="mk"></div><div class="v"></div><div class="lab">${NAMES[i]}<small>${SOLF[i]}</small></div>`;
+    const b = isBlack(i), k = document.createElement("div"), [c, h] = ZONE[b ? "b" : "w"];
+    k.className = "key " + (b ? "b" : "w");
+    let g = "";
+    for(const v of [-50, -25, 0, 25, 50]) g += `<div class="gl${v === 0 ? " z" : Math.abs(v) === 50 ? " h" : ""}" style="top:${(c - v / CENTS_MAX * h) * 100}%"></div>`;
+    k.innerHTML = g + `<div class="mk"></div><div class="v"></div><div class="lab">${NAMES[i]}<small>${SOLF[i]}</small></div>`;
     kb.appendChild(k); keys[i] = k; dragKey(k, i);
   }
-  layoutKb();
+  layoutKb(true);
 }
-function layoutKb(){
-  const W = $("kb").clientWidth, w = W / 7, bw = w * 0.62;
-  WHITE.forEach((p, j) => { keys[p].style.left = (j * w) + "px"; keys[p].style.width = (w + 1) + "px"; });
-  for(const p in BLACKPOS){ keys[p].style.left = (BLACKPOS[p] * w - bw / 2) + "px"; keys[p].style.width = bw + "px"; }
+function layoutKb(instant){
+  const W = $("kb").clientWidth; if(!W) return;
+  const order = []; for(let s = 0; s < 12; s++) order.push((root + s) % 12);
+  const firstB = isBlack(order[0]), lastB = isBlack(order[11]);
+  const w = W / (7 + (firstB ? 0.35 : 0) + (lastB ? 0.35 : 0)), bw = w * 0.62, pad = firstB ? w * 0.35 : 0;
+  let j = 0;
+  if(instant) keys.forEach(k => k.style.transition = "none");
+  for(const p of order){
+    const k = keys[p];
+    if(isBlack(p)){ k.style.left = (pad + j * w - bw / 2) + "px"; k.style.width = bw + "px"; }
+    else { k.style.left = (pad + j * w) + "px"; k.style.width = (w + 1) + "px"; j++; }
+    k.classList.toggle("root", p === root);
+  }
+  if(instant){ void $("kb").offsetWidth; keys.forEach(k => k.style.transition = ""); }
 }
-window.addEventListener("resize", layoutKb);
+window.addEventListener("resize", () => layoutKb(true));
 function drawKb(){
   keys.forEach((k, i) => {
-    const v = offsets[i], [c, h] = ZONE[i in BLACKPOS ? "b" : "w"], y = c - v / CENTS_MAX * h;
-    k.querySelector(".mk").style.top = (y * 100) + "%";
+    const v = offsets[i], b = isBlack(i), [c, h] = ZONE[b ? "b" : "w"];
+    k.querySelector(".mk").style.top = ((c - v / CENTS_MAX * h) * 100) + "%";
     const vt = k.querySelector(".v");
     vt.textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
-    vt.style.top = i in BLACKPOS ? `calc(${(c - h) * 100}% - 20px)` : `calc(${(c + h) * 100}% + 8px)`;
+    vt.style.top = b ? `calc(${(c - h) * 100}% - 22px)` : `calc(${(c + h) * 100}% + 7px)`;
     k.classList.toggle("moved", v !== 0);
   });
 }
-function snap(v){ v = Math.round(v); for(const s of [0, 50, -50]) if(Math.abs(v - s) <= 5) return s; return Math.max(-CENTS_MAX, Math.min(CENTS_MAX, v)); }
+function snap(v){ v = Math.round(v); for(const s of [0, 25, -25, 50, -50]) if(Math.abs(v - s) <= 4) return s; return Math.max(-CENTS_MAX, Math.min(CENTS_MAX, v)); }
 function dragKey(k, i){
   let y0 = 0, v0 = 0, moved = false;
   k.addEventListener("pointerdown", e => { e.stopPropagation(); k.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = offsets[i]; moved = false; });
   k.addEventListener("pointermove", e => {
     if(!k.hasPointerCapture(e.pointerId)) return;
     const dy = e.clientY - y0; if(!moved && Math.abs(dy) < 6) return; moved = true;
-    const v = snap(v0 - dy / PX_PER_100 * 100);
+    const v = snap(v0 - dy / PX_PER_50 * 50);
     if(v !== offsets[i]){ offsets[i] = v; preset = null; drawKb(); retuneHeld(); }
   });
   k.addEventListener("pointerup", () => { if(!moved){ offsets[i] = offsets[i] === 0 ? -50 : 0; preset = null; } tuned(); });
@@ -415,86 +464,208 @@ function showLive(){
   keys.forEach((k, i) => k.classList.toggle("live", live.has(i)));
 }
 
-// ================= wheel =================
-let wheel = 0, spring = store.get("spring", true), tilt = false, tilt0 = null;
-function wheelSet(v, force){
-  v = Math.max(0, Math.min(127, Math.round(v)));
-  if(v === wheel && !force) return;
-  wheel = v; send([0xB0 | lastCh, 1, v]);
-  $("fill").style.height = (v / 127 * 100) + "%";
-  $("wv").firstElementChild.firstChild.textContent = v;
+// ================= XY pad =================
+// x: 0..1 (0.5 = no bend), y: 0..1 (mod wheel)
+let px = 0.5, py = 0, spring = store.get("spring", true), tilt = false, tilt0 = null, anim = null;
+let sentMod = null;
+function xyPut(x, y, force){
+  px = Math.max(0, Math.min(1, x)); py = Math.max(0, Math.min(1, y));
+  const mod = Math.round(py * 127);
+  if(force || mod !== sentMod){ sentMod = mod; send([0xB0 | lastCh, 1, mod]); }
+  let bend = Math.round((px - 0.5) * 2 * 8192); if(Math.abs(bend) < 200) bend = 0;   // small dead zone in the middle
+  const s = ch(lastCh); if(force || bend !== s.user){ s.user = bend; sendBend(lastCh, force); }
+  xyDraw();
+}
+function xyDraw(){
+  const pad = $("pad"), W = pad.clientWidth, H = pad.clientHeight;
+  const x = px * W, y = (1 - py) * H;
+  $("puck").style.left = x + "px"; $("puck").style.top = y + "px";
+  $("hx").style.top = y + "px"; $("hy").style.left = x + "px";
+  const st = ch(lastCh).user / 8192 * 2;
+  $("readout").textContent = `MOD ${Math.round(py * 127)}   ·   BEND ${st >= 0 ? "+" : "−"}${Math.abs(st).toFixed(2)}`;
+}
+function springHome(){
+  cancelAnimationFrame(anim);
+  const x0 = px, y0 = py, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 160), e = 1 - Math.pow(1 - k, 3);
+    xyPut(x0 + (0.5 - x0) * e, y0 * (1 - e)); if(k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
 }
 (function(){
   const pad = $("pad");
-  const at = e => { const r = pad.getBoundingClientRect(); return (r.bottom - e.clientY) / r.height * 127; };
-  pad.addEventListener("pointerdown", e => { if(tilt) return; pad.setPointerCapture(e.pointerId); wheelSet(at(e)); });
-  pad.addEventListener("pointermove", e => { if(!tilt && pad.hasPointerCapture(e.pointerId)) wheelSet(at(e)); });
-  const up = () => { if(!tilt && spring) wheelSet(0); };
+  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (r.bottom - e.clientY) / r.height]; };
+  pad.addEventListener("pointerdown", e => { if(tilt) return; cancelAnimationFrame(anim); pad.setPointerCapture(e.pointerId); xyPut(...at(e)); });
+  pad.addEventListener("pointermove", e => { if(!tilt && pad.hasPointerCapture(e.pointerId)) xyPut(...at(e)); });
+  const up = () => { if(!tilt && spring) springHome(); };
   pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
 })();
 function onTilt(e){
   if(e.beta == null) return;
-  if(tilt0 == null) tilt0 = e.beta;            // the angle when tilt was turned on is zero
-  wheelSet((tilt0 - e.beta) / 45 * 127);        // tip the top of the phone down 45° for full
+  if(tilt0 == null) tilt0 = [e.beta, e.gamma];          // the position when tilt was turned on is the rest point
+  xyPut(0.5 + (e.gamma - tilt0[1]) / 60, (tilt0[0] - e.beta) / 45);   // ±30° sideways = full bend; 45° forward = full mod
 }
 function setTilt(on){
   tilt = on; tilt0 = null; $("tgTilt").classList.toggle("on", on);
   if(on) window.addEventListener("deviceorientation", onTilt);
-  else { window.removeEventListener("deviceorientation", onTilt); wheelSet(0); }
+  else { window.removeEventListener("deviceorientation", onTilt); springHome(); }
 }
 $("tgTilt").onclick = () => setTilt(!tilt);
-$("tgSpring").onclick = () => { spring = !spring; store.set("spring", spring); $("tgSpring").classList.toggle("on", spring); if(spring) wheelSet(0); };
+$("tgSpring").onclick = () => { spring = !spring; store.set("spring", spring); $("tgSpring").classList.toggle("on", spring); if(spring) springHome(); };
 $("tgSpring").classList.toggle("on", spring);
+window.addEventListener("resize", xyDraw);
 
 // ================= setlist =================
 // program names from the NT bank of the Synth editor (21 pages × 6 programs)
 const BANK = [["Grands",["NT P Grand 1 Dry","NT P Grand 1 Rev","NT P Grand 2 Dry","NT P Grand 2 Rev","NT P E.Grand Dry","NT P E.Grand Rev"]],["EPs and Wurlis",["NT P EP 1","NT P EP 2","NT P EP 3","NT P EP Warm","NT P Wurli","NT P Wurli Warm"]],["Clavs",["NT P Clav A","NT P Clav B","NT P Clav C","NT P Clav D","NT P Clav Soft","NT P Clav Brite"]],["B3 organ",["NT O 888000000","NT O 888888888","NT O 888800000","NT O Flute","NT O 886000000","NT O Rock"]],["Vox and Farfisa",["NT O Vox Full","NT O Vox Soft","NT O Vox Bright","NT O Farf All","NT O Farf Flute","NT O Farf Reed"]],["Synth leads",["NT S Saw Lead","NT S Sync Lead","NT S Pulse Lead","NT S FM Lead","NT S Soft Lead","NT S Reso Lead"]],["Pads and strings",["NT S Saw Pad","NT S Strings","NT S Warm Pad","NT S FM Pad","NT S Bell Pad","NT S Pulse Pad"]],["Grand + B3 + pad",["NT POS Grand Pad","NT POS Grand Air","NT POS Grand Sky","NT POS Grand Fog","NT POS Grand Sun","NT POS Grand Ice"]],["Grand + B3 + strings",["NT POS Lush Str","NT POS Film Str","NT POS Slow Str","NT POS Soft Str","NT POS Wide Str","NT POS Pulse Str"]],["EP + B3 + pad",["NT POS EP Pad","NT POS EP Air","NT POS EP Sky","NT POS EP Fog","NT POS EP Sun","NT POS EP Glow"]],["EP + B3 + FM",["NT POS EP Bell","NT POS EP Glass","NT POS EP Chime","NT POS EP Spark","NT POS EP Mallet","NT POS EP Shine"]],["Wurli + B3 + saw",["NT POS Wurl Rock","NT POS Wurl Grit","NT POS Wurl Push","NT POS Wurl Roar","NT POS Wurl Burn","NT POS Wurl Dirt"]],["Clav + B3 + pulse",["NT POS Funk Clav","NT POS Funk Pop","NT POS Funk Neck","NT POS Funk Slap","NT POS Funk Stab","NT POS Funk Grit"]],["Bass + Wurli",["NT Wurl FatBass","NT Wurl Pulse Bs","NT Wurl Sub Bass","NT Wurl FM Bass","NT Wurl Sync Bs","NT Wurl Reggae"]],["Bass + Clav",["NT Clav FatBass","NT Clav Pulse Bs","NT Clav Sub Bass","NT Clav FM Bass","NT Clav Sync Bs","NT Clav Dig Bass"]],["Bass + EP",["NT EP FatBass","NT EP Pulse Bass","NT EP Sub Bass","NT EP FM Bass","NT EP Sync Bass","NT EP Dig Bass"]],["Bass + organ, grand",["NT B3 FatBass","NT B3 Sub Bass","NT B3 FM Bass","NT Grand FatBass","NT Grand Sub Bs","NT Farf Bass"]],["Trio: B3 bass / keys / synth",["NT Syn Top Wurl","NT Syn Top EP","NT Syn Top Clav","NT Syn Top Grand","NT Syn Top Wurl2","NT Syn Top EP 2"]],["Trio: synth bass / keys / B3",["NT Org Top Wurl","NT Org Top EP","NT Org Top Clav","NT Org Top Grand","NT Org Top Wurl2","NT Org Top EP 2"]],["Hoodska",["NT Hood Swell","NT Hood Swell 2","NT Hood Farf","NT Hood Vox","NT Hood EP Grit","NT Hood Wurl Dry"]],["Hoopa",["NT Hoopa Sky","NT Hoopa Glow","NT Hoopa Bell","NT Hoopa Glass","NT Hoopa Strings","NT Hoopa Velvet"]]];
 const progName = p => { const pg = BANK[Math.floor(p / 6)]; return pg ? pg[1][p % 6] : ""; };
 const progNum  = p => `${Math.floor(p / 6) + 1}·${p % 6 + 1}`;
-let songs = store.get("songs", []), curSong = store.get("cur", -1), editing = false, editIdx = -1;
+const PROG_OPTIONS = BANK.map((pg, j) => `<optgroup label="Page ${j + 1} · ${esc(pg[0])}">` +
+  pg[1].map((n, k) => `<option value="${j * 6 + k}">${j + 1}·${k + 1}  ${esc(n)}</option>`).join("") + `</optgroup>`).join("");
+let songs = store.get("songs", []), curSong = store.get("cur", -1);
+
+function songRow(s, i){
+  const r = document.createElement("div");
+  r.className = "song" + (i === curSong ? " cur" : "");
+  r.innerHTML = `<button class="play" aria-label="Play">${i === curSong ? "▶" : i + 1}</button>
+    <div class="mid"><input class="nm" value="${esc(s.name)}" aria-label="Song name">
+      <label class="pg"><span>${progNum(s.prog)} · ${esc(progName(s.prog))}</span><select aria-label="Program">${PROG_OPTIONS}</select></label></div>
+    <button class="del" aria-label="Remove">✕</button><div class="h" aria-label="Drag to reorder">≡</div>`;
+  const nm = r.querySelector(".nm"), sel = r.querySelector("select");
+  sel.value = s.prog;
+  r.querySelector(".play").onclick = () => play(+r.dataset.i);
+  nm.onfocus = () => r.classList.add("editing");
+  nm.onblur = () => { setTimeout(() => r.classList.remove("editing"), 150); const v = nm.value.trim() || "Song"; songs[+r.dataset.i].name = v; nm.value = v; save(false); };
+  nm.onkeydown = e => { if(e.key === "Enter") nm.blur(); };
+  sel.onchange = () => { const i = +r.dataset.i; songs[i].prog = +sel.value; r.querySelector(".pg span").textContent = `${progNum(songs[i].prog)} · ${progName(songs[i].prog)}`; save(false); if(i === curSong) play(i); };
+  r.querySelector(".del").onpointerdown = e => { e.preventDefault(); const i = +r.dataset.i;
+    if(confirm(`Remove "${songs[i].name}"?`)){ songs.splice(i, 1); if(curSong === i) curSong = -1; else if(curSong > i) curSong--; save(true); } };
+  dragRow(r, r.querySelector(".h"));
+  return r;
+}
 function drawSongs(){
   const box = $("songs"); box.innerHTML = "";
-  box.classList.toggle("editing", editing);
   if(!songs.length){ box.innerHTML = `<div class="empty">No songs yet. Tap <b>+ Song</b>.</div>`; }
-  songs.forEach((s, i) => {
-    const b = document.createElement("button");
-    b.className = "song" + (i === curSong ? " cur" : "");
-    b.innerHTML = `<span class="n">${i + 1}</span><span class="s"><b>${esc(s.name)}</b><span>${progNum(s.prog)} · ${esc(progName(s.prog))}</span></span><span class="x" data-up="${i}">↑</span><span class="x" data-del="${i}">✕</span>`;
-    b.onclick = e => {
-      if(e.target.dataset.del != null){ if(confirm(`Remove "${s.name}"?`)){ songs.splice(i, 1); if(curSong >= songs.length) curSong = songs.length - 1; saveSongs(); } return; }
-      if(e.target.dataset.up != null){ if(i > 0){ [songs[i-1], songs[i]] = [songs[i], songs[i-1]]; saveSongs(); } return; }
-      if(editing){ openForm(i); return; }
-      play(i);
-    };
-    box.appendChild(b);
-  });
-  $("edit").textContent = editing ? "Done" : "Edit";
+  songs.forEach((s, i) => { const r = songRow(s, i); r.dataset.i = i; box.appendChild(r); });
   homeInfo();
 }
+function renumber(){
+  [...$("songs").children].forEach((r, i) => {
+    if(!r.classList.contains("song")) return;
+    r.dataset.i = i; r.classList.toggle("cur", i === curSong);
+    r.querySelector(".play").textContent = i === curSong ? "▶" : i + 1;
+  });
+  homeInfo();
+}
+function save(redraw){ store.set("songs", songs); store.set("cur", curSong); redraw ? drawSongs() : renumber(); }
 function play(i){
-  curSong = i; store.set("cur", i);
-  send([0xC0 | lastCh, songs[i].prog]);
-  drawSongs();
-  const el = $("songs").children[i]; if(el) el.scrollIntoView({block:"nearest"});
+  if(!songs[i]) return;
+  curSong = i; store.set("cur", i); send([0xC0 | lastCh, songs[i].prog]); renumber();
+  const el = $("songs").children[i]; if(el) el.scrollIntoView({block:"nearest", behavior:"smooth"});
 }
-function saveSongs(){ store.set("songs", songs); store.set("cur", curSong); drawSongs(); }
-function openForm(i){
-  editIdx = i; const s = songs[i] || {name:"", prog: songs.length ? songs[songs.length-1].prog : 0};
-  $("fName").value = s.name; $("fProg").value = s.prog; $("form").classList.add("show"); $("fName").focus();
+// drag a row by its handle; rows swap as it passes their middle
+// (the neighbor is moved, never r itself, so r keeps the pointer capture)
+function dragRow(r, h){
+  let lastY = 0;
+  h.addEventListener("pointerdown", e => { e.preventDefault(); h.setPointerCapture(e.pointerId); lastY = e.clientY; r.classList.add("drag"); r.style.transform = ""; });
+  h.addEventListener("pointermove", e => {
+    if(!h.hasPointerCapture(e.pointerId)) return;
+    const box = $("songs"), rows = [...box.children], i = rows.indexOf(r);
+    let dy = e.clientY - lastY;
+    const prev = rows[i - 1], next = rows[i + 1];
+    if(dy < 0 && prev && e.clientY < prev.getBoundingClientRect().top + prev.offsetHeight / 2){ box.insertBefore(prev, r.nextSibling); move(i, i - 1); lastY = e.clientY; dy = 0; }
+    else if(dy > 0 && next && e.clientY > next.getBoundingClientRect().top + next.offsetHeight / 2){ box.insertBefore(next, r); move(i, i + 1); lastY = e.clientY; dy = 0; }
+    r.style.transform = `translateY(${dy}px)`;
+    const bb = box.getBoundingClientRect();     // scroll the list when dragging near its edges
+    if(e.clientY < bb.top + 30) box.scrollTop -= 8; else if(e.clientY > bb.bottom - 30) box.scrollTop += 8;
+  });
+  const end = () => { r.classList.remove("drag"); r.style.transform = ""; save(false); };
+  h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
 }
-$("fProg").innerHTML = BANK.map((pg, j) => `<optgroup label="Page ${j + 1} · ${esc(pg[0])}">` +
-  pg[1].map((n, k) => `<option value="${j * 6 + k}">${j + 1}·${k + 1}  ${esc(n)}</option>`).join("") + `</optgroup>`).join("");
-$("add").onclick = () => $("form").classList.contains("show") && editIdx < 0 ? $("form").classList.remove("show") : openForm(-1);
-$("fSave").onclick = () => {
-  const name = $("fName").value.trim() || "Song", prog = +$("fProg").value;
-  if(editIdx >= 0) songs[editIdx] = {name, prog}; else songs.push({name, prog});
-  $("form").classList.remove("show"); saveSongs();
+function move(a, b){
+  const [s] = songs.splice(a, 1); songs.splice(b, 0, s);
+  if(curSong === a) curSong = b; else if(curSong === b) curSong = a;
+  renumber();
+}
+$("add").onclick = () => {
+  songs.push({name: "New song", prog: songs.length ? songs[songs.length - 1].prog : 0}); save(true);
+  const r = $("songs").lastElementChild, nm = r.querySelector(".nm");
+  r.scrollIntoView({block:"nearest"}); nm.focus(); nm.select();
 };
-$("fName").addEventListener("keydown", e => { if(e.key === "Enter") $("fSave").click(); });
-$("edit").onclick = () => { editing = !editing; $("form").classList.remove("show"); drawSongs(); };
 $("next").onclick = () => { if(songs.length) play(Math.min(curSong + 1, songs.length - 1)); };
 
+// ================= panel =================
+// controller numbers from the Nord Stage manual's MIDI controller list
+const PANEL = {
+  organ: {bars:[9,14,15,16,17,18,19,20,21], knobs:[["Swell",4],["Perc level",28],["Organ level",100]]},
+  piano: {knobs:[["Piano level",106],["Dynamics",33],["Clav filter 1",30],["Clav filter 2",31]]},
+  synth: {knobs:[["Filter",48],["Reso",49],["Filter env",50],["Filter vel",51],["Mod attack",39],["Mod decay",40],["Amp attack",54],["Amp decay",55],["Glide",34],["Synth level",112]]},
+  fx:    {knobs:[["Effect 1",62],["Rate 1",63],["Effect 2",72],["Rate 2",73],["Delay",76],["Delay rate",77],["Amp drive",83],["Rotor drive",89],["Comp",93],["Reverb",95],["Bass",84],["Mid",85],["Treble",86]]}
+};
+const BARS = [["16'","br"],["5⅓'","br"],["8'","wh"],["4'","wh"],["2⅔'","bk"],["2'","wh"],["1⅗'","bk"],["1⅓'","bk"],["1'","wh"]];
+const cc = {};                                     // last known value of each controller (undefined = unknown)
+const views = {};                                  // cc number -> redraw function
+let ptab = store.get("ptab", "synth");
+function knobFromNord(n, v){ cc[n] = v; if(views[n]) views[n](); }
+function sendCC(n, v){ v = Math.max(0, Math.min(127, Math.round(v))); if(v === cc[n]) return; cc[n] = v; send([0xB0 | lastCh, n, v]); if(views[n]) views[n](); }
+function knobSvg(){
+  return `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="#222" stroke="#111" stroke-width="2"/>
+    <circle cx="40" cy="40" r="22" fill="url(#kg)"/><path class="trk" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5" stroke-linecap="round"/>
+    <path class="arc" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/><line class="ptr" x1="40" y1="40" x2="40" y2="22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function arcPath(a0, a1, r){
+  const p = a => [40 + r * Math.sin(a), 40 - r * Math.cos(a)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
+}
+function drawPanel(){
+  for(const k in views) delete views[k];
+  for(const b of $("ptabs").children) b.classList.toggle("sel", b.dataset.t === ptab);
+  const P = PANEL[ptab], box = $("knobs"); box.innerHTML = "";
+  if(P.bars){
+    const sec = document.createElement("div"); sec.className = "ksec"; sec.textContent = "DRAWBARS"; box.appendChild(sec);
+    const wrap = document.createElement("div"); wrap.className = "dbars"; box.appendChild(wrap);
+    P.bars.forEach((n, i) => {
+      const d = document.createElement("div"); d.className = "db";
+      d.innerHTML = `<div class="slot"></div><div class="rod"></div><div class="cap ${BARS[i][1]}"></div><div class="ft">${BARS[i][0]}</div>`;
+      wrap.appendChild(d);
+      const draw = () => {
+        const v = cc[n], step = v == null ? 0 : Math.round(v / 127 * 8), H = d.clientHeight - 22 - 28;
+        const y = step / 8 * H;
+        d.querySelector(".rod").style.height = (y + 4) + "px"; d.querySelector(".cap").style.top = y + "px";
+        d.querySelector(".cap").textContent = v == null ? "–" : step;
+      };
+      views[n] = draw; requestAnimationFrame(draw);
+      const set = e => { const r = d.getBoundingClientRect(), H = r.height - 22 - 28;
+        const step = Math.max(0, Math.min(8, Math.round((e.clientY - r.top - 14) / H * 8))); sendCC(n, step / 8 * 127); };
+      d.addEventListener("pointerdown", e => { d.setPointerCapture(e.pointerId); set(e); });
+      d.addEventListener("pointermove", e => { if(d.hasPointerCapture(e.pointerId)) set(e); });
+    });
+    const s2 = document.createElement("div"); s2.className = "ksec"; s2.textContent = "ORGAN"; box.appendChild(s2);
+  }
+  const grid = document.createElement("div"); grid.className = "kgrid"; box.appendChild(grid);
+  for(const [label, n] of P.knobs){
+    const k = document.createElement("div"); k.className = "knob";
+    k.innerHTML = knobSvg() + `<div class="kl">${label}</div><div class="kv"></div>`;
+    grid.appendChild(k);
+    const A0 = -0.75 * Math.PI, A1 = 0.75 * Math.PI;
+    k.querySelector(".trk").setAttribute("d", arcPath(A0, A1, 32));
+    const draw = () => {
+      const v = cc[n], a = A0 + (v == null ? 0 : v / 127) * (A1 - A0);
+      k.querySelector(".arc").setAttribute("d", v ? arcPath(A0, a, 32) : "");
+      k.querySelector(".ptr").setAttribute("transform", `rotate(${a * 180 / Math.PI} 40 40)`);
+      k.querySelector(".kv").textContent = v == null ? "–" : v;
+      k.style.opacity = v == null ? .75 : 1;
+    };
+    views[n] = draw; draw();
+    let y0 = 0, v0 = 0;
+    k.addEventListener("pointerdown", e => { k.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = cc[n] == null ? 64 : cc[n]; });
+    k.addEventListener("pointermove", e => { if(k.hasPointerCapture(e.pointerId)) sendCC(n, v0 + (y0 - e.clientY) * 127 / 180); });
+  }
+}
+$("ptabs").onclick = e => { if(e.target.dataset.t){ ptab = e.target.dataset.t; store.set("ptab", ptab); drawPanel(); } };
+
 // ================= start =================
+document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx="40%" cy="35%"><stop offset="0" stop-color="#5a5a5e"/><stop offset="1" stop-color="#1e1e21"/></radialGradient></defs></svg>`);
 $("connect").onclick = connect;
 $("panic").onclick = panic;
 buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); showConn(); route();
