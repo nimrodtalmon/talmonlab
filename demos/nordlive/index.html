@@ -59,6 +59,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .tile .tn{font:400 15px/1 Michroma,sans-serif;letter-spacing:.03em}
 .tile .ts{color:var(--muted);font-size:14px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile.live .ts{color:var(--acc)}
+.tile:first-child{grid-column:1/-1}
 
 /* maqam */
 .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1}
@@ -123,22 +124,6 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .empty{color:var(--muted);text-align:center;margin:auto 0;padding:20px}
 #next{flex:1;background:var(--red);border-color:var(--red);font-weight:700;font-size:18px;padding:12px}
 
-/* panel */
-#knobs{flex:1;overflow-y:auto;min-height:0;border-radius:18px;background:linear-gradient(#b7142c,#9c1126);padding:14px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}
-.knob{display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none}
-.knob svg{width:74px;height:74px}
-.knob .kl{font-size:13px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.04em;text-align:center;line-height:1.1}
-.knob .kv{font-size:12px;color:rgba(255,255,255,.7);min-height:15px}
-.dbars{display:flex;justify-content:space-between;gap:4px;height:230px;margin-bottom:16px;padding:0 2px}
-.db{flex:1;position:relative;touch-action:none;display:flex;flex-direction:column;align-items:center}
-.db .slot{position:absolute;top:0;bottom:22px;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:rgba(0,0,0,.45)}
-.db .rod{position:absolute;top:0;left:50%;width:12px;margin-left:-6px;background:linear-gradient(90deg,#c9c9c9,#f4f4f4,#bdbdbd);border-radius:0 0 3px 3px}
-.db .cap{position:absolute;left:50%;width:30px;height:28px;margin-left:-15px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;box-shadow:0 3px 6px rgba(0,0,0,.45)}
-.db .cap.br{background:#6b3a1f;color:#f2e0cf}.db .cap.wh{background:#efebe2;color:#333}.db .cap.bk{background:#1a1a1a;color:#ddd}
-.db .ft{position:absolute;bottom:0;font-size:11px;color:rgba(255,255,255,.85)}
-.ksec{font:400 11px/1 Michroma,sans-serif;color:rgba(255,255,255,.75);letter-spacing:.08em;margin:4px 0 10px 4px}
-
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -180,10 +165,6 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 12h24M18 24h24M18 36h24"/><circle cx="8" cy="12" r="3" fill="currentColor"/><circle cx="8" cy="24" r="3"/><circle cx="8" cy="36" r="3"/></svg>
         <div><div class="tn">Setlist</div><div class="ts" id="tsSet"></div></div>
       </button>
-      <button class="tile" data-go="panel">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="24" cy="26" r="14"/><path d="M24 26l7-8"/><path d="M9 40l3-3M39 40l-3-3" stroke-width="2"/><path d="M24 6v3" stroke-width="2"/></svg>
-        <div><div class="tn">Panel</div><div class="ts">Knobs and drawbars</div></div>
-      </button>
     </div>
   </section>
 
@@ -210,11 +191,6 @@ footer{display:flex}
     <div class="row"><button id="add">+ Song</button><button id="next">Next ▸</button></div>
   </section>
 
-  <!-- PANEL -->
-  <section class="screen" id="panel">
-    <div class="seg" id="ptabs"><button data-t="organ">Organ</button><button data-t="piano">Piano</button><button data-t="synth">Synth</button><button data-t="fx">Effects</button></div>
-    <div id="knobs"></div>
-  </section>
 </main>
 
 <footer><button id="panic">■ Stop all notes</button></footer>
@@ -262,9 +238,8 @@ function onMidi(e){
   } else if(type === 0xE0){
     s.user = ((d[2] << 7) | d[1]) - 8192;
     if(precise) sendBend(c);
-  } else {
-    if(type === 0xB0) knobFromNord(d[1], d[2]);
-    if(precise) send(d);
+  } else if(precise){
+    send(d);
   }
 }
 function retuneHeld(){
@@ -322,7 +297,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", panel:"PANEL"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -330,7 +305,6 @@ function route(){
   $("title").textContent = TITLES[scr] || "";
   if(scr === "maqam") layoutKb(true);
   if(scr === "xy") xyDraw();
-  if(scr === "panel") drawPanel();
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
 }
@@ -593,79 +567,7 @@ $("add").onclick = () => {
 };
 $("next").onclick = () => { if(songs.length) play(Math.min(curSong + 1, songs.length - 1)); };
 
-// ================= panel =================
-// controller numbers from the Nord Stage manual's MIDI controller list
-const PANEL = {
-  organ: {bars:[9,14,15,16,17,18,19,20,21], knobs:[["Swell",4],["Perc level",28],["Organ level",100]]},
-  piano: {knobs:[["Piano level",106],["Dynamics",33],["Clav filter 1",30],["Clav filter 2",31]]},
-  synth: {knobs:[["Filter",48],["Reso",49],["Filter env",50],["Filter vel",51],["Mod attack",39],["Mod decay",40],["Amp attack",54],["Amp decay",55],["Glide",34],["Synth level",112]]},
-  fx:    {knobs:[["Effect 1",62],["Rate 1",63],["Effect 2",72],["Rate 2",73],["Delay",76],["Delay rate",77],["Amp drive",83],["Rotor drive",89],["Comp",93],["Reverb",95],["Bass",84],["Mid",85],["Treble",86]]}
-};
-const BARS = [["16'","br"],["5⅓'","br"],["8'","wh"],["4'","wh"],["2⅔'","bk"],["2'","wh"],["1⅗'","bk"],["1⅓'","bk"],["1'","wh"]];
-const cc = {};                                     // last known value of each controller (undefined = unknown)
-const views = {};                                  // cc number -> redraw function
-let ptab = store.get("ptab", "synth");
-function knobFromNord(n, v){ cc[n] = v; if(views[n]) views[n](); }
-function sendCC(n, v){ v = Math.max(0, Math.min(127, Math.round(v))); if(v === cc[n]) return; cc[n] = v; send([0xB0 | lastCh, n, v]); if(views[n]) views[n](); }
-function knobSvg(){
-  return `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="#222" stroke="#111" stroke-width="2"/>
-    <circle cx="40" cy="40" r="22" fill="url(#kg)"/><path class="trk" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5" stroke-linecap="round"/>
-    <path class="arc" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/><line class="ptr" x1="40" y1="40" x2="40" y2="22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
-}
-function arcPath(a0, a1, r){
-  const p = a => [40 + r * Math.sin(a), 40 - r * Math.cos(a)];
-  const [x0, y0] = p(a0), [x1, y1] = p(a1);
-  return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
-}
-function drawPanel(){
-  for(const k in views) delete views[k];
-  for(const b of $("ptabs").children) b.classList.toggle("sel", b.dataset.t === ptab);
-  const P = PANEL[ptab], box = $("knobs"); box.innerHTML = "";
-  if(P.bars){
-    const sec = document.createElement("div"); sec.className = "ksec"; sec.textContent = "DRAWBARS"; box.appendChild(sec);
-    const wrap = document.createElement("div"); wrap.className = "dbars"; box.appendChild(wrap);
-    P.bars.forEach((n, i) => {
-      const d = document.createElement("div"); d.className = "db";
-      d.innerHTML = `<div class="slot"></div><div class="rod"></div><div class="cap ${BARS[i][1]}"></div><div class="ft">${BARS[i][0]}</div>`;
-      wrap.appendChild(d);
-      const draw = () => {
-        const v = cc[n], step = v == null ? 0 : Math.round(v / 127 * 8), H = d.clientHeight - 22 - 28;
-        const y = step / 8 * H;
-        d.querySelector(".rod").style.height = (y + 4) + "px"; d.querySelector(".cap").style.top = y + "px";
-        d.querySelector(".cap").textContent = v == null ? "–" : step;
-      };
-      views[n] = draw; requestAnimationFrame(draw);
-      const set = e => { const r = d.getBoundingClientRect(), H = r.height - 22 - 28;
-        const step = Math.max(0, Math.min(8, Math.round((e.clientY - r.top - 14) / H * 8))); sendCC(n, step / 8 * 127); };
-      d.addEventListener("pointerdown", e => { d.setPointerCapture(e.pointerId); set(e); });
-      d.addEventListener("pointermove", e => { if(d.hasPointerCapture(e.pointerId)) set(e); });
-    });
-    const s2 = document.createElement("div"); s2.className = "ksec"; s2.textContent = "ORGAN"; box.appendChild(s2);
-  }
-  const grid = document.createElement("div"); grid.className = "kgrid"; box.appendChild(grid);
-  for(const [label, n] of P.knobs){
-    const k = document.createElement("div"); k.className = "knob";
-    k.innerHTML = knobSvg() + `<div class="kl">${label}</div><div class="kv"></div>`;
-    grid.appendChild(k);
-    const A0 = -0.75 * Math.PI, A1 = 0.75 * Math.PI;
-    k.querySelector(".trk").setAttribute("d", arcPath(A0, A1, 32));
-    const draw = () => {
-      const v = cc[n], a = A0 + (v == null ? 0 : v / 127) * (A1 - A0);
-      k.querySelector(".arc").setAttribute("d", v ? arcPath(A0, a, 32) : "");
-      k.querySelector(".ptr").setAttribute("transform", `rotate(${a * 180 / Math.PI} 40 40)`);
-      k.querySelector(".kv").textContent = v == null ? "–" : v;
-      k.style.opacity = v == null ? .75 : 1;
-    };
-    views[n] = draw; draw();
-    let y0 = 0, v0 = 0;
-    k.addEventListener("pointerdown", e => { k.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = cc[n] == null ? 64 : cc[n]; });
-    k.addEventListener("pointermove", e => { if(k.hasPointerCapture(e.pointerId)) sendCC(n, v0 + (y0 - e.clientY) * 127 / 180); });
-  }
-}
-$("ptabs").onclick = e => { if(e.target.dataset.t){ ptab = e.target.dataset.t; store.set("ptab", ptab); drawPanel(); } };
-
 // ================= start =================
-document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx="40%" cy="35%"><stop offset="0" stop-color="#5a5a5e"/><stop offset="1" stop-color="#1e1e21"/></radialGradient></defs></svg>`);
 $("connect").onclick = connect;
 $("panic").onclick = panic;
 buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); showConn(); route();
