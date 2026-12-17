@@ -32,36 +32,32 @@
       <a class="btn on" href="GrassrootsApp-test.apk">Download the APK</a>
       <span class="small">Android · 42 MB</span></li>
 
-    <li>Pick a bot.<br>
+    <li>Pick a bot, and copy its link.<br>
       <button class="btn bot on" data-bot="studio">Studio bot</button><button class="btn bot" data-bot="cloud">Cloud bot</button><br>
-      <span class="small" id="botinfo">…</span></li>
-
-    <li>Copy its key, then in the app: <span class="path">Settings → Accept a device</span>, paste, <span class="path">Accept</span>.<br>
-      <button class="btn" id="copykey">Copy the key</button></li>
-
-    <li>Copy its link, then: <span class="path">Home → Add someone → Open a link you got → Open</span>, paste, <span class="path">Send</span>.<br>
+      <span class="small" id="botinfo">…</span><br>
       <button class="btn" id="copylink">Copy the link</button></li>
 
-    <li><span class="path">Ready to befriend → Befriend</span>. The bot says yes.</li>
+    <li>In the app: <span class="path">Settings → Accept a device</span>, paste, <span class="path">Send</span>.</li>
 
-    <li>The bot offers you Chess and Tic-Tac-Toe: <span class="path">Home → Waiting for you</span>, and <span class="path">Yes</span> to each.</li>
+    <li><span class="path">Home → Befriend</span>, then <span class="path">Yes</span> to the apps the bot gives you.</li>
 
-    <li><span class="path">People → the bot → Start something → Chess</span>.</li>
+    <li><span class="path">People → the bot → Chess</span>. Chess opens.</li>
 
-    <li><span class="path">Contracts → Chess → Chess</span>, then <span class="path">Set up my identity</span>.</li>
+    <li><span class="path">Set up my identity</span>, and <span class="path">Yes</span> to having it done in every app.</li>
 
-    <li>Say <span class="path">yes</span> to what the bot asks: knowing each other, friendship, then a game.</li>
+    <li>Say <span class="path">yes</span> to the bot: knowing each other, friendship (and <span class="path">Yes</span> to having that done in every app), then a game.</li>
 
     <li>Open the game under <span class="path">Games</span>. You are white: tap a piece, then its square. The bot answers.</li>
   </ol>
 
-  <p class="small">A link lasts an hour and admits one person; if it is refused, come back here for a fresh one.
+  <p class="small">In Tic-Tac-Toe, your identity and the friendship are then done for you: just say yes to the game.
+    A link lasts an hour and admits one person; if it is refused, come back here for a fresh one.
     On the studio PC's home network, use the cloud bot.</p>
 
   <p class="note">A test build from Nimrod Talmon's fork of <a href="https://github.com/EShapiro2/GLP">GLP</a>
-    (<a href="https://github.com/nimrodtalmon/GLP-nimrod/tree/apk-build">apk-build</a>, commit cb186ac), not reviewed by
+    (<a href="https://github.com/nimrodtalmon/GLP-nimrod/tree/apk-build">apk-build</a>, commit 55c42a2), not reviewed by
     Udi Shapiro; signed with Flutter's debug key. SHA-256:
-    <code>7485365ae44de0bd3025efeff9f9085965a3d8149fbb1ccd7c571c82c4760087</code>.
+    <code>0546f928b5783690c0c9bb6e87a66db665327c1191afd5284334ca634c284c5c</code>.
     The bots: <a href="https://github.com/nimrodtalmon/grassroots-bots">their code</a>.</p>
 </main>
 <script>
@@ -106,7 +102,6 @@
     if (!bots[bot]) { info.textContent = '…'; await load(bot); }
     show();
   });
-  document.getElementById('copykey').onclick = e => bots[bot] && copy(e.target, bots[bot].key);
   document.getElementById('copylink').onclick = async e => { await load(bot); show(); bots[bot] && copy(e.target, bots[bot].link); };
 
   load('studio').then(show);
