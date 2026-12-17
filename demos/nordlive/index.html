@@ -67,17 +67,17 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .chip{flex:none;border-radius:999px;padding:7px 14px;color:var(--muted)}
 .chip.sel{color:#1a1205;background:var(--acc);border-color:var(--acc);font-weight:700}
 /* tonic wheel: drag up or down */
-.rw{position:relative;flex:none;width:70px;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--acc);overflow:hidden;touch-action:none;cursor:ns-resize;
-  -webkit-mask-image:linear-gradient(rgba(0,0,0,.45),#000 35%,#000 65%,rgba(0,0,0,.45));mask-image:linear-gradient(rgba(0,0,0,.45),#000 35%,#000 65%,rgba(0,0,0,.45))}
-.rw::before,.rw::after{content:"";position:absolute;left:6px;right:6px;border-top:1px solid rgba(244,178,60,.25);z-index:1}
-.rw::before{top:calc(50% - 10px)}.rw::after{top:calc(50% + 10px)}
+.rw{position:relative;flex:none;width:92px;height:84px;border-radius:14px;background:var(--panel);border:1px solid var(--acc);overflow:hidden;touch-action:none;cursor:ns-resize;
+  -webkit-mask-image:linear-gradient(rgba(0,0,0,.45),#000 33%,#000 67%,rgba(0,0,0,.45));mask-image:linear-gradient(rgba(0,0,0,.45),#000 33%,#000 67%,rgba(0,0,0,.45))}
+.rw::before,.rw::after{content:"";position:absolute;left:8px;right:8px;border-top:1px solid rgba(244,178,60,.25);z-index:1}
+.rw::before{top:calc(50% - 15px)}.rw::after{top:calc(50% + 15px)}
 .rw-strip{position:absolute;left:0;right:0;top:0;will-change:transform}
-.rw-strip div{height:18px;display:grid;place-items:center;font:400 11px/1 Michroma,sans-serif;color:var(--muted)}
-.rw-strip div.cur{color:var(--acc);font-size:15px}
-.rw.big{width:92px;height:72px}
-.rw.big::before{top:calc(50% - 13px)}.rw.big::after{top:calc(50% + 13px)}
-.rw.big .rw-strip div{height:24px;font-size:13px}
-.rw.big .rw-strip div.cur{font-size:19px}
+.rw-strip div{height:28px;display:grid;place-items:center;font:400 13px/1 Michroma,sans-serif;color:var(--muted)}
+.rw-strip div.cur{color:var(--acc);font-size:22px}
+.rw.big{width:128px;height:114px}
+.rw.big::before{top:calc(50% - 20px)}.rw.big::after{top:calc(50% + 20px)}
+.rw.big .rw-strip div{height:38px;font-size:16px}
+.rw.big .rw-strip div.cur{font-size:30px}
 #kb{position:relative;flex:1;min-height:220px;max-height:560px;touch-action:none;overflow:hidden}
 .key{position:absolute;top:0;touch-action:none;transition:left .4s cubic-bezier(.3,.8,.3,1),width .4s}
 .key.w{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(#efe9dc,#e4dccb 85%,#cfc6b2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);border:1px solid #9c9584;border-top:0}
@@ -528,7 +528,7 @@ function makeWheel(el, get = () => root, set = setRoot){
   el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = get(); dragging = w.dragging = true; strip.style.transition = "none"; });
   el.addEventListener("pointermove", e => {
     if(!dragging) return;
-    const pos = p0 + (y0 - e.clientY) / 26;          // 26 px of drag per semitone
+    const pos = p0 + (y0 - e.clientY) / 30;          // 30 px of drag per semitone
     w.place(pos);
     const r = ((Math.round(pos) % 12) + 12) % 12;
     if(r !== get()) set(r);
