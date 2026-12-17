@@ -143,8 +143,8 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .tempo .bpm{flex:1;text-align:center;font:400 34px/1 Michroma,sans-serif}
 .tempo .bpm small{display:block;font:500 13px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:4px}
 .tempo button{min-width:48px;font-size:22px;padding:8px}
-#tap{font:400 14px Michroma,sans-serif;padding:14px 16px;background:var(--panel2)}
-#tap.flash{background:var(--acc);color:#1a1205}
+.tapb{font:400 14px Michroma,sans-serif!important;padding:14px 16px!important;background:var(--panel2)}
+.tapb.flash{background:var(--acc);color:#1a1205}
 .lbl{color:var(--muted);font-size:13px;margin:0 0 -6px 2px}
 input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #lights{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;min-height:60px;padding:6px;border-radius:16px;background:var(--panel)}
@@ -158,6 +158,29 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #dbtn small{color:var(--muted);font-size:14px}
 #dbtn.on{border-color:var(--acc);background:radial-gradient(circle at 50% 40%,#5a4520,#241b0c);box-shadow:0 0 40px rgba(244,178,60,.45);animation:breathe 3s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 70px rgba(244,178,60,.7)}}
+/* backing */
+.chips.wrap{flex:none;flex-wrap:wrap;overflow:visible}
+.tempo.sm{padding:4px 6px}
+.tempo.sm .bpm{font-size:24px}
+.tempo.sm button{min-width:40px;padding:6px}
+.tempo.sm .tapb{padding:10px 12px!important}
+#bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1;align-content:center;min-height:0}
+.bar4{display:grid;place-items:center;padding:12px 4px;border-radius:12px;background:var(--panel);font:400 14px/1 Michroma,sans-serif;color:var(--muted);border:1px solid transparent;transition:background .1s}
+.bar4.on{background:#3a1820;border-color:var(--red);color:#fff;box-shadow:0 0 16px rgba(211,32,59,.4)}
+#bkGo.on{background:var(--ok);border-color:var(--ok);color:#06140d;box-shadow:0 0 22px rgba(71,196,134,.45)}
+#bkCustom{display:none;width:100%}
+#bkCustom.show{display:block}
+/* looper */
+#lpBtn{align-self:center;width:min(66vw,260px);aspect-ratio:1;border-radius:50%;padding:0;border:0;display:grid;place-items:center;align-content:center;gap:6px;
+  background:conic-gradient(var(--ring,#3a3b42) calc(var(--p,0)*1turn),#26272d 0);position:relative}
+#lpBtn::before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2a2b31,#17181b)}
+#lpBtn b,#lpBtn small{position:relative}
+#lpBtn b{font:400 26px/1 Michroma,sans-serif;letter-spacing:.06em}
+#lpBtn small{color:var(--muted);font-size:14px}
+#lpBtn.rec{--ring:var(--red)}#lpBtn.rec b{color:#ff6b80}
+#lpBtn.arm{--ring:#7a2a36}#lpBtn.arm b{color:#ff9aa8}
+#lpBtn.play{--ring:var(--ok)}#lpBtn.play b{color:var(--ok)}
+#lpBtn.dub{--ring:var(--acc)}#lpBtn.dub b{color:var(--acc)}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -207,6 +230,14 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0 4 4 4 0"/><path d="M4 34h40" stroke-width="2" opacity=".6"/></svg>
         <div><div class="tn">Drone</div><div class="ts" id="tsDrone"></div></div>
       </button>
+      <button class="tile" data-go="backing">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M14 9v18M24 9v18M34 9v18" stroke-width="5"/><path d="M5 31h38" stroke-width="1.5"/></svg>
+        <div><div class="tn">Backing</div><div class="ts" id="tsBack"></div></div>
+      </button>
+      <button class="tile" data-go="looper">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M38 24a14 14 0 1 1-4.1-9.9"/><path d="M34 6v8h-8"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>
+        <div><div class="tn">Looper</div><div class="ts" id="tsLoop"></div></div>
+      </button>
     </div>
   </section>
 
@@ -237,7 +268,7 @@ footer{display:flex}
   <section class="screen" id="arp">
     <p class="hint" id="arpHint">Hold a chord: <b>the phone plays it as an arpeggio</b></p>
     <div class="bigrow"><button class="onoff" id="arpOn">ARP</button><button class="onoff" id="arpHold">HOLD</button></div>
-    <div class="tempo"><button id="bpmDn">−</button><div class="bpm"><span id="bpm"></span><small>BPM</small></div><button id="bpmUp">+</button><button id="tap">TAP</button></div>
+    <div class="tempo"></div>
     <div class="seg" id="arpRate"><button data-v="1/4">1/4</button><button data-v="1/8">1/8</button><button data-v="1/8T">1/8T</button><button data-v="1/16">1/16</button></div>
     <div class="seg" id="arpPat"><button data-v="up">Up</button><button data-v="down">Down</button><button data-v="updown">Up+Dn</button><button data-v="random">Random</button><button data-v="played">Played</button></div>
     <div class="row" style="align-items:flex-start"><div style="flex:none"><p class="lbl">Octaves</p><div class="seg" id="arpOct" style="margin-top:8px"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
@@ -254,6 +285,26 @@ footer{display:flex}
     <div><p class="lbl">Volume</p><input type="range" id="dVel" min="10" max="127"></div>
     <div class="row"><span class="hint" style="flex:1">Tonic <b>· drag up or down</b></span><div class="rw big" id="rwDrone"></div></div>
     <div class="row"><span class="hint" style="flex:1">Channel</span><select id="dCh"></select></div>
+  </section>
+  <!-- BACKING -->
+  <section class="screen" id="backing">
+    <p class="hint">Split program: <b>phone plays piano below the split</b>, you solo</p>
+    <div class="chips wrap" id="bkProg"></div>
+    <input id="bkCustom" placeholder="Bars, e.g.  C7 F7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7" autocomplete="off">
+    <div class="seg" id="bkPat"><button data-v="boogie">Boogie</button><button data-v="comp">Comp</button><button data-v="stabs">Stabs</button><button data-v="pad">Pad</button></div>
+    <div class="row"><div class="rw" id="rwBack" aria-label="Key: drag up or down"></div><div class="tempo sm" style="flex:1"></div></div>
+    <div class="row"><button class="tg" id="bkSwing">Swing</button><span class="hint">Split</span><div class="seg" id="bkTop" style="flex:1"><button data-v="55">G3</button><button data-v="60">C4</button><button data-v="65">F4</button></div></div>
+    <div id="bars"></div>
+    <div class="row"><div style="flex:1"><p class="lbl">Volume</p><input type="range" id="bkVel" min="30" max="120" style="margin-top:14px"></div><button class="onoff" id="bkGo" style="flex:none;width:44%">▶ PLAY</button></div>
+  </section>
+
+  <!-- LOOPER -->
+  <section class="screen" id="looper">
+    <p class="hint" id="lpHint">Tap to record. Tap again to add layers on top.</p>
+    <div class="row"><span class="hint">Loop</span><div class="seg" id="lpBars" style="flex:1"><button data-v="1">1 bar</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="8">8</button></div></div>
+    <div class="tempo"></div>
+    <button id="lpBtn"><b id="lpState">REC</b><small id="lpSub"></small></button>
+    <div class="row"><button id="lpStop" style="flex:1">■ Stop</button><button id="lpUndo" style="flex:1">↶ Undo</button><button id="lpClear" style="flex:1">✕ Clear</button></div>
   </section>
 </main>
 
@@ -290,6 +341,7 @@ function onMidi(e){
   const d = e.data, st = d[0];
   if(st >= 0xF0) return;
   const type = st & 0xF0, c = st & 15, s = ch(c), precise = mode === "precise";
+  if(typeof lpCapture === "function") lpCapture(d);
   if(type === 0x90 && d[2] > 0){
     if(c !== lastCh){ lastCh = c; store.set("ch", c); showConn(); }
     if(precise && arp.on){ arpPress(d[1], d[2]); showLive(); return; }   // the arp plays it instead
@@ -321,7 +373,7 @@ function panic(){
     send([0xB0|c, 64, 0]); send([0xB0|c, 123, 0]); send([0xB0|c, 1, 0]); sendBend(c, true);
   }
   xyPut(0.5, 0, true);
-  if(typeof arpStop === "function"){ arpStop(); aHeld = []; aDown = 0; droneSet(false); }
+  if(typeof arpStop === "function"){ arpStop(); aHeld = []; aDown = 0; droneSet(false); bkStop(); lpStopPlay(); }
   fwd.clear(); showLive();
 }
 
@@ -370,17 +422,19 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
   document.body.classList.toggle("app", scr !== "home");
   $("title").textContent = TITLES[scr] || "";
   if(scr === "maqam") layoutKb(true);
-  wheels.forEach(w => w.place(root));
+  wheels.forEach(w => w.place(w.get()));
   if(scr === "xy") xyDraw();
   if(scr === "arp") drawArp();
   if(scr === "drone") drawDrone();
+  if(scr === "backing") drawBk();
+  if(scr === "looper") drawLp();
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
 }
@@ -398,6 +452,10 @@ function homeInfo(){
   $("tsArp").closest(".tile").classList.toggle("live", arp.on);
   $("tsDrone").textContent = drone.on ? `On · ${NAMES[root]}` : "Off";
   $("tsDrone").closest(".tile").classList.toggle("live", drone.on);
+  $("tsBack").textContent = bk.on ? `Playing · ${progTitle()}` : progTitle();
+  $("tsBack").closest(".tile").classList.toggle("live", bk.on);
+  $("tsLoop").textContent = lp.state === "empty" ? "Empty" : `${lp.layers.length} layer${lp.layers.length === 1 ? "" : "s"} · ${lp.state === "stop" ? "stopped" : lp.state}`;
+  $("tsLoop").closest(".tile").classList.toggle("live", lp.state !== "empty" && lp.state !== "stop");
 }
 
 // ================= maqam =================
@@ -455,9 +513,9 @@ function drawChips(){
 }
 // tonic wheel: a drum of note names; drag up for higher, down for lower
 const wheels = [];
-function makeWheel(el){
+function makeWheel(el, get = () => root, set = setRoot){
   el.innerHTML = `<div class="rw-strip">${Array.from({length:36}, (_, k) => `<div>${NAMES[k % 12]}</div>`).join("")}</div>`;
-  const strip = el.firstChild, w = {el, strip, pos: root};
+  const strip = el.firstChild, w = {el, strip, pos: get(), get};
   const itemH = () => strip.firstChild.offsetHeight || 26;
   w.place = pos => {
     w.pos = pos;
@@ -467,19 +525,19 @@ function makeWheel(el){
     [...strip.children].forEach((d, k) => d.classList.toggle("cur", k === cur || k === cur - 12 || k === cur + 12));
   };
   let y0 = 0, p0 = 0, dragging = false;
-  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = root; dragging = w.dragging = true; strip.style.transition = "none"; });
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = get(); dragging = w.dragging = true; strip.style.transition = "none"; });
   el.addEventListener("pointermove", e => {
     if(!dragging) return;
     const pos = p0 + (y0 - e.clientY) / 26;          // 26 px of drag per semitone
     w.place(pos);
     const r = ((Math.round(pos) % 12) + 12) % 12;
-    if(r !== root) setRoot(r);
+    if(r !== get()) set(r);
   });
-  const end = () => { if(!dragging) return; dragging = w.dragging = false; strip.style.transition = "transform .15s"; w.place(root); };
+  const end = () => { if(!dragging) return; dragging = w.dragging = false; strip.style.transition = "transform .15s"; w.place(get()); };
   el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   wheels.push(w); return w;
 }
-function drawWheels(){ for(const w of wheels) if(!w.dragging) w.place(root); }
+function drawWheels(){ for(const w of wheels) if(!w.dragging) w.place(w.get()); }
 function longPress(el, fn){
   let t = null;
   el.addEventListener("pointerdown", () => { t = setTimeout(() => { t = null; fn(); }, 600); });
@@ -735,7 +793,6 @@ function drawLights(){
 }
 function drawArp(){
   $("arpOn").classList.toggle("on", arp.on); $("arpHold").classList.toggle("on", arp.hold);
-  $("bpm").textContent = arp.bpm;
   for(const [id, k] of [["arpRate","rate"],["arpPat","pat"],["arpOct","oct"]])
     for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(arp[k]));
   $("arpGate").value = arp.gate;
@@ -750,17 +807,22 @@ $("arpOn").onclick = () => {
   drawArp(); showLive();
 };
 $("arpHold").onclick = () => { arp.hold = !arp.hold; if(!arp.hold && aDown === 0){ aHeld = []; arpStop(); } arpSave(); drawArp(); };
-const setBpm = v => { arp.bpm = Math.max(40, Math.min(240, Math.round(v))); arpSave(); drawArp(); };
-$("bpmDn").onclick = () => setBpm(arp.bpm - 1);
-$("bpmUp").onclick = () => setBpm(arp.bpm + 1);
+// one tempo for the whole app (arp, backing, looper); every tempo box shows it
+const setBpm = v => { arp.bpm = Math.max(40, Math.min(240, Math.round(v))); arpSave(); for(const el of document.querySelectorAll(".bpmv")) el.textContent = arp.bpm; homeInfo(); };
 let taps = [];
-$("tap").onpointerdown = () => {
-  const t = performance.now();
-  if(taps.length && t - taps[taps.length - 1] > 2000) taps = [];
-  taps.push(t); taps = taps.slice(-5);
-  if(taps.length > 1) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
-  $("tap").classList.add("flash"); setTimeout(() => $("tap").classList.remove("flash"), 90);
-};
+for(const box of document.querySelectorAll(".tempo")){
+  box.innerHTML = `<button class="dn">−</button><div class="bpm"><span class="bpmv">${arp.bpm}</span><small>BPM</small></div><button class="up">+</button><button class="tapb">TAP</button>`;
+  box.querySelector(".dn").onclick = () => setBpm(arp.bpm - 1);
+  box.querySelector(".up").onclick = () => setBpm(arp.bpm + 1);
+  const tb = box.querySelector(".tapb");
+  tb.onpointerdown = () => {
+    const t = performance.now();
+    if(taps.length && t - taps[taps.length - 1] > 2000) taps = [];
+    taps.push(t); taps = taps.slice(-5);
+    if(taps.length > 1) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+    tb.classList.add("flash"); setTimeout(() => tb.classList.remove("flash"), 90);
+  };
+}
 for(const [id, k] of [["arpRate","rate"],["arpPat","pat"],["arpOct","oct"]])
   $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; arp[k] = k === "oct" ? +v : v; arpSave(); drawArp(); };
 $("arpGate").oninput = e => { arp.gate = +e.target.value; arpSave(); };
@@ -806,11 +868,185 @@ $("dOct").onclick = e => { if(e.target.dataset.v){ drone.oct = +e.target.dataset
 $("dVel").onchange = e => { drone.vel = +e.target.value; droneRefresh(); };
 $("dCh").onchange = e => { drone.chan = +e.target.value; droneRefresh(); };
 
+// ================= backing =================
+// chord symbols: root + quality; progressions in Roman numerals follow the key
+const QUAL = {"":[0,4,7], "m":[0,3,7], "7":[0,4,7,10], "m7":[0,3,7,10], "maj7":[0,4,7,11], "6":[0,4,7,9], "m6":[0,3,7,9], "dim7":[0,3,6,9], "9":[0,4,7,10,14], "m7b5":[0,3,6,10]};
+const DEG = {"I":0,"bII":1,"II":2,"bIII":3,"III":4,"IV":5,"#IV":6,"bV":6,"V":7,"bVI":8,"VI":9,"bVII":10,"VII":11};
+const PROGS = [
+  ["Blues",       "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7"],
+  ["Quick IV",    "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7"],
+  ["Minor blues", "Im7 Im7 Im7 Im7 IVm7 IVm7 Im7 Im7 bVI7 V7 Im7 V7"],
+  ["ii V I",      "IIm7 V7 Imaj7 Imaj7"],
+  ["Custom",      null]
+];
+const LETTER = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const bk = Object.assign({prog:"Blues", custom:"", pat:"boogie", key:0, swing:true, vel:80, top:60}, store.get("bk", {}), {on:false});
+const bkSave = () => { const {on, ...keep} = bk; store.set("bk", keep); };
+function parseChord(tok){
+  let m = tok.match(/^([b#]?(?:VII|VI|IV|V|III|II|I))(.*)$/);           // Roman numeral, relative to the key
+  if(m){ const d = DEG[m[1]]; if(d == null || QUAL[m[2]] == null) return null; return {root: (bk.key + d) % 12, q: m[2]}; }
+  m = tok.match(/^([A-G])([b#]?)(.*)$/);                                  // absolute chord name
+  if(!m || QUAL[m[3]] == null) return null;
+  return {root: (LETTER[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? 11 : 0)) % 12, q: m[3]};
+}
+function bkBars(){
+  const p = PROGS.find(p => p[0] === bk.prog), txt = p && p[1] ? p[1] : bk.custom;
+  return txt.replace(/\|/g, " ").split(/\s+/).filter(Boolean).map(parseChord).filter(Boolean);
+}
+const chordName = c => NAMES[c.root] + c.q;
+const progTitle = () => `${bk.prog} in ${NAMES[bk.key]}`;
+// voicing: chord tones (no root when there are 4 or more) packed just under the split
+function voicing(c){
+  let iv = QUAL[c.q]; if(iv.length >= 4) iv = iv.slice(1);
+  return iv.map(x => { const pc = (c.root + x) % 12; let n = bk.top - 1; while(n % 12 !== pc) n--; return n; }).sort((a, b) => a - b);
+}
+const bassNote = c => 36 + c.root;                                        // C2..B2
+function bkEvents(c, pos, beat){
+  // returns [note, velocity scale, length in beats] for this eighth (pos 0..7) of the bar
+  const b = bassNote(c), iv = QUAL[c.q], sev = iv.find(x => x === 10 || x === 11) ?? 9, ev = [];
+  if(bk.pat === "boogie"){
+    const line = [0, 7, 9, sev, 12, sev, 9, 7];
+    ev.push([b + line[pos], 1, 0.45]);
+    if(pos === 2 || pos === 6) for(const n of voicing(c)) ev.push([n, 0.75, 0.35]);
+  } else if(bk.pat === "comp"){
+    if(pos === 0){ ev.push([b, 1, 1.9]); for(const n of voicing(c)) ev.push([n, 0.85, 0.6]); }
+    if(pos === 3) for(const n of voicing(c)) ev.push([n, 0.8, 1.2]);
+    if(pos === 4) ev.push([b + 7, 0.9, 1.9]);
+  } else if(bk.pat === "stabs"){
+    if(pos === 0 || pos === 4) ev.push([b + (pos ? 7 : 0), 1, 1.8]);
+    if(pos === 2 || pos === 6) for(const n of voicing(c)) ev.push([n, 0.9, 0.35]);
+  } else {
+    if(pos === 0){ ev.push([b, 0.9, 3.9]); for(const n of voicing(c)) ev.push([n, 0.7, 3.9]); }
+  }
+  return ev;
+}
+let bkTimer = null, bkBarStart = 0, bkPos = 0, bkBar = 0, bkOut = [];
+function bkTick(){
+  const now = performance.now(), bars = bkBars(); if(!bars.length) return;
+  bkOut = bkOut.filter(o => o.off > now);
+  for(;;){
+    const beat = 60000 / arp.bpm, off8 = (bkPos & 1) ? beat * (bk.swing ? 2/3 : 1/2) : 0;
+    const t = bkBarStart + (bkPos >> 1) * beat + off8;
+    if(t > now + 80) break;
+    const c = bars[bkBar % bars.length], vel = bk.vel;
+    for(const [n, vs, len] of bkEvents(c, bkPos, beat)){
+      const v = Math.max(1, Math.min(127, Math.round(vel * vs + (Math.random() * 8 - 4))));
+      sendAt([0x90 | lastCh, n, v], t); sendAt([0x80 | lastCh, n, 0], t + len * beat);
+      bkOut.push({n, off: t + len * beat});
+    }
+    if(bkPos === 0){ const shown = bkBar % bars.length; setTimeout(() => lightBar(shown), Math.max(0, t - now)); }
+    bkPos++;
+    if(bkPos === 8){ bkPos = 0; bkBarStart += 4 * beat; bkBar++; }
+  }
+}
+function bkStart(){ if(bk.on) return; bk.on = true; bkPos = 0; bkBar = 0; bkBarStart = performance.now() + 30; bkTick(); bkTimer = setInterval(bkTick, 20); drawBk(); }
+function bkStop(){
+  if(!bk.on) return;
+  bk.on = false; clearInterval(bkTimer); bkTimer = null;
+  for(const o of bkOut) send([0x80 | lastCh, o.n, 0]); bkOut = [];
+  lightBar(-1); drawBk();
+}
+function lightBar(i){ [...$("bars").children].forEach((el, k) => el.classList.toggle("on", k === i)); }
+function drawBk(){
+  $("bkProg").innerHTML = PROGS.map(p => `<button class="chip${p[0] === bk.prog ? " sel" : ""}" data-v="${p[0]}">${p[0]}</button>`).join("");
+  $("bkCustom").classList.toggle("show", bk.prog === "Custom"); $("bkCustom").value = bk.custom;
+  for(const [id, k] of [["bkPat","pat"],["bkTop","top"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(bk[k]));
+  $("bkSwing").classList.toggle("on", bk.swing);
+  $("bkVel").value = bk.vel;
+  $("bkGo").classList.toggle("on", bk.on); $("bkGo").textContent = bk.on ? "■ STOP" : "▶ PLAY";
+  const bars = bkBars(), cur = bk.on ? (bkBar - (bkPos === 0 ? 1 : 0) + bars.length) % Math.max(1, bars.length) : -1;
+  $("bars").innerHTML = bars.map((c, i) => `<div class="bar4${i === cur ? " on" : ""}">${chordName(c)}</div>`).join("") || `<div class="empty" style="grid-column:1/-1">Type the bars above</div>`;
+  homeInfo();
+}
+$("bkProg").onclick = e => { const v = e.target.dataset.v; if(!v) return; bk.prog = v; bkSave(); drawBk(); if(v === "Custom") $("bkCustom").focus(); };
+$("bkCustom").oninput = e => { bk.custom = e.target.value; bkSave(); drawBk(); };
+for(const [id, k] of [["bkPat","pat"],["bkTop","top"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; bk[k] = k === "top" ? +v : v; bkSave(); drawBk(); };
+$("bkSwing").onclick = () => { bk.swing = !bk.swing; bkSave(); drawBk(); };
+$("bkVel").oninput = e => { bk.vel = +e.target.value; bkSave(); };
+$("bkGo").onclick = () => bk.on ? bkStop() : bkStart();
+
+// ================= looper =================
+// records what you play on the Nord, in tempo, and plays it back in a loop; tap again to add layers
+const lp = {state:"empty", bars: store.get("lpBars", 2), layers:[], cur:null, open:null, t0:0, len:0, sched:0, timer:null};
+function lpCapture(d){
+  if(lp.state !== "rec" && lp.state !== "dub") return;
+  const type = d[0] & 0xF0, now = performance.now();
+  if(now < lp.t0) return;
+  if(!(type === 0x90 || type === 0x80 || (type === 0xB0 && d[1] === 64))) return;
+  const t = (now - lp.t0) % lp.len, k = (d[0] & 15) * 128 + d[1];
+  if(type === 0x90 && d[2] > 0) lp.open.set(k, d[0] & 15);
+  else if(type !== 0xB0) lp.open.delete(k);
+  lp.cur.push({t, d: Array.from(d)});
+}
+function lpCommit(){
+  const now = performance.now(), t = Math.max(0, (now - lp.t0) % lp.len - 1);
+  for(const [k, c] of lp.open) lp.cur.push({t, d: [0x80 | c, k % 128, 0]});      // close notes still held
+  if(lp.cur.length) lp.layers.push(lp.cur.sort((a, b) => a.t - b.t));
+  lp.cur = null; lp.open = null;
+}
+function lpTick(){
+  const now = performance.now();
+  if(lp.state === "rec" && now >= lp.t0 + lp.len){ lpCommit(); lp.state = "play"; lp.sched = lp.t0 + lp.len; drawLp(); }
+  if(lp.state === "arm" && now >= lp.t0){ lp.state = "rec"; drawLp(); }
+  if(lp.state === "play" || lp.state === "dub"){
+    while(lp.sched < now + 80){
+      const cyc = Math.floor((lp.sched - lp.t0) / lp.len), c0 = lp.t0 + cyc * lp.len;
+      const end = Math.min(now + 80, c0 + lp.len);
+      for(const L of lp.layers) for(const e of L){ const at = c0 + e.t; if(at >= lp.sched && at < end) sendAt(e.d, at); }
+      lp.sched = end;
+    }
+  }
+  const p = lp.len ? ((now - lp.t0) % lp.len + lp.len) % lp.len / lp.len : 0;
+  $("lpBtn").style.setProperty("--p", lp.state === "empty" || lp.state === "stop" || lp.state === "arm" ? 0 : p);
+}
+function lpStartClock(){ if(!lp.timer) lp.timer = setInterval(lpTick, 20); }
+function lpMain(){
+  const now = performance.now();
+  if(lp.state === "empty"){
+    lp.len = lp.bars * 4 * 60000 / arp.bpm;
+    // with the backing playing, start on its next bar line
+    if(bk.on){ const bar = 4 * 60000 / arp.bpm; let t = bkBarStart; while(t < now + 20) t += bar; while(t - bar > now + 20) t -= bar; lp.t0 = t; lp.state = "arm"; }
+    else { lp.t0 = now; lp.state = "rec"; }
+    lp.cur = []; lp.open = new Map(); lpStartClock();
+  } else if(lp.state === "rec" || lp.state === "arm"){
+    if(lp.state === "rec"){ lpCommit(); lp.len = Math.max(250, now - lp.t0); lp.state = "play"; lp.sched = now; }  // stop early: loop is as long as you played
+    else { lp.state = "empty"; }
+  } else if(lp.state === "play"){ lp.state = "dub"; lp.cur = []; lp.open = new Map(); }
+  else if(lp.state === "dub"){ lpCommit(); lp.state = "play"; }
+  else if(lp.state === "stop"){ lp.t0 = now; lp.sched = now; lp.state = "play"; lpStartClock(); }
+  drawLp();
+}
+function lpStopPlay(){
+  if(lp.state === "dub") lpCommit();
+  if(lp.state === "rec" || lp.state === "arm"){ lp.state = lp.layers.length ? "stop" : "empty"; }
+  else if(lp.state !== "empty") lp.state = "stop";
+  for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]);
+  if(typeof drawLp === "function") drawLp();
+}
+function drawLp(){
+  const st = lp.state, b = $("lpBtn");
+  b.className = {rec:"rec", arm:"arm", play:"play", dub:"dub"}[st] || "";
+  $("lpState").textContent = {empty:"REC", arm:"READY", rec:"REC ●", play:"PLAY", dub:"OVERDUB", stop:"PLAY"}[st];
+  $("lpSub").textContent = {empty:`Tap to record ${lp.bars} bar${lp.bars > 1 ? "s" : ""}`, arm:"Starts on the next bar", rec:"Tap to close the loop early",
+    play:"Tap to add a layer", dub:"Tap to keep the layer", stop:"Tap to play"}[st] + (lp.layers.length ? ` · ${lp.layers.length} layer${lp.layers.length > 1 ? "s" : ""}` : "");
+  for(const x of $("lpBars").children) x.classList.toggle("sel", +x.dataset.v === lp.bars);
+  $("lpBars").style.opacity = st === "empty" ? 1 : .45;
+  if(st === "empty" || st === "stop") b.style.setProperty("--p", 0);
+  homeInfo();
+}
+$("lpBtn").onclick = lpMain;
+$("lpStop").onclick = lpStopPlay;
+$("lpUndo").onclick = () => { if(lp.state === "dub"){ lp.cur = []; lp.open = new Map(); lp.state = "play"; } else lp.layers.pop();
+  if(!lp.layers.length && lp.state !== "rec" && lp.state !== "arm"){ lp.state = "empty"; } for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]); drawLp(); };
+$("lpClear").onclick = () => { lp.layers = []; lp.cur = null; lp.state = "empty"; for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]); drawLp(); };
+$("lpBars").onclick = e => { const v = e.target.dataset.v; if(!v || lp.state !== "empty") return; lp.bars = +v; store.set("lpBars", lp.bars); drawLp(); };
+
 // ================= start =================
 $("connect").onclick = connect;
 $("panic").onclick = panic;
 makeWheel($("rwMaqam")); makeWheel($("rwDrone"));
-buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); showConn(); route();
+makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); });
+buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); showConn(); route();
 if(navigator.permissions && navigator.requestMIDIAccess){
   navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
 }
