@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <title>Nord Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,8 +10,12 @@
 <style>
 :root{color-scheme:dark;--bg:#121214;--panel:#1c1d21;--panel2:#25262b;--line:#2e3036;--ink:#eeeae2;--muted:#8e9099;--red:#d3203b;--acc:#f4b23c;--ok:#47c486}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 "Archivo Narrow",system-ui,sans-serif}
-body{display:flex;flex-direction:column;height:100dvh;padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:12px;user-select:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.35 "Archivo Narrow",system-ui,sans-serif}
+html{position:fixed;inset:0}
+body{display:flex;flex-direction:column;height:100dvh;padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:12px;user-select:none;-webkit-user-select:none;touch-action:none}
+button,select,input,.chips{touch-action:manipulation}
+#songs{touch-action:pan-y}
+.chips{touch-action:pan-x}
 button,select,input{font:inherit;color:var(--ink)}
 button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
 button:active{transform:translateY(1px)}
@@ -53,9 +57,10 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 #ports{display:none;gap:8px}
 #ports.show{display:flex}
 #ports select{flex:1}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;max-height:520px}
-.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:16px;border-radius:18px;background:var(--panel)}
-.tile svg{width:40px;height:40px;color:var(--acc)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0;max-height:560px}
+.tile{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:18px;background:var(--panel);min-height:0;overflow:hidden}
+.tile>div{min-width:0}
+.tile svg{width:34px;height:34px;flex:none;color:var(--acc)}
 .tile .tn{font:400 15px/1 Michroma,sans-serif;letter-spacing:.03em}
 .tile .ts{color:var(--muted);font-size:14px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile.live .ts{color:var(--acc)}
@@ -74,11 +79,17 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .rw-strip{position:absolute;left:0;right:0;top:0;will-change:transform}
 .rw-strip div{height:28px;display:grid;place-items:center;font:400 13px/1 Michroma,sans-serif;color:var(--muted)}
 .rw-strip div.cur{color:var(--acc);font-size:22px}
+.rw.wide{flex:1;width:auto}
+.rw-ov{position:absolute;inset:0;display:none;place-items:center;font:400 15px/1 Michroma,sans-serif;color:var(--acc)}
+.rw.edited .rw-ov{display:grid}.rw.edited .rw-strip{opacity:0}
+#saveTun{flex:none;width:56px;height:84px;padding:0;display:grid;place-items:center;align-content:center;gap:2px;font-size:22px;color:var(--muted)}
+#saveTun small{font-size:12px}
+.rwcap{display:flex;gap:8px;margin-bottom:-6px}.rwcap span{color:var(--muted);font-size:12px}
 .rw.big{width:128px;height:114px}
 .rw.big::before{top:calc(50% - 20px)}.rw.big::after{top:calc(50% + 20px)}
 .rw.big .rw-strip div{height:38px;font-size:16px}
 .rw.big .rw-strip div.cur{font-size:30px}
-#kb{position:relative;flex:1;min-height:220px;max-height:560px;touch-action:none;overflow:hidden}
+#kb{position:relative;flex:1;min-height:220px;touch-action:none;overflow:hidden}
 .key{position:absolute;top:0;touch-action:none;transition:left .4s cubic-bezier(.3,.8,.3,1),width .4s}
 .key.w{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(#efe9dc,#e4dccb 85%,#cfc6b2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);border:1px solid #9c9584;border-top:0}
 .key.b{height:58%;z-index:2;border-radius:0 0 9px 9px;background:linear-gradient(#2a2b31,#131417 80%,#0b0b0d);border:1px solid #000;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 -5px 0 rgba(255,255,255,.06)}
@@ -153,7 +164,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 .lights-empty{color:var(--muted);font-size:14px}
 .warn{color:#ffb3bd}
 /* drone */
-#dbtn{align-self:center;width:min(62vw,250px);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#2a2b31,#17181b);border:2px solid var(--line)}
+#dbtn{flex:none;width:min(52vw,40vh,260px);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#2a2b31,#17181b);border:2px solid var(--line)}
 #dbtn b{font:400 54px/1 Michroma,sans-serif}
 #dbtn small{color:var(--muted);font-size:14px}
 #dbtn.on{border-color:var(--acc);background:radial-gradient(circle at 50% 40%,#5a4520,#241b0c);box-shadow:0 0 40px rgba(244,178,60,.45);animation:breathe 3s ease-in-out infinite}
@@ -161,9 +172,9 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 /* backing */
 .chips.wrap{flex:none;flex-wrap:wrap;overflow:visible}
 .tempo.sm{padding:4px 6px}
-.tempo.sm .bpm{font-size:24px}
-.tempo.sm button{min-width:40px;padding:6px}
-.tempo.sm .tapb{padding:10px 12px!important}
+.tempo.sm .bpm{font-size:22px}
+.tempo.sm button{min-width:34px;padding:6px 4px}
+.tempo.sm .tapb{padding:10px 8px!important;font-size:12px!important}
 #bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1;align-content:center;min-height:0}
 .bar4{display:grid;place-items:center;padding:12px 4px;border-radius:12px;background:var(--panel);font:400 14px/1 Michroma,sans-serif;color:var(--muted);border:1px solid transparent;transition:background .1s}
 .bar4.on{background:#3a1820;border-color:var(--red);color:#fff;box-shadow:0 0 16px rgba(211,32,59,.4)}
@@ -216,7 +227,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="xy">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M24 9v30M9 24h30" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="31" cy="17" r="5" fill="currentColor"/></svg>
-        <div><div class="tn">XY Pad</div><div class="ts">Bend and mod wheel</div></div>
+        <div><div class="tn">XY Pad</div><div class="ts">Bend + mod</div></div>
       </button>
       <button class="tile" data-go="setlist">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 12h24M18 24h24M18 36h24"/><circle cx="8" cy="12" r="3" fill="currentColor"/><circle cx="8" cy="24" r="3"/><circle cx="8" cy="36" r="3"/></svg>
@@ -243,8 +254,8 @@ footer{display:flex}
 
   <!-- MAQAM -->
   <section class="screen" id="maqam">
-    <p class="hint">Tap a key: <b>¼ tone down</b> · drag up or down to fine-tune</p>
-    <div class="row"><div class="chips" id="chips"></div><div class="rw" id="rwMaqam" aria-label="Tonic: drag up or down"></div></div>
+    <p class="hint">Wheels: maqam and tonic · tap a key: <b>¼ tone down</b></p>
+    <div class="row"><div class="rw wide" id="rwPreset" aria-label="Maqam: drag up or down"></div><div class="rw" id="rwMaqam" aria-label="Tonic: drag up or down"></div><button id="saveTun" aria-label="Save this tuning">＋<small>Save</small></button></div>
     <div id="kb"></div>
   </section>
 
@@ -259,7 +270,7 @@ footer{display:flex}
 
   <!-- SETLIST -->
   <section class="screen" id="setlist">
-    <p class="hint">Tap ● to play · tap a name or program to change it · drag ≡ to reorder</p>
+    <p class="hint"><b>●</b> play · tap name or program to edit · <b>≡</b> reorder</p>
     <div id="songs"></div>
     <div class="row"><button id="add">+ Song</button><button id="next">Next ▸</button></div>
   </section>
@@ -279,11 +290,11 @@ footer{display:flex}
   <!-- DRONE -->
   <section class="screen" id="drone">
     <p class="hint">Plays the <b>maqam tonic</b> until you stop it</p>
-    <button id="dbtn"><b id="dName"></b><small id="dSub"></small></button>
+    <div class="row" style="justify-content:center;gap:16px;flex:1;min-height:0"><button id="dbtn"><b id="dName"></b><small id="dSub"></small></button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="hint">Tonic</span><div class="rw big" id="rwDrone"></div></div></div>
     <div class="row"><button class="tg" id="d5">+ 5th</button><button class="tg" id="d8">+ Octave</button></div>
     <div class="seg" id="dOct"><button data-v="2">Low</button><button data-v="3">Mid</button><button data-v="4">High</button></div>
     <div><p class="lbl">Volume</p><input type="range" id="dVel" min="10" max="127"></div>
-    <div class="row"><span class="hint" style="flex:1">Tonic <b>· drag up or down</b></span><div class="rw big" id="rwDrone"></div></div>
     <div class="row"><span class="hint" style="flex:1">Channel</span><select id="dCh"></select></div>
   </section>
   <!-- BACKING -->
@@ -498,42 +509,42 @@ function tuned(){
   if(drone.on) droneSet(true); else drawDrone();
   homeInfo();
 }
-function drawChips(){
-  const box = $("chips"); box.innerHTML = "";
-  for(const n of [...PRESETS.map(p => p.name), ...customs.map(c => c.name)]){
-    const b = document.createElement("button");
-    b.className = "chip" + (n === preset ? " sel" : ""); b.textContent = n; b.onclick = () => choose(n);
-    if(customs.some(c => c.name === n)) longPress(b, () => {
-      if(confirm(`Delete "${n}"?`)){ customs = customs.filter(c => c.name !== n); store.set("customs", customs); if(preset === n) preset = null; tuned(); }
-    });
-    box.appendChild(b);
-  }
-  const add = document.createElement("button"); add.className = "chip"; add.textContent = "+ Save"; add.onclick = saveCustom; box.appendChild(add);
-  drawWheels();
-}
-// tonic wheel: a drum of note names; drag up for higher, down for lower
+const tuningNames = () => [...PRESETS.map(p => p.name), ...customs.map(c => c.name)];
+function drawChips(){ drawWheels(); }
+$("saveTun").onclick = saveCustom;
+// a wheel: a drum of labels; drag up for the next one, down for the previous one
 const wheels = [];
-function makeWheel(el, get = () => root, set = setRoot){
-  el.innerHTML = `<div class="rw-strip">${Array.from({length:36}, (_, k) => `<div>${NAMES[k % 12]}</div>`).join("")}</div>`;
-  const strip = el.firstChild, w = {el, strip, pos: get(), get};
-  const itemH = () => strip.firstChild.offsetHeight || 26;
+function makeWheel(el, get = () => root, set = setRoot, items = () => NAMES, onLong = null){
+  const w = {el, get, items, pos: 0, key: ""};
+  el.innerHTML = `<div class="rw-strip"></div><div class="rw-ov">custom</div>`;
+  const strip = el.firstChild;
+  const itemH = () => (strip.firstChild && strip.firstChild.offsetHeight) || 28;
+  w.build = () => { const it = items(), k = it.join("|"); if(k === w.key) return; w.key = k; w.n = it.length;
+    strip.innerHTML = [0, 1, 2].map(() => it.map(t => `<div>${esc(t)}</div>`).join("")).join(""); };
   w.place = pos => {
-    w.pos = pos;
-    const p = ((pos % 12) + 12) % 12 + 12, h = itemH();
+    w.build(); const n = w.n; w.pos = pos;
+    el.classList.toggle("edited", pos < 0 && !w.dragging);
+    if(pos < 0) pos = 0;
+    const p = ((pos % n) + n) % n + n, h = itemH();
     strip.style.transform = `translateY(${el.clientHeight / 2 - (p + 0.5) * h}px)`;
     const cur = Math.round(p);
-    [...strip.children].forEach((d, k) => d.classList.toggle("cur", k === cur || k === cur - 12 || k === cur + 12));
+    [...strip.children].forEach((d, k) => d.classList.toggle("cur", (k - cur) % n === 0));
   };
-  let y0 = 0, p0 = 0, dragging = false;
-  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = get(); dragging = w.dragging = true; strip.style.transition = "none"; });
+  let y0 = 0, p0 = 0, moved = false, lt = null;
+  el.addEventListener("pointerdown", e => {
+    el.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = Math.max(0, get()); moved = false; w.dragging = true; strip.style.transition = "none";
+    if(onLong) lt = setTimeout(() => { lt = null; if(!moved){ w.dragging = false; onLong(); } }, 650);
+  });
   el.addEventListener("pointermove", e => {
-    if(!dragging) return;
-    const pos = p0 + (y0 - e.clientY) / 30;          // 30 px of drag per semitone
+    if(!w.dragging) return;
+    if(Math.abs(e.clientY - y0) > 5){ moved = true; if(lt){ clearTimeout(lt); lt = null; } }
+    if(!moved) return;
+    const pos = p0 + (y0 - e.clientY) / 30;          // 30 px of drag per item
     w.place(pos);
-    const r = ((Math.round(pos) % 12) + 12) % 12;
+    const r = ((Math.round(pos) % w.n) + w.n) % w.n;
     if(r !== get()) set(r);
   });
-  const end = () => { if(!dragging) return; dragging = w.dragging = false; strip.style.transition = "transform .15s"; w.place(get()); };
+  const end = () => { if(lt){ clearTimeout(lt); lt = null; } if(!w.dragging) return; w.dragging = false; strip.style.transition = "transform .15s"; w.place(get()); };
   el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
   wheels.push(w); return w;
 }
@@ -1045,6 +1056,9 @@ $("lpBars").onclick = e => { const v = e.target.dataset.v; if(!v || lp.state !==
 $("connect").onclick = connect;
 $("panic").onclick = panic;
 makeWheel($("rwMaqam")); makeWheel($("rwDrone"));
+makeWheel($("rwPreset"), () => tuningNames().indexOf(preset), i => choose(tuningNames()[i]), tuningNames, () => {
+  if(customs.some(c => c.name === preset) && confirm(`Delete "${preset}"?`)){ customs = customs.filter(c => c.name !== preset); store.set("customs", customs); preset = null; tuned(); }
+});
 makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); });
 buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); showConn(); route();
 if(navigator.permissions && navigator.requestMIDIAccess){
