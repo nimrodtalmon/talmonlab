@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141416">
+<title>Nord Live</title>
+<style>
+:root{color-scheme:dark;--bg:#141416;--panel:#1d1e22;--line:#2c2e34;--ink:#ecebe6;--muted:#8d9099;--red:#d0213a;--acc:#f2b33d;--ok:#4cc38a;--blk:#17181b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:10px 10px max(10px,env(safe-area-inset-bottom));gap:10px;user-select:none;overscroll-behavior:none}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:19px;letter-spacing:.06em;font-weight:700}
+h1 b{color:var(--red)}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#status{color:var(--muted);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+button:active{transform:translateY(1px)}
+#connect{background:var(--red);border-color:var(--red);font-weight:600}
+.hint{margin:0;color:var(--muted);font-size:13px}
+.hint b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:7px 12px}
+.seg button.sel{background:var(--ink);color:var(--bg);font-weight:600}
+#ports{display:none;gap:8px}
+#ports.show{display:flex}
+#ports select{flex:1;min-width:0}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;padding:6px 13px;color:var(--muted)}
+.chip.sel{color:var(--bg);background:var(--acc);border-color:var(--acc);font-weight:600}
+.chip.add{color:var(--muted)}
+#root{flex:none;padding:6px 8px}
+#oct{flex:1;min-height:180px;display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.col{position:relative;display:flex;flex-direction:column;border-radius:9px;background:var(--panel);border:1px solid var(--line);touch-action:none;overflow:hidden}
+.col.blk{background:var(--blk)}
+.col.live{border-color:var(--acc);box-shadow:inset 0 0 18px rgba(242,179,61,.25)}
+.val{height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.col.moved .val{color:var(--acc);font-weight:600}
+.track{position:relative;flex:1}
+.track::before{content:"";position:absolute;left:18%;right:18%;top:50%;border-top:1px solid #3a3d44}
+.tick{position:absolute;left:34%;right:34%;border-top:1px dashed #33363c}
+.bar{position:absolute;left:8%;right:8%;height:5px;margin-top:-2.5px;border-radius:3px;background:#c9c7c0}
+.col.moved .bar{background:var(--acc);box-shadow:0 0 10px rgba(242,179,61,.6)}
+.nm{height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-top:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.1}
+.nm small{font-size:10px;font-weight:400;color:var(--muted)}
+footer{display:flex;gap:8px}
+#panic{flex:1;background:#2a1418;border-color:#5a1f29;color:#ff8f9e;font-weight:600}
+#msg{display:none;padding:10px 12px;border-radius:9px;background:#2a1418;color:#ffb3bd;font-size:14px}
+#msg.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <h1><b>NORD</b> LIVE</h1>
+  <span id="status">Not connected</span>
+  <button id="connect">Connect</button>
+</header>
+
+<p class="hint" id="hint"></p>
+<div id="msg"></div>
+
+<div class="row">
+  <div class="seg" id="mode">
+    <button data-m="precise">Precise</button><button data-m="safe">Safe</button>
+  </div>
+  <div id="ports" class="row" style="flex:1"><select id="inSel" aria-label="MIDI in"></select><select id="outSel" aria-label="MIDI out"></select></div>
+</div>
+
+<div class="row">
+  <div class="chips" id="chips" style="flex:1"></div>
+  <select id="root" aria-label="Root"></select>
+</div>
+
+<div id="oct"></div>
+
+<footer><button id="panic">■ Stop all notes</button></footer>
+
+<script>
+"use strict";
+// ---------- music data ----------
+const NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const SOLF  = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
+const BLACK = [1,3,6,8,10];
+// offsets in cents, relative to the root (semitones above root : cents)
+const PRESETS = [
+  {name:"Off",   root:0, rel:{}},
+  {name:"Rast",  root:0, rel:{4:-50, 11:-50}},
+  {name:"Bayati",root:2, rel:{2:-50}},
+  {name:"Saba",  root:2, rel:{2:-50}},
+  {name:"Sikah", root:4, rel:{0:-50, 7:-50}},
+  {name:"Huzam", root:4, rel:{0:-50}},
+];
+const CENTS_MAX = 100;          // drag range, like SOLO (±100 cents)
+const UNITS_PER_CENT = 8192/200; // Nord bend range is fixed at ±2 semitones
+
+// ---------- saved state ----------
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("nordlive."+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("nordlive."+k, JSON.stringify(v)); }catch(e){} }
+};
+let offsets = store.get("offsets", new Array(12).fill(0));
+let root    = store.get("root", 0);
+let preset  = store.get("preset", "Off");  // name of the selected chip, or null when edited
+let mode    = store.get("mode", "precise");
+let customs = store.get("customs", []);    // [{name, root, offsets[12]}]
+
+// ---------- MIDI ----------
+let access = null, input = null, output = null;
+const chans = {}; // per MIDI channel: {held:[], user:0, off:0, sent:null}
+const ch = c => chans[c] || (chans[c] = {held:[], user:0, off:0, sent:null});
+
+function send(bytes){ if(output) try{ output.send(bytes); }catch(e){} }
+
+function sendBend(c, force){
+  const s = ch(c);
+  let v = s.user + Math.round(s.off * UNITS_PER_CENT);
+  v = Math.max(-8192, Math.min(8191, v)) + 8192;
+  if(!force && v === s.sent) return;
+  s.sent = v;
+  send([0xE0 | c, v & 127, v >> 7]);
+}
+
+function onMidi(e){
+  const d = e.data, st = d[0];
+  if(st >= 0xF0) return;                  // system and real-time: not forwarded
+  const type = st & 0xF0, c = st & 15, s = ch(c);
+  const precise = mode === "precise";
+
+  if(type === 0x90 && d[2] > 0){          // note on: bend first, then the note
+    s.held = s.held.filter(n => n !== d[1]); s.held.push(d[1]);
+    s.off = offsets[d[1] % 12];
+    sendBend(c);
+    if(precise) send(d);
+    showLive();
+  } else if(type === 0x80 || type === 0x90){ // note off
+    s.held = s.held.filter(n => n !== d[1]);
+    if(precise) send(d);
+    if(s.held.length){ s.off = offsets[s.held[s.held.length-1] % 12]; sendBend(c); }
+    showLive();
+  } else if(type === 0xE0){               // the Nord's own pitch stick
+    s.user = ((d[2] << 7) | d[1]) - 8192;
+    if(precise) sendBend(c);
+  } else if(precise){                     // knobs, pedals, program changes: pass through
+    send(d);
+  }
+}
+
+// a tuning changed while a note is held: retune it at once
+function retuneHeld(){
+  for(const c in chans){
+    const s = chans[c];
+    if(s.held.length){ s.off = offsets[s.held[s.held.length-1] % 12]; sendBend(+c); }
+  }
+}
+
+function panic(){
+  for(let c = 0; c < 16; c++){
+    const s = ch(c); s.held = []; s.user = 0; s.off = 0;
+    send([0xB0|c, 64, 0]); send([0xB0|c, 123, 0]); sendBend(c, true);
+  }
+  showLive();
+}
+
+// ---------- connection ----------
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+async function connect(){
+  if(!navigator.requestMIDIAccess){
+    return showMsg("This browser has no Web MIDI. On Android, open this page in Chrome.");
+  }
+  try{ access = await navigator.requestMIDIAccess({sysex:false}); }
+  catch(e){ return showMsg("MIDI permission was refused. Allow MIDI for this site in Chrome's site settings."); }
+  access.onstatechange = refreshPorts;
+  refreshPorts();
+  keepAwake();
+}
+
+function pick(list, want){ return list.find(p => p.id === want) || list[0] || null; }
+
+function refreshPorts(){
+  const ins = [...access.inputs.values()], outs = [...access.outputs.values()];
+  if(input) input.onmidimessage = null;
+  input  = pick(ins,  store.get("in", ""));
+  output = pick(outs, store.get("out", ""));
+  if(input) input.onmidimessage = onMidi;
+  fill($("inSel"), ins, input); fill($("outSel"), outs, output);
+  $("ports").classList.toggle("show", ins.length > 1 || outs.length > 1);
+  const ok = !!(input && output);
+  $("dot").classList.toggle("on", ok);
+  $("status").textContent = ok ? input.name : (access ? "No MIDI cable found" : "Not connected");
+  $("connect").style.display = ok ? "none" : "";
+  if(ok) hideMsg();
+}
+function fill(sel, list, cur){
+  sel.innerHTML = list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  if(cur) sel.value = cur.id;
+}
+$("inSel").onchange  = e => { store.set("in",  e.target.value); refreshPorts(); };
+$("outSel").onchange = e => { store.set("out", e.target.value); refreshPorts(); };
+
+let lock = null;
+async function keepAwake(){ try{ if(!lock && navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); lock.onrelease = () => lock = null; }catch(e){} }
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && access) keepAwake(); });
+
+function showMsg(t){ $("msg").textContent = t; $("msg").classList.add("show"); }
+function hideMsg(){ $("msg").classList.remove("show"); }
+
+// ---------- mode ----------
+function setMode(m){
+  mode = m; store.set("mode", m);
+  for(const b of $("mode").children) b.classList.toggle("sel", b.dataset.m === m);
+  $("hint").innerHTML = m === "precise"
+    ? "Nord: <b>MIDI menu → Local Off</b> · PSTICK on synth only"
+    : "Nord: <b>Local On</b> · each note bends a moment after it starts";
+  panic();
+}
+$("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
+
+// ---------- scales ----------
+function applyRel(rel, r){
+  const o = new Array(12).fill(0);
+  for(const k in rel) o[(+k + r) % 12] = rel[k];
+  return o;
+}
+function choose(name){
+  const p = PRESETS.find(p => p.name === name), cu = customs.find(c => c.name === name);
+  if(p){ root = p.root; offsets = applyRel(p.rel, root); }
+  else if(cu){ root = cu.root; offsets = cu.offsets.slice(); }
+  preset = name; changed();
+}
+function setRoot(r){
+  const d = (r - root + 12) % 12, o = new Array(12);
+  for(let i = 0; i < 12; i++) o[(i + d) % 12] = offsets[i];
+  root = r; offsets = o; changed();
+}
+function saveCustom(){
+  const name = (prompt("Name for this scale:") || "").trim();
+  if(!name) return;
+  customs = customs.filter(c => c.name !== name);
+  customs.push({name, root, offsets: offsets.slice()});
+  store.set("customs", customs); preset = name; changed();
+}
+function changed(){
+  store.set("offsets", offsets); store.set("root", root); store.set("preset", preset);
+  drawChips(); drawOct(); retuneHeld();
+}
+
+function drawChips(){
+  const box = $("chips"); box.innerHTML = "";
+  const all = [...PRESETS.map(p => p.name), ...customs.map(c => c.name)];
+  for(const n of all){
+    const b = document.createElement("button");
+    b.className = "chip" + (n === preset ? " sel" : ""); b.textContent = n;
+    b.onclick = () => choose(n);
+    if(customs.some(c => c.name === n)) longPress(b, () => {
+      if(confirm(`Delete "${n}"?`)){ customs = customs.filter(c => c.name !== n); store.set("customs", customs); if(preset === n) preset = null; changed(); }
+    });
+    box.appendChild(b);
+  }
+  const add = document.createElement("button");
+  add.className = "chip add"; add.textContent = "+ Save"; add.onclick = saveCustom;
+  box.appendChild(add);
+  $("root").innerHTML = NAMES.map((n, i) => `<option value="${i}">on ${n}</option>`).join("");
+  $("root").value = root;
+}
+$("root").onchange = e => setRoot(+e.target.value);
+
+function longPress(el, fn){
+  let t = null;
+  el.addEventListener("pointerdown", () => { t = setTimeout(() => { t = null; fn(); }, 600); });
+  for(const ev of ["pointerup","pointerleave","pointercancel"]) el.addEventListener(ev, () => { if(t){ clearTimeout(t); t = null; } });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+// ---------- the octave ----------
+const cols = [];
+function buildOct(){
+  const oct = $("oct");
+  for(let i = 0; i < 12; i++){
+    const col = document.createElement("div");
+    col.className = "col" + (BLACK.includes(i) ? " blk" : "");
+    col.innerHTML = `<div class="val"></div><div class="track"><div class="tick" style="top:25%"></div><div class="tick" style="top:75%"></div><div class="bar"></div></div><div class="nm">${NAMES[i]}<small>${SOLF[i]}</small></div>`;
+    oct.appendChild(col); cols.push(col);
+    dragger(col, i);
+  }
+}
+function drawOct(){
+  cols.forEach((col, i) => {
+    const v = offsets[i];
+    col.querySelector(".val").textContent = v === 0 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v);
+    col.querySelector(".bar").style.top = (50 - v / CENTS_MAX * 50) + "%";
+    col.classList.toggle("moved", v !== 0);
+  });
+}
+function snap(v){
+  v = Math.round(v);
+  for(const s of [0, 50, -50]) if(Math.abs(v - s) <= 5) return s;
+  return Math.max(-CENTS_MAX, Math.min(CENTS_MAX, v));
+}
+function dragger(col, i){
+  const track = col.querySelector(".track");
+  let y0 = 0, v0 = 0, moved = false;
+  col.addEventListener("pointerdown", e => {
+    col.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = offsets[i]; moved = false;
+  });
+  col.addEventListener("pointermove", e => {
+    if(!col.hasPointerCapture(e.pointerId)) return;
+    const dy = e.clientY - y0;
+    if(!moved && Math.abs(dy) < 6) return;
+    moved = true;
+    const v = snap(v0 - dy / track.clientHeight * 2 * CENTS_MAX);
+    if(v !== offsets[i]){ offsets[i] = v; preset = null; drawOct(); retuneHeld(); }
+  });
+  col.addEventListener("pointerup", e => {
+    if(!moved){ offsets[i] = offsets[i] === 0 ? -50 : 0; preset = null; } // tap: quarter tone down, or back to 0
+    changed();
+  });
+}
+function showLive(){
+  const live = new Set();
+  for(const c in chans) for(const n of chans[c].held) live.add(n % 12);
+  cols.forEach((col, i) => col.classList.toggle("live", live.has(i)));
+}
+
+// ---------- start ----------
+$("connect").onclick = connect;
+$("panic").onclick = panic;
+buildOct(); drawChips(); drawOct(); setMode(mode);
+// reconnect without a tap if MIDI was already allowed
+if(navigator.permissions && navigator.requestMIDIAccess){
+  navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
