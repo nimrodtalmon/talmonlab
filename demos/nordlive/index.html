@@ -66,7 +66,18 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border-radius:999px;padding:7px 14px;color:var(--muted)}
 .chip.sel{color:#1a1205;background:var(--acc);border-color:var(--acc);font-weight:700}
-#root{flex:none}
+/* tonic wheel: drag up or down */
+.rw{position:relative;flex:none;width:70px;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--acc);overflow:hidden;touch-action:none;cursor:ns-resize;
+  -webkit-mask-image:linear-gradient(rgba(0,0,0,.45),#000 35%,#000 65%,rgba(0,0,0,.45));mask-image:linear-gradient(rgba(0,0,0,.45),#000 35%,#000 65%,rgba(0,0,0,.45))}
+.rw::before,.rw::after{content:"";position:absolute;left:6px;right:6px;border-top:1px solid rgba(244,178,60,.25);z-index:1}
+.rw::before{top:calc(50% - 10px)}.rw::after{top:calc(50% + 10px)}
+.rw-strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.rw-strip div{height:18px;display:grid;place-items:center;font:400 11px/1 Michroma,sans-serif;color:var(--muted)}
+.rw-strip div.cur{color:var(--acc);font-size:15px}
+.rw.big{width:92px;height:72px}
+.rw.big::before{top:calc(50% - 13px)}.rw.big::after{top:calc(50% + 13px)}
+.rw.big .rw-strip div{height:24px;font-size:13px}
+.rw.big .rw-strip div.cur{font-size:19px}
 #kb{position:relative;flex:1;min-height:220px;max-height:560px;touch-action:none;overflow:hidden}
 .key{position:absolute;top:0;touch-action:none;transition:left .4s cubic-bezier(.3,.8,.3,1),width .4s}
 .key.w{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(#efe9dc,#e4dccb 85%,#cfc6b2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);border:1px solid #9c9584;border-top:0}
@@ -202,7 +213,7 @@ footer{display:flex}
   <!-- MAQAM -->
   <section class="screen" id="maqam">
     <p class="hint">Tap a key: <b>¼ tone down</b> · drag up or down to fine-tune</p>
-    <div class="row"><div class="chips" id="chips"></div><select id="root" aria-label="Tonic"></select></div>
+    <div class="row"><div class="chips" id="chips"></div><div class="rw" id="rwMaqam" aria-label="Tonic: drag up or down"></div></div>
     <div id="kb"></div>
   </section>
 
@@ -241,6 +252,7 @@ footer{display:flex}
     <div class="row"><button class="tg" id="d5">+ 5th</button><button class="tg" id="d8">+ Octave</button></div>
     <div class="seg" id="dOct"><button data-v="2">Low</button><button data-v="3">Mid</button><button data-v="4">High</button></div>
     <div><p class="lbl">Volume</p><input type="range" id="dVel" min="10" max="127"></div>
+    <div class="row"><span class="hint" style="flex:1">Tonic <b>· drag up or down</b></span><div class="rw big" id="rwDrone"></div></div>
     <div class="row"><span class="hint" style="flex:1">Channel</span><select id="dCh"></select></div>
   </section>
 </main>
@@ -365,6 +377,7 @@ function route(){
   document.body.classList.toggle("app", scr !== "home");
   $("title").textContent = TITLES[scr] || "";
   if(scr === "maqam") layoutKb(true);
+  wheels.forEach(w => w.place(root));
   if(scr === "xy") xyDraw();
   if(scr === "arp") drawArp();
   if(scr === "drone") drawDrone();
@@ -438,9 +451,35 @@ function drawChips(){
     box.appendChild(b);
   }
   const add = document.createElement("button"); add.className = "chip"; add.textContent = "+ Save"; add.onclick = saveCustom; box.appendChild(add);
-  $("root").innerHTML = NAMES.map((n, i) => `<option value="${i}">on ${n}</option>`).join(""); $("root").value = root;
+  drawWheels();
 }
-$("root").onchange = e => setRoot(+e.target.value);
+// tonic wheel: a drum of note names; drag up for higher, down for lower
+const wheels = [];
+function makeWheel(el){
+  el.innerHTML = `<div class="rw-strip">${Array.from({length:36}, (_, k) => `<div>${NAMES[k % 12]}</div>`).join("")}</div>`;
+  const strip = el.firstChild, w = {el, strip, pos: root};
+  const itemH = () => strip.firstChild.offsetHeight || 26;
+  w.place = pos => {
+    w.pos = pos;
+    const p = ((pos % 12) + 12) % 12 + 12, h = itemH();
+    strip.style.transform = `translateY(${el.clientHeight / 2 - (p + 0.5) * h}px)`;
+    const cur = Math.round(p);
+    [...strip.children].forEach((d, k) => d.classList.toggle("cur", k === cur || k === cur - 12 || k === cur + 12));
+  };
+  let y0 = 0, p0 = 0, dragging = false;
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = root; dragging = w.dragging = true; strip.style.transition = "none"; });
+  el.addEventListener("pointermove", e => {
+    if(!dragging) return;
+    const pos = p0 + (y0 - e.clientY) / 26;          // 26 px of drag per semitone
+    w.place(pos);
+    const r = ((Math.round(pos) % 12) + 12) % 12;
+    if(r !== root) setRoot(r);
+  });
+  const end = () => { if(!dragging) return; dragging = w.dragging = false; strip.style.transition = "transform .15s"; w.place(root); };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  wheels.push(w); return w;
+}
+function drawWheels(){ for(const w of wheels) if(!w.dragging) w.place(root); }
 function longPress(el, fn){
   let t = null;
   el.addEventListener("pointerdown", () => { t = setTimeout(() => { t = null; fn(); }, 600); });
@@ -770,6 +809,7 @@ $("dCh").onchange = e => { drone.chan = +e.target.value; droneRefresh(); };
 // ================= start =================
 $("connect").onclick = connect;
 $("panic").onclick = panic;
+makeWheel($("rwMaqam")); makeWheel($("rwDrone"));
 buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); showConn(); route();
 if(navigator.permissions && navigator.requestMIDIAccess){
   navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
