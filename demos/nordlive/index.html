@@ -53,7 +53,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 #ports{display:none;gap:8px}
 #ports.show{display:flex}
 #ports select{flex:1}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;max-height:420px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;max-height:520px}
 .tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:16px;border-radius:18px;background:var(--panel)}
 .tile svg{width:40px;height:40px;color:var(--acc)}
 .tile .tn{font:400 15px/1 Michroma,sans-serif;letter-spacing:.03em}
@@ -124,6 +124,29 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .empty{color:var(--muted);text-align:center;margin:auto 0;padding:20px}
 #next{flex:1;background:var(--red);border-color:var(--red);font-weight:700;font-size:18px;padding:12px}
 
+/* arp */
+.bigrow{display:flex;align-items:center;gap:10px}
+.onoff{flex:1;padding:14px;font:400 15px/1 Michroma,sans-serif;letter-spacing:.06em;color:var(--muted)}
+.onoff.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 22px rgba(211,32,59,.45)}
+.tempo{display:flex;align-items:center;gap:8px;padding:10px;border-radius:16px;background:var(--panel)}
+.tempo .bpm{flex:1;text-align:center;font:400 34px/1 Michroma,sans-serif}
+.tempo .bpm small{display:block;font:500 13px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:4px}
+.tempo button{min-width:48px;font-size:22px;padding:8px}
+#tap{font:400 14px Michroma,sans-serif;padding:14px 16px;background:var(--panel2)}
+#tap.flash{background:var(--acc);color:#1a1205}
+.lbl{color:var(--muted);font-size:13px;margin:0 0 -6px 2px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+#lights{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;min-height:60px;padding:6px;border-radius:16px;background:var(--panel)}
+.lt{min-width:42px;padding:8px 6px;border-radius:10px;text-align:center;font-weight:700;background:var(--panel2);color:var(--muted);transition:background .08s}
+.lt.on{background:var(--acc);color:#1a1205;box-shadow:0 0 14px rgba(244,178,60,.7)}
+.lights-empty{color:var(--muted);font-size:14px}
+.warn{color:#ffb3bd}
+/* drone */
+#dbtn{align-self:center;width:min(62vw,250px);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#2a2b31,#17181b);border:2px solid var(--line)}
+#dbtn b{font:400 54px/1 Michroma,sans-serif}
+#dbtn small{color:var(--muted);font-size:14px}
+#dbtn.on{border-color:var(--acc);background:radial-gradient(circle at 50% 40%,#5a4520,#241b0c);box-shadow:0 0 40px rgba(244,178,60,.45);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 70px rgba(244,178,60,.7)}}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -165,6 +188,14 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 12h24M18 24h24M18 36h24"/><circle cx="8" cy="12" r="3" fill="currentColor"/><circle cx="8" cy="24" r="3"/><circle cx="8" cy="36" r="3"/></svg>
         <div><div class="tn">Setlist</div><div class="ts" id="tsSet"></div></div>
       </button>
+      <button class="tile" data-go="arp">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="9" cy="36" r="4" fill="currentColor"/><circle cx="19" cy="28" r="4" fill="currentColor"/><circle cx="29" cy="20" r="4" fill="currentColor"/><circle cx="39" cy="12" r="4" fill="currentColor"/><path d="M6 44h36" stroke-width="2"/></svg>
+        <div><div class="tn">Arp</div><div class="ts" id="tsArp"></div></div>
+      </button>
+      <button class="tile" data-go="drone">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0 4 4 4 0"/><path d="M4 34h40" stroke-width="2" opacity=".6"/></svg>
+        <div><div class="tn">Drone</div><div class="ts" id="tsDrone"></div></div>
+      </button>
     </div>
   </section>
 
@@ -191,6 +222,27 @@ footer{display:flex}
     <div class="row"><button id="add">+ Song</button><button id="next">Next ▸</button></div>
   </section>
 
+  <!-- ARP -->
+  <section class="screen" id="arp">
+    <p class="hint" id="arpHint">Hold a chord: <b>the phone plays it as an arpeggio</b></p>
+    <div class="bigrow"><button class="onoff" id="arpOn">ARP</button><button class="onoff" id="arpHold">HOLD</button></div>
+    <div class="tempo"><button id="bpmDn">−</button><div class="bpm"><span id="bpm"></span><small>BPM</small></div><button id="bpmUp">+</button><button id="tap">TAP</button></div>
+    <div class="seg" id="arpRate"><button data-v="1/4">1/4</button><button data-v="1/8">1/8</button><button data-v="1/8T">1/8T</button><button data-v="1/16">1/16</button></div>
+    <div class="seg" id="arpPat"><button data-v="up">Up</button><button data-v="down">Down</button><button data-v="updown">Up+Dn</button><button data-v="random">Random</button><button data-v="played">Played</button></div>
+    <div class="row" style="align-items:flex-start"><div style="flex:none"><p class="lbl">Octaves</p><div class="seg" id="arpOct" style="margin-top:8px"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div style="flex:1"><p class="lbl">Note length</p><input type="range" id="arpGate" min="10" max="95" style="margin-top:18px"></div></div>
+    <div id="lights"></div>
+  </section>
+
+  <!-- DRONE -->
+  <section class="screen" id="drone">
+    <p class="hint">Plays the <b>maqam tonic</b> until you stop it</p>
+    <button id="dbtn"><b id="dName"></b><small id="dSub"></small></button>
+    <div class="row"><button class="tg" id="d5">+ 5th</button><button class="tg" id="d8">+ Octave</button></div>
+    <div class="seg" id="dOct"><button data-v="2">Low</button><button data-v="3">Mid</button><button data-v="4">High</button></div>
+    <div><p class="lbl">Volume</p><input type="range" id="dVel" min="10" max="127"></div>
+    <div class="row"><span class="hint" style="flex:1">Channel</span><select id="dCh"></select></div>
+  </section>
 </main>
 
 <footer><button id="panic">■ Stop all notes</button></footer>
@@ -209,8 +261,10 @@ let access = null, input = null, output = null;
 let mode = store.get("mode", "precise");
 let lastCh = store.get("ch", 0);            // the Nord's panel channel, learned from its notes
 const chans = {};
+const fwd = new Set();                        // notes passed on to the Nord (channel*128+note), so their release follows
 const ch = c => chans[c] || (chans[c] = {held:[], user:0, off:0, sent:null});
 function send(bytes){ if(output) try{ output.send(bytes); }catch(e){} }
+function sendAt(bytes, t){ if(output) try{ output.send(bytes, t); }catch(e){} }
 
 const UNITS_PER_CENT = 8192/200;              // the Nord's bend range is fixed at ±2 semitones
 function sendBend(c, force){
@@ -226,11 +280,15 @@ function onMidi(e){
   const type = st & 0xF0, c = st & 15, s = ch(c), precise = mode === "precise";
   if(type === 0x90 && d[2] > 0){
     if(c !== lastCh){ lastCh = c; store.set("ch", c); showConn(); }
+    if(precise && arp.on){ arpPress(d[1], d[2]); showLive(); return; }   // the arp plays it instead
     s.held = s.held.filter(n => n !== d[1]); s.held.push(d[1]);
     s.off = offsets[d[1] % 12]; sendBend(c);
-    if(precise) send(d);
+    if(precise){ send(d); fwd.add(c * 128 + d[1]); }
     showLive();
   } else if(type === 0x80 || type === 0x90){
+    const k = c * 128 + d[1];
+    if(precise && arp.on && !fwd.has(k)){ arpRelease(d[1]); showLive(); return; }
+    fwd.delete(k);
     s.held = s.held.filter(n => n !== d[1]);
     if(precise) send(d);
     if(s.held.length){ s.off = offsets[s.held[s.held.length-1] % 12]; sendBend(c); }
@@ -250,7 +308,9 @@ function panic(){
     const s = ch(c); s.held = []; s.user = 0; s.off = 0;
     send([0xB0|c, 64, 0]); send([0xB0|c, 123, 0]); send([0xB0|c, 1, 0]); sendBend(c, true);
   }
-  xyPut(0.5, 0, true); showLive();
+  xyPut(0.5, 0, true);
+  if(typeof arpStop === "function"){ arpStop(); aHeld = []; aDown = 0; droneSet(false); }
+  fwd.clear(); showLive();
 }
 
 async function connect(){
@@ -292,12 +352,13 @@ function setMode(m){
   $("hint").innerHTML = m === "precise"
     ? "Nord: <b>MIDI menu → Local Off</b> · PSTICK on synth only"
     : "Nord: <b>Local On</b> · notes bend a moment after they start";
+  if(m !== "precise" && typeof arpStop === "function"){ arp.on = false; }
   panic();
 }
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -305,6 +366,8 @@ function route(){
   $("title").textContent = TITLES[scr] || "";
   if(scr === "maqam") layoutKb(true);
   if(scr === "xy") xyDraw();
+  if(scr === "arp") drawArp();
+  if(scr === "drone") drawDrone();
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
 }
@@ -318,6 +381,10 @@ function homeInfo(){
   const cur = songs[curSong];
   $("tsSet").textContent = cur ? `Now: ${cur.name}` : (songs.length ? `${songs.length} songs` : "Program changes");
   $("tsSet").closest(".tile").classList.toggle("live", !!cur);
+  $("tsArp").textContent = arp.on ? `On · ${arp.bpm} BPM` : "Off";
+  $("tsArp").closest(".tile").classList.toggle("live", arp.on);
+  $("tsDrone").textContent = drone.on ? `On · ${NAMES[root]}` : "Off";
+  $("tsDrone").closest(".tile").classList.toggle("live", drone.on);
 }
 
 // ================= maqam =================
@@ -356,7 +423,9 @@ function saveCustom(){
 }
 function tuned(){
   store.set("offsets", offsets); store.set("root", root); store.set("preset", preset);
-  drawChips(); layoutKb(); drawKb(); retuneHeld(); homeInfo();
+  drawChips(); layoutKb(); drawKb(); retuneHeld();
+  if(drone.on) droneSet(true); else drawDrone();
+  homeInfo();
 }
 function drawChips(){
   const box = $("chips"); box.innerHTML = "";
@@ -435,6 +504,7 @@ function dragKey(k, i){
 }
 function showLive(){
   const live = new Set(); for(const c in chans) for(const n of chans[c].held) live.add(n % 12);
+  for(const h of aHeld) live.add(h.n % 12);
   keys.forEach((k, i) => k.classList.toggle("live", live.has(i)));
 }
 
@@ -567,10 +637,140 @@ $("add").onclick = () => {
 };
 $("next").onclick = () => { if(songs.length) play(Math.min(curSong + 1, songs.length - 1)); };
 
+// ================= arp =================
+const RATES = {"1/4":1, "1/8":2, "1/8T":3, "1/16":4};
+const arp = Object.assign({hold:false, bpm:110, rate:"1/8", pat:"up", oct:1, gate:60}, store.get("arp", {}), {on:false});
+let aHeld = [], aDown = 0, aTimer = null, aNext = 0, aStep = 0, aOut = [], aLit = -1;
+const arpSave = () => { const {on, ...keep} = arp; store.set("arp", keep); };
+function arpPress(n, v){
+  if(aDown === 0 && arp.hold) aHeld = [];          // with Hold, a new chord replaces the held one
+  aDown++;
+  aHeld = aHeld.filter(h => h.n !== n); aHeld.push({n, v});
+  if(!aTimer) arpStart();
+  drawLights();
+}
+function arpRelease(n){
+  aDown = Math.max(0, aDown - 1);
+  if(!arp.hold) aHeld = aHeld.filter(h => h.n !== n);
+  if(!aHeld.length) arpStop();
+  drawLights();
+}
+function arpSeq(){
+  const base = arp.pat === "played" ? aHeld.slice() : aHeld.slice().sort((a, b) => a.n - b.n);
+  let seq = [];
+  for(let o = 0; o < arp.oct; o++) for(const h of base) if(h.n + 12 * o < 128) seq.push({n: h.n + 12 * o, v: h.v});
+  if(arp.pat === "down") seq.reverse();
+  if(arp.pat === "updown" && seq.length > 2) seq = seq.concat(seq.slice(1, -1).reverse());
+  return seq;
+}
+const stepMs = () => 60000 / arp.bpm / RATES[arp.rate];
+function arpStart(){ aStep = 0; aNext = performance.now() + 2; arpTick(); aTimer = setInterval(arpTick, 20); }
+function arpStop(){
+  clearInterval(aTimer); aTimer = null;
+  for(const o of aOut) send([0x80 | o.c, o.n, 0]);
+  aOut = []; aLit = -1; drawLights();
+}
+// schedule the next notes a little ahead, with MIDI timestamps, so timing stays tight
+function arpTick(){
+  const now = performance.now(), seq = arpSeq(); if(!seq.length) return;
+  aOut = aOut.filter(o => o.off > now);
+  if(aNext < now - stepMs()) aNext = now;
+  while(aNext < now + 60){
+    const i = arp.pat === "random" ? Math.floor(Math.random() * seq.length) : aStep % seq.length;
+    const {n, v} = seq[i], len = stepMs(), t = Math.max(aNext, now), c = lastCh, s = ch(c);
+    s.off = offsets[n % 12];                         // maqam tuning for this note
+    let b = Math.max(-8192, Math.min(8191, s.user + Math.round(s.off * UNITS_PER_CENT))) + 8192;
+    if(b !== s.sent){ s.sent = b; sendAt([0xE0 | c, b & 127, b >> 7], t); }
+    sendAt([0x90 | c, n, v], t); sendAt([0x80 | c, n, 0], t + len * arp.gate / 100);
+    aOut.push({c, n, off: t + len * arp.gate / 100});
+    setTimeout(() => { aLit = i; drawLights(); }, Math.max(0, t - now));
+    aStep++; aNext += len;
+  }
+}
+const noteName = n => NAMES[n % 12] + (Math.floor(n / 12) - 1);
+function drawLights(){
+  const box = $("lights"); if(!box) return;
+  const seq = arpSeq();
+  if(!seq.length){ box.innerHTML = `<span class="lights-empty">${arp.on ? "Hold a chord on the Nord" : "Turn the arp on"}</span>`; return; }
+  box.innerHTML = seq.map((x, i) => `<span class="lt${i === aLit ? " on" : ""}">${noteName(x.n)}</span>`).join("");
+}
+function drawArp(){
+  $("arpOn").classList.toggle("on", arp.on); $("arpHold").classList.toggle("on", arp.hold);
+  $("bpm").textContent = arp.bpm;
+  for(const [id, k] of [["arpRate","rate"],["arpPat","pat"],["arpOct","oct"]])
+    for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(arp[k]));
+  $("arpGate").value = arp.gate;
+  const safe = mode !== "precise";
+  $("arpHint").innerHTML = safe ? `<span class="warn">The arp needs <b>Precise</b> mode (Local Off)</span>` : "Hold a chord: <b>the phone plays it as an arpeggio</b>";
+  drawLights(); homeInfo();
+}
+$("arpOn").onclick = () => {
+  if(mode !== "precise") return;
+  arp.on = !arp.on;
+  if(!arp.on){ arpStop(); aHeld = []; aDown = 0; }
+  drawArp(); showLive();
+};
+$("arpHold").onclick = () => { arp.hold = !arp.hold; if(!arp.hold && aDown === 0){ aHeld = []; arpStop(); } arpSave(); drawArp(); };
+const setBpm = v => { arp.bpm = Math.max(40, Math.min(240, Math.round(v))); arpSave(); drawArp(); };
+$("bpmDn").onclick = () => setBpm(arp.bpm - 1);
+$("bpmUp").onclick = () => setBpm(arp.bpm + 1);
+let taps = [];
+$("tap").onpointerdown = () => {
+  const t = performance.now();
+  if(taps.length && t - taps[taps.length - 1] > 2000) taps = [];
+  taps.push(t); taps = taps.slice(-5);
+  if(taps.length > 1) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+  $("tap").classList.add("flash"); setTimeout(() => $("tap").classList.remove("flash"), 90);
+};
+for(const [id, k] of [["arpRate","rate"],["arpPat","pat"],["arpOct","oct"]])
+  $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; arp[k] = k === "oct" ? +v : v; arpSave(); drawArp(); };
+$("arpGate").oninput = e => { arp.gate = +e.target.value; arpSave(); };
+
+// ================= drone =================
+const drone = Object.assign({oct:3, fifth:true, octave:false, vel:70, chan:-1}, store.get("drone", {}), {on:false});
+let dNotes = [], dCh = 0;
+const droneSave = () => { const {on, ...keep} = drone; store.set("drone", keep); };
+// by default the drone plays on the other panel's channel, so maqam bends on your panel do not move it
+const droneChan = () => drone.chan >= 0 ? drone.chan : (lastCh === 0 ? 1 : 0);
+function droneSet(on){
+  for(const n of dNotes) send([0x80 | dCh, n, 0]);
+  dNotes = []; drone.on = on;
+  if(on){
+    dCh = droneChan();
+    const t = root + 12 * (drone.oct + 1);
+    dNotes = [t]; if(drone.fifth) dNotes.push(t + 7); if(drone.octave) dNotes.push(t + 12);
+    const s = ch(dCh); s.off = offsets[root]; sendBend(dCh, true);   // tune the drone to the maqam tonic
+    for(const n of dNotes) send([0x90 | dCh, n, drone.vel]);
+  }
+  drawDrone();
+}
+function drawDrone(){
+  if(!$("dbtn")) return;
+  $("dbtn").classList.toggle("on", drone.on);
+  $("dName").textContent = NAMES[root];
+  const v = offsets[root];
+  $("dSub").textContent = (drone.on ? "On" : "Tap to start") + (v ? ` · ${v > 0 ? "+" : "−"}${Math.abs(v)}¢` : "");
+  $("d5").classList.toggle("on", drone.fifth); $("d8").classList.toggle("on", drone.octave);
+  for(const b of $("dOct").children) b.classList.toggle("sel", +b.dataset.v === drone.oct);
+  $("dVel").value = drone.vel;
+  const other = lastCh === 0 ? 2 : 1;
+  $("dCh").innerHTML = `<option value="-1">Other panel (ch ${other})</option>` +
+    Array.from({length:16}, (_, i) => `<option value="${i}">ch ${i + 1}${i === lastCh ? " (your panel)" : ""}</option>`).join("");
+  $("dCh").value = drone.chan;
+  homeInfo();
+}
+const droneRefresh = () => { droneSave(); if(drone.on) droneSet(true); else drawDrone(); };
+$("dbtn").onclick = () => droneSet(!drone.on);
+$("d5").onclick = () => { drone.fifth = !drone.fifth; droneRefresh(); };
+$("d8").onclick = () => { drone.octave = !drone.octave; droneRefresh(); };
+$("dOct").onclick = e => { if(e.target.dataset.v){ drone.oct = +e.target.dataset.v; droneRefresh(); } };
+$("dVel").onchange = e => { drone.vel = +e.target.value; droneRefresh(); };
+$("dCh").onchange = e => { drone.chan = +e.target.value; droneRefresh(); };
+
 // ================= start =================
 $("connect").onclick = connect;
 $("panic").onclick = panic;
-buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); showConn(); route();
+buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); showConn(); route();
 if(navigator.permissions && navigator.requestMIDIAccess){
   navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
 }
