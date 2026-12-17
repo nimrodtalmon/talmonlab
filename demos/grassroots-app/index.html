@@ -3,43 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>talmonlab · Grassroots App, package-manager test build</title>
+<title>talmonlab · Grassroots App: play chess with a bot</title>
 <link rel="stylesheet" href="/style.css">
 <style>
-  ol, ul { padding-left: 1.2em; line-height: 1.5; }
-  li { margin: .35em 0; }
-  .note { color: var(--muted); font-size: .9em; line-height: 1.45; }
+  .steps { list-style: none; padding: 0; margin: 1.2em 0; counter-reset: s; }
+  .steps > li { counter-increment: s; position: relative; padding: .7em .9em .7em 3em; margin: .55em 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; line-height: 1.45; }
+  .steps > li::before { content: counter(s); position: absolute; left: .85em; top: .7em; width: 1.5em; height: 1.5em;
+    border-radius: 50%; background: var(--c2); color: #fff; font-weight: 600; font-size: .85em;
+    display: flex; align-items: center; justify-content: center; }
+  .path { font-weight: 600; }
+  .btn { display: inline-block; margin: .45em .4em 0 0; padding: .35em .9em; border-radius: 999px; font: inherit;
+    font-size: .9em; border: 1px solid var(--c2); background: transparent; color: var(--text); cursor: pointer;
+    text-decoration: none; }
+  .btn.on, .btn:active { background: var(--c2); color: #fff; }
+  .small { color: var(--muted); font-size: .85em; }
+  .note { color: var(--muted); font-size: .8em; line-height: 1.45; margin-top: 2em; }
   code { font-size: .78em; word-break: break-all; }
 </style>
 </head>
 <body>
 <main>
   <h1><a href="/">TALMONLAB</a></h1>
-  <p class="sub"><a class="back" href="/demos/">←</a> Grassroots App, package-manager test build</p>
-  <a class="card c2" href="GrassrootsApp-test.apk"><span>Download<small>Android, 64-bit ARM · 42 MB</small></span></a>
-  <ol>
-    <li>Had an earlier build? Uninstall it first (each test build is signed anew).</li>
-    <li>Open the downloaded file on your phone; if Android asks, allow installing apps from your browser.</li>
-    <li><b>Settings</b>, at the foot of every screen: your name and key, the layout (List or Grid), the colours (Night, Light, Paper, and Rose, a light red for testing), the devices you accepted, and the packages on the phone. Chess is drawn by the same UI package as the rest of the app, in your colours (try Rose).</li>
+  <p class="sub"><a class="back" href="/demos/">←</a> Grassroots App: play chess with a bot</p>
+
+  <ol class="steps">
+    <li>Install the app. <span class="small">Had an earlier build? Uninstall it first.</span><br>
+      <a class="btn on" href="GrassrootsApp-test.apk">Download the APK</a>
+      <span class="small">Android · 42 MB</span></li>
+
+    <li>Pick a bot.<br>
+      <button class="btn bot on" data-bot="studio">Studio bot</button><button class="btn bot" data-bot="cloud">Cloud bot</button><br>
+      <span class="small" id="botinfo">…</span></li>
+
+    <li>Copy its key, then in the app: <span class="path">Settings → Accept a device</span>, paste, <span class="path">Accept</span>.<br>
+      <button class="btn" id="copykey">Copy the key</button></li>
+
+    <li>Copy its link, then: <span class="path">Home → Add someone → Open a link you got → Open</span>, paste, <span class="path">Send</span>.<br>
+      <button class="btn" id="copylink">Copy the link</button></li>
+
+    <li><span class="path">Ready to befriend → Befriend</span>. The bot says yes.</li>
+
+    <li>The bot offers you Chess and Tic-Tac-Toe: <span class="path">Home → Waiting for you</span>, and <span class="path">Yes</span> to each.</li>
+
+    <li><span class="path">People → the bot → Start something → Chess</span>.</li>
+
+    <li><span class="path">Contracts → Chess → Chess</span>, then <span class="path">Set up my identity</span>.</li>
+
+    <li>Say <span class="path">yes</span> to what the bot asks: knowing each other, friendship, then a game.</li>
+
+    <li>Open the game under <span class="path">Games</span>. You are white: tap a piece, then its square. The bot answers.</li>
   </ol>
-  <p><b>Chess and Tic-Tac-Toe with a Grassroots Bot</b> (a scripted player; <a href="https://github.com/nimrodtalmon/grassroots-bots">its code</a>). There are two; befriend either or both:</p>
-  <ul>
-    <li><a href="https://raw.githubusercontent.com/nimrodtalmon/grassroots-bots/studio/bot.txt">The studio bot</a>, on Nimrod's PC: its key stays the same.</li>
-    <li><a href="https://raw.githubusercontent.com/nimrodtalmon/grassroots-bots/cloud/bot.txt">The cloud bot</a>, on GitHub's machines: a new key every six hours.</li>
-  </ul>
-  <ol>
-    <li>Open the bot's page (above): its key and current link. Settings → <b>Accept a device</b>, and paste its key.</li>
-    <li>Home → Add someone → <b>Open a link you got</b> → Open, and paste its current link (a link lasts an hour and admits one person).</li>
-    <li>Under <b>Ready to befriend</b>: Befriend. The bot says yes.</li>
-    <li>The bot gives you its apps: on Home, <b>“… offers you the program chess”</b> → Yes (and the same for tictactoe). Or get them yourself: Contracts → Get more contracts.</li>
-    <li>People → the bot → Start something → Chess (or Tic-Tac-Toe).</li>
-    <li>In the app: <b>Set up my identity</b>, say Yes to what the bot asks, and play.</li>
-    <li>To give an app to a friend: People → the friend → <b>Give them an app</b>.</li>
-  </ol>
-  <p class="note">A bot's page can lag a few minutes behind it; if a link is refused, reload the page for a newer one. On the same home network as the studio PC, use the cloud bot (a home router does not connect two devices behind it).</p>
-  <p><b>Grassroots here:</b> each phone runs its own agent; apps are compiled contracts; acts are agreed phone to phone; packages (chess rules, the chess board, the app's screens) are WebAssembly, named by their hash, sandboxed, with no network.</p>
-  <p><b>Not grassroots, or not done yet:</b> people find each other through one rendezvous server; apps pass from friend to friend, and the packages they use travel with them; people are shown by their keys unless you name them; Home, People and Settings are still laid out by the app, not yet by a UI description of their own.</p>
-  <p class="note">A test build by Nimrod Talmon from his fork of <a href="https://github.com/EShapiro2/GLP">the GLP repository</a>, branch <a href="https://github.com/nimrodtalmon/GLP-nimrod/tree/apk-build">apk-build</a> (commit cb186ac), built on GitHub Actions; not reviewed by Udi Shapiro. Signed with Flutter's debug key. SHA-256 of the file: <code>7485365ae44de0bd3025efeff9f9085965a3d8149fbb1ccd7c571c82c4760087</code>.</p>
+
+  <p class="small">A link lasts an hour and admits one person; if it is refused, come back here for a fresh one.
+    On the studio PC's home network, use the cloud bot.</p>
+
+  <p class="note">A test build from Nimrod Talmon's fork of <a href="https://github.com/EShapiro2/GLP">GLP</a>
+    (<a href="https://github.com/nimrodtalmon/GLP-nimrod/tree/apk-build">apk-build</a>, commit cb186ac), not reviewed by
+    Udi Shapiro; signed with Flutter's debug key. SHA-256:
+    <code>7485365ae44de0bd3025efeff9f9085965a3d8149fbb1ccd7c571c82c4760087</code>.
+    The bots: <a href="https://github.com/nimrodtalmon/grassroots-bots">their code</a>.</p>
 </main>
+<script>
+  // The bot's page (grassroots-bots, branch studio or cloud, bot.txt): line 4 its key, line 7 its current link,
+  // line 10 (the cloud bot) when its run ends, in seconds since 1970.
+  const bots = { studio: null, cloud: null };
+  let bot = 'studio';
+  const info = document.getElementById('botinfo');
+
+  async function load(name) {
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/nimrodtalmon/grassroots-bots/${name}/bot.txt?t=${Date.now()}`);
+      const lines = (await r.text()).split('\n').map(l => l.trim());
+      const at = (lines[0].match(/\((\d\d:\d\d) UTC\)/) || [])[1];
+      bots[name] = { key: lines[3], link: lines[6], at, ends: Number(lines[9]) || null };
+    } catch (e) { bots[name] = null; }
+  }
+
+  function show() {
+    const b = bots[bot];
+    if (!b || !/^[0-9a-f]{64}$/.test(b.key)) { info.textContent = 'Could not read the bot’s page; reload this page.'; return; }
+    let s = `Key ${b.key.slice(0, 8)}…`;
+    if (b.at) {
+      const t = new Date(); const [h, m] = b.at.split(':').map(Number);
+      t.setUTCHours(h, m, 0, 0); s += ` · link made ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+    s += bot === 'studio' ? ' · on Nimrod’s PC, its key stays the same' : ' · on GitHub, a new key every six hours';
+    if (b.ends) s += ` (next at ${new Date(b.ends * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+    info.textContent = s;
+  }
+
+  async function copy(button, text) {
+    const old = button.textContent;
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copied ✓'; }
+    catch (e) { prompt('Copy this:', text); }
+    setTimeout(() => { button.textContent = old; }, 1500);
+  }
+
+  document.querySelectorAll('.btn.bot').forEach(b => b.onclick = async () => {
+    bot = b.dataset.bot;
+    document.querySelectorAll('.btn.bot').forEach(x => x.classList.toggle('on', x === b));
+    if (!bots[bot]) { info.textContent = '…'; await load(bot); }
+    show();
+  });
+  document.getElementById('copykey').onclick = e => bots[bot] && copy(e.target, bots[bot].key);
+  document.getElementById('copylink').onclick = async e => { await load(bot); show(); bots[bot] && copy(e.target, bots[bot].link); };
+
+  load('studio').then(show);
+  load('cloud');
+</script>
 </body>
 </html>
