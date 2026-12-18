@@ -338,6 +338,7 @@ footer{display:flex}
 <main>
   <!-- HOME -->
   <section class="screen" id="home">
+    <button id="upd" style="display:none;background:#143024;border-color:#1f4434;color:var(--ok);font-weight:700;padding:12px">⬇ New app version — tap to download</button>
     <div class="tiles">
       <button class="tile" data-go="maqam">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="4"/><path d="M14 8v32M24 8v32M34 8v32"/><rect x="10.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><rect x="30.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><path d="M17 33h14" stroke-width="3.5" stroke-linecap="round"/></svg>
@@ -633,7 +634,14 @@ function showConn(){
 let lock = null;
 async function keepAwake(){ try{ if(!lock && navigator.wakeLock){ lock = await navigator.wakeLock.request("screen"); lock.onrelease = () => lock = null; } }catch(e){} }
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && access) keepAwake(); });
-function showMsg(t){ $("msg").textContent = t; $("msg").classList.add("show"); }
+function showMsg(t){
+  $("msg").textContent = t; $("msg").classList.add("show");
+  if(window.NordLiveApp && NordLiveApp.appSettings && /not allowed/.test(t)){       // in the app: one tap to the app's permissions
+    const b = document.createElement("button"); b.textContent = "Open app permissions"; b.style.cssText = "display:block;margin-top:8px";
+    b.onclick = () => NordLiveApp.appSettings(); $("msg").appendChild(b);
+  }
+  clearTimeout(showMsg.t); showMsg.t = setTimeout(hideMsg, 9000);
+}
 function hideMsg(){ $("msg").classList.remove("show"); }
 
 function setMode(m){
@@ -1933,6 +1941,12 @@ if(window.NordLiveApp){
   $("dndBtn").onclick = () => { NordLiveApp.setDnd(!NordLiveApp.dndOn()); setTimeout(dndShow, 300); };
   $("airBtn").onclick = () => NordLiveApp.flightSettings();
   dndShow(); document.addEventListener("visibilitychange", dndShow);
+  // a newer Android app? offer it
+  fetch("https://talmonlab.bgu.ac.il/demos/nordlive/app-version.json", {cache:"no-store"}).then(r => r.json()).then(v => {
+    const cur = NordLiveApp.versionCode ? NordLiveApp.versionCode() : 0;
+    if(v.code > cur){ $("upd").style.display = "block"; $("upd").textContent = `⬇ New app version ${v.name} — tap to download`; }
+  }).catch(() => {});
+  $("upd").onclick = () => { const u = "https://talmonlab.bgu.ac.il/demos/nordlive/nordlive.apk"; NordLiveApp.openUrl ? NordLiveApp.openUrl(u) : (location.href = u); };
 }
 
 // ================= start =================

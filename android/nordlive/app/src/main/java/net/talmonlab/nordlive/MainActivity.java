@@ -127,6 +127,13 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void flightSettings() {
       startActivity(new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS));
     }
-    @JavascriptInterface public String version() { return "1.3"; }
+    @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+    @JavascriptInterface public int versionCode() { return BuildConfig.VERSION_CODE; }
+    @JavascriptInterface public void openUrl(String url) {            // e.g. the new APK: the browser downloads it
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+    }
+    @JavascriptInterface public void appSettings() {                  // to allow the microphone or camera by hand
+      startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+    }
   }
 }
