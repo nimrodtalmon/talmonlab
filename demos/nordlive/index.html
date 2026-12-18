@@ -304,9 +304,12 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #fxMenu b{font:400 14px Michroma,sans-serif;margin-bottom:4px}
 #fxMenu button{padding:14px}
 /* gestures */
-#gsCam{position:relative;flex:1.1;min-height:120px;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
+#gsCam{position:relative;flex:1;min-height:110px;max-height:36vh;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
 #gsCv{width:100%;height:100%;object-fit:cover}
-#gsCamOff{color:var(--muted);font-size:14px;position:absolute}
+#gsCamOff{position:absolute;inset:0;margin:auto;width:70%;height:56px;z-index:2;font:400 14px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
+#gsStat{position:absolute;left:10px;top:8px;font-size:13px;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.55);color:var(--muted)}
+#gsStat.ok{color:var(--ok)}#gsStat.bad{color:#ff8a8a}
+#gsRoutes{min-height:150px}
 #gsRoutes{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:6px}
 .rt{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:var(--panel)}
 .rt .r1{display:flex;align-items:center;gap:6px}
@@ -552,7 +555,7 @@ footer{display:flex}
   <!-- GESTURES -->
   <section class="screen" id="gest">
     <p class="hint">Each line: <b>a gesture → a sound control</b></p>
-    <div id="gsCam"><canvas id="gsCv" width="320" height="240"></canvas><span id="gsCamOff">Camera off</span></div>
+    <div id="gsCam"><canvas id="gsCv" width="320" height="240"></canvas><span id="gsStat"></span><button id="gsCamOff">▶ START</button></div>
     <div id="gsRoutes"></div>
     <div class="row" id="gsPitchRow"><div class="seg" id="gsMode" style="flex:1"><button data-v="free">Smooth</button><button data-v="fret">Notes</button></div><div class="seg" id="gsOct" style="flex:1.2"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div></div>
     <div class="row" id="gsNearRow"><button id="gsFar" style="flex:1">✋ Set far</button><button id="gsNear" style="flex:1">✋ Set near</button></div>
@@ -1933,7 +1936,7 @@ const gs = Object.assign({routes: GS_PRESETS["Theremin + wave vibrato"].map(([sr
 const gsSave = () => store.set("gs", gs);
 let gsOn = false, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null;
 let gsMotion = {ptilt:.5, pside:.5, shake:0}, gsMicCtx = null, gsMicAn = null, gsMicStream = null, gsMicBuf = null;
-let gsX = [], gsVal = {}, gsSent = {}, gsNote = null, gsSmooth = {};
+let gsErr = null, gsX = [], gsVal = {}, gsSent = {}, gsNote = null, gsSmooth = {};
 const gsNeeds = k => gs.routes.some(r => GS_SRC[r.src][1] === k);
 function drawGs(){
   const box = $("gsRoutes"); box.innerHTML = "";
@@ -1952,7 +1955,9 @@ function drawGs(){
   for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(gs[k]));
   if($("gsPreset").options.length < 2) $("gsPreset").innerHTML += Object.keys(GS_PRESETS).map(n => `<option>${esc(n)}</option>`).join("");
   $("gsGo").classList.toggle("on", gsOn); $("gsGo").textContent = gsOn ? "■ STOP" : "▶ START";
-  $("gsCamOff").style.display = gsStream ? "none" : "";
+  $("gsCam").style.display = gsNeeds("hand") ? "" : "none";
+  $("gsCamOff").style.display = gsOn ? "none" : "";
+  $("gsStat").style.display = gsOn ? "" : "none";
   if(!gsStream){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
 }
 $("gsAdd").onclick = () => { gs.routes.push({src:"x", dst:"mod", inv:false}); gsSave(); gsRestart(); drawGs(); };
@@ -1961,6 +1966,8 @@ for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) $(id).onclick = e => {
 $("gsFar").onclick = () => { if(gsSmooth.size){ gs.far = gsSmooth.size; if(gs.near <= gs.far + .03) gs.near = gs.far + .2; gsSave(); } };
 $("gsNear").onclick = () => { if(gsSmooth.size){ gs.near = gsSmooth.size; if(gs.far >= gs.near - .03) gs.far = Math.max(.02, gs.near - .2); gsSave(); } };
 $("gsGo").onclick = () => gsOn ? gsStop() : gsStart();
+$("gsCamOff").onclick = () => gsStart();
+function gsStatus(t, cls = ""){ const e = $("gsStat"); if(e.textContent !== t) e.textContent = t; e.className = cls; }
 
 function onGsMotion(e){
   if(e.type === "deviceorientation"){
@@ -1975,8 +1982,10 @@ async function gsStart(){
   gsOn = true; drawGs();
   try{
     if(gsNeeds("hand")){
-      $("gsCamOff").textContent = "Loading…";
-      gsHL = await getHands();
+      gsStatus("Loading the hand tracker…");
+      try{ gsHL = await getHands(); }
+      catch(e){ gsStop(); return showMsg("The hand tracker did not load: " + (e.message || e)); }
+      gsStatus("Starting the camera…");
       gsStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false});
       gsVid = document.createElement("video"); gsVid.playsInline = true; gsVid.muted = true; gsVid.srcObject = gsStream; await gsVid.play();
     }
@@ -1986,9 +1995,9 @@ async function gsStart(){
       gsMicCtx = new (window.AudioContext || window.webkitAudioContext)(); gsMicAn = gsMicCtx.createAnalyser(); gsMicAn.fftSize = 1024;
       gsMicCtx.createMediaStreamSource(gsMicStream).connect(gsMicAn); gsMicBuf = new Float32Array(1024);
     }
-  } catch(e){ gsStop(); return showMsg("The camera or microphone was not allowed. Allow them for this app or site."); }
+  } catch(e){ gsStop(); return showMsg("The camera or microphone was not allowed (" + (e.name || e) + "). Allow them for this app or site."); }
   if(!gsOn) return;
-  $("gsCamOff").textContent = "Camera off"; drawGs(); gsLoop();
+  drawGs(); gsLoop();
 }
 function gsAllOff(){
   const c = lastCh;
@@ -2014,7 +2023,14 @@ function gsRead(){
     const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
     g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(gsVid, 0, 0, W, H); g.restore();
     g.fillStyle = "rgba(10,10,12,.5)"; g.fillRect(0, 0, W, H);
-    if(gsVid.currentTime !== gsLastT){ gsLastT = gsVid.currentTime; const r = gsHL.detectForVideo(gsVid, performance.now()); gsHand = r.landmarks && r.landmarks[0]; }
+    if(gsVid.readyState >= 2 && gsVid.currentTime !== gsLastT){
+      gsLastT = gsVid.currentTime;
+      try{ const r = gsHL.detectForVideo(gsVid, performance.now()); gsHand = r.landmarks && r.landmarks[0]; gsErr = null; }
+      catch(e){ gsHand = null; gsErr = e.message || String(e); }
+    }
+    if(gsErr) gsStatus("Tracker error: " + gsErr.slice(0, 60), "bad");
+    else if(!gsVid.videoWidth) gsStatus("Waiting for the camera…");
+    else gsStatus(gsHand ? "✋ Hand found" : "Show your hand to the camera", gsHand ? "ok" : "");
     const h = gsHand;
     if(h){
       const ar = gsVid.videoWidth / gsVid.videoHeight || 4/3, D = (a, b) => Math.hypot((h[a].x - h[b].x) * ar, h[a].y - h[b].y);
@@ -2044,6 +2060,11 @@ function gsRead(){
 }
 // --- write the sound controls ---
 function gsLoop(){
+  if(!gsOn) return;
+  gsRaf = requestAnimationFrame(gsLoop);
+  try{ gsStep(); } catch(e){ gsStatus("Error: " + (e.message || e).toString().slice(0, 60), "bad"); }
+}
+function gsStep(){
   const v = gsRead(), c = lastCh, out = {};
   gs.routes.forEach((r, i) => {
     let x = v[r.src]; if(x != null && r.inv) x = 1 - x;
@@ -2070,7 +2091,6 @@ function gsLoop(){
   } else if(out.vib != null || out.bend != null){
     ch(c).user = Math.round((vib + bendSemi) * 4096); sendBend(c);                // on top of what you play (and the maqam tuning)
   }
-  gsRaf = requestAnimationFrame(gsLoop);
 }
 
 // ================= home: arrange tiles, settings =================
