@@ -266,18 +266,31 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 .ph .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
 /* theremin */
 #thBox{position:relative;flex:1;border-radius:20px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
-#thCv{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.85;image-rendering:pixelated}
+#thCv{width:100%;height:100%;object-fit:cover}
 #thRead{position:absolute;left:0;right:0;top:14px;text-align:center;font:400 40px/1 Michroma,sans-serif;color:#fff;text-shadow:0 0 20px rgba(244,178,60,.8);pointer-events:none}
 #thRead small{display:block;font:500 14px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:6px;text-shadow:none}
 #thMeter{position:absolute;left:12px;right:12px;bottom:12px;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
 #thMeter div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--acc))}
-#thStart{position:absolute;inset:0;margin:auto;width:70%;height:64px;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
+#thStart{position:absolute;inset:0;margin:auto;width:70%;height:64px;z-index:2;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
 /* blow */
 #blMeter{position:relative;flex:1;border-radius:22px;background:var(--panel);overflow:hidden;display:grid;place-items:center}
 #blFill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(211,32,59,.95),rgba(244,178,60,.85))}
 #blVal{position:relative;font:400 54px/1 Michroma,sans-serif;text-align:center}
 #blVal small{display:block;font:500 15px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:8px}
 #blStart{position:relative;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red);padding:16px 22px}
+/* hum */
+#huBox{position:relative;flex:1;border-radius:22px;background:var(--panel);display:grid;place-items:center;overflow:hidden}
+#huNote{font:400 72px/1 Michroma,sans-serif;text-align:center}
+#huNote small{display:block;font:500 15px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:10px}
+#huTune{position:absolute;left:10%;right:10%;bottom:18px;height:6px;border-radius:3px;background:rgba(255,255,255,.08)}
+#huTune i{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--acc);left:50%}
+#huTune::after{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;border-left:1px solid rgba(255,255,255,.3)}
+#huBox.on #huNote{color:var(--acc);text-shadow:0 0 24px rgba(244,178,60,.6)}
+.bigstart{font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red);padding:16px 22px}
+/* shake */
+#shBox{position:relative;flex:1;border-radius:22px;background:var(--panel);display:grid;place-items:center;overflow:hidden}
+#shWave{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:var(--acc);box-shadow:0 0 20px rgba(244,178,60,.7);transform-origin:center;transition:transform .03s}
+#shVal{position:relative;font:400 15px Michroma,sans-serif;color:var(--muted)}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -365,6 +378,14 @@ footer{display:flex}
       <button class="tile" data-go="blow">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
         <div><div class="tn">Blow</div><div class="ts">Breath → swell / filter</div></div>
+      </button>
+      <button class="tile" data-go="hum">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 30c3-10 7-10 10 0s7 10 10 0 7-10 10 0"/><circle cx="38" cy="12" r="4" fill="currentColor"/><path d="M42 12V2"/></svg>
+        <div><div class="tn">Hum</div><div class="ts">Sing → the Nord plays</div></div>
+      </button>
+      <button class="tile" data-go="shake">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="16" y="8" width="16" height="32" rx="4"/><path d="M8 16c-3 5-3 11 0 16M40 16c3 5 3 11 0 16M4 12c-5 8-5 16 0 24M44 12c5 8 5 16 0 24" stroke-width="2"/></svg>
+        <div><div class="tn">Shake</div><div class="ts">Vibrato by hand</div></div>
       </button>
     </div>
   </section>
@@ -458,10 +479,10 @@ footer{display:flex}
   </section>
   <!-- THEREMIN -->
   <section class="screen" id="theremin">
-    <p class="hint">Hand <b>closer to the camera = higher</b> · left and right: <b>filter</b></p>
-    <div id="thBox"><canvas id="thCv" width="80" height="60"></canvas><div id="thRead"></div><div id="thMeter"><div></div></div><button id="thStart">▶ START CAMERA</button></div>
-    <div class="row"><button id="thCal" style="flex:1">⟲ Calibrate (no hand)</button><div class="seg" id="thMode" style="flex:1"><button data-v="free">Smooth</button><button data-v="fret">Notes</button></div></div>
-    <div class="row"><span class="hint">Range</span><div class="seg" id="thOct" style="flex:1"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div><button class="tg" id="thOff" style="flex:none">Stop</button></div>
+    <p class="hint">Hand <b>closer = higher</b> · left and right: <b>filter</b> · pinch: <b>silence</b></p>
+    <div id="thBox"><canvas id="thCv" width="320" height="240"></canvas><div id="thRead"></div><div id="thMeter"><div></div></div><button id="thStart">▶ START CAMERA</button></div>
+    <div class="row"><button id="thFar" style="flex:1">✋ Set far</button><button id="thNear" style="flex:1">✋ Set near</button><button id="thOff" style="flex:none">■ Stop</button></div>
+    <div class="row"><div class="seg" id="thMode" style="flex:1"><button data-v="free">Smooth</button><button data-v="fret">Notes</button></div><div class="seg" id="thOct" style="flex:1.2"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div></div>
   </section>
 
   <!-- BLOW -->
@@ -470,6 +491,21 @@ footer{display:flex}
     <div id="blMeter"><div id="blFill"></div><div id="blVal"><button id="blStart">▶ START MICROPHONE</button></div></div>
     <div class="seg" id="blTarget"><button data-v="1">Mod wheel</button><button data-v="4">Organ swell</button><button data-v="48">Synth filter</button></div>
     <div><p class="lbl">Sensitivity</p><input type="range" id="blSens" min="1" max="40" style="margin-top:14px"></div>
+  </section>
+  <!-- HUM -->
+  <section class="screen" id="hum">
+    <p class="hint">Sing or whistle: <b>the Nord plays your notes</b></p>
+    <div id="huBox"><div id="huNote"><button class="bigstart" id="huStart">▶ START MICROPHONE</button></div><div id="huTune"><i></i></div></div>
+    <div class="row"><div class="seg" id="huMode" style="flex:1"><button data-v="notes">Notes</button><button data-v="glide">Glide</button></div><div class="seg" id="huOct" style="flex:1"><button data-v="-12">−8va</button><button data-v="0">0</button><button data-v="12">+8va</button></div></div>
+    <div><p class="lbl">Mic level to start a note</p><input type="range" id="huGate" min="1" max="30" style="margin-top:14px"></div>
+  </section>
+
+  <!-- SHAKE -->
+  <section class="screen" id="shake">
+    <p class="hint">Hold a note and <b>shake the phone side to side</b></p>
+    <div id="shBox"><div id="shWave"></div><div id="shVal"></div></div>
+    <div class="seg" id="shTarget"><button data-v="vib">Vibrato</button><button data-v="1">Mod wheel</button><button data-v="4">Organ swell</button></div>
+    <div class="row"><div style="flex:1"><p class="lbl">Depth</p><input type="range" id="shDepth" min="5" max="100" style="margin-top:14px"></div><button class="onoff" id="shOn" style="flex:none;width:40%">SHAKE</button></div>
   </section>
 </main>
 
@@ -586,7 +622,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -605,7 +641,9 @@ function route(){
   if(scr === "phrases") drawPhr();
   if(scr === "theremin") drawTh();
   if(scr === "blow") drawBl();
-  if(scr !== "theremin") thStop(); if(scr !== "blow") blStop();
+  if(scr === "hum") drawHu();
+  if(scr === "shake") drawSh();
+  if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
   if(scr !== "home") setArrange(false);
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
@@ -1461,62 +1499,70 @@ $("phrPads").addEventListener("pointerup", e => {
 });
 
 // ================= theremin =================
-// the front camera sees your hand: the more of the picture it covers (closer), the higher the note.
-// Calibrate takes a picture without the hand; anything that differs from it counts as the hand.
-const th = Object.assign({mode:"free", oct:4}, store.get("th", {}));
-let thStream = null, thVid = null, thBg = null, thRaf = null, thNote = null, thP = null, thA = 0, thX = .5;
-const TH_W = 80, TH_H = 60;
+// real hand tracking (MediaPipe, files served with the app): the bigger the palm in the picture (closer), the higher the note;
+// the palm's left-right place opens the filter; a pinch (thumb on index) silences
+const th = Object.assign({mode:"free", oct:4, far:.10, near:.38}, store.get("th", {}));
+let thStream = null, thVid = null, thHL = null, thRaf = null, thNote = null, thP = null, thSize = 0, thX = .5, thLastT = -1, thPalm = 0;
+const HAND_LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function drawTh(){
   for(const [id, k] of [["thMode","mode"],["thOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(th[k]));
   $("thStart").style.display = thStream ? "none" : "";
 }
 async function thStart(){
-  try{ thStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:320}, height:{ideal:240}}, audio:false}); }
-  catch(e){ return showMsg("The camera was not allowed. Allow the camera for this app or site."); }
+  $("thStart").textContent = "Loading…";
+  try{
+    if(!thHL){
+      const {FilesetResolver, HandLandmarker} = await import("./mp/vision_bundle.mjs");
+      const fs = await FilesetResolver.forVisionTasks(new URL("mp/wasm", location.href).href);
+      const opts = d => ({baseOptions:{modelAssetPath: new URL("mp/hand_landmarker.task", location.href).href, delegate:d}, runningMode:"VIDEO", numHands:1});
+      try{ thHL = await HandLandmarker.createFromOptions(fs, opts("GPU")); }
+      catch(e){ thHL = await HandLandmarker.createFromOptions(fs, opts("CPU")); }
+    }
+    thStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false});
+  } catch(e){ $("thStart").textContent = "▶ START CAMERA"; return showMsg("Could not start the camera or the hand tracker: " + (e.message || e)); }
   thVid = document.createElement("video"); thVid.playsInline = true; thVid.muted = true; thVid.srcObject = thStream; await thVid.play();
-  thBg = null; drawTh(); thLoop();
-  setTimeout(thCalibrate, 600);                       // first background, a moment after the camera opens
+  $("thStart").textContent = "▶ START CAMERA"; drawTh(); thLoop();
 }
 function thStop(){
   if(thRaf) cancelAnimationFrame(thRaf); thRaf = null;
   if(thStream){ for(const t of thStream.getTracks()) t.stop(); thStream = null; }
   thVoiceOff(); if($("thStart")) drawTh();
 }
-function thFrame(){
-  const cv = $("thCv"), g = cv.getContext("2d", {willReadFrequently:true});
-  g.drawImage(thVid, 0, 0, TH_W, TH_H);
-  return g.getImageData(0, 0, TH_W, TH_H);
-}
-function thCalibrate(){ if(!thVid) return; const f = thFrame(); thBg = new Float32Array(TH_W * TH_H); for(let i = 0; i < thBg.length; i++){ const d = f.data; thBg[i] = (d[i*4] + d[i*4+1] + d[i*4+2]) / 3; } }
+const dist = (a, b, ar) => Math.hypot((a.x - b.x) * ar, a.y - b.y);
 function thLoop(){
-  const f = thFrame(), d = f.data, n = TH_W * TH_H;
-  let cnt = 0, sx = 0;
-  if(thBg){
-    for(let i = 0; i < n; i++){
-      const y = (d[i*4] + d[i*4+1] + d[i*4+2]) / 3, diff = Math.abs(y - thBg[i]) > 28;
-      if(diff){ cnt++; sx += i % TH_W; d[i*4] = 244; d[i*4+1] = 178; d[i*4+2] = 60; }      // paint the hand amber
-      else { thBg[i] += (y - thBg[i]) * .01; d[i*4] *= .45; d[i*4+1] *= .45; d[i*4+2] *= .45; }  // the background adapts slowly
+  const cv = $("thCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(thVid, 0, 0, W, H); g.restore();          // mirror, like a mirror
+  g.fillStyle = "rgba(10,10,12,.45)"; g.fillRect(0, 0, W, H);
+  let hand = null;
+  if(thVid.currentTime !== thLastT){ thLastT = thVid.currentTime;
+    const r = thHL.detectForVideo(thVid, performance.now()); hand = r.landmarks && r.landmarks[0]; thPalm = hand ? 1 : 0; th._last = hand; }
+  else hand = th._last;
+  if(hand){
+    const ar = thVid.videoWidth / thVid.videoHeight || 4/3;
+    const size = (dist(hand[0], hand[5], ar) + dist(hand[0], hand[17], ar) + dist(hand[5], hand[17], ar)) / 3;   // palm size
+    const cx = 1 - (hand[0].x + hand[5].x + hand[17].x) / 3;
+    thSize += (size - thSize) * .4; thX += (cx - thX) * .4;
+    const pinch = dist(hand[4], hand[8], ar) < size * .35;
+    // draw the hand
+    g.strokeStyle = pinch ? "rgba(211,32,59,.9)" : "rgba(244,178,60,.9)"; g.lineWidth = 3; g.fillStyle = "#ffd27a";
+    for(const [a, b] of HAND_LINKS){ g.beginPath(); g.moveTo((1 - hand[a].x) * W, hand[a].y * H); g.lineTo((1 - hand[b].x) * W, hand[b].y * H); g.stroke(); }
+    for(const q of hand){ g.beginPath(); g.arc((1 - q.x) * W, q.y * H, 3.5, 0, 7); g.fill(); }
+    const k = Math.max(0, Math.min(1, (thSize - th.far) / (th.near - th.far)));
+    $("thMeter").firstChild.style.width = (k * 100) + "%";
+    if(pinch) thVoiceOff();
+    else {
+      let p = 12 * (th.oct + 1) + root + k * 24;
+      if(th.mode === "fret"){ const q = Math.round(p); p = q + offsets[((q % 12) + 12) % 12] / 100; }
+      thVoice(p, thX);
     }
-    $("thCv").getContext("2d").putImageData(f, 0, 0);
-  }
-  const a = cnt / n;
-  thA += (a - thA) * .35;                               // smooth
-  if(cnt) thX += ((1 - sx / cnt / TH_W) - thX) * .3;   // mirrored, like a mirror
-  $("thMeter").firstChild.style.width = Math.min(100, thA / .55 * 100) + "%";
-  if(thA > .03){
-    const k = Math.min(1, (thA - .03) / .52), lo = 12 * (th.oct + 1) + root;
-    let p = lo + k * 24;
-    if(th.mode === "fret"){ const q = Math.round(p); p = q + offsets[((q % 12) + 12) % 12] / 100; }
-    thVoice(p, thX);
-  } else thVoiceOff();
+  } else { thVoiceOff(); $("thMeter").firstChild.style.width = "0"; }
   thRaf = requestAnimationFrame(thLoop);
 }
 function thVoice(p, x){
   const c = lastCh;
-  if(thNote == null || Math.abs(p - thNote) > 1.7){ const old = thNote; thNote = Math.round(p);
-    const v = Math.max(-8192, Math.min(8191, Math.round((p - thNote) * 4096))) + 8192; ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]);
-    send([0x90 | c, thNote, 100]); if(old != null) send([0x80 | c, old, 0]); }
-  else { const v = Math.max(-8192, Math.min(8191, Math.round((p - thNote) * 4096))) + 8192; if(v !== ch(c).sent){ ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]); } }
+  const bend = v => { v = Math.max(-8192, Math.min(8191, Math.round(v * 4096))) + 8192; if(v !== ch(c).sent){ ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]); } };
+  if(thNote == null || Math.abs(p - thNote) > 1.7){ const old = thNote; thNote = Math.round(p); bend(p - thNote); send([0x90 | c, thNote, 100]); if(old != null) send([0x80 | c, old, 0]); }
+  else bend(p - thNote);
   const m = Math.round(x * 127); if(m !== thP){ thP = m; send([0xB0 | c, 1, m]); }
   const near = Math.round(p), cents = Math.round((p - near) * 100);
   $("thRead").innerHTML = `${NAMES[((near % 12) + 12) % 12]}<small>${cents > 0 ? "+" : cents < 0 ? "−" : ""}${cents ? Math.abs(cents) + "¢" : "in tune"}</small>`;
@@ -1527,7 +1573,8 @@ function thVoiceOff(){
   if($("thRead")) $("thRead").innerHTML = "";
 }
 $("thStart").onclick = thStart;
-$("thCal").onclick = () => { thVoiceOff(); thCalibrate(); };
+$("thFar").onclick = () => { if(thSize){ th.far = thSize; if(th.near <= th.far + .03) th.near = th.far + .2; store.set("th", th); } };
+$("thNear").onclick = () => { if(thSize){ th.near = thSize; if(th.far >= th.near - .03) th.far = Math.max(.02, th.near - .2); store.set("th", th); } };
 $("thOff").onclick = thStop;
 for(const [id, k] of [["thMode","mode"],["thOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; th[k] = k === "oct" ? +v : v; store.set("th", th); drawTh(); };
 
@@ -1569,6 +1616,114 @@ function blStop(){
 $("blStart").onclick = blStart;
 $("blTarget").onclick = e => { const v = e.target.dataset.v; if(!v) return; if(blSent > 0) send([0xB0 | lastCh, bl.cc, 0]); bl.cc = +v; store.set("bl", bl); drawBl(); };
 $("blSens").oninput = e => { bl.sens = +e.target.value; store.set("bl", bl); };
+
+// ================= hum =================
+// the microphone hears your voice; its pitch (autocorrelation) becomes notes on the Nord
+const hu = Object.assign({mode:"notes", oct:0, gate:8}, store.get("hu", {}));
+let huStream = null, huCtx = null, huAn = null, huRaf = null, huNote = null, huCand = null, huCandN = 0, huQuiet = 0;
+function drawHu(){
+  for(const [id, k] of [["huMode","mode"],["huOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(hu[k]));
+  $("huGate").value = hu.gate;
+}
+function pitchOf(buf, sr){
+  // normalized autocorrelation; returns Hz or 0
+  const n = buf.length, minLag = Math.floor(sr / 1000), maxLag = Math.floor(sr / 70);
+  let best = 0, bestLag = 0, e0 = 0;
+  for(let i = 0; i < n; i++) e0 += buf[i] * buf[i];
+  if(e0 < 1e-6) return 0;
+  const c = new Float32Array(maxLag + 2);
+  for(let lag = minLag; lag <= maxLag + 1; lag++){
+    let s = 0, e1 = 0; for(let i = 0; i < n - lag; i++){ s += buf[i] * buf[i + lag]; e1 += buf[i + lag] * buf[i + lag]; }
+    c[lag] = s / Math.sqrt(e0 * e1 + 1e-12);
+  }
+  for(let lag = minLag + 1; lag <= maxLag; lag++) if(c[lag] > c[lag - 1] && c[lag] >= c[lag + 1] && c[lag] > best){ best = c[lag]; bestLag = lag; if(best > .93) break; }
+  if(best < .85 || !bestLag) return 0;
+  const a = c[bestLag - 1], b = c[bestLag], d = c[bestLag + 1], sh = (a - d) / (2 * (a - 2 * b + d) || 1);    // parabolic peak
+  return sr / (bestLag + sh);
+}
+async function huStart(){
+  try{ huStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ return showMsg("The microphone was not allowed. Allow the microphone for this app or site."); }
+  huCtx = new (window.AudioContext || window.webkitAudioContext)();
+  huAn = huCtx.createAnalyser(); huAn.fftSize = 2048;
+  huCtx.createMediaStreamSource(huStream).connect(huAn);
+  const buf = new Float32Array(huAn.fftSize);
+  $("huNote").innerHTML = `—<small>sing a note</small>`;
+  const loop = () => {
+    huAn.getFloatTimeDomainData(buf);
+    let r = 0; for(const v of buf) r += v * v; r = Math.sqrt(r / buf.length);
+    const f = r * 100 > hu.gate / 2 ? pitchOf(buf, huCtx.sampleRate) : 0;
+    if(f){
+      huQuiet = 0;
+      const m = 69 + 12 * Math.log2(f / 440) + hu.oct;
+      if(hu.mode === "glide") huGlide(m);
+      else {
+        const n = Math.round(m);
+        if(n === huCand) huCandN++; else { huCand = n; huCandN = 1; }
+        if(huCandN >= 3 && n !== huNote) huPlay(n);                       // the same note three frames in a row
+      }
+      const near = Math.round(m), cents = Math.round((m - near) * 100);
+      $("huNote").innerHTML = `${NAMES[((near % 12) + 12) % 12]}<small>${cents > 0 ? "+" : cents < 0 ? "−" : ""}${Math.abs(cents)}¢</small>`;
+      $("huTune").firstChild.style.left = (50 + cents) + "%";
+      $("huBox").classList.add("on");
+    } else if(++huQuiet > 6){ huOff(); $("huBox").classList.remove("on"); }
+    huRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function huPlay(n){
+  const c = lastCh; send([0x90 | c, n, 96]); if(huNote != null) send([0x80 | c, huNote, 0]); huNote = n;
+  const s = ch(c); s.off = offsets[((n % 12) + 12) % 12]; sendBend(c);          // follows the maqam tuning
+}
+function huGlide(m){
+  const c = lastCh;
+  if(huNote == null || Math.abs(m - huNote) > 1.7){ const old = huNote; huNote = Math.round(m); send([0x90 | c, huNote, 96]); if(old != null) send([0x80 | c, old, 0]); }
+  const v = Math.max(-8192, Math.min(8191, Math.round((m - huNote) * 4096))) + 8192; if(v !== ch(c).sent){ ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]); }
+}
+function huOff(){ if(huNote == null) return; send([0x80 | lastCh, huNote, 0]); huNote = null; huCand = null; ch(lastCh).user = 0; ch(lastCh).off = 0; sendBend(lastCh, true); }
+function huStop(){
+  if(huRaf) cancelAnimationFrame(huRaf); huRaf = null; huOff();
+  if(huStream){ for(const t of huStream.getTracks()) t.stop(); huStream = null; }
+  if(huCtx){ huCtx.close(); huCtx = null; }
+  if($("huNote") && !$("huStart")){ $("huNote").innerHTML = `<button class="bigstart" id="huStart">▶ START MICROPHONE</button>`; $("huStart").onclick = huStart; $("huBox").classList.remove("on"); }
+}
+$("huStart").onclick = huStart;
+for(const [id, k] of [["huMode","mode"],["huOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; huOff(); hu[k] = k === "oct" ? +v : v; store.set("hu", hu); drawHu(); };
+$("huGate").oninput = e => { hu.gate = +e.target.value; store.set("hu", hu); };
+
+// ================= shake =================
+// the phone's side-to-side motion bends the pitch (a hand vibrato), or its shaking moves a controller
+const sh = Object.assign({target:"vib", depth:40}, store.get("sh", {}));
+let shOn = false, shV = 0, shEnv = 0, shHp = 0, shPrev = 0, shSent = -1;
+function drawSh(){
+  for(const b of $("shTarget").children) b.classList.toggle("sel", b.dataset.v === sh.target);
+  $("shDepth").value = sh.depth; $("shOn").classList.toggle("on", shOn);
+  $("shVal").textContent = shOn ? "" : "Tap SHAKE to start";
+}
+function onShake(e){
+  const a = e.acceleration && e.acceleration.x != null ? e.acceleration.x : (() => {       // without gravity, or high-passed
+    const g = e.accelerationIncludingGravity ? e.accelerationIncludingGravity.x : 0; shHp = .9 * (shHp + g - shPrev); shPrev = g; return shHp; })();
+  const c = lastCh;
+  if(sh.target === "vib"){
+    shV += (a - shV) * .5;
+    const cents = Math.max(-100, Math.min(100, shV * sh.depth / 6));                          // up to ±1 semitone
+    const s = ch(c); s.user = Math.round(cents * UNITS_PER_CENT); sendBend(c);
+    $("shWave").style.transform = `translateY(${-cents}px) rotate(${cents / 4}deg)`;
+  } else {
+    shEnv = Math.max(Math.abs(a) / 12 * sh.depth / 40, shEnv * .93);
+    const v = Math.round(Math.min(1, shEnv) * 127); if(v !== shSent){ shSent = v; send([0xB0 | c, +sh.target, v]); }
+    $("shWave").style.transform = `scaleY(${1 + v / 10})`;
+  }
+}
+function shSet(on){
+  if(on === shOn) return; shOn = on;
+  if(on) window.addEventListener("devicemotion", onShake);
+  else { window.removeEventListener("devicemotion", onShake); const c = lastCh; ch(c).user = 0; sendBend(c, true); if(shSent > 0 && sh.target !== "vib") send([0xB0 | c, +sh.target, 0]); shSent = -1; shEnv = 0; shV = 0; if($("shWave")) $("shWave").style.transform = ""; }
+  if($("shOn")) drawSh();
+}
+$("shOn").onclick = () => shSet(!shOn);
+$("shTarget").onclick = e => { const v = e.target.dataset.v; if(!v) return; const was = shOn; shSet(false); sh.target = v; store.set("sh", sh); if(was) shSet(true); drawSh(); };
+$("shDepth").oninput = e => { sh.depth = +e.target.value; store.set("sh", sh); };
 
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
