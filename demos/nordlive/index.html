@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <title>Nord Live</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Michroma&display=swap" rel="stylesheet">
 <style>
@@ -30,8 +34,26 @@ body.app #back{display:block}
 body:not(.app) #title{display:none}
 body.app .logo{display:none}
 .spacer{flex:1}
-#chn{color:var(--muted);font-size:13px}
-.dot{width:11px;height:11px;border-radius:50%;background:#4a4b52;flex:none}
+#gear{position:relative;padding:6px 8px;border-radius:12px;line-height:0}
+#gear svg{width:24px;height:24px;color:var(--muted)}
+#gear .dot{position:absolute;right:4px;top:4px;width:9px;height:9px;border:2px solid var(--bg)}
+#done{display:none;background:var(--acc);border-color:var(--acc);color:#1a1205;font-weight:700}
+body.arrange #done{display:block}body.arrange #gear{display:none}
+#sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.55)}
+#sheet.show{display:block}
+#sheet .in{position:absolute;left:0;right:0;top:0;padding:14px 12px 16px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px;box-shadow:0 20px 40px rgba(0,0,0,.6);animation:drop .18s ease-out}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+#sheet .shead{display:flex;align-items:center;gap:10px}
+#sheet .shead b{flex:1;font:400 17px/1 Michroma,sans-serif;letter-spacing:.04em}
+#connbar{display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#2a1418;border:1px solid #4d1d28;color:#ffb3bd}
+#connbar span{flex:1}
+#connbar.show{display:flex}
+#connbar button{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+body.arrange .tile{animation:wig .25s ease-in-out infinite alternate;outline:1px dashed rgba(244,178,60,.5)}
+body.arrange .tile:nth-child(2n){animation-delay:.12s}
+@keyframes wig{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+.tile.dragging{animation:none!important;z-index:10;opacity:.92;box-shadow:0 14px 30px rgba(0,0,0,.6);outline-color:var(--acc)!important;pointer-events:none}
+.dot{width:11px;height:11px;border-radius:50%;background:#d3203b;flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 9px var(--ok)}
 
 main{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -82,8 +104,9 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .rw.wide{flex:1;width:auto}
 .rw-ov{position:absolute;inset:0;display:none;place-items:center;font:400 15px/1 Michroma,sans-serif;color:var(--acc)}
 .rw.edited .rw-ov{display:grid}.rw.edited .rw-strip{opacity:0}
-#saveTun{flex:none;width:56px;height:84px;padding:0;display:grid;place-items:center;align-content:center;gap:2px;font-size:22px;color:var(--muted)}
-#saveTun small{font-size:12px}
+.sbtns{flex:none;display:flex;flex-direction:column;gap:6px}
+.sbtns button{width:56px;height:39px;padding:0;font-size:13px;color:var(--muted)}
+.sbtns button:disabled{opacity:.3}
 .rwcap{display:flex;gap:8px;margin-bottom:-6px}.rwcap span{color:var(--muted);font-size:12px}
 .rw.big{width:128px;height:114px}
 .rw.big::before{top:calc(50% - 20px)}.rw.big::after{top:calc(50% + 20px)}
@@ -91,27 +114,24 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .rw.big .rw-strip div.cur{font-size:30px}
 #kb{position:relative;flex:1;min-height:220px;touch-action:none;overflow:hidden}
 .key{position:absolute;top:0;touch-action:none;transition:left .4s cubic-bezier(.3,.8,.3,1),width .4s}
-.key.w{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(#efe9dc,#e4dccb 85%,#cfc6b2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);border:1px solid #9c9584;border-top:0}
-.key.b{height:58%;z-index:2;border-radius:0 0 9px 9px;background:linear-gradient(#2a2b31,#131417 80%,#0b0b0d);border:1px solid #000;box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 -5px 0 rgba(255,255,255,.06)}
-.gl{position:absolute;left:18%;right:18%;height:0;border-top:1px dotted rgba(0,0,0,.22)}
-.gl.z{border-top:1px solid rgba(0,0,0,.28);left:10%;right:10%}
+.key.w{bottom:0;border-radius:0 0 5px 5px;background:linear-gradient(#3a3c44,#2c2e34 70%,#26282d);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -3px 0 rgba(0,0,0,.35)}
+.key.b{height:57%;z-index:2;border-radius:0 0 4px 4px;background:linear-gradient(#141518,#0b0c0e);border:1px solid #000;box-shadow:0 6px 12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+#kb{border-top:2px solid var(--red);border-radius:2px}
+.gl{position:absolute;left:20%;right:20%;height:0;border-top:1px dotted rgba(255,255,255,.12)}
+.gl.z{border-top:1px solid rgba(255,255,255,.22);left:12%;right:12%}
 .gl.h{border-top-style:dashed}
-.key.b .gl{border-color:rgba(255,255,255,.16)}
-.key.b .gl.z{border-color:rgba(255,255,255,.28)}
-.key .mk{position:absolute;left:10%;right:10%;height:4px;margin-top:-2px;border-radius:3px;background:rgba(0,0,0,.18);transition:top .08s}
-.key.b .mk{background:rgba(255,255,255,.2)}
-.key.moved .mk{background:var(--acc);box-shadow:0 0 12px rgba(244,178,60,.85);height:5px;margin-top:-2.5px}
-.key .lab{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:700;font-size:15px;color:#4b463c;line-height:1.05}
-.key .lab small{display:block;font-weight:500;font-size:11px;color:#8a8373}
-.key.b .lab{bottom:6px;color:#d9d6cf;font-size:12px}
-.key.b .lab small{color:#7d7f88;font-size:10px}
-.key.root .lab{color:var(--red)}
-.key.root .lab::after{content:"";display:block;width:14px;height:3px;margin:3px auto 0;border-radius:2px;background:var(--red)}
-.key .v{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:#a36300;opacity:0}
-.key.b .v{color:var(--acc)}
+.key .mk{position:absolute;left:12%;right:12%;height:3px;margin-top:-1.5px;border-radius:2px;background:rgba(255,255,255,.3);transition:top .08s}
+.key.moved .mk{background:var(--acc);box-shadow:0 0 12px rgba(244,178,60,.85);height:4px;margin-top:-2px}
+.key .lab{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:400 13px/1.1 Michroma,sans-serif;color:#d8d5cd}
+.key .lab small{display:block;font:500 11px "Archivo Narrow",sans-serif;color:#7c7f88;margin-top:3px}
+.key.b .lab{bottom:7px;color:#b9b7b0;font-size:10px}
+.key.b .lab small{font-size:9px}
+.key.root .lab{color:#ff5a70}
+.key.root .lab::after{content:"";display:block;width:14px;height:3px;margin:4px auto 0;border-radius:2px;background:var(--red)}
+.key .v{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:var(--acc);opacity:0}
 .key.moved .v{opacity:1}
-.key.w.live{background:linear-gradient(#ffe0a3,#f4c870)}
-.key.b.live{background:linear-gradient(#5a4520,#2c2312);border-color:var(--acc)}
+.key.w.live{background:linear-gradient(#6a5126,#3d2f15)}
+.key.b.live{background:linear-gradient(#4a3818,#241b0c);border-color:var(--acc)}
 
 /* xy pad */
 #pad{position:relative;flex:1;border-radius:22px;background:radial-gradient(circle at 50% 100%,#2a1a1e,#18191c 70%);border:1px solid var(--line);overflow:hidden;touch-action:none}
@@ -151,7 +171,8 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .onoff{flex:1;padding:14px;font:400 15px/1 Michroma,sans-serif;letter-spacing:.06em;color:var(--muted)}
 .onoff.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 22px rgba(211,32,59,.45)}
 .tempo{display:flex;align-items:center;gap:8px;padding:10px;border-radius:16px;background:var(--panel)}
-.tempo .bpm{flex:1;text-align:center;font:400 34px/1 Michroma,sans-serif}
+.tempo .bpm{flex:1;text-align:center;font:400 34px/1 Michroma,sans-serif;touch-action:none;cursor:ns-resize;padding:4px 0;border-radius:12px}
+.tempo .bpm.drag{background:var(--panel2)}
 .tempo .bpm small{display:block;font:500 13px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:4px}
 .tempo button{min-width:48px;font-size:22px;padding:8px}
 .tapb{font:400 14px Michroma,sans-serif!important;padding:14px 16px!important;background:var(--panel2)}
@@ -169,29 +190,52 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #dbtn small{color:var(--muted);font-size:14px}
 #dbtn.on{border-color:var(--acc);background:radial-gradient(circle at 50% 40%,#5a4520,#241b0c);box-shadow:0 0 40px rgba(244,178,60,.45);animation:breathe 3s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 70px rgba(244,178,60,.7)}}
+.minikb{position:relative;height:92px;flex:none}
+.mk2{position:absolute;top:0;border-radius:0 0 5px 5px;padding:0;display:flex;align-items:flex-end;justify-content:center;font:400 12px/1 Michroma,sans-serif;padding-bottom:9px}
+.mk2.w{bottom:0;background:linear-gradient(#3a3c44,#2a2c31);border:0;color:#d8d5cd}
+.mk2.b{height:56%;z-index:2;background:linear-gradient(#141518,#0b0c0e);border:1px solid #000;color:#9a9892;font-size:9px;padding-bottom:6px}
+.mk2.sel{background:linear-gradient(#f4c870,#c9922f);color:#1a1205}
 /* backing */
 .chips.wrap{flex:none;flex-wrap:wrap;overflow:visible}
 .tempo.sm{padding:4px 6px}
-.tempo.sm .bpm{font-size:22px}
+.tempo.sm .bpm{font-size:24px}
 .tempo.sm button{min-width:34px;padding:6px 4px}
 .tempo.sm .tapb{padding:10px 8px!important;font-size:12px!important}
 #bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1;align-content:center;min-height:0}
 .bar4{display:grid;place-items:center;padding:12px 4px;border-radius:12px;background:var(--panel);font:400 14px/1 Michroma,sans-serif;color:var(--muted);border:1px solid transparent;transition:background .1s}
 .bar4.on{background:#3a1820;border-color:var(--red);color:#fff;box-shadow:0 0 16px rgba(211,32,59,.4)}
 #bkGo.on{background:var(--ok);border-color:var(--ok);color:#06140d;box-shadow:0 0 22px rgba(71,196,134,.45)}
-#bkCustom{display:none;width:100%}
-#bkCustom.show{display:block}
+.bar4.edit{outline:1px dashed rgba(244,178,60,.4)}
 /* looper */
-#lpBtn{align-self:center;width:min(66vw,260px);aspect-ratio:1;border-radius:50%;padding:0;border:0;display:grid;place-items:center;align-content:center;gap:6px;
+#lpBtn{align-self:center;margin:auto 0;width:min(72vw,42vh,300px);aspect-ratio:1;border-radius:50%;padding:0;border:0;display:grid;place-items:center;align-content:center;gap:6px;
   background:conic-gradient(var(--ring,#3a3b42) calc(var(--p,0)*1turn),#26272d 0);position:relative}
 #lpBtn::before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2a2b31,#17181b)}
 #lpBtn b,#lpBtn small{position:relative}
 #lpBtn b{font:400 26px/1 Michroma,sans-serif;letter-spacing:.06em}
 #lpBtn small{color:var(--muted);font-size:14px}
 #lpBtn.rec{--ring:var(--red)}#lpBtn.rec b{color:#ff6b80}
-#lpBtn.arm{--ring:#7a2a36}#lpBtn.arm b{color:#ff9aa8}
 #lpBtn.play{--ring:var(--ok)}#lpBtn.play b{color:var(--ok)}
 #lpBtn.dub{--ring:var(--acc)}#lpBtn.dub b{color:var(--acc)}
+/* ribbon */
+#rib{position:relative;flex:1;border-radius:20px;overflow:hidden;touch-action:none;background:linear-gradient(90deg,#16171a,#20161a)}
+#rib .fr{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(255,255,255,.07)}
+#rib .fr.w{border-top-color:rgba(255,255,255,.16)}
+#rib .fr.root{border-top:1px solid rgba(211,32,59,.7)}
+#rib .fr span{position:absolute;left:8px;top:-8px;font:400 10px/1 Michroma,sans-serif;color:#6d7078}
+#rib .fr.root span{color:#ff5a70}
+#rib .fr.moved span::after{content:" ¼";color:var(--acc)}
+#rline{position:absolute;left:0;right:0;height:3px;margin-top:-1.5px;background:var(--acc);box-shadow:0 0 22px 4px rgba(244,178,60,.6);display:none}
+#rdot{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,#ffd27a,rgba(244,178,60,.6) 40%,rgba(211,32,59,0) 70%);display:none;pointer-events:none}
+#rib.on #rline,#rib.on #rdot{display:block}
+#rread{position:absolute;right:12px;top:10px;font:400 22px/1 Michroma,sans-serif;color:rgba(255,255,255,.85);pointer-events:none;text-align:right}
+#rread small{display:block;font:500 12px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:4px}
+/* chord pads */
+#pads{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0;touch-action:none}
+.pad{border-radius:18px;background:linear-gradient(#2a2b31,#1d1e22);border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:4px;touch-action:none;padding:4px}
+.pad b{font:400 22px/1 Michroma,sans-serif}
+.pad small{color:var(--muted);font-size:13px}
+.pad.on{background:linear-gradient(#f4c870,#c9922f);border-color:var(--acc);box-shadow:0 0 24px rgba(244,178,60,.55)}
+.pad.on b,.pad.on small{color:#1a1205}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -204,22 +248,27 @@ footer{display:flex}
   <h1 class="logo"><b>NORD</b> LIVE</h1>
   <span id="title"></span>
   <span class="spacer"></span>
-  <span id="chn"></span>
-  <span class="dot" id="dot"></span>
+  <button id="done">Done</button>
+  <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="dot" id="dot"></span></button>
 </div>
+<div id="sheet"><div class="in">
+  <div class="shead"><b>SETTINGS</b><button id="sclose" aria-label="Close">✕</button></div>
+  <div class="conn" id="conn">
+    <div class="plug"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="8" r="1" fill="currentColor"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg></div>
+    <div class="txt"><div class="big" id="cbig">Not connected</div><div class="small" id="csmall">Plug the MIDI cable into the phone</div></div>
+    <button id="connect">Connect</button>
+  </div>
+  <div id="ports"><select id="inSel" aria-label="MIDI in"></select><select id="outSel" aria-label="MIDI out"></select></div>
+  <div class="seg" id="mode"><button data-m="precise">Precise</button><button data-m="safe">Safe</button></div>
+  <p class="hint" id="hint"></p>
+  <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ Arrange home</button></div>
+</div></div>
 <div id="msg"></div>
 
 <main>
   <!-- HOME -->
   <section class="screen" id="home">
-    <div class="conn" id="conn">
-      <div class="plug"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="8" r="1" fill="currentColor"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/></svg></div>
-      <div class="txt"><div class="big" id="cbig">Not connected</div><div class="small" id="csmall">Plug the MIDI cable into the phone</div></div>
-      <button id="connect">Connect</button>
-    </div>
-    <div id="ports"><select id="inSel" aria-label="MIDI in"></select><select id="outSel" aria-label="MIDI out"></select></div>
-    <div class="seg" id="mode"><button data-m="precise">Precise</button><button data-m="safe">Safe</button></div>
-    <p class="hint" id="hint"></p>
+    <div id="connbar"><span>Not connected</span><button id="connect2">Connect</button></div>
     <div class="tiles">
       <button class="tile" data-go="maqam">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="4"/><path d="M14 8v32M24 8v32M34 8v32"/><rect x="10.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><rect x="30.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><path d="M17 33h14" stroke-width="3.5" stroke-linecap="round"/></svg>
@@ -249,13 +298,21 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M38 24a14 14 0 1 1-4.1-9.9"/><path d="M34 6v8h-8"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>
         <div><div class="tn">Looper</div><div class="ts" id="tsLoop"></div></div>
       </button>
+      <button class="tile" data-go="ribbon">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="16" y="4" width="16" height="40" rx="5"/><path d="M16 14h16M16 24h16M16 34h16" stroke-width="1.2" opacity=".6"/><path d="M8 28c3-6 6 6 9 0" stroke-width="2"/><circle cx="24" cy="20" r="4" fill="currentColor"/></svg>
+        <div><div class="tn">Ribbon</div><div class="ts">Fretless strip</div></div>
+      </button>
+      <button class="tile" data-go="chords">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="5" width="17" height="17" rx="4" fill="currentColor"/><rect x="26" y="5" width="17" height="17" rx="4"/><rect x="5" y="26" width="17" height="17" rx="4"/><rect x="26" y="26" width="17" height="17" rx="4"/></svg>
+        <div><div class="tn">Chords</div><div class="ts" id="tsChords"></div></div>
+      </button>
     </div>
   </section>
 
   <!-- MAQAM -->
   <section class="screen" id="maqam">
     <p class="hint">Wheels: maqam and tonic · tap a key: <b>¼ tone down</b></p>
-    <div class="row"><div class="rw wide" id="rwPreset" aria-label="Maqam: drag up or down"></div><div class="rw" id="rwMaqam" aria-label="Tonic: drag up or down"></div><button id="saveTun" aria-label="Save this tuning">＋<small>Save</small></button></div>
+    <div class="row"><div class="rw wide" id="rwPreset" aria-label="Maqam: drag up or down"></div><div class="rw" id="rwMaqam" aria-label="Tonic: drag up or down"></div><div class="sbtns"><button id="saveTun">＋ Save</button><button id="delTun">🗑 Delete</button></div></div>
     <div id="kb"></div>
   </section>
 
@@ -280,7 +337,6 @@ footer{display:flex}
     <p class="hint" id="arpHint">Hold a chord: <b>the phone plays it as an arpeggio</b></p>
     <div class="bigrow"><button class="onoff" id="arpOn">ARP</button><button class="onoff" id="arpHold">HOLD</button></div>
     <div class="tempo"></div>
-    <div class="seg" id="arpRate"><button data-v="1/4">1/4</button><button data-v="1/8">1/8</button><button data-v="1/8T">1/8T</button><button data-v="1/16">1/16</button></div>
     <div class="seg" id="arpPat"><button data-v="up">Up</button><button data-v="down">Down</button><button data-v="updown">Up+Dn</button><button data-v="random">Random</button><button data-v="played">Played</button></div>
     <div class="row" style="align-items:flex-start"><div style="flex:none"><p class="lbl">Octaves</p><div class="seg" id="arpOct" style="margin-top:8px"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
       <div style="flex:1"><p class="lbl">Note length</p><input type="range" id="arpGate" min="10" max="95" style="margin-top:18px"></div></div>
@@ -290,8 +346,8 @@ footer{display:flex}
   <!-- DRONE -->
   <section class="screen" id="drone">
     <p class="hint">Plays the <b>maqam tonic</b> until you stop it</p>
-    <div class="row" style="justify-content:center;gap:16px;flex:1;min-height:0"><button id="dbtn"><b id="dName"></b><small id="dSub"></small></button>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="hint">Tonic</span><div class="rw big" id="rwDrone"></div></div></div>
+    <div class="row" style="justify-content:center;flex:1;min-height:0"><button id="dbtn"><b id="dName"></b><small id="dSub"></small></button></div>
+    <div class="minikb" id="dKeys"></div>
     <div class="row"><button class="tg" id="d5">+ 5th</button><button class="tg" id="d8">+ Octave</button></div>
     <div class="seg" id="dOct"><button data-v="2">Low</button><button data-v="3">Mid</button><button data-v="4">High</button></div>
     <div><p class="lbl">Volume</p><input type="range" id="dVel" min="10" max="127"></div>
@@ -300,22 +356,32 @@ footer{display:flex}
   <!-- BACKING -->
   <section class="screen" id="backing">
     <p class="hint">Split program: <b>phone plays piano below the split</b>, you solo</p>
-    <div class="chips wrap" id="bkProg"></div>
-    <input id="bkCustom" placeholder="Bars, e.g.  C7 F7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7" autocomplete="off">
+    <div class="row"><div class="rw wide" id="rwProg" aria-label="Progression: drag up or down"></div><div class="rw" id="rwBack" aria-label="Key: drag up or down"></div><div class="sbtns"><button id="bkNew">＋ New</button><button id="bkDel">🗑 Delete</button></div></div>
     <div class="seg" id="bkPat"><button data-v="boogie">Boogie</button><button data-v="comp">Comp</button><button data-v="stabs">Stabs</button><button data-v="pad">Pad</button></div>
-    <div class="row"><div class="rw" id="rwBack" aria-label="Key: drag up or down"></div><div class="tempo sm" style="flex:1"></div></div>
-    <div class="row"><button class="tg" id="bkSwing">Swing</button><span class="hint">Split</span><div class="seg" id="bkTop" style="flex:1"><button data-v="55">G3</button><button data-v="60">C4</button><button data-v="65">F4</button></div></div>
+    <div class="row"><div class="tempo sm" style="flex:1"></div><button class="tg" id="bkSwing" style="flex:none;align-self:stretch">Swing</button></div>
+    <div class="row"><span class="hint">Split</span><div class="seg" id="bkTop" style="flex:1"><button data-v="55">G3</button><button data-v="60">C4</button><button data-v="65">F4</button></div></div>
     <div id="bars"></div>
     <div class="row"><div style="flex:1"><p class="lbl">Volume</p><input type="range" id="bkVel" min="30" max="120" style="margin-top:14px"></div><button class="onoff" id="bkGo" style="flex:none;width:44%">▶ PLAY</button></div>
   </section>
 
   <!-- LOOPER -->
   <section class="screen" id="looper">
-    <p class="hint" id="lpHint">Tap to record. Tap again to add layers on top.</p>
-    <div class="row"><span class="hint">Loop</span><div class="seg" id="lpBars" style="flex:1"><button data-v="1">1 bar</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="8">8</button></div></div>
-    <div class="tempo"></div>
+    <p class="hint">Like a loop pedal: <b>tap</b> record · <b>tap</b> play · <b>tap</b> overdub</p>
     <button id="lpBtn"><b id="lpState">REC</b><small id="lpSub"></small></button>
     <div class="row"><button id="lpStop" style="flex:1">■ Stop</button><button id="lpUndo" style="flex:1">↶ Undo</button><button id="lpClear" style="flex:1">✕ Clear</button></div>
+  </section>
+  <!-- RIBBON -->
+  <section class="screen" id="ribbon">
+    <p class="hint">Slide up and down: <b>pitch</b> · left to right: <b>filter</b></p>
+    <div id="rib"><div id="rline"></div><div id="rdot"></div><div id="rread"></div></div>
+    <div class="row"><div class="seg" id="ribMode" style="flex:1"><button data-v="free">Fretless</button><button data-v="fret">Frets</button></div><div class="seg" id="ribOct" style="flex:1"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div></div>
+  </section>
+
+  <!-- CHORDS -->
+  <section class="screen" id="chords">
+    <p class="hint">Hold a pad: <b>the chord plays</b> · key and scale below</p>
+    <div id="pads"></div>
+    <div class="row"><div class="rw" id="rwChords" aria-label="Key: drag up or down"></div><div class="seg" id="cdScale" style="flex:1;align-self:stretch"><button data-v="maj">Major</button><button data-v="min">Minor</button></div><button class="tg" id="cd7" style="flex:none;align-self:stretch">7ths</button></div>
   </section>
 </main>
 
@@ -412,7 +478,7 @@ function showConn(){
   $("dot").classList.toggle("on", ok); $("conn").classList.toggle("on", ok);
   $("cbig").textContent = ok ? "Connected" : (access ? "No MIDI cable found" : "Not connected");
   $("csmall").textContent = ok ? `${input.name} · channel ${lastCh + 1}` : "Plug the MIDI cable into the phone";
-  $("chn").textContent = ok ? `ch ${lastCh + 1}` : "";
+  $("connbar").classList.toggle("show", !ok);
   if(ok) hideMsg();
 }
 let lock = null;
@@ -433,7 +499,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -446,11 +512,14 @@ function route(){
   if(scr === "drone") drawDrone();
   if(scr === "backing") drawBk();
   if(scr === "looper") drawLp();
+  if(scr === "ribbon") drawRib();
+  if(scr === "chords") drawPads();
+  if(scr !== "home") setArrange(false);
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
 }
 window.addEventListener("hashchange", route);
-for(const t of document.querySelectorAll("[data-go]")) t.onclick = () => location.hash = t.dataset.go;
+for(const t of document.querySelectorAll("[data-go]")) t.onclick = () => { if(!document.body.classList.contains("arrange")) location.hash = t.dataset.go; };
 $("back").onclick = () => history.length > 1 ? history.back() : (location.hash = "");
 function homeInfo(){
   const tm = $("tsMaqam"), moved = offsets.some(v => v);
@@ -510,8 +579,11 @@ function tuned(){
   homeInfo();
 }
 const tuningNames = () => [...PRESETS.map(p => p.name), ...customs.map(c => c.name)];
-function drawChips(){ drawWheels(); }
+function drawChips(){ drawWheels(); $("delTun").disabled = !customs.some(c => c.name === preset); }
 $("saveTun").onclick = saveCustom;
+$("delTun").onclick = () => {
+  if(customs.some(c => c.name === preset) && confirm(`Delete "${preset}"?`)){ customs = customs.filter(c => c.name !== preset); store.set("customs", customs); preset = null; tuned(); }
+};
 // a wheel: a drum of labels; drag up for the next one, down for the previous one
 const wheels = [];
 function makeWheel(el, get = () => root, set = setRoot, items = () => NAMES, onLong = null){
@@ -576,13 +648,13 @@ function layoutKb(instant){
   const W = $("kb").clientWidth; if(!W) return;
   const order = []; for(let s = 0; s < 12; s++) order.push((root + s) % 12);
   const firstB = isBlack(order[0]), lastB = isBlack(order[11]);
-  const w = W / (7 + (firstB ? 0.35 : 0) + (lastB ? 0.35 : 0)), bw = w * 0.62, pad = firstB ? w * 0.35 : 0;
+  const w = W / (7 + (firstB ? 0.35 : 0) + (lastB ? 0.35 : 0)), bw = w * 0.58, pad = firstB ? w * 0.35 : 0;
   let j = 0;
   if(instant) keys.forEach(k => k.style.transition = "none");
   for(const p of order){
     const k = keys[p];
     if(isBlack(p)){ k.style.left = (pad + j * w - bw / 2) + "px"; k.style.width = bw + "px"; }
-    else { k.style.left = (pad + j * w) + "px"; k.style.width = (w + 1) + "px"; j++; }
+    else { k.style.left = (pad + j * w + 1.5) + "px"; k.style.width = (w - 3) + "px"; j++; }
     k.classList.toggle("root", p === root);
   }
   if(instant){ void $("kb").offsetWidth; keys.forEach(k => k.style.transition = ""); }
@@ -771,7 +843,7 @@ function arpSeq(){
   if(arp.pat === "updown" && seq.length > 2) seq = seq.concat(seq.slice(1, -1).reverse());
   return seq;
 }
-const stepMs = () => 60000 / arp.bpm / RATES[arp.rate];
+const stepMs = () => 60000 / arp.bpm / 4;                // sixteenth notes
 function arpStart(){ aStep = 0; aNext = performance.now() + 2; arpTick(); aTimer = setInterval(arpTick, 20); }
 function arpStop(){
   clearInterval(aTimer); aTimer = null;
@@ -804,7 +876,7 @@ function drawLights(){
 }
 function drawArp(){
   $("arpOn").classList.toggle("on", arp.on); $("arpHold").classList.toggle("on", arp.hold);
-  for(const [id, k] of [["arpRate","rate"],["arpPat","pat"],["arpOct","oct"]])
+  for(const [id, k] of [["arpPat","pat"],["arpOct","oct"]])
     for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(arp[k]));
   $("arpGate").value = arp.gate;
   const safe = mode !== "precise";
@@ -822,9 +894,13 @@ $("arpHold").onclick = () => { arp.hold = !arp.hold; if(!arp.hold && aDown === 0
 const setBpm = v => { arp.bpm = Math.max(40, Math.min(240, Math.round(v))); arpSave(); for(const el of document.querySelectorAll(".bpmv")) el.textContent = arp.bpm; homeInfo(); };
 let taps = [];
 for(const box of document.querySelectorAll(".tempo")){
-  box.innerHTML = `<button class="dn">−</button><div class="bpm"><span class="bpmv">${arp.bpm}</span><small>BPM</small></div><button class="up">+</button><button class="tapb">TAP</button>`;
-  box.querySelector(".dn").onclick = () => setBpm(arp.bpm - 1);
-  box.querySelector(".up").onclick = () => setBpm(arp.bpm + 1);
+  box.innerHTML = `<div class="bpm"><span class="bpmv">${arp.bpm}</span><small>BPM · drag ↕</small></div><button class="tapb">TAP</button>`;
+  const num = box.querySelector(".bpm");
+  let y0 = 0, b0 = 0, on = false;
+  num.addEventListener("pointerdown", e => { num.setPointerCapture(e.pointerId); y0 = e.clientY; b0 = arp.bpm; on = true; num.classList.add("drag"); });
+  num.addEventListener("pointermove", e => { if(on) setBpm(b0 + (y0 - e.clientY) / 4); });     // 4 px per BPM
+  const end = () => { on = false; num.classList.remove("drag"); };
+  num.addEventListener("pointerup", end); num.addEventListener("pointercancel", end);
   const tb = box.querySelector(".tapb");
   tb.onpointerdown = () => {
     const t = performance.now();
@@ -834,7 +910,8 @@ for(const box of document.querySelectorAll(".tempo")){
     tb.classList.add("flash"); setTimeout(() => tb.classList.remove("flash"), 90);
   };
 }
-for(const [id, k] of [["arpRate","rate"],["arpPat","pat"],["arpOct","oct"]])
+
+for(const [id, k] of [["arpPat","pat"],["arpOct","oct"]])
   $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; arp[k] = k === "oct" ? +v : v; arpSave(); drawArp(); };
 $("arpGate").oninput = e => { arp.gate = +e.target.value; arpSave(); };
 
@@ -856,8 +933,23 @@ function droneSet(on){
   }
   drawDrone();
 }
+// the tonic, as one octave of small keys
+(function(){
+  const box = $("dKeys"), WH = [0,2,4,5,7,9,11], BP = {1:1, 3:2, 6:4, 8:5, 10:6};
+  for(let i = 0; i < 12; i++){
+    const b = document.createElement("button"), black = i in BP;
+    b.className = "mk2 " + (black ? "b" : "w"); b.textContent = NAMES[i]; b.dataset.i = i;
+    b.onclick = () => setRoot(i);
+    box.appendChild(b);
+  }
+  const lay = () => { const W = box.clientWidth, w = W / 7, bw = w * 0.6;
+    WH.forEach((p, j) => { const k = box.children[p]; k.style.left = (j * w + 1.5) + "px"; k.style.width = (w - 3) + "px"; });
+    for(const p in BP){ const k = box.children[p]; k.style.left = (BP[p] * w - bw / 2) + "px"; k.style.width = bw + "px"; } };
+  window.addEventListener("resize", lay); box._lay = lay;
+})();
 function drawDrone(){
   if(!$("dbtn")) return;
+  $("dKeys")._lay(); [...$("dKeys").children].forEach((k, i) => k.classList.toggle("sel", i === root));
   $("dbtn").classList.toggle("on", drone.on);
   $("dName").textContent = NAMES[root];
   const v = offsets[root];
@@ -888,10 +980,14 @@ const PROGS = [
   ["Quick IV",    "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7"],
   ["Minor blues", "Im7 Im7 Im7 Im7 IVm7 IVm7 Im7 Im7 bVI7 V7 Im7 V7"],
   ["ii V I",      "IIm7 V7 Imaj7 Imaj7"],
-  ["Custom",      null]
+  ["Rhythm (A)",  "Imaj7 VIm7 IIm7 V7 IIIm7 VI7 IIm7 V7"],
+  ["Andalusian",  "Im bVII bVI V7"]
 ];
 const LETTER = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const bk = Object.assign({prog:"Blues", custom:"", pat:"boogie", key:0, swing:true, vel:80, top:60}, store.get("bk", {}), {on:false});
+const bk = Object.assign({prog:"Blues", custom:"", saved:[], pat:"boogie", key:0, swing:true, vel:80, top:60}, store.get("bk", {}), {on:false});
+if(bk.custom && !bk.saved.length){ bk.saved.push({name:"My bars", bars:bk.custom}); if(bk.prog === "Custom") bk.prog = "My bars"; }
+const progNames = () => [...PROGS.map(p => p[0]), ...bk.saved.map(p => p.name)];
+if(!progNames().includes(bk.prog)) bk.prog = "Blues";
 const bkSave = () => { const {on, ...keep} = bk; store.set("bk", keep); };
 function parseChord(tok){
   let m = tok.match(/^([b#]?(?:VII|VI|IV|V|III|II|I))(.*)$/);           // Roman numeral, relative to the key
@@ -901,7 +997,7 @@ function parseChord(tok){
   return {root: (LETTER[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? 11 : 0)) % 12, q: m[3]};
 }
 function bkBars(){
-  const p = PROGS.find(p => p[0] === bk.prog), txt = p && p[1] ? p[1] : bk.custom;
+  const p = PROGS.find(p => p[0] === bk.prog), sv = bk.saved.find(p => p.name === bk.prog), txt = p ? p[1] : sv ? sv.bars : "";
   return txt.replace(/\|/g, " ").split(/\s+/).filter(Boolean).map(parseChord).filter(Boolean);
 }
 const chordName = c => NAMES[c.root] + c.q;
@@ -959,46 +1055,52 @@ function bkStop(){
 }
 function lightBar(i){ [...$("bars").children].forEach((el, k) => el.classList.toggle("on", k === i)); }
 function drawBk(){
-  $("bkProg").innerHTML = PROGS.map(p => `<button class="chip${p[0] === bk.prog ? " sel" : ""}" data-v="${p[0]}">${p[0]}</button>`).join("");
-  $("bkCustom").classList.toggle("show", bk.prog === "Custom"); $("bkCustom").value = bk.custom;
+  drawWheels();
+  const mine = bk.saved.some(p => p.name === bk.prog);
+  $("bkDel").disabled = !mine;
   for(const [id, k] of [["bkPat","pat"],["bkTop","top"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(bk[k]));
   $("bkSwing").classList.toggle("on", bk.swing);
   $("bkVel").value = bk.vel;
   $("bkGo").classList.toggle("on", bk.on); $("bkGo").textContent = bk.on ? "■ STOP" : "▶ PLAY";
   const bars = bkBars(), cur = bk.on ? (bkBar - (bkPos === 0 ? 1 : 0) + bars.length) % Math.max(1, bars.length) : -1;
-  $("bars").innerHTML = bars.map((c, i) => `<div class="bar4${i === cur ? " on" : ""}">${chordName(c)}</div>`).join("") || `<div class="empty" style="grid-column:1/-1">Type the bars above</div>`;
+  $("bars").innerHTML = bars.map((c, i) => `<div class="bar4${i === cur ? " on" : ""}${mine ? " edit" : ""}">${chordName(c)}</div>`).join("") || `<div class="empty" style="grid-column:1/-1">No bars</div>`;
   homeInfo();
 }
-$("bkProg").onclick = e => { const v = e.target.dataset.v; if(!v) return; bk.prog = v; bkSave(); drawBk(); if(v === "Custom") $("bkCustom").focus(); };
-$("bkCustom").oninput = e => { bk.custom = e.target.value; bkSave(); drawBk(); };
+// new progression: name it, then type the bars (starts from the current one, in chord names)
+$("bkNew").onclick = () => {
+  const name = (prompt("Name for the new progression:") || "").trim(); if(!name) return;
+  const bars = prompt("Bars, one chord each (e.g. C7 F7 C7 C7):", bkBars().map(chordName).join(" ")); if(bars == null) return;
+  bk.saved = bk.saved.filter(p => p.name !== name); bk.saved.push({name, bars}); bk.prog = name; bkSave(); drawBk();
+};
+$("bkDel").onclick = () => { if(bk.saved.some(p => p.name === bk.prog) && confirm(`Delete "${bk.prog}"?`)){ bk.saved = bk.saved.filter(p => p.name !== bk.prog); bk.prog = "Blues"; bkSave(); drawBk(); } };
+$("bars").onclick = () => {                  // tap the bars of your own progression to edit them
+  const sv = bk.saved.find(p => p.name === bk.prog); if(!sv) return;
+  const bars = prompt("Bars, one chord each:", sv.bars); if(bars == null) return; sv.bars = bars; bkSave(); drawBk();
+};
 for(const [id, k] of [["bkPat","pat"],["bkTop","top"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; bk[k] = k === "top" ? +v : v; bkSave(); drawBk(); };
 $("bkSwing").onclick = () => { bk.swing = !bk.swing; bkSave(); drawBk(); };
 $("bkVel").oninput = e => { bk.vel = +e.target.value; bkSave(); };
 $("bkGo").onclick = () => bk.on ? bkStop() : bkStart();
 
 // ================= looper =================
-// records what you play on the Nord, in tempo, and plays it back in a loop; tap again to add layers
-const lp = {state:"empty", bars: store.get("lpBars", 2), layers:[], cur:null, open:null, t0:0, len:0, sched:0, timer:null};
+// like a loop pedal: tap = record, tap = close the loop and play, tap = overdub, tap = play
+const lp = {state:"empty", layers:[], cur:null, open:null, t0:0, len:0, sched:0, timer:null};
 function lpCapture(d){
   if(lp.state !== "rec" && lp.state !== "dub") return;
   const type = d[0] & 0xF0, now = performance.now();
-  if(now < lp.t0) return;
   if(!(type === 0x90 || type === 0x80 || (type === 0xB0 && d[1] === 64))) return;
-  const t = (now - lp.t0) % lp.len, k = (d[0] & 15) * 128 + d[1];
+  const t = lp.state === "rec" ? now - lp.t0 : (now - lp.t0) % lp.len, k = (d[0] & 15) * 128 + d[1];
   if(type === 0x90 && d[2] > 0) lp.open.set(k, d[0] & 15);
   else if(type !== 0xB0) lp.open.delete(k);
   lp.cur.push({t, d: Array.from(d)});
 }
-function lpCommit(){
-  const now = performance.now(), t = Math.max(0, (now - lp.t0) % lp.len - 1);
-  for(const [k, c] of lp.open) lp.cur.push({t, d: [0x80 | c, k % 128, 0]});      // close notes still held
-  if(lp.cur.length) lp.layers.push(lp.cur.sort((a, b) => a.t - b.t));
+function lpCommit(tEnd){
+  for(const [k, c] of lp.open) lp.cur.push({t: Math.max(0, tEnd), d: [0x80 | c, k % 128, 0]});   // close notes still held
+  if(lp.cur.length) lp.layers.push(lp.cur.filter(e => e.t < lp.len).sort((a, b) => a.t - b.t));
   lp.cur = null; lp.open = null;
 }
 function lpTick(){
   const now = performance.now();
-  if(lp.state === "rec" && now >= lp.t0 + lp.len){ lpCommit(); lp.state = "play"; lp.sched = lp.t0 + lp.len; drawLp(); }
-  if(lp.state === "arm" && now >= lp.t0){ lp.state = "rec"; drawLp(); }
   if(lp.state === "play" || lp.state === "dub"){
     while(lp.sched < now + 80){
       const cyc = Math.floor((lp.sched - lp.t0) / lp.len), c0 = lp.t0 + cyc * lp.len;
@@ -1007,60 +1109,183 @@ function lpTick(){
       lp.sched = end;
     }
   }
-  const p = lp.len ? ((now - lp.t0) % lp.len + lp.len) % lp.len / lp.len : 0;
-  $("lpBtn").style.setProperty("--p", lp.state === "empty" || lp.state === "stop" || lp.state === "arm" ? 0 : p);
+  const p = lp.state === "rec" ? ((now - lp.t0) / 4000) % 1 : (lp.state === "play" || lp.state === "dub") ? ((now - lp.t0) % lp.len) / lp.len : 0;
+  $("lpBtn").style.setProperty("--p", p);
 }
-function lpStartClock(){ if(!lp.timer) lp.timer = setInterval(lpTick, 20); }
 function lpMain(){
   const now = performance.now();
-  if(lp.state === "empty"){
-    lp.len = lp.bars * 4 * 60000 / arp.bpm;
-    // with the backing playing, start on its next bar line
-    if(bk.on){ const bar = 4 * 60000 / arp.bpm; let t = bkBarStart; while(t < now + 20) t += bar; while(t - bar > now + 20) t -= bar; lp.t0 = t; lp.state = "arm"; }
-    else { lp.t0 = now; lp.state = "rec"; }
-    lp.cur = []; lp.open = new Map(); lpStartClock();
-  } else if(lp.state === "rec" || lp.state === "arm"){
-    if(lp.state === "rec"){ lpCommit(); lp.len = Math.max(250, now - lp.t0); lp.state = "play"; lp.sched = now; }  // stop early: loop is as long as you played
-    else { lp.state = "empty"; }
-  } else if(lp.state === "play"){ lp.state = "dub"; lp.cur = []; lp.open = new Map(); }
-  else if(lp.state === "dub"){ lpCommit(); lp.state = "play"; }
-  else if(lp.state === "stop"){ lp.t0 = now; lp.sched = now; lp.state = "play"; lpStartClock(); }
+  if(!lp.timer) lp.timer = setInterval(lpTick, 20);
+  if(lp.state === "empty"){ lp.t0 = now; lp.state = "rec"; lp.cur = []; lp.open = new Map(); }
+  else if(lp.state === "rec"){ lp.len = Math.max(200, now - lp.t0); lpCommit(lp.len - 1); lp.state = lp.layers.length ? "play" : "empty"; lp.t0 = now; lp.sched = now; }
+  else if(lp.state === "play"){ lp.state = "dub"; lp.cur = []; lp.open = new Map(); }
+  else if(lp.state === "dub"){ lpCommit((now - lp.t0) % lp.len); lp.state = "play"; }
+  else if(lp.state === "stop"){ lp.t0 = now; lp.sched = now; lp.state = "play"; }
   drawLp();
 }
+const allOff = () => { for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]); };
 function lpStopPlay(){
-  if(lp.state === "dub") lpCommit();
-  if(lp.state === "rec" || lp.state === "arm"){ lp.state = lp.layers.length ? "stop" : "empty"; }
+  if(lp.state === "dub") lpCommit((performance.now() - lp.t0) % lp.len);
+  if(lp.state === "rec"){ lp.cur = null; lp.open = null; lp.state = lp.layers.length ? "stop" : "empty"; }
   else if(lp.state !== "empty") lp.state = "stop";
-  for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]);
+  allOff();
   if(typeof drawLp === "function") drawLp();
 }
 function drawLp(){
-  const st = lp.state, b = $("lpBtn");
-  b.className = {rec:"rec", arm:"arm", play:"play", dub:"dub"}[st] || "";
-  $("lpState").textContent = {empty:"REC", arm:"READY", rec:"REC ●", play:"PLAY", dub:"OVERDUB", stop:"PLAY"}[st];
-  $("lpSub").textContent = {empty:`Tap to record ${lp.bars} bar${lp.bars > 1 ? "s" : ""}`, arm:"Starts on the next bar", rec:"Tap to close the loop early",
-    play:"Tap to add a layer", dub:"Tap to keep the layer", stop:"Tap to play"}[st] + (lp.layers.length ? ` · ${lp.layers.length} layer${lp.layers.length > 1 ? "s" : ""}` : "");
-  for(const x of $("lpBars").children) x.classList.toggle("sel", +x.dataset.v === lp.bars);
-  $("lpBars").style.opacity = st === "empty" ? 1 : .45;
+  const st = lp.state, b = $("lpBtn"), n = lp.layers.length;
+  b.className = {rec:"rec", play:"play", dub:"dub"}[st] || "";
+  $("lpState").textContent = {empty:"REC", rec:"REC ●", play:"PLAY", dub:"DUB ●", stop:"PLAY"}[st];
+  $("lpSub").textContent = {empty:"Tap to record", rec:"Tap to close the loop", play:"Tap to overdub", dub:"Tap to stop overdub", stop:"Tap to play"}[st]
+    + (n ? ` · ${n} layer${n > 1 ? "s" : ""}` : "");
   if(st === "empty" || st === "stop") b.style.setProperty("--p", 0);
   homeInfo();
 }
 $("lpBtn").onclick = lpMain;
 $("lpStop").onclick = lpStopPlay;
 $("lpUndo").onclick = () => { if(lp.state === "dub"){ lp.cur = []; lp.open = new Map(); lp.state = "play"; } else lp.layers.pop();
-  if(!lp.layers.length && lp.state !== "rec" && lp.state !== "arm"){ lp.state = "empty"; } for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]); drawLp(); };
-$("lpClear").onclick = () => { lp.layers = []; lp.cur = null; lp.state = "empty"; for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]); drawLp(); };
-$("lpBars").onclick = e => { const v = e.target.dataset.v; if(!v || lp.state !== "empty") return; lp.bars = +v; store.set("lpBars", lp.bars); drawLp(); };
+  if(!lp.layers.length && lp.state !== "rec") lp.state = "empty"; allOff(); drawLp(); };
+$("lpClear").onclick = () => { lp.layers = []; lp.cur = null; lp.state = "empty"; allOff(); drawLp(); };
+
+// ================= ribbon =================
+// a fretless strip: slide up and down for pitch (note + pitch bend), left to right for the mod wheel
+const rib = Object.assign({mode:"free", oct:4}, store.get("rib", {}));
+let rNote = null, rPid = null;
+const RIB_SEMIS = 24;                                         // two octaves, from the tonic
+function ribRange(){ const lo = 12 * (rib.oct + 1) + root; return [lo, lo + RIB_SEMIS]; }
+function drawRib(){
+  const box = $("rib"); for(const f of box.querySelectorAll(".fr")) f.remove();
+  const [lo] = ribRange(), H = box.clientHeight;
+  for(let k = 0; k <= RIB_SEMIS; k++){
+    const n = lo + k, f = document.createElement("div"), pc = n % 12;
+    f.className = "fr" + (isBlack(pc) ? "" : " w") + (pc === root ? " root" : "") + (offsets[pc] ? " moved" : "");
+    f.style.top = (H - ((k + offsets[pc] / 100) / RIB_SEMIS) * H) + "px";
+    f.innerHTML = `<span>${NAMES[pc]}</span>`; box.appendChild(f);
+  }
+  for(const [id, k] of [["ribMode","mode"],["ribOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(rib[k]));
+}
+function ribAt(e){
+  const r = $("rib").getBoundingClientRect(), [lo] = ribRange();
+  let p = lo + (1 - (e.clientY - r.top) / r.height) * RIB_SEMIS;
+  if(rib.mode === "fret"){ const n = Math.round(p); p = n + offsets[((n % 12) + 12) % 12] / 100; }
+  return {p, x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: e.clientY - r.top, xp: e.clientX - r.left};
+}
+function ribBend(p){
+  const c = lastCh, s = ch(c), v = Math.max(-8192, Math.min(8191, Math.round((p - rNote) * 4096))) + 8192;   // 4096 per semitone (±2 range)
+  s.sent = v; send([0xE0 | c, v & 127, v >> 7]);
+}
+function ribPlay(e, first){
+  const a = ribAt(e), c = lastCh;
+  if(first || rNote == null || Math.abs(a.p - rNote) > 1.7){            // too far for the bend: move to a new note
+    const old = rNote; rNote = Math.round(a.p);
+    ribBend(a.p); send([0x90 | c, rNote, 100]);
+    if(old != null) send([0x80 | c, old, 0]);
+  } else ribBend(a.p);
+  send([0xB0 | c, 1, Math.round(a.x * 127)]);
+  const box = $("rib"); box.classList.add("on");
+  $("rline").style.top = a.y + "px"; $("rdot").style.top = a.y + "px"; $("rdot").style.left = a.xp + "px";
+  const near = Math.round(a.p), cents = Math.round((a.p - near) * 100);
+  $("rread").innerHTML = `${NAMES[((near % 12) + 12) % 12]}<small>${cents > 0 ? "+" : cents < 0 ? "−" : ""}${cents ? Math.abs(cents) + "¢" : "in tune"}</small>`;
+}
+function ribStop(){
+  if(rNote != null) send([0x80 | lastCh, rNote, 0]);
+  rNote = null; rPid = null; $("rib").classList.remove("on"); $("rread").innerHTML = "";
+  setTimeout(() => { if(rNote == null){ ch(lastCh).user = 0; sendBend(lastCh, true); send([0xB0 | lastCh, 1, 0]); } }, 300);
+}
+$("rib").addEventListener("pointerdown", e => { if(rPid != null) return; rPid = e.pointerId; $("rib").setPointerCapture(e.pointerId); ribPlay(e, true); });
+$("rib").addEventListener("pointermove", e => { if(e.pointerId === rPid) ribPlay(e, false); });
+$("rib").addEventListener("pointerup", e => { if(e.pointerId === rPid) ribStop(); });
+$("rib").addEventListener("pointercancel", e => { if(e.pointerId === rPid) ribStop(); });
+for(const [id, k] of [["ribMode","mode"],["ribOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; rib[k] = k === "oct" ? +v : v; store.set("rib", rib); drawRib(); };
+window.addEventListener("resize", () => { if($("ribbon").classList.contains("show")) drawRib(); });
+
+// ================= chord pads =================
+// eight pads with the chords of the key (the same key as the backing); hold a pad to play
+const cd = Object.assign({scale:"maj", sev:false}, store.get("cd", {}));
+const DEGS = {
+  maj: [[0,"",""],[2,"m","ii"],[4,"m","iii"],[5,"","IV"],[7,"","V"],[9,"m","vi"],[10,"","♭VII"],[2,"7","V/V"]],
+  min: [[0,"m","i"],[3,"","♭III"],[5,"m","iv"],[7,"7","V"],[8,"","♭VI"],[10,"","♭VII"],[2,"dim","ii°"],[7,"m","v"]]
+};
+const SEV = {"":"maj7", "m":"m7", "7":"7", "dim":"m7b5"};
+QUAL["dim"] = [0,3,6];
+const padOn = new Map();                                     // pointerId -> notes
+function padChord(i){
+  const [d, q0] = DEGS[cd.scale][i], q = cd.sev ? SEV[q0] : q0;
+  return {root: (bk.key + d) % 12, q};
+}
+function padNotes(c){
+  const ns = QUAL[c.q].map(x => { let n = 57 + ((c.root + x - 57) % 12 + 12) % 12; return n; }).sort((a, b) => a - b);   // close voicing from A3 up
+  return [36 + c.root + 12, ...ns];                          // plus the root in the bass
+}
+function drawPads(){
+  const box = $("pads"); if(!box) return;
+  box.innerHTML = DEGS[cd.scale].map((g, i) => `<div class="pad" data-i="${i}"><b>${chordName(padChord(i))}</b><small>${g[2] || (cd.scale === "maj" ? "I" : "i")}</small></div>`).join("");
+  for(const b of $("cdScale").children) b.classList.toggle("sel", b.dataset.v === cd.scale);
+  $("cd7").classList.toggle("on", cd.sev);
+  $("tsChords").textContent = `${NAMES[bk.key]} ${cd.scale === "maj" ? "major" : "minor"}`;
+}
+$("pads").addEventListener("pointerdown", e => {
+  const p = e.target.closest(".pad"); if(!p) return;
+  try{ $("pads").setPointerCapture(e.pointerId); }catch(err){}
+  const ns = padNotes(padChord(+p.dataset.i)); padOn.set(e.pointerId, {ns, p});
+  for(const n of ns) send([0x90 | lastCh, n, 92]); p.classList.add("on");
+});
+const padUp = e => { const o = padOn.get(e.pointerId); if(!o) return; for(const n of o.ns) send([0x80 | lastCh, n, 0]); o.p.classList.remove("on"); padOn.delete(e.pointerId); };
+$("pads").addEventListener("pointerup", padUp); $("pads").addEventListener("pointercancel", padUp);
+$("cdScale").onclick = e => { const v = e.target.dataset.v; if(!v) return; cd.scale = v; store.set("cd", cd); drawPads(); };
+$("cd7").onclick = () => { cd.sev = !cd.sev; store.set("cd", cd); drawPads(); };
+
+// ================= home: arrange tiles, settings =================
+const tilesBox = document.querySelector(".tiles");
+(function(){ const order = store.get("order", []);
+  for(const id of order){ const t = tilesBox.querySelector(`[data-go="${id}"]`); if(t) tilesBox.appendChild(t); } })();
+// tiles that are not in the saved order (new apps) stay after the ordered ones
+function setArrange(on){
+  document.body.classList.toggle("arrange", on);
+  if(!on) store.set("order", [...tilesBox.children].map(t => t.dataset.go));
+}
+$("done").onclick = () => setArrange(false);
+$("arrBtn").onclick = () => { $("sheet").classList.remove("show"); location.hash = ""; setArrange(true); };
+let lpT = null;
+tilesBox.addEventListener("pointerdown", e => {
+  const t = e.target.closest(".tile"); if(!t) return;
+  if(document.body.classList.contains("arrange")) return startDrag(t, e);
+  lpT = setTimeout(() => { lpT = null; setArrange(true); }, 600);        // long-press a tile to arrange
+});
+for(const ev of ["pointerup","pointercancel","pointerleave"]) tilesBox.addEventListener(ev, () => { if(lpT){ clearTimeout(lpT); lpT = null; } });
+// listeners sit on the window: moving the tile in the page would drop a pointer capture
+function startDrag(t, e){
+  e.preventDefault(); const pid = e.pointerId;
+  let r0 = t.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+  t.classList.add("dragging");
+  const move = ev => {
+    if(ev.pointerId !== pid) return;
+    t.style.transform = `translate(${ev.clientX - x0}px,${ev.clientY - y0}px)`;
+    const under = document.elementFromPoint(ev.clientX, ev.clientY), o = under && under.closest(".tile");
+    if(o && o !== t){
+      const kids = [...tilesBox.children], a = kids.indexOf(t), b = kids.indexOf(o);
+      tilesBox.insertBefore(t, a < b ? o.nextSibling : o);
+      const r1 = t.getBoundingClientRect(); x0 += r1.left - r0.left; y0 += r1.top - r0.top; r0 = r1;
+      t.style.transform = `translate(${ev.clientX - x0}px,${ev.clientY - y0}px)`;
+    }
+  };
+  const up = ev => { if(ev.pointerId !== pid) return; t.classList.remove("dragging"); t.style.transform = ""; removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); store.set("order", [...tilesBox.children].map(x => x.dataset.go)); };
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+}
+$("gear").onclick = () => $("sheet").classList.add("show");
+$("sclose").onclick = () => $("sheet").classList.remove("show");
+$("sheet").onclick = e => { if(e.target.id === "sheet") $("sheet").classList.remove("show"); };
+$("connect2").onclick = () => { $("sheet").classList.add("show"); connect(); };
+$("fsBtn").onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen && d.requestFullscreen({navigationUI:"hide"})).catch?.(() => {}); };
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
 // ================= start =================
 $("connect").onclick = connect;
 $("panic").onclick = panic;
-makeWheel($("rwMaqam")); makeWheel($("rwDrone"));
-makeWheel($("rwPreset"), () => tuningNames().indexOf(preset), i => choose(tuningNames()[i]), tuningNames, () => {
-  if(customs.some(c => c.name === preset) && confirm(`Delete "${preset}"?`)){ customs = customs.filter(c => c.name !== preset); store.set("customs", customs); preset = null; tuned(); }
-});
-makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); });
-buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); showConn(); route();
+makeWheel($("rwMaqam"));
+makeWheel($("rwPreset"), () => tuningNames().indexOf(preset), i => choose(tuningNames()[i]), tuningNames);
+makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
+makeWheel($("rwProg"), () => progNames().indexOf(bk.prog), i => { bk.prog = progNames()[i]; bkSave(); drawBk(); }, progNames);
+makeWheel($("rwChords"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
+buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); showConn(); route();
 if(navigator.permissions && navigator.requestMIDIAccess){
   navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
 }
