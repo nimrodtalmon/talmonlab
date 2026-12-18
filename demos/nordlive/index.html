@@ -28,7 +28,8 @@ select,input{background:var(--panel);border:1px solid var(--line);border-radius:
 .bar{display:flex;align-items:center;gap:10px;min-height:40px}
 .logo{font:400 21px/1 Michroma,sans-serif;letter-spacing:.04em;margin:0}
 .logo b{color:var(--red);font-weight:400}
-#back{display:none;font-size:26px;line-height:1;padding:2px 14px 6px}
+#back{display:none;font-size:34px;line-height:1;padding:4px 22px 10px;min-height:48px}
+body.app #gear{display:none}
 body.app #back{display:block}
 #title{flex:1;font:400 17px/1 Michroma,sans-serif;letter-spacing:.04em}
 body:not(.app) #title{display:none}
@@ -93,6 +94,8 @@ body:not(.arrange) .tile.hid{display:none}
 .tile.hid{opacity:.35}
 .tile.hid .xb{background:#143024;color:var(--ok)}
 body.g3 .tiles{grid-template-columns:repeat(3,1fr)}
+body.g1 .tiles{grid-template-columns:1fr;grid-auto-rows:minmax(58px,1fr);overflow-y:auto;touch-action:pan-y;max-height:none}
+body.g1 .tile{padding:8px 16px}
 body.g3 .tile{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:8px 6px}
 body.g3 .tile .tn{font-size:12px}
 body.g3 .tile .ts{font-size:12px;margin-top:4px}
@@ -261,6 +264,20 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 .ph.rec{border-color:var(--red);box-shadow:0 0 20px rgba(211,32,59,.45)}.ph.rec b{color:#ff6b80}
 .ph.play{border-color:var(--acc);box-shadow:0 0 22px rgba(244,178,60,.5)}
 .ph .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
+/* theremin */
+#thBox{position:relative;flex:1;border-radius:20px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
+#thCv{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.85;image-rendering:pixelated}
+#thRead{position:absolute;left:0;right:0;top:14px;text-align:center;font:400 40px/1 Michroma,sans-serif;color:#fff;text-shadow:0 0 20px rgba(244,178,60,.8);pointer-events:none}
+#thRead small{display:block;font:500 14px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:6px;text-shadow:none}
+#thMeter{position:absolute;left:12px;right:12px;bottom:12px;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+#thMeter div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--acc))}
+#thStart{position:absolute;inset:0;margin:auto;width:70%;height:64px;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
+/* blow */
+#blMeter{position:relative;flex:1;border-radius:22px;background:var(--panel);overflow:hidden;display:grid;place-items:center}
+#blFill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(211,32,59,.95),rgba(244,178,60,.85))}
+#blVal{position:relative;font:400 54px/1 Michroma,sans-serif;text-align:center}
+#blVal small{display:block;font:500 15px "Archivo Narrow",sans-serif;color:var(--muted);margin-top:8px}
+#blStart{position:relative;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red);padding:16px 22px}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -286,7 +303,7 @@ footer{display:flex}
   <div id="ports"><select id="inSel" aria-label="MIDI in"></select><select id="outSel" aria-label="MIDI out"></select></div>
   <div class="seg" id="mode"><button data-m="precise">Precise</button><button data-m="safe">Safe</button></div>
   <p class="hint" id="hint"></p>
-  <div class="row"><span class="hint">Home grid</span><div class="seg" id="gridSeg" style="flex:1"><button data-v="2">2 columns</button><button data-v="3">3 columns</button></div></div>
+  <div class="row"><span class="hint">Apps per row</span><div class="seg" id="gridSeg" style="flex:1"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
   <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ Arrange apps</button></div>
   <a id="apkLink" href="nordlive.apk" download="NordLive.apk" style="display:block;text-align:center;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none">📱 Get the Android app</a>
   <div class="row" id="nativeRow" style="display:none"><button id="dndBtn" style="flex:1">🔕 Do not disturb</button><button id="airBtn" style="flex:1">✈ Flight mode</button></div>
@@ -340,6 +357,14 @@ footer{display:flex}
       <button class="tile" data-go="phrases">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="9" width="17" height="13" rx="3"/><rect x="26" y="9" width="17" height="13" rx="3" fill="currentColor"/><rect x="5" y="26" width="17" height="13" rx="3" fill="currentColor"/><rect x="26" y="26" width="17" height="13" rx="3"/></svg>
         <div><div class="tn">Phrases</div><div class="ts" id="tsPhr"></div></div>
+      </button>
+      <button class="tile" data-go="theremin">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M30 44V8"/><path d="M30 8c0-3 6-3 6 0"/><path d="M8 30c4-1 7-4 9-8" stroke-width="2"/><path d="M6 38c7-2 12-7 14-14" stroke-width="2" opacity=".6"/><circle cx="20" cy="18" r="3" fill="currentColor"/></svg>
+        <div><div class="tn">Theremin</div><div class="ts">Hand near the camera</div></div>
+      </button>
+      <button class="tile" data-go="blow">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
+        <div><div class="tn">Blow</div><div class="ts">Breath → swell / filter</div></div>
       </button>
     </div>
   </section>
@@ -430,6 +455,21 @@ footer{display:flex}
   <section class="screen" id="phrases">
     <p class="hint">Empty: <b>tap, play, tap</b> · full: <b>tap</b> plays, hold clears</p>
     <div id="phrPads"></div>
+  </section>
+  <!-- THEREMIN -->
+  <section class="screen" id="theremin">
+    <p class="hint">Hand <b>closer to the camera = higher</b> · left and right: <b>filter</b></p>
+    <div id="thBox"><canvas id="thCv" width="80" height="60"></canvas><div id="thRead"></div><div id="thMeter"><div></div></div><button id="thStart">▶ START CAMERA</button></div>
+    <div class="row"><button id="thCal" style="flex:1">⟲ Calibrate (no hand)</button><div class="seg" id="thMode" style="flex:1"><button data-v="free">Smooth</button><button data-v="fret">Notes</button></div></div>
+    <div class="row"><span class="hint">Range</span><div class="seg" id="thOct" style="flex:1"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div><button class="tg" id="thOff" style="flex:none">Stop</button></div>
+  </section>
+
+  <!-- BLOW -->
+  <section class="screen" id="blow">
+    <p class="hint">Blow on the microphone: <b>the harder, the more</b></p>
+    <div id="blMeter"><div id="blFill"></div><div id="blVal"><button id="blStart">▶ START MICROPHONE</button></div></div>
+    <div class="seg" id="blTarget"><button data-v="1">Mod wheel</button><button data-v="4">Organ swell</button><button data-v="48">Synth filter</button></div>
+    <div><p class="lbl">Sensitivity</p><input type="range" id="blSens" min="1" max="40" style="margin-top:14px"></div>
   </section>
 </main>
 
@@ -546,7 +586,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -563,6 +603,9 @@ function route(){
   if(scr === "chords") drawPads();
   if(scr === "spad") drawSp();
   if(scr === "phrases") drawPhr();
+  if(scr === "theremin") drawTh();
+  if(scr === "blow") drawBl();
+  if(scr !== "theremin") thStop(); if(scr !== "blow") blStop();
   if(scr !== "home") setArrange(false);
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
@@ -1149,6 +1192,7 @@ function lpCapture(d){
   if(type === 0x90 && d[2] > 0) lp.open.set(k, d[0] & 15);
   else if(type !== 0xB0) lp.open.delete(k);
   lp.cur.push({t, d: Array.from(d)});
+  if(type === 0x90 && d[2] > 0) drawLp();
 }
 function lpCommit(tEnd){
   for(const [k, c] of lp.open) lp.cur.push({t: Math.max(0, tEnd), d: [0x80 | c, k % 128, 0]});   // close notes still held
@@ -1171,8 +1215,13 @@ function lpTick(){
 function lpMain(){
   const now = performance.now();
   if(!lp.timer) lp.timer = setInterval(lpTick, 20);
+  lp.warn = false;
   if(lp.state === "empty"){ lp.t0 = now; lp.state = "rec"; lp.cur = []; lp.open = new Map(); }
-  else if(lp.state === "rec"){ lp.len = Math.max(200, now - lp.t0); lpCommit(lp.len - 1); lp.state = lp.layers.length ? "play" : "empty"; lp.t0 = now; lp.sched = now; }
+  else if(lp.state === "rec"){
+    lp.len = Math.max(200, now - lp.t0); lpCommit(lp.len - 1);
+    if(lp.layers.length){ lp.state = "play"; lp.t0 = now; lp.sched = now; }
+    else { lp.state = "empty"; lp.warn = true; }                // nothing came in from the Nord
+  }
   else if(lp.state === "play"){ lp.state = "dub"; lp.cur = []; lp.open = new Map(); }
   else if(lp.state === "dub"){ lpCommit((now - lp.t0) % lp.len); lp.state = "play"; }
   else if(lp.state === "stop"){ lp.t0 = now; lp.sched = now; lp.state = "play"; }
@@ -1190,12 +1239,13 @@ function drawLp(){
   const st = lp.state, b = $("lpBtn"), n = lp.layers.length;
   b.className = {rec:"rec", play:"play", dub:"dub"}[st] || "";
   $("lpState").textContent = {empty:"REC", rec:"REC ●", play:"PLAY", dub:"DUB ●", stop:"PLAY"}[st];
-  $("lpSub").textContent = {empty:"Tap to record", rec:"Tap to close the loop", play:"Tap to overdub", dub:"Tap to stop overdub", stop:"Tap to play"}[st]
+  const notes = lp.cur ? lp.cur.filter(e => (e.d[0] & 0xF0) === 0x90 && e.d[2] > 0).length : 0;
+  $("lpSub").textContent = lp.warn && st === "empty" ? "No notes came from the Nord" : {empty:"Tap to record", rec: notes ? `${notes} note${notes > 1 ? "s" : ""} · tap to close` : "Play on the Nord…", play:"Tap to overdub", dub:"Tap to stop overdub", stop:"Tap to play"}[st]
     + (n ? ` · ${n} layer${n > 1 ? "s" : ""}` : "");
   if(st === "empty" || st === "stop") b.style.setProperty("--p", 0);
   homeInfo();
 }
-$("lpBtn").onclick = lpMain;
+$("lpBtn").addEventListener("pointerdown", e => { e.preventDefault(); lpMain(); });
 $("lpStop").onclick = lpStopPlay;
 $("lpUndo").onclick = () => { if(lp.state === "dub"){ lp.cur = []; lp.open = new Map(); lp.state = "play"; } else lp.layers.pop();
   if(!lp.layers.length && lp.state !== "rec") lp.state = "empty"; allOff(); drawLp(); };
@@ -1410,6 +1460,116 @@ $("phrPads").addEventListener("pointerup", e => {
   if(phr[i]) phPlay(i); else { phArm = i; drawPhr(); }
 });
 
+// ================= theremin =================
+// the front camera sees your hand: the more of the picture it covers (closer), the higher the note.
+// Calibrate takes a picture without the hand; anything that differs from it counts as the hand.
+const th = Object.assign({mode:"free", oct:4}, store.get("th", {}));
+let thStream = null, thVid = null, thBg = null, thRaf = null, thNote = null, thP = null, thA = 0, thX = .5;
+const TH_W = 80, TH_H = 60;
+function drawTh(){
+  for(const [id, k] of [["thMode","mode"],["thOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(th[k]));
+  $("thStart").style.display = thStream ? "none" : "";
+}
+async function thStart(){
+  try{ thStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:320}, height:{ideal:240}}, audio:false}); }
+  catch(e){ return showMsg("The camera was not allowed. Allow the camera for this app or site."); }
+  thVid = document.createElement("video"); thVid.playsInline = true; thVid.muted = true; thVid.srcObject = thStream; await thVid.play();
+  thBg = null; drawTh(); thLoop();
+  setTimeout(thCalibrate, 600);                       // first background, a moment after the camera opens
+}
+function thStop(){
+  if(thRaf) cancelAnimationFrame(thRaf); thRaf = null;
+  if(thStream){ for(const t of thStream.getTracks()) t.stop(); thStream = null; }
+  thVoiceOff(); if($("thStart")) drawTh();
+}
+function thFrame(){
+  const cv = $("thCv"), g = cv.getContext("2d", {willReadFrequently:true});
+  g.drawImage(thVid, 0, 0, TH_W, TH_H);
+  return g.getImageData(0, 0, TH_W, TH_H);
+}
+function thCalibrate(){ if(!thVid) return; const f = thFrame(); thBg = new Float32Array(TH_W * TH_H); for(let i = 0; i < thBg.length; i++){ const d = f.data; thBg[i] = (d[i*4] + d[i*4+1] + d[i*4+2]) / 3; } }
+function thLoop(){
+  const f = thFrame(), d = f.data, n = TH_W * TH_H;
+  let cnt = 0, sx = 0;
+  if(thBg){
+    for(let i = 0; i < n; i++){
+      const y = (d[i*4] + d[i*4+1] + d[i*4+2]) / 3, diff = Math.abs(y - thBg[i]) > 28;
+      if(diff){ cnt++; sx += i % TH_W; d[i*4] = 244; d[i*4+1] = 178; d[i*4+2] = 60; }      // paint the hand amber
+      else { thBg[i] += (y - thBg[i]) * .01; d[i*4] *= .45; d[i*4+1] *= .45; d[i*4+2] *= .45; }  // the background adapts slowly
+    }
+    $("thCv").getContext("2d").putImageData(f, 0, 0);
+  }
+  const a = cnt / n;
+  thA += (a - thA) * .35;                               // smooth
+  if(cnt) thX += ((1 - sx / cnt / TH_W) - thX) * .3;   // mirrored, like a mirror
+  $("thMeter").firstChild.style.width = Math.min(100, thA / .55 * 100) + "%";
+  if(thA > .03){
+    const k = Math.min(1, (thA - .03) / .52), lo = 12 * (th.oct + 1) + root;
+    let p = lo + k * 24;
+    if(th.mode === "fret"){ const q = Math.round(p); p = q + offsets[((q % 12) + 12) % 12] / 100; }
+    thVoice(p, thX);
+  } else thVoiceOff();
+  thRaf = requestAnimationFrame(thLoop);
+}
+function thVoice(p, x){
+  const c = lastCh;
+  if(thNote == null || Math.abs(p - thNote) > 1.7){ const old = thNote; thNote = Math.round(p);
+    const v = Math.max(-8192, Math.min(8191, Math.round((p - thNote) * 4096))) + 8192; ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]);
+    send([0x90 | c, thNote, 100]); if(old != null) send([0x80 | c, old, 0]); }
+  else { const v = Math.max(-8192, Math.min(8191, Math.round((p - thNote) * 4096))) + 8192; if(v !== ch(c).sent){ ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]); } }
+  const m = Math.round(x * 127); if(m !== thP){ thP = m; send([0xB0 | c, 1, m]); }
+  const near = Math.round(p), cents = Math.round((p - near) * 100);
+  $("thRead").innerHTML = `${NAMES[((near % 12) + 12) % 12]}<small>${cents > 0 ? "+" : cents < 0 ? "−" : ""}${cents ? Math.abs(cents) + "¢" : "in tune"}</small>`;
+}
+function thVoiceOff(){
+  if(thNote == null) return;
+  send([0x80 | lastCh, thNote, 0]); thNote = null; ch(lastCh).user = 0; sendBend(lastCh, true);
+  if($("thRead")) $("thRead").innerHTML = "";
+}
+$("thStart").onclick = thStart;
+$("thCal").onclick = () => { thVoiceOff(); thCalibrate(); };
+$("thOff").onclick = thStop;
+for(const [id, k] of [["thMode","mode"],["thOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; th[k] = k === "oct" ? +v : v; store.set("th", th); drawTh(); };
+
+// ================= blow =================
+// breath on the microphone becomes a controller: mod wheel, organ swell or synth filter
+const bl = Object.assign({cc:1, sens:14}, store.get("bl", {}));
+let blStream = null, blCtx = null, blAn = null, blRaf = null, blEnv = 0, blSent = -1;
+function drawBl(){
+  for(const b of $("blTarget").children) b.classList.toggle("sel", +b.dataset.v === bl.cc);
+  $("blSens").value = bl.sens;
+}
+async function blStart(){
+  try{ blStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ return showMsg("The microphone was not allowed. Allow the microphone for this app or site."); }
+  blCtx = new (window.AudioContext || window.webkitAudioContext)();
+  blAn = blCtx.createAnalyser(); blAn.fftSize = 1024;
+  blCtx.createMediaStreamSource(blStream).connect(blAn);
+  const buf = new Float32Array(blAn.fftSize);
+  $("blVal").innerHTML = `<span>0</span><small>blow</small>`;
+  const loop = () => {
+    blAn.getFloatTimeDomainData(buf);
+    let r = 0; for(const v of buf) r += v * v; r = Math.sqrt(r / buf.length);
+    const target = Math.min(1, r * bl.sens);
+    blEnv += (target - blEnv) * (target > blEnv ? .5 : .12);          // fast up, slower down
+    const v = Math.round(blEnv * 127);
+    if(v !== blSent){ blSent = v; send([0xB0 | lastCh, bl.cc, v]); }
+    $("blFill").style.height = (blEnv * 100) + "%"; $("blVal").firstChild.textContent = v;
+    blRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function blStop(){
+  if(blRaf) cancelAnimationFrame(blRaf); blRaf = null;
+  if(blStream){ for(const t of blStream.getTracks()) t.stop(); blStream = null; }
+  if(blCtx){ blCtx.close(); blCtx = null; }
+  if(blSent > 0){ send([0xB0 | lastCh, bl.cc, 0]); } blSent = -1; blEnv = 0;
+  if($("blFill")){ $("blFill").style.height = 0; $("blVal").innerHTML = `<button id="blStart">▶ START MICROPHONE</button>`; $("blStart").onclick = blStart; }
+}
+$("blStart").onclick = blStart;
+$("blTarget").onclick = e => { const v = e.target.dataset.v; if(!v) return; if(blSent > 0) send([0xB0 | lastCh, bl.cc, 0]); bl.cc = +v; store.set("bl", bl); drawBl(); };
+$("blSens").oninput = e => { bl.sens = +e.target.value; store.set("bl", bl); };
+
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
 (function(){ const order = store.get("order", []);
@@ -1420,7 +1580,7 @@ for(const t of tilesBox.children){ const x = document.createElement("span"); x.c
 function drawHidden(){ for(const t of tilesBox.children){ const h = hidden.includes(t.dataset.go); t.classList.toggle("hid", h); t.querySelector(".xb").textContent = h ? "＋" : "✕"; } }
 drawHidden();
 let grid = store.get("grid", 2);
-function setGrid(g){ grid = g; store.set("grid", g); document.body.classList.toggle("g3", g === 3); for(const b of $("gridSeg").children) b.classList.toggle("sel", +b.dataset.v === g); }
+function setGrid(g){ grid = g; store.set("grid", g); document.body.classList.toggle("g3", g === 3); document.body.classList.toggle("g1", g === 1); for(const b of $("gridSeg").children) b.classList.toggle("sel", +b.dataset.v === g); }
 $("gridSeg").onclick = e => { if(e.target.dataset.v) setGrid(+e.target.dataset.v); };
 setGrid(grid);
 function setArrange(on){

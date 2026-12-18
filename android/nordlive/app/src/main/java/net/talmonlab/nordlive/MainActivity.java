@@ -1,6 +1,8 @@
 package net.talmonlab.nordlive;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.net.Uri;
@@ -27,6 +29,14 @@ public class MainActivity extends Activity {
   static final String LOCAL = "https://appassets.androidplatform.net/assets/www/index.html";
   WebView web;
   boolean usedLocal = false;
+  PermissionRequest pending;
+
+  @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+    if (pending == null) return;
+    boolean ok = true; for (int g : res) ok &= g == PackageManager.PERMISSION_GRANTED;
+    if (ok) pending.grant(pending.getResources()); else pending.deny();
+    pending = null;
+  }
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -55,7 +65,15 @@ public class MainActivity extends Activity {
     });
     web.setWebChromeClient(new WebChromeClient() {
       @Override public void onPermissionRequest(final PermissionRequest r) {
-        runOnUiThread(() -> r.grant(r.getResources()));     // Web MIDI
+        runOnUiThread(() -> {                               // Web MIDI, camera (theremin), microphone (blow)
+          java.util.ArrayList<String> need = new java.util.ArrayList<>();
+          for (String res : r.getResources()) {
+            if (res.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE) && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CAMERA);
+            if (res.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO);
+          }
+          if (need.isEmpty()) { r.grant(r.getResources()); return; }
+          pending = r; requestPermissions(need.toArray(new String[0]), 7);
+        });
       }
     });
     web.addJavascriptInterface(new Bridge(), "NordLiveApp");
@@ -97,6 +115,6 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void flightSettings() {
       startActivity(new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS));
     }
-    @JavascriptInterface public String version() { return "1.0"; }
+    @JavascriptInterface public String version() { return "1.1"; }
   }
 }
