@@ -316,6 +316,12 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #bdLvl{display:block;height:100%;width:0;background:var(--ok);border-radius:2px}
 #bdSolo,#bdBack{display:flex;flex-direction:column;gap:10px}
 #bdMode button{font-size:13px}
+/* floor */
+#flBox{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
+#flCv{width:100%;height:100%;touch-action:none}
+#flStart{position:absolute;inset:0;margin:auto;width:70%;height:60px}
+/* turing */
+#tuCv{flex:1;min-height:110px;width:100%;touch-action:none}
 #fxPads{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
 .fxp{border-radius:16px;border:1px solid var(--line);background:linear-gradient(#2a2b31,#1d1e22);display:grid;place-items:center;align-content:center;gap:2px;touch-action:none;position:relative;overflow:hidden;padding:2px}
 .fxp b{font-size:30px;line-height:1}
@@ -452,6 +458,14 @@ footer{display:flex}
       <button class="tile" data-go="leds">
         <svg viewBox="0 0 48 48" fill="currentColor"><rect x="5" y="26" width="5" height="16" rx="1"/><rect x="12" y="16" width="5" height="26" rx="1"/><rect x="19" y="8" width="5" height="34" rx="1"/><rect x="26" y="14" width="5" height="28" rx="1"/><rect x="33" y="24" width="5" height="18" rx="1"/><rect x="40" y="32" width="4" height="10" rx="1"/></svg>
         <div><div class="tn">Lights</div><div class="ts">Drawbar LED art</div></div>
+      </button>
+      <button class="tile" data-go="floor">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M4 34l10-14h28l-6 14z"/><path d="M11 24h29M8 29h30M20 20l-4 14M30 20l-2 14"/><path d="M24 6v8M20 10l4 4 4-4" stroke-linecap="round"/></svg>
+        <div><div class="tn">Floor</div><div class="ts">Step on squares</div></div>
+      </button>
+      <button class="tile" data-go="turing">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="24" cy="24" r="17"/><path d="M24 7v6M36 12l-4 4M41 24h-6M24 41v-6M12 12l4 4"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>
+        <div><div class="tn">Turing</div><div class="ts" id="tsTu">Random loop, lockable</div></div>
       </button>
       <button class="tile" data-go="gest">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
@@ -602,6 +616,26 @@ footer{display:flex}
     <div class="row"><select id="bdProg" style="flex:1;min-width:0"></select><button class="tg" id="bdMask" style="flex:none">Ignore Nord</button></div>
     <button class="onoff go" id="bdGo" style="flex:none">▶ START</button>
   </section>
+  <!-- FLOOR -->
+  <section class="screen" id="floor">
+    <p class="hint">Phone up high, camera on the floor: <b>move in a square</b></p>
+    <div id="flBox"><canvas id="flCv" width="480" height="360"></canvas><button class="bigstart" id="flStart">▶ START CAMERA</button></div>
+    <p class="hint" id="flHint2" style="text-align:center"></p>
+    <div class="seg" id="flGrid"><button data-v="2x2">2×2</button><button data-v="3x2">3×2</button><button data-v="3x3">3×3</button><button data-v="4x3">4×3</button></div>
+    <div class="seg" id="flSnd"><button data-v="notes">Notes</button><button data-v="chords">Chords</button><button data-v="fx">FX sounds</button></div>
+    <div class="row"><div style="flex:1"><p class="lbl">Sensitivity</p><input type="range" id="flSens" min="0" max="100" style="margin-top:14px"></div><button id="flCam" style="flex:none">📷 Back camera</button></div>
+    <button id="flStop" style="flex:none">■ Stop camera</button>
+  </section>
+  <!-- TURING -->
+  <section class="screen" id="turing">
+    <p class="hint">A looping random melody: <b>lock</b> it to keep it</p>
+    <canvas id="tuCv"></canvas>
+    <div class="row"><div style="flex:1.3"><p class="lbl" id="tuLockTxt"></p><input type="range" id="tuLock" min="0" max="100" style="margin-top:14px"></div><div style="flex:1"><p class="lbl">Rests ↔ notes</p><input type="range" id="tuDens" min="5" max="100" style="margin-top:14px"></div></div>
+    <div class="seg" id="tuLen"><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button><button data-v="12">12</button><button data-v="16">16</button></div>
+    <div class="seg" id="tuScale"><button data-v="major">Major</button><button data-v="minor">Minor</button><button data-v="penta">Penta</button><button data-v="blues">Blues</button><button data-v="hijaz">Hijaz</button></div>
+    <div class="row"><div class="rw" id="rwTu" aria-label="Key: drag up or down"></div><div class="seg" id="tuDiv" style="flex:1"><button data-v="2">8ths</button><button data-v="4">16ths</button></div><button id="tuNewBtn" style="flex:none">🎲 New</button></div>
+    <div class="row"><div class="tempo sm" style="flex:1.3"></div><button class="onoff go" id="tuGo" style="flex:1">▶ START</button></div>
+  </section>
   <!-- LIGHTS -->
   <section class="screen" id="leds">
     <p class="hint">The drawbar LEDs are a screen: <b>draw</b> or pick a show</p>
@@ -745,7 +779,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS", band:"BAND"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -770,6 +804,9 @@ function route(){
   if(scr === "gest") drawGs();
   if(scr === "leds") drawLt();
   if(scr === "band") drawBand();
+  if(scr === "floor") drawFl();
+  if(scr !== "floor") flStop();
+  if(scr === "turing") drawTu();
   if(scr !== "leds") ltStop();
   if(scr !== "gest") gsStop();
   if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
@@ -2682,6 +2719,193 @@ function bdShow(){
   for(let i = 0; i < 4; i++) dots[i].classList.toggle("on", flash && i === inBar);
   $("bdLvl").style.width = Math.min(100, band.on ? Math.sqrt(bd.level) * 60 : 0) + "%";
 }
+
+// ================= floor: the camera watches squares on the floor; movement in a square plays it =================
+const fl = Object.assign({grid:"3x2", snd:"notes", sens:50, cam:"environment", fx:[0,7,1,9,2,10,3,11,4,5,6,8]}, store.get("fl", {}));
+const flSave = () => store.set("fl", fl);
+let flStream = null, flVid = null, flRaf = null, flPrev = null, flLastT = -1, flZones = [], flSmall = null;
+const FL_CH = [["I",""],["IV",""],["V",""],["VI","m"],["II","m"],["III","m"],["bVII",""],["I","7"],["IV","7"],["V","7"],["VI","7"],["II","7"]];
+function flDims(){ const [c, r] = fl.grid.split("x").map(Number); return {c, r}; }
+function flLabel(k){
+  if(fl.snd === "fx"){ const i = fl.fx[k % fl.fx.length]; return (FX_BUILTIN[i] || ["?"])[0]; }
+  if(fl.snd === "chords"){ const [rn, q] = FL_CH[k % FL_CH.length]; return NAMES[(bk.key + DEG[rn]) % 12] + q; }
+  return NAMES[flNote(k) % 12];
+}
+function flNote(k){ const sc = SCALES.penta, base = 60 + bk.key; return base + 12 * Math.floor(k / sc.length) + sc[k % sc.length]; }
+function drawFl(){
+  for(const [id, key] of [["flGrid","grid"],["flSnd","snd"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === fl[key]);
+  $("flSens").value = fl.sens;
+  $("flCam").textContent = fl.cam === "environment" ? "📷 Back camera" : "🤳 Front camera";
+  $("flStart").style.display = flStream ? "none" : "";
+  $("flStop").style.display = flStream ? "" : "none";
+  $("flHint2").textContent = fl.snd === "fx" ? "Tap a square to change its sound" : "Tap a square to hear it";
+  const {c, r} = flDims(); flZones = []; for(let k = 0; k < c * r; k++) flZones.push({act:0, hit:0, last:0, m:0});
+  if(!flStream) flPaint();
+}
+for(const [id, key] of [["flGrid","grid"],["flSnd","snd"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; fl[key] = v; flSave(); drawFl(); };
+$("flSens").oninput = e => { fl.sens = +e.target.value; flSave(); };
+$("flCam").onclick = () => { fl.cam = fl.cam === "environment" ? "user" : "environment"; flSave(); if(flStream){ flStop(); flStart(); } else drawFl(); };
+$("flStart").onclick = () => flStart();
+$("flStop").onclick = () => flStop();
+$("flCv").addEventListener("pointerdown", e => {
+  const r = $("flCv").getBoundingClientRect(), {c, r:rows} = flDims();
+  const col = Math.min(c - 1, Math.floor((e.clientX - r.left) / r.width * c)), row = Math.min(rows - 1, Math.floor((e.clientY - r.top) / r.height * rows));
+  const k = (rows - 1 - row) * c + col;                    // bottom row first, like a keyboard on the floor
+  if(fl.snd === "fx"){ fl.fx[k] = (fl.fx[k] + 1) % FX_BUILTIN.length; flSave(); }
+  flTrigger(k, .8);
+  if(!flStream) flPaint();
+});
+async function flStart(){
+  $("flStart").textContent = "Starting…";
+  try{ flStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:fl.cam, width:{ideal:640}, height:{ideal:480}}, audio:false}); }
+  catch(e){ $("flStart").textContent = "▶ START CAMERA"; return showMsg("The camera was not allowed (" + (e.name || e) + "). Allow it for this app or site."); }
+  flVid = document.createElement("video"); flVid.playsInline = true; flVid.muted = true; flVid.srcObject = flStream; await flVid.play();
+  flSmall = document.createElement("canvas"); flSmall.width = 64; flSmall.height = 48; flPrev = null;
+  $("flStart").textContent = "▶ START CAMERA"; drawFl(); flLoop();
+}
+function flStop(){
+  if(flRaf) cancelAnimationFrame(flRaf); flRaf = null;
+  if(flStream){ for(const t of flStream.getTracks()) t.stop(); flStream = null; }
+  if($("flStart")) drawFl();
+}
+function flTrigger(k, amt){
+  const z = flZones[k]; if(!z) return;
+  z.hit = performance.now(); const v = Math.max(40, Math.min(127, Math.round(60 + amt * 120))), now = performance.now(), c = lastCh;
+  if(fl.snd === "fx"){ fxPlay(fl.fx[k % fl.fx.length], Math.min(1, .4 + amt)); return; }
+  if(fl.snd === "chords"){
+    const [rn, q] = FL_CH[k % FL_CH.length], root = (bk.key + DEG[rn]) % 12;
+    for(const x of QUAL[q]){ let n = 60 + ((root + x) % 12); if(n < 60 + (root % 12)) n += 12; sendAt([0x90 | c, n, v], now); sendAt([0x80 | c, n, 0], now + 900); }
+    return;
+  }
+  const n = flNote(k), s = ch(c);
+  s.off = offsets[n % 12]; sendBend(c);
+  sendAt([0x90 | c, n, v], now); sendAt([0x80 | c, n, 0], now + 500);
+}
+function flPaint(){
+  const cv = $("flCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height, {c, r} = flDims(), now = performance.now();
+  if(flStream && flVid){
+    g.save(); if(fl.cam === "user"){ g.translate(W, 0); g.scale(-1, 1); } g.drawImage(flVid, 0, 0, W, H); g.restore();
+    g.fillStyle = "rgba(10,10,12,.35)"; g.fillRect(0, 0, W, H);
+  } else { g.fillStyle = "#0d0e10"; g.fillRect(0, 0, W, H); }
+  const zw = W / c, zh = H / r;
+  g.font = `${Math.round(Math.min(zw, zh) * .28)}px Michroma, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  for(let row = 0; row < r; row++) for(let col = 0; col < c; col++){
+    const k = (r - 1 - row) * c + col, z = flZones[k] || {hit:0, m:0}, f = Math.max(0, 1 - (now - z.hit) / 500);
+    const x = col * zw, y = row * zh;
+    if(f > 0){ g.fillStyle = `rgba(244,178,60,${.55 * f})`; g.fillRect(x + 3, y + 3, zw - 6, zh - 6); }
+    if(z.m > 0){ g.fillStyle = `rgba(255,255,255,${Math.min(.25, z.m * 2)})`; g.fillRect(x + 3, y + 3, zw - 6, zh - 6); }
+    g.strokeStyle = "rgba(244,178,60,.7)"; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, zw - 6, zh - 6);
+    g.fillStyle = f > 0 ? "#fff" : "rgba(255,255,255,.85)"; g.fillText(flLabel(k), x + zw / 2, y + zh / 2);
+  }
+}
+function flLoop(){
+  flRaf = requestAnimationFrame(flLoop);
+  if(flVid.currentTime !== flLastT && flVid.videoWidth){
+    flLastT = flVid.currentTime;
+    const sg = flSmall.getContext("2d", {willReadFrequently:true});
+    sg.save(); if(fl.cam === "user"){ sg.translate(64, 0); sg.scale(-1, 1); } sg.drawImage(flVid, 0, 0, 64, 48); sg.restore();
+    const d = sg.getImageData(0, 0, 64, 48).data, gray = new Uint8Array(64 * 48);
+    for(let i = 0; i < gray.length; i++) gray[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+    if(flPrev){
+      const {c, r} = flDims(), T = 44 - fl.sens * .34, cnt = new Array(c * r).fill(0), tot = new Array(c * r).fill(0);
+      for(let y = 0; y < 48; y++) for(let x = 0; x < 64; x++){
+        const i = y * 64 + x, k = (r - 1 - Math.floor(y * r / 48)) * c + Math.floor(x * c / 64);
+        tot[k]++; if(Math.abs(gray[i] - flPrev[i]) > T) cnt[k]++;
+      }
+      const thr = .3 - fl.sens * .0027, now = performance.now();
+      const frac = cnt.map((n, k) => n / tot[k]), busy = frac.filter(f => f > thr).length;
+      if(busy < Math.max(2, flZones.length * .7)){            // the whole picture changed (light, the phone moved): ignore
+        frac.forEach((f, k) => {
+          const z = flZones[k]; if(!z) return; z.m = f;
+          if(f > thr && !z.act && now - z.last > 450){ z.act = 1; z.last = now; flTrigger(k, f); }
+          else if(f < thr * .5) z.act = 0;
+        });
+      }
+    }
+    flPrev = gray;
+  }
+  flPaint();
+}
+
+// ================= turing: a looping random melody you can lock (after the Music Thing Turing Machine) =================
+const tu = Object.assign({len:8, lock:70, dens:70, scale:"minor", range:2, div:2, v:[], g:[]}, store.get("tu", {}), {on:false});
+const tuSave = () => { const {on, ...k} = tu; store.set("tu", k); };
+function tuNew(){ tu.v = Array.from({length:16}, Math.random); tu.g = Array.from({length:16}, () => Math.random() < tu.dens / 100); }
+if(tu.v.length !== 16) tuNew();
+let tuTimer = null, tuPos = 0, tuNext = 0, tuOut = [], tuLit = -1, tuRaf = null;
+function tuNotes(){
+  const sc = SCALES[tu.scale], base = 48 + bk.key + (tu.range === 1 ? 12 : 0), out = [];
+  for(let o = 0; o < tu.range; o++) for(const d of sc) out.push(base + 12 * o + d);
+  out.push(base + 12 * tu.range); return out;
+}
+function drawTu(){
+  for(const [id, key] of [["tuLen","len"],["tuScale","scale"],["tuDiv","div"]])
+    for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(tu[key]));
+  $("tuLock").value = tu.lock; $("tuDens").value = tu.dens;
+  $("tuGo").classList.toggle("on", tu.on); $("tuGo").textContent = tu.on ? "■ STOP" : "▶ START";
+  $("tuLockTxt").textContent = tu.lock >= 98 ? "🔒 Locked loop" : tu.lock <= 2 ? "Always new" : tu.lock >= 50 ? "Changes slowly" : "Changes a lot";
+  $("tsTu").textContent = tu.on ? "Playing" : "Random loop, lockable";
+  $("tsTu").closest(".tile").classList.toggle("live", tu.on);
+  tuPaint();
+}
+for(const [id, key] of [["tuLen","len"],["tuScale","scale"],["tuDiv","div"]])
+  $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; tu[key] = key === "scale" ? v : +v; tuSave(); drawTu(); };
+$("tuLock").oninput = e => { tu.lock = +e.target.value; tuSave(); drawTu(); };
+$("tuDens").oninput = e => { tu.dens = +e.target.value; tuSave(); };
+$("tuNewBtn").onclick = () => { tuNew(); tuSave(); tuPaint(); };
+$("tuGo").onclick = () => tu.on ? tuStop() : tuStart();
+$("tuCv").addEventListener("pointerdown", e => {                // tap a step: turn it on or off
+  const r = $("tuCv").getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+  if(Math.hypot(x, y) < Math.min(r.width, r.height) * .18) return;
+  const a = (Math.atan2(y, x) + Math.PI / 2 + 2 * Math.PI) % (2 * Math.PI), i = Math.round(a / (2 * Math.PI) * tu.len) % tu.len;
+  tu.g[i] = !tu.g[i]; tuSave(); tuPaint();
+});
+function tuStart(){ if(tu.on) return; tu.on = true; tuPos = 0; tuNext = performance.now() + 40; tuTick(); tuTimer = setInterval(tuTick, 20); const f = () => { tuPaint(); tuRaf = requestAnimationFrame(f); }; f(); drawTu(); }
+function tuStop(){
+  if(!tu.on) return; tu.on = false; clearInterval(tuTimer); tuTimer = null; if(tuRaf) cancelAnimationFrame(tuRaf); tuRaf = null;
+  for(const o of tuOut) send([0x80 | o.c, o.n, 0]); tuOut = []; tuLit = -1; drawTu();
+}
+function tuTick(){
+  const now = performance.now(), len = 60000 / arp.bpm / tu.div;     // div 2: eighths, 4: sixteenths
+  tuOut = tuOut.filter(o => o.off > now);
+  if(tuNext < now - 200) tuNext = now + 20;
+  while(tuNext < now + 80){
+    const i = tuPos % tu.len;
+    // the Turing machine: with some chance, this step gets a new random value (and a new gate)
+    const keep = tu.lock >= 98 ? 1 : tu.lock / 100;
+    if(Math.random() > keep){ tu.v[i] = Math.random(); tu.g[i] = Math.random() < tu.dens / 100; }
+    if(tu.g[i]){
+      const ns = tuNotes(), n = ns[Math.min(ns.length - 1, Math.floor(tu.v[i] * ns.length))], c = lastCh, s = ch(c);
+      s.off = offsets[n % 12];
+      const b = Math.max(-8192, Math.min(8191, s.user + Math.round(s.off * UNITS_PER_CENT))) + 8192;
+      if(b !== s.sent){ s.sent = b; sendAt([0xE0 | c, b & 127, b >> 7], tuNext); }
+      const v = Math.max(30, Math.min(127, Math.round((i === 0 ? 100 : 80) + (tu.v[i] - .5) * 20)));
+      sendAt([0x90 | c, n, v], tuNext); sendAt([0x80 | c, n, 0], tuNext + len * .8); tuOut.push({c, n, off:tuNext + len * .8});
+    }
+    const at = tuNext; setTimeout(() => { tuLit = i; }, Math.max(0, at - now));
+    tuPos++; tuNext += len;
+  }
+}
+function tuPaint(){
+  const cv = $("tuCv"), rc = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; if(!rc.width) return;
+  if(cv.width !== Math.round(rc.width * dpr)){ cv.width = Math.round(rc.width * dpr); cv.height = Math.round(rc.height * dpr); }
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, R = Math.min(W, H) * .42, cx = W / 2, cy = H / 2, ns = tuNotes();
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(cx, cy, R * .55, 0, 7); g.stroke();
+  for(let i = 0; i < tu.len; i++){
+    const a = i / tu.len * 2 * Math.PI - Math.PI / 2, r0 = R * .32, r1 = r0 + (R - r0) * (.15 + .85 * tu.v[i]);
+    const lit = i === tuLit && tu.on, on = tu.g[i];
+    g.strokeStyle = lit ? "#ffd27a" : on ? "rgba(244,178,60,.85)" : "rgba(255,255,255,.14)";
+    g.lineWidth = (lit ? 9 : 6) * dpr; g.lineCap = "round";
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
+    if(lit){ g.shadowColor = "#f4b23c"; g.shadowBlur = 18 * dpr; g.stroke(); g.shadowBlur = 0; }
+  }
+  const i = tuLit >= 0 ? tuLit : 0, n = tu.g[i] && tu.on ? ns[Math.min(ns.length - 1, Math.floor(tu.v[i] * ns.length))] : null;
+  g.fillStyle = tu.lock >= 98 ? "#f4b23c" : "rgba(255,255,255,.85)"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `${Math.round(R * .22)}px Michroma, sans-serif`; g.fillText(n != null ? NAMES[n % 12] : (tu.lock >= 98 ? "🔒" : "∞"), cx, cy);
+}
+addEventListener("resize", () => { if(location.hash === "#turing") tuPaint(); });
+makeWheel($("rwTu"), () => bk.key, k => { bk.key = k; bkSave(); drawTu(); drawBk(); drawPads(); });
 
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
