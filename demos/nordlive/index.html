@@ -297,6 +297,25 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #leds .chips button{padding:9px 11px}
 #ltGo{white-space:nowrap;padding-left:8px;padding-right:8px}
 #ltGo.on{background:var(--ok);border-color:var(--ok);color:#06140d}
+/* band */
+#bdBox{position:relative;flex:1;min-height:150px;border-radius:22px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;padding:12px 12px 16px}
+#bdChord{font:400 58px/1.05 Michroma,sans-serif;color:var(--acc);text-shadow:0 0 24px rgba(244,178,60,.45);white-space:nowrap}
+#bdKey{color:var(--ink);font-size:15px}
+#bdHist{color:var(--muted);font-size:13px;min-height:17px;white-space:nowrap;overflow:hidden;max-width:100%}
+#bdBeat{position:absolute;top:12px;left:14px;display:flex;gap:7px}
+#bdBeat i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.1)}
+#bdBeat i.on{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+#bdBeat i:first-child.on{background:var(--red);box-shadow:0 0 10px var(--red)}
+#bdChroma{display:flex;gap:3px;width:100%;height:54px;margin-top:8px}
+#bdChroma>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bdChroma b{flex:1;width:100%;display:flex;align-items:flex-end}
+#bdChroma i{display:block;width:100%;background:rgba(255,255,255,.2);border-radius:3px 3px 0 0;transition:height .08s}
+#bdChroma .ct i{background:var(--acc)}
+#bdChroma span{font-size:10px;color:var(--muted);font-weight:400}
+#bdLvlBar{position:absolute;left:14%;right:14%;bottom:7px;height:3px;background:rgba(255,255,255,.07);border-radius:2px}
+#bdLvl{display:block;height:100%;width:0;background:var(--ok);border-radius:2px}
+#bdSolo,#bdBack{display:flex;flex-direction:column;gap:10px}
+#bdMode button{font-size:13px}
 #fxPads{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
 .fxp{border-radius:16px;border:1px solid var(--line);background:linear-gradient(#2a2b31,#1d1e22);display:grid;place-items:center;align-content:center;gap:2px;touch-action:none;position:relative;overflow:hidden;padding:2px}
 .fxp b{font-size:30px;line-height:1}
@@ -385,6 +404,10 @@ footer{display:flex}
       <button class="tile" data-go="backing">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M14 9v18M24 9v18M34 9v18" stroke-width="5"/><path d="M5 31h38" stroke-width="1.5"/></svg>
         <div><div class="tn">Backing</div><div class="ts" id="tsBack"></div></div>
+      </button>
+      <button class="tile" data-go="band">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 18l10-10M37 5l6 6"/><path d="M28 20c-3-3-9-2-11 2-1 2-3 3-6 3-4 1-6 5-4 9l3 3c4 2 8 0 9-4 0-3 1-5 3-6 4-2 5-8 2-11"/><circle cx="18" cy="30" r="2.5"/></svg>
+        <div><div class="tn">Band</div><div class="ts" id="tsBand">Nord solos over you</div></div>
       </button>
       <button class="tile" data-go="looper">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M38 24a14 14 0 1 1-4.1-9.9"/><path d="M34 6v8h-8"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>
@@ -561,6 +584,24 @@ footer{display:flex}
     <div class="row"><div style="flex:1"><p class="lbl">Volume</p><input type="range" id="fxVol" min="0" max="100" style="margin-top:14px"></div><button class="tg" id="fxKeys" style="flex:none;align-self:stretch">Nord top octave</button></div>
     <input type="file" id="fxFile" accept="audio/*" style="display:none">
   </section>
+  <!-- BAND -->
+  <section class="screen" id="band">
+    <p class="hint" id="bdHint"></p>
+    <div class="seg" id="bdMode"><button data-v="solo">Chords → Nord solos</button><button data-v="back">Solo → Nord backs</button></div>
+    <div id="bdBox"><div id="bdBeat"><i></i><i></i><i></i><i></i></div><div id="bdChord">—</div><div id="bdKey"></div><div id="bdHist"></div>
+      <div id="bdChroma"><div><b><i></i></b><span>C</span></div><div><b><i></i></b><span>C#</span></div><div><b><i></i></b><span>D</span></div><div><b><i></i></b><span>Eb</span></div><div><b><i></i></b><span>E</span></div><div><b><i></i></b><span>F</span></div><div><b><i></i></b><span>F#</span></div><div><b><i></i></b><span>G</span></div><div><b><i></i></b><span>Ab</span></div><div><b><i></i></b><span>A</span></div><div><b><i></i></b><span>Bb</span></div><div><b><i></i></b><span>B</span></div></div><div id="bdLvlBar"><i id="bdLvl"></i></div></div>
+    <div class="row"><div class="tempo sm" id="bdTempo" style="flex:1"></div><button class="tg" id="bdFollow" style="flex:none;align-self:stretch">Follow beat</button><button class="tg" id="bdSwing" style="flex:none;align-self:stretch">Swing</button></div>
+    <div id="bdSolo">
+      <div class="row"><div class="seg" id="bdStyle" style="flex:1"><button data-v="mel">Melodic</button><button data-v="blues">Bluesy</button></div><div class="seg" id="bdReg" style="flex:1.2"><button data-v="low">Low</button><button data-v="mid">Mid</button><button data-v="high">High</button></div></div>
+      <div><p class="lbl">Calm ↔ Wild</p><input type="range" id="bdDens" min="0" max="100" style="margin-top:14px"></div>
+    </div>
+    <div id="bdBack">
+      <div class="seg" id="bdPat"><button data-v="boogie">Boogie</button><button data-v="comp">Comp</button><button data-v="stabs">Stabs</button><button data-v="pad">Pad</button></div>
+      <div class="row"><div class="seg" id="bdHarm" style="flex:1.3"><button data-v="listen">Follow me</button><button data-v="blues">12-bar blues</button></div><div class="seg" id="bdSplit" style="flex:1"><button data-v="55">G3</button><button data-v="60">C4</button><button data-v="65">F4</button></div></div>
+    </div>
+    <div class="row"><select id="bdProg" style="flex:1;min-width:0"></select><button class="tg" id="bdMask" style="flex:none">Ignore Nord</button></div>
+    <button class="onoff go" id="bdGo" style="flex:none">▶ START</button>
+  </section>
   <!-- LIGHTS -->
   <section class="screen" id="leds">
     <p class="hint">The drawbar LEDs are a screen: <b>draw</b> or pick a show</p>
@@ -704,7 +745,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS", band:"BAND"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -728,6 +769,7 @@ function route(){
   if(scr === "fx") drawFx();
   if(scr === "gest") drawGs();
   if(scr === "leds") drawLt();
+  if(scr === "band") drawBand();
   if(scr !== "leds") ltStop();
   if(scr !== "gest") gsStop();
   if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
@@ -2214,6 +2256,432 @@ function ltLoop(){
   }
 }
 addEventListener("resize", () => { if(location.hash === "#leds") ltPaint(); });
+
+// ================= band: the phone listens to your guitar and the Nord joins in =================
+// "solo": you play chords, the phone finds the chord and the beat, the Nord improvises over them
+// "back": you play a solo, the phone finds the key, the Nord comps (bass under the split, chords above)
+const band = Object.assign({mode:"solo", dens:.5, style:"mel", reg:"mid", follow:true, mask:true, pat:"comp", harm:"listen", split:60, prog:-1, swing:false},
+  store.get("band", {}), {on:false});
+const bandSave = () => { const {on, ...k} = band; store.set("band", k); };
+const BD_Q = {"":[[0,1],[4,.9],[7,.8]], "m":[[0,1],[3,.9],[7,.8]], "7":[[0,1],[4,.9],[7,.75],[10,.65]], "m7":[[0,1],[3,.9],[7,.75],[10,.65]]};
+const BD_T = [];                                   // every chord template, as 12 numbers
+for(let r = 0; r < 12; r++) for(const q in BD_Q){
+  const v = new Array(12).fill(0); for(const [x, w] of BD_Q[q]) v[(r + x) % 12] = w;
+  BD_T.push({root:r, q, v, n:Math.hypot(...v)});
+}
+const KK_MAJ = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], KK_MIN = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+const SC = {maj:[0,2,4,5,7,9,11], min:[0,2,3,5,7,8,10], dor:[0,2,3,5,7,9,10], mix:[0,2,4,5,7,9,10], hmin:[0,2,3,5,7,8,11], blues:[0,3,5,6,7,10]};
+const BD_REG = {low:[48,72], mid:[57,81], high:[67,91]};
+
+let bdStream = null, bdCtx = null, bdAnC = null, bdAnO = null, bdTimers = [], bdRaf = null;
+let bdFC, bdFO, bdPrevO = null;
+const bd = {};                                     // all the listening and playing state, reset on start
+function bdReset(){
+  Object.assign(bd, {
+    chroma:new Float32Array(12), bass:new Float32Array(12), keyC:new Float32Array(12), raw:new Float32Array(12),
+    chord:null, cand:null, candN:0, key:null, keyCand:null, keyN:0, level:0, floor:.02, quietSince:0,
+    env:[], fluxMean:0, fluxDev:0, lastOnset:0, own:[],
+    period:60000 / arp.bpm, beat0:performance.now() + 200, beatOK:false, downHist:[0,0,0,0], barOff:0,
+    slot:null, held:null, ph:{on:false, left:4, motif:null, rec:[], dir:1}, cur:null,
+    barHist:new Float32Array(12), barMask:new Float32Array(12), barN:0, prev:null,
+    bChord:null, bBar:0, bStay:0, comp:[], history:[], lastTempo:0, t0:performance.now()
+  });
+}
+bdReset();
+const pcsOf = c => QUAL[c.q].map(x => (c.root + x) % 12);
+const keyName = k => k ? `${NAMES[k.tonic]} ${k.minor ? "minor" : "major"}` : "";
+
+function drawBand(){
+  for(const [id, k] of [["bdMode","mode"],["bdStyle","style"],["bdReg","reg"],["bdPat","pat"],["bdHarm","harm"],["bdSplit","split"]])
+    for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(band[k]));
+  $("bdDens").value = Math.round(band.dens * 100);
+  $("bdFollow").classList.toggle("on", band.follow);
+  $("bdSwing").classList.toggle("on", band.swing);
+  $("bdMask").classList.toggle("on", band.mask);
+  $("bdSolo").style.display = band.mode === "solo" ? "" : "none";
+  $("bdBack").style.display = band.mode === "back" ? "" : "none";
+  $("bdProg").value = band.prog;
+  $("bdGo").classList.toggle("on", band.on); $("bdGo").textContent = band.on ? "■ STOP" : "▶ START";
+  $("bdHint").innerHTML = band.mode === "solo" ? "Strum chords near the phone: <b>the Nord solos</b>" : "Solo near the phone: <b>the Nord backs you</b>";
+  $("tsBand").textContent = band.on ? (bd.chord ? "Playing · " + chordName(bd.chord) : "Listening…") : band.mode === "solo" ? "Nord solos over you" : "Nord backs your solo";
+  $("tsBand").closest(".tile").classList.toggle("live", band.on);
+  bdShow();
+}
+for(const [id, k] of [["bdMode","mode"],["bdStyle","style"],["bdReg","reg"],["bdPat","pat"],["bdHarm","harm"],["bdSplit","split"]])
+  $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; band[k] = k === "split" ? +v : v; bandSave(); if(k === "harm") bd.bBar = 0; if(k === "mode" && band.on){ bandStop(); bandStart(); } bdAllOff(); drawBand(); };
+$("bdDens").oninput = e => { band.dens = e.target.value / 100; bandSave(); };
+$("bdFollow").onclick = () => { band.follow = !band.follow; bandSave(); drawBand(); };
+$("bdSwing").onclick = () => { band.swing = !band.swing; bandSave(); drawBand(); };
+$("bdMask").onclick = () => { band.mask = !band.mask; bandSave(); drawBand(); };
+$("bdProg").innerHTML = `<option value="-1">Keep the Nord's program</option>` + PROG_OPTIONS;
+$("bdProg").onchange = e => { band.prog = +e.target.value; bandSave(); if(band.on && band.prog >= 0) send([0xC0 | lastCh, band.prog]); };
+$("bdGo").onclick = () => band.on ? bandStop() : bandStart();
+// touching the tempo box means "I set the tempo": stop following the guitar
+$("bdTempo").addEventListener("pointerdown", () => { if(band.follow){ band.follow = false; bandSave(); drawBand(); } }, true);
+
+async function bandStart(){
+  try{ bdStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ return showMsg("The microphone was not allowed (" + (e.name || e) + "). Allow it for this app or site."); }
+  bdCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = bdCtx.createMediaStreamSource(bdStream);
+  bdAnC = bdCtx.createAnalyser(); bdAnC.fftSize = 8192; bdAnC.smoothingTimeConstant = 0; src.connect(bdAnC);
+  bdAnO = bdCtx.createAnalyser(); bdAnO.fftSize = 1024; bdAnO.smoothingTimeConstant = 0; src.connect(bdAnO);
+  bdFC = new Float32Array(bdAnC.frequencyBinCount); bdFO = new Float32Array(bdAnO.frequencyBinCount); bdPrevO = null;
+  bdReset(); band.on = true;
+  { const st = bdStream.getAudioTracks()[0].getSettings ? bdStream.getAudioTracks()[0].getSettings() : {}; bd.lat = 25 + (st.latency ? st.latency * 1000 : 25); }   // the mic hears things a little late
+  if(band.prog >= 0) send([0xC0 | lastCh, band.prog]);
+  bdTimers = [setInterval(bdOnsetStep, 20), setInterval(bdChromaStep, 50), setInterval(bdTick, 20), setInterval(bdTempo, 1000)];
+  const loop = () => { bdShow(); bdRaf = requestAnimationFrame(loop); }; loop();
+  drawBand(); homeInfo();
+}
+function bandStop(){
+  if(!band.on) return;
+  band.on = false;
+  for(const t of bdTimers) clearInterval(t); bdTimers = [];
+  if(bdRaf) cancelAnimationFrame(bdRaf); bdRaf = null;
+  if(bdStream){ for(const t of bdStream.getTracks()) t.stop(); bdStream = null; }
+  if(bdCtx){ bdCtx.close(); bdCtx = null; }
+  bdAllOff(); drawBand(); homeInfo();
+}
+function bdAllOff(){
+  const c = lastCh;
+  if(bd.held){ send([0x80 | c, bd.held.n, 0]); bd.held = null; }
+  for(const o of bd.comp) send([0x80 | c, o.n, 0]); bd.comp = [];
+}
+// every note the Nord plays is remembered, so the phone does not mistake it for the guitar
+function bdPlay(n, v, t, len){
+  const c = lastCh;
+  sendAt([0x90 | c, n, v], t); sendAt([0x80 | c, n, 0], t + len);
+  bd.own.push({n, t, off:t + len});
+}
+
+// ---------- listening: onsets (strums, picked notes) and the beat ----------
+function bdOnsetStep(){
+  if(!bdAnO) return;
+  bdAnO.getFloatFrequencyData(bdFO);
+  const now = performance.now(), K = Math.min(bdFO.length, 280);
+  if(!bdPrevO) bdPrevO = new Float32Array(K);
+  let flux = 0;
+  for(let k = 2; k < K; k++){ const l = Math.max(0, (bdFO[k] + 100) / 20); const d = l - bdPrevO[k]; if(d > 0) flux += d; bdPrevO[k] = l; }
+  if(band.mask && bd.own.some(o => now >= o.t - 10 && now < o.t + 120)) flux *= .15;     // our own note starting: not a strum
+  bd.env.push({t:now, v:flux}); while(bd.env.length && now - bd.env[0].t > 8000) bd.env.shift();
+  const thr = bd.fluxMean + 2.2 * bd.fluxDev + 3;
+  bd.fluxMean += (flux - bd.fluxMean) * .03; bd.fluxDev += (Math.abs(flux - bd.fluxMean) - bd.fluxDev) * .03;
+  if(flux > thr && now - bd.lastOnset > 90){ bd.lastOnset = now; bdOnset(now - (bd.lat || 50)); }
+}
+function bdOnset(t){
+  if(!band.follow || !bd.beatOK) return;
+  const P = bd.period, k = Math.round((t - bd.beat0) / P), err = t - (bd.beat0 + k * P);
+  if(Math.abs(err) < P * .18){ bd.beat0 += err * .2; bd.period += err * .03 / Math.max(1, Math.abs(k) > 8 ? 1 : 2); }   // a gentle phase-locked loop
+}
+function bdTempo(){
+  const now = performance.now();
+  if(!band.follow){
+    bd.period = 60000 / arp.bpm;
+    if(taps.length && taps[taps.length - 1] > bd.lastTempo){ bd.beat0 = taps[taps.length - 1]; bd.lastTempo = bd.beat0; bd.slot = null; }
+    bd.beatOK = true; return;
+  }
+  if(!bd.beatOK && now - bd.t0 > 3500){ bd.period = 60000 / arp.bpm; bd.beat0 = bd.lastOnset || now; bd.beatOK = true; bd.slot = null; }   // no clear pulse: play at the set tempo
+  const N = 400, a = new Float32Array(N);
+  for(const e of bd.env){ const i = N - 1 - Math.round((now - e.t) / 20); if(i >= 0) a[i] = Math.max(a[i], e.v); }
+  let m = 0; for(const x of a) m += x; m /= N; for(let i = 0; i < N; i++) a[i] = Math.max(0, a[i] - m);
+  const r = l => { let s = 0; for(let i = l; i < N; i++) s += a[i] * a[i - l]; return s; };
+  const r0 = r(0); if(r0 <= 0) return;
+  let best = 0, bl = 0; const rs = [];
+  for(let l = 14; l <= 52; l++){
+    const bpm = 3000 / l, prior = Math.exp(-.5 * (Math.log2(bpm / 105) / .7) ** 2);
+    rs[l] = r(l) / r0; const sc = (rs[l] + .5 * (r(2 * l) / r0)) * prior;
+    if(sc > best){ best = sc; bl = l; }
+  }
+  if(!bl || rs[bl] < .12) return;                 // no clear pulse (yet)
+  let lag = bl; if(rs[bl - 1] != null && rs[bl + 1] != null){ const y0 = rs[bl - 1], y1 = rs[bl], y2 = rs[bl + 1]; lag += (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1) * .5; }
+  const P = lag * 20;
+  // phase: where do the onsets line up best?
+  let bo = 0, bs = -1;
+  for(let o = 0; o < bl; o++){ let s = 0; for(let i = N - 1 - o; i >= 0; i -= bl) s += a[i]; if(s > bs){ bs = s; bo = o; } }
+  const t0 = now - bo * 20 - (bd.lat || 50);
+  if(!bd.beatOK || Math.abs(P - bd.period) / bd.period > .08){        // first lock, or the tempo really changed
+    bd.period = P; bd.beat0 = t0; bd.beatOK = true; bd.slot = null;
+  } else bd.period += (P - bd.period) * .2;
+  bd.lastTempo = now;
+  if(Math.abs(60000 / bd.period - arp.bpm) >= 1) setBpm(60000 / bd.period);
+}
+
+// ---------- listening: which notes ring (chroma), the chord and the key ----------
+function bdChromaStep(){
+  if(!bdAnC) return;
+  bdAnC.getFloatFrequencyData(bdFC);
+  const now = performance.now(), hz = bdCtx.sampleRate / bdAnC.fftSize, ch = new Float32Array(12), bass = new Float32Array(12);
+  let e = 0; const pk = [];
+  for(let k = Math.floor(70 / hz); k < 1800 / hz; k++){
+    const a = bdFC[k]; if(a < -90 || !(a >= bdFC[k - 1] && a > bdFC[k + 1])) continue;     // spectral peaks only
+    const p = (bdFC[k - 1] - bdFC[k + 1]) / (2 * (bdFC[k - 1] - 2 * a + bdFC[k + 1]) || 1);
+    const f = (k + p) * hz, m = 69 + 12 * Math.log2(f / 440), r = Math.round(m);
+    if(Math.abs(m - r) > .25) continue;
+    pk.push({f, w:Math.pow(10, a / 40), pc:((r % 12) + 12) % 12});
+  }
+  // overtones (3x = a fifth up, 5x = a third up) are not notes you played: turn them down
+  for(const q of pk) for(const lo of pk){ if(lo.f >= q.f || lo.w < q.w * .5) continue;
+    const h = q.f / lo.f, hr = Math.round(h); if(hr >= 2 && hr <= 8 && Math.abs(h - hr) < .02 * hr){ q.w *= hr === 2 || hr === 4 || hr === 8 ? .8 : .35; break; } }
+  let mxw = 0; for(const q of pk) if(q.f < 250) mxw = Math.max(mxw, q.w);
+  const low = pk.find(q => q.f < 250 && q.w > mxw * .45);                 // the bass: the lowest strong note
+  for(const q of pk){ ch[q.pc] += q.w; e += q.w; }
+  if(low) bass[low.pc] = 1;
+  bd.level = e;
+  const masked = new Array(12).fill(false);
+  bd.own = bd.own.filter(o => o.off > now - 400);
+  if(band.mask){                                    // leave out what the Nord itself is playing
+    for(const o of bd.own) if(o.t <= now){ const pc = o.n % 12; ch[pc] *= .3; ch[(pc + 7) % 12] *= .8; masked[pc] = true; }
+  }
+  bd.raw = ch;
+  // what is "quiet" here: follow the room's level slowly
+  if(e < bd.floor) bd.floor += (e - bd.floor) * .2; else if(e < bd.floor * 1.6) bd.floor += (e - bd.floor) * .01;
+  bd.peak = Math.max(e, (bd.peak || 0) * .995);
+  const playing = e > Math.max(bd.floor * 2.5, bd.peak * .08, .03);
+  if(!playing){ if(!bd.quietSince) bd.quietSince = now; if(now - bd.quietSince > 1500 && band.mode === "solo"){ bd.chord = null; bd.cand = null; } return; }
+  bd.quietSince = 0;
+  const mx = Math.max(...ch) || 1, mb = Math.max(...bass) || 1;
+  const fresh = now - bd.lastOnset < 220, al = fresh ? .5 : .2;
+  for(let i = 0; i < 12; i++){
+    bd.chroma[i] += (ch[i] / mx - bd.chroma[i]) * al;
+    bd.bass[i] += (bass[i] / mb - bd.bass[i]) * al;
+    bd.keyC[i] = bd.keyC[i] * .996 + ch[i] / mx * .004;
+  }
+  bdKeyStep(bd.keyC, 80);
+  if(band.mode !== "solo"){                         // backing: collect what you played in this bar (not what the Nord played)
+    bd.barN++;
+    for(let i = 0; i < 12; i++){ if(masked[i]) bd.barMask[i]++; else bd.barHist[i] += ch[i] / mx; }
+    return;
+  }
+  // best chord
+  const cn = Math.hypot(...bd.chroma) || 1;
+  let bb = 0; for(let i = 1; i < 12; i++) if(bd.bass[i] > bd.bass[bb]) bb = i;
+  const bassSure = bd.bass[bb] > .5 && Math.max(...bass) > .02;
+  let best = null, bs = -1, cs = -1;
+  for(const T of BD_T){
+    let s = 0; for(let i = 0; i < 12; i++) s += bd.chroma[i] * T.v[i];
+    s /= cn * T.n;
+    if(bassSure && T.root === bb) s += .06;
+    if(bd.key && pcsOf(T).every(pc => SC[bd.key.minor ? "min" : "maj"].includes((pc - bd.key.tonic + 12) % 12))) s += .03;
+    if(T.q.length > 1 || T.q === "7") s -= .03;
+    if(s > bs){ bs = s; best = T; }
+    if(bd.chord && T.root === bd.chord.root && T.q === bd.chord.q) cs = s;
+  }
+  if(!best || bs < .6) return;
+  if(!bd.chord){ bd.chord = {root:best.root, q:best.q}; bdNewChord(now); return; }
+  if(best.root === bd.chord.root && best.q === bd.chord.q){ bd.cand = null; return; }
+  if(bs - cs < .03){ bd.cand = null; return; }
+  if(bd.cand && bd.cand.root === best.root && bd.cand.q === best.q) bd.candN++; else { bd.cand = {root:best.root, q:best.q}; bd.candN = 1; }
+  if(bd.candN >= (fresh ? 2 : 4)){ bd.chord = bd.cand; bd.cand = null; bdNewChord(now); }
+}
+function bdNewChord(now){
+  bd.history.push(chordName(bd.chord)); if(bd.history.length > 6) bd.history.shift();
+  // chord changes mostly fall on beat 1: learn where the bar starts
+  if(bd.beatOK){ const k = Math.round((now - 150 - bd.beat0) / bd.period); bd.downHist[((k % 4) + 4) % 4] += 1;
+    for(let i = 0; i < 4; i++) bd.downHist[i] *= .97;
+    bd.barOff = bd.downHist.indexOf(Math.max(...bd.downHist)); }
+}
+function bdKeyStep(v, need){
+  let tot = 0; for(const x of v) tot += x; if(tot < .02) return;
+  const corr = (prof, t) => { let mx = 0, mp = 0; for(let i = 0; i < 12; i++){ mx += v[i]; mp += prof[i]; } mx /= 12; mp /= 12;
+    let s = 0, a = 0, b = 0; for(let i = 0; i < 12; i++){ const x = v[(i + t) % 12] - mx, y = prof[i] - mp; s += x * y; a += x * x; b += y * y; } return s / Math.sqrt(a * b || 1); };
+  let best = null, bs = -2;
+  for(let t = 0; t < 12; t++) for(const minor of [false, true]){ const s = corr(minor ? KK_MIN : KK_MAJ, t); if(s > bs){ bs = s; best = {tonic:t, minor}; } }
+  if(bs < .5) return;
+  if(bd.key && best.tonic === bd.key.tonic && best.minor === bd.key.minor){ bd.keyN = 0; return; }
+  if(bd.keyCand && bd.keyCand.tonic === best.tonic && bd.keyCand.minor === best.minor) bd.keyN++; else { bd.keyCand = best; bd.keyN = 1; }
+  const rel = bd.key && (best.minor ? (best.tonic + 3) % 12 === bd.key.tonic : (bd.key.tonic + 3) % 12 === best.tonic) && best.minor !== bd.key.minor;
+  if(bd.keyN >= (bd.key ? (rel ? need * 3 : need) : need / 4)){ bd.key = best; bd.keyN = 0; }     // C major <-> A minor: same notes, switch only when sure
+}
+
+// ---------- playing ----------
+function bdSlotTime(s){
+  const P = bd.period, base = bd.beat0 + Math.floor(s / 4) * P, q = s % 4;
+  return base + (band.swing ? [0, P / 3, P * 2 / 3, P * 5 / 6][q] : q * P / 4);
+}
+function bdTick(){
+  if(!bd.beatOK) return;
+  const now = performance.now();
+  if(bd.slot == null || bdSlotTime(bd.slot) < now - 40) bd.slot = Math.ceil((now - bd.beat0) / (bd.period / 4));
+  for(let guard = 0; guard < 16; guard++){
+    const t = bdSlotTime(bd.slot); if(t > now + 90) break;
+    const beat = Math.floor(bd.slot / 4), inBar = ((beat - bd.barOff) % 4 + 4) % 4, bs = inBar * 4 + bd.slot % 4;
+    if(band.mode === "solo") bdSoloSlot(t, bs); else bdBackSlot(t, bs);
+    bd.slot++;
+  }
+}
+function bdScale(c){
+  const k = bd.key, at = (sc, root) => sc.map(x => (root + x) % 12);
+  if(band.style === "blues") return at(SC.blues, k ? k.tonic : c.root);
+  const pcs = pcsOf(c);
+  if(k){
+    const ks = at(k.minor ? SC.min : SC.maj, k.tonic);
+    if(pcs.every(p => ks.includes(p))) return ks;
+    if(k.minor && c.root === (k.tonic + 7) % 12) return at(SC.hmin, k.tonic);
+  }
+  return at(c.q === "7" ? SC.mix : c.q === "" ? SC.maj : SC.dor, c.root);
+}
+function bdSoloSlot(t, bs){
+  const c = bd.chord, d = band.dens, P = bd.period, ph = bd.ph, now = performance.now();
+  if(bd.held && (t - bd.held.t > 1.6 * P || !c)){ sendAt([0x80 | lastCh, bd.held.n, 0], t); bd.held = null; }
+  if(!c){ ph.on = false; return; }
+  if(now - bd.lastOnset < 120 && bs % 4 === 0 && Math.random() < .5) return;      // listen right after a strum
+  if(!ph.on){
+    if(--ph.left > 0) return;
+    ph.on = true; ph.left = Math.round(6 + Math.random() * 10 + d * 12); ph.rec = []; ph.step = 0;
+    ph.reuse = ph.motif && Math.random() < .45;
+    if(Math.random() < .3) ph.dir = -ph.dir;
+  }
+  // does a note start here?
+  let hit;
+  if(ph.reuse){ hit = ph.motif.some(m => m[0] === ph.step); }
+  else {
+    const pr = bs % 4 === 0 ? .5 + .35 * d : bs % 2 === 0 ? .3 + .45 * d : Math.max(0, (d - .35) * .8);
+    hit = Math.random() < pr;
+  }
+  ph.step++; ph.left--;
+  const end = ph.left <= 0;
+  if(hit){
+    const sc = bdScale(c), ct = pcsOf(c), [lo, hi] = BD_REG[band.reg];
+    const notes = []; for(let n = lo; n <= hi; n++) if(sc.includes(n % 12)) notes.push(n);
+    let cur = bd.cur == null || bd.cur < lo || bd.cur > hi ? notes[Math.floor(notes.length / 2)] : bd.cur;
+    let i = notes.reduce((b, n, k) => Math.abs(n - cur) < Math.abs(notes[b] - cur) ? k : b, 0), n;
+    const strong = bs % 8 === 0 || end;
+    if(ph.reuse){                                  // repeat the last motif's shape from here
+      const m = ph.motif.find(m => m[0] === ph.step - 1);
+      i = Math.max(0, Math.min(notes.length - 1, i + (m ? m[1] : 0))); n = notes[i];
+    } else if(strong && Math.random() < .8){       // land on a chord tone
+      const opts = notes.filter(x => ct.includes(x % 12) && Math.abs(x - cur) <= 7);
+      n = opts.length ? opts.reduce((b, x) => (Math.sign(x - cur) === ph.dir ? 0 : 3) + Math.abs(x - cur) < (Math.sign(b - cur) === ph.dir ? 0 : 3) + Math.abs(b - cur) ? x : b) : notes[i];
+    } else {
+      const r = Math.random(), step = r < .65 ? 1 : r < .85 ? 2 + (Math.random() < .5 ? 1 : 0) : 0;
+      i += ph.dir * step;
+      if(i < 0 || i >= notes.length){ ph.dir = -ph.dir; i = Math.max(0, Math.min(notes.length - 1, i + 2 * ph.dir * step)); }
+      if(step >= 2 && Math.random() < .6) ph.dir = -ph.dir;          // after a leap, step back
+      else if(Math.random() < .12) ph.dir = -ph.dir;
+      n = notes[i];
+    }
+    if(!ph.reuse) ph.rec.push([ph.step - 1, notes.indexOf(n) - notes.indexOf(bd.cur ?? n)]);
+    if(bd.held) sendAt([0x80 | lastCh, bd.held.n, 0], t - 4);
+    const v = Math.max(30, Math.min(127, Math.round(70 + 25 * d + (bs % 4 === 0 ? 10 : 0) + (Math.random() * 16 - 8))));
+    sendAt([0x90 | lastCh, n, v], t);
+    bd.own.push({n, t, off:t + P});
+    bd.held = {n, t}; bd.cur = n;
+  }
+  if(end){
+    ph.on = false;
+    if(!ph.reuse && ph.rec.length >= 3) ph.motif = ph.rec.map(([s, di], k) => [s, k ? di : 0]);
+    ph.left = Math.round((4 + Math.random() * 10) * (1.3 - d));
+    if(bd.held){ const off = t + P * (.5 + Math.random()); sendAt([0x80 | lastCh, bd.held.n, 0], off); bd.own.push({n:bd.held.n, t:bd.held.t, off}); bd.held = null; }
+  }
+}
+// --- backing a solo ---
+const BD_FORMS = {
+  blues:"I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7",
+  mblues:"Im7 Im7 Im7 Im7 IVm7 IVm7 Im7 Im7 bVI7 V7 Im7 V7"
+};
+function bdRoman(tok, tonic){
+  const m = tok.match(/^([b#]?(?:VII|VI|IV|V|III|II|I))(.*)$/); if(!m) return null;
+  return {root:(tonic + DEG[m[1]]) % 12, q:m[2]};
+}
+const BD_DIA = {maj:[["I",""],["IIm","m"],["IIIm","m"],["IV",""],["V7","7"],["VIm","m"]], min:[["Im","m"],["IVm","m"],["V7","7"],["bVI",""],["bVII",""],["bIII",""]]};
+const BD_NEXT = {I:{IV:.3,V7:.25,VIm:.2,IIm:.15}, IIm:{V7:.6,IV:.2}, IIIm:{VIm:.5,IV:.3}, IV:{V7:.35,I:.3,IIm:.1}, V7:{I:.55,VIm:.2}, VIm:{IIm:.3,IV:.3,V7:.15},
+  Im:{IVm:.3,bVI:.2,bVII:.2,V7:.2}, IVm:{V7:.35,Im:.3,bVII:.2}, bVI:{bVII:.4,V7:.3,IVm:.1}, bVII:{Im:.45,bIII:.2}, bIII:{bVI:.4,IVm:.3}};
+// how well do the notes you played fit chord c? (+1: all chord tones, below 0: clashes)
+function bdHist(D){
+  const h = new Float32Array(12); if(!D) return h;
+  for(let i = 0; i < 12; i++){ const obs = D.n - D.mask[i]; h[i] = obs > D.n * .25 ? D.hist[i] / obs : 0; }   // notes the Nord covered: unknown
+  return h;
+}
+function bdFit(h, c){
+  const tot = h.reduce((a, b) => a + b, 0); if(!tot) return 0;
+  const ct = pcsOf(c), sc = bdScale(c); let fit = 0;
+  for(let i = 0; i < 12; i++) fit += h[i] / tot * (ct.includes(i) ? 1 : sc.includes(i) ? .1 : -.8);
+  return fit;
+}
+function bdChooseChord(D, late){
+  const k = bd.key; if(!k) return null;
+  if(band.harm !== "listen"){
+    if(late) return null;
+    const form = BD_FORMS[band.harm === "blues" && k.minor ? "mblues" : band.harm].split(" ");
+    const c = bdRoman(form[bd.bBar % form.length], k.tonic); bd.bBar++; return c;
+  }
+  const dia = BD_DIA[k.minor ? "min" : "maj"], h = bdHist(D);
+  let best = null, bs = -1e9;
+  for(const [rn, q] of dia){
+    const c = bdRoman(rn.replace(/m$/, "").replace(/7$/, ""), k.tonic); c.q = q;
+    const fit = bdFit(h, c);
+    const prevRn = bd.bChord && bd.bChord.rn, trans = late ? 0 : prevRn ? (BD_NEXT[prevRn] || {})[rn] ?? .03 : rn === dia[0][0] ? .5 : .05;
+    const stay = late ? 0 : prevRn === rn ? (bd.bStay < 2 ? .25 : -.2) : 0;
+    const s = (late ? 3 : 1.4) * fit + trans + stay + Math.random() * .08;
+    if(s > bs){ bs = s; best = Object.assign(c, {rn}); }
+  }
+  bd.bStay = bd.bChord && bd.bChord.rn === best.rn ? bd.bStay + 1 : 0;
+  return best;
+}
+function bdBackSlot(t, bs){
+  const P = bd.period, now = performance.now();
+  bd.comp = bd.comp.filter(o => o.off > now - 50);
+  if(bs === 0){
+    bd.prev = {hist:bd.barHist, mask:bd.barMask, n:Math.max(1, bd.barN)};
+    bd.barHist = new Float32Array(12); bd.barMask = new Float32Array(12); bd.barN = 0;
+    const c = bdChooseChord(bd.prev); bd.bChord = c; bd.chord = c ? {root:c.root, q:c.q} : null;
+    if(c){ bd.history.push(chordName(c)); if(bd.history.length > 6) bd.history.shift(); }
+  }
+  if(bs === 4 && bd.bChord && band.harm === "listen" && bd.barN > 6){     // beat 2: does your solo clash with this chord? then change now
+    const D = {hist:bd.barHist, mask:bd.barMask, n:bd.barN};
+    if(bdFit(bdHist(D), bd.bChord) < .15){
+      const c = bdChooseChord(D, true);
+      if(c && c.rn !== bd.bChord.rn){
+        for(const o of bd.comp) sendAt([0x80 | lastCh, o.n, 0], t - 5); bd.comp = [];
+        bd.bChord = c; bd.chord = {root:c.root, q:c.q}; bd.history[bd.history.length - 1] = chordName(c);
+        bdComp(c, 0, t, P);                                  // re-strike the new chord on beat 2
+      }
+    }
+  }
+  const c = bd.bChord; if(!c || bs % 2) return;
+  bdComp(c, bs / 2, t, P);
+}
+function bdComp(c, pos, t, P){
+  const sp = band.split;
+  const b = sp - 24 + ((c.root - sp % 12 + 24) % 12);                       // bass: the octave below the split, one octave down
+  let iv = QUAL[c.q]; if(iv.length >= 4) iv = iv.slice(1);
+  const vc = iv.map(x => sp + (((c.root + x) - sp) % 12 + 12) % 12).sort((a, b) => a - b);   // chords: just above the split
+  const sev = QUAL[c.q].find(x => x === 10 || x === 11) ?? 9, ev = [];
+  if(band.pat === "boogie"){
+    ev.push([b + [0, 7, 9, sev, 12, sev, 9, 7][pos], 1, .45]);
+    if(pos === 2 || pos === 6) for(const n of vc) ev.push([n, .75, .35]);
+  } else if(band.pat === "comp"){
+    if(pos === 0){ ev.push([b, 1, 1.9]); for(const n of vc) ev.push([n, .85, .6]); }
+    if(pos === 3) for(const n of vc) ev.push([n, .8, 1.2]);
+    if(pos === 4) ev.push([b + 7, .9, 1.9]);
+  } else if(band.pat === "stabs"){
+    if(pos === 0 || pos === 4) ev.push([b + (pos ? 7 : 0), 1, 1.8]);
+    if(pos === 2 || pos === 6) for(const n of vc) ev.push([n, .9, .35]);
+  } else if(pos === 0){ ev.push([b, .9, 3.9]); for(const n of vc) ev.push([n, .7, 3.9]); }
+  for(const [n, vs, len] of ev){
+    const v = Math.max(1, Math.min(127, Math.round(85 * vs + (Math.random() * 8 - 4))));
+    sendAt([0x90 | lastCh, n, v], t); sendAt([0x80 | lastCh, n, 0], t + len * P);
+    bd.comp.push({n, off:t + len * P}); bd.own.push({n, t, off:t + len * P});
+  }
+}
+
+// ---------- what you see ----------
+function bdShow(){
+  const big = $("bdChord"); if(!big) return;
+  const c = bd.chord;
+  big.textContent = band.on ? (c ? chordName(c) : (band.mode === "solo" ? "…" : bd.key ? "…" : "Listening")) : "—";
+  $("bdKey").textContent = band.on ? (bd.key ? "Key: " + keyName(bd.key) : "Finding the key…") : (band.mode === "solo" ? "Tap START and strum" : "Tap START and play");
+  $("bdHist").textContent = bd.history.slice(-5).join("  ·  ");
+  const bars = $("bdChroma").children, src = bd.chroma, mx = Math.max(...src) || 1;
+  const ct = c ? pcsOf(c) : [];
+  for(let i = 0; i < 12; i++){ bars[i].firstChild.firstChild.style.height = (band.on ? src[i] / mx * 100 : 0) + "%"; bars[i].classList.toggle("ct", ct.includes(i)); }
+  const now = performance.now(), dots = $("bdBeat").children;
+  const k = bd.beatOK && band.on ? Math.floor((now - bd.beat0) / bd.period) : -99, inBar = ((k - bd.barOff) % 4 + 4) % 4;
+  const flash = bd.beatOK && band.on && (now - bd.beat0 - k * bd.period) < 120;
+  for(let i = 0; i < 4; i++) dots[i].classList.toggle("on", flash && i === inBar);
+  $("bdLvl").style.width = Math.min(100, band.on ? Math.sqrt(bd.level) * 60 : 0) + "%";
+}
 
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
