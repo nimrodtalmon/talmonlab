@@ -303,6 +303,20 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #fxMenu.show{display:flex}
 #fxMenu b{font:400 14px Michroma,sans-serif;margin-bottom:4px}
 #fxMenu button{padding:14px}
+/* gestures */
+#gsCam{position:relative;flex:1.1;min-height:120px;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
+#gsCv{width:100%;height:100%;object-fit:cover}
+#gsCamOff{color:var(--muted);font-size:14px;position:absolute}
+#gsRoutes{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:6px}
+.rt{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:var(--panel)}
+.rt .r1{display:flex;align-items:center;gap:6px}
+.rt select{flex:1;padding:7px 6px;font-size:14px}
+.rt .ar{color:var(--acc);font-size:16px}
+.rt button{padding:6px 9px;font-size:14px;color:var(--muted)}
+.rt button.on{color:#1a1205;background:var(--acc);border-color:var(--acc)}
+.rt .lv{height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.rt .lv i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--acc))}
+#gsGo.on{background:var(--ok);border-color:var(--ok);color:#06140d}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -403,6 +417,10 @@ footer{display:flex}
       <button class="tile" data-go="fx">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l4 10 10-4-4 10 10 4-10 4 4 10-10-4-4 10-4-10-10 4 4-10-10-4 10-4-4-10 10 4z"/></svg>
         <div><div class="tn">FX</div><div class="ts">Booms, meows, sirens</div></div>
+      </button>
+      <button class="tile" data-go="gest">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
+        <div><div class="tn">Gestures</div><div class="ts">Your moves → any sound control</div></div>
       </button>
     </div>
   </section>
@@ -531,6 +549,15 @@ footer{display:flex}
     <div class="row"><div style="flex:1"><p class="lbl">Volume</p><input type="range" id="fxVol" min="0" max="100" style="margin-top:14px"></div><button class="tg" id="fxKeys" style="flex:none;align-self:stretch">Nord top octave</button></div>
     <input type="file" id="fxFile" accept="audio/*" style="display:none">
   </section>
+  <!-- GESTURES -->
+  <section class="screen" id="gest">
+    <p class="hint">Each line: <b>a gesture → a sound control</b></p>
+    <div id="gsCam"><canvas id="gsCv" width="320" height="240"></canvas><span id="gsCamOff">Camera off</span></div>
+    <div id="gsRoutes"></div>
+    <div class="row" id="gsPitchRow"><div class="seg" id="gsMode" style="flex:1"><button data-v="free">Smooth</button><button data-v="fret">Notes</button></div><div class="seg" id="gsOct" style="flex:1.2"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div></div>
+    <div class="row" id="gsNearRow"><button id="gsFar" style="flex:1">✋ Set far</button><button id="gsNear" style="flex:1">✋ Set near</button></div>
+    <div class="row"><button id="gsAdd">＋ Line</button><select id="gsPreset" style="flex:1"><option value="">Presets…</option></select><button class="onoff" id="gsGo" style="flex:none;padding:12px 16px">▶ START</button></div>
+  </section>
 </main>
 <div id="fxMenu"><b id="fxMenuT"></b><button id="fxRec">🎙 Record from the microphone</button><button id="fxLoad">📁 Load a sound file</button><button id="fxReset">↺ Back to the built-in sound</button><button id="fxCancel">Cancel</button></div>
 
@@ -656,7 +683,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -678,6 +705,8 @@ function route(){
   if(scr === "hum") drawHu();
   if(scr === "shake") drawSh();
   if(scr === "fx") drawFx();
+  if(scr === "gest") drawGs();
+  if(scr !== "gest") gsStop();
   if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
   if(scr !== "home") setArrange(false);
   if(scr !== "xy" && tilt) setTilt(false);
@@ -1533,6 +1562,18 @@ $("phrPads").addEventListener("pointerup", e => {
   if(phr[i]) phPlay(i); else { phArm = i; drawPhr(); }
 });
 
+// ================= hand tracking (shared by Theremin and Gestures) =================
+let handsP = null;
+function getHands(){
+  return handsP || (handsP = (async () => {
+    const {FilesetResolver, HandLandmarker} = await import("./mp/vision_bundle.mjs");
+    const fs = await FilesetResolver.forVisionTasks(new URL("mp/wasm", location.href).href);
+    const opts = d => ({baseOptions:{modelAssetPath: new URL("mp/hand_landmarker.task", location.href).href, delegate:d}, runningMode:"VIDEO", numHands:1});
+    try{ return await HandLandmarker.createFromOptions(fs, opts("GPU")); }
+    catch(e){ return await HandLandmarker.createFromOptions(fs, opts("CPU")); }
+  })().catch(e => { handsP = null; throw e; }));
+}
+
 // ================= theremin =================
 // real hand tracking (MediaPipe, files served with the app): the bigger the palm in the picture (closer), the higher the note;
 // the palm's left-right place opens the filter; a pinch (thumb on index) silences
@@ -1546,13 +1587,7 @@ function drawTh(){
 async function thStart(){
   $("thStart").textContent = "Loading…";
   try{
-    if(!thHL){
-      const {FilesetResolver, HandLandmarker} = await import("./mp/vision_bundle.mjs");
-      const fs = await FilesetResolver.forVisionTasks(new URL("mp/wasm", location.href).href);
-      const opts = d => ({baseOptions:{modelAssetPath: new URL("mp/hand_landmarker.task", location.href).href, delegate:d}, runningMode:"VIDEO", numHands:1});
-      try{ thHL = await HandLandmarker.createFromOptions(fs, opts("GPU")); }
-      catch(e){ thHL = await HandLandmarker.createFromOptions(fs, opts("CPU")); }
-    }
+    thHL = await getHands();
     thStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false});
   } catch(e){ $("thStart").textContent = "▶ START CAMERA"; return showMsg("Could not start the camera or the hand tracker: " + (e.message || e)); }
   thVid = document.createElement("video"); thVid.playsInline = true; thVid.muted = true; thVid.srcObject = thStream; await thVid.play();
@@ -1877,6 +1912,166 @@ function fxTrim(b){   // cut the silence before the sound starts
 }
 $("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
 $("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
+
+// ================= gestures: route any input to any sound control =================
+const GS_SRC = {
+  near:  ["✋ Near", "hand"], x: ["✋ Left–right", "hand"], y: ["✋ Up–down", "hand"],
+  wave:  ["👋 Wave", "hand"], open: ["🖐 Open/fist", "hand"], roll: ["✋ Tilt", "hand"], pinch: ["🤏 Pinch", "hand"],
+  ptilt: ["📱 Tilt fwd", "motion"], pside: ["📱 Tilt side", "motion"], shake: ["📳 Shake", "motion"],
+  mic:   ["🎙 Mic", "mic"]
+};
+const GS_DST = {pitch:"🎵 Notes", vib:"〰 Vibrato", bend:"↕ Bend", mod:"Mod wheel", filter:"Filter", reso:"Resonance", swell:"Swell", sustain:"Sustain"};
+const GS_CC = {mod:1, swell:4, filter:48, reso:49, sustain:64};
+const GS_PRESETS = {
+  "Theremin + wave vibrato": [["near","pitch"],["wave","vib"],["x","filter"]],
+  "Wah hand": [["open","filter"],["near","reso"]],
+  "Organ player": [["near","swell"],["wave","mod"]],
+  "Phone as a whammy": [["pside","bend"],["shake","vib"],["ptilt","mod"]],
+  "Breath and hand": [["mic","swell"],["x","filter"],["wave","vib"]]
+};
+const gs = Object.assign({routes: GS_PRESETS["Theremin + wave vibrato"].map(([src, dst]) => ({src, dst, inv:false})), mode:"free", oct:4, far:.10, near:.38}, store.get("gs", {}));
+const gsSave = () => store.set("gs", gs);
+let gsOn = false, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null;
+let gsMotion = {ptilt:.5, pside:.5, shake:0}, gsMicCtx = null, gsMicAn = null, gsMicStream = null, gsMicBuf = null;
+let gsX = [], gsVal = {}, gsSent = {}, gsNote = null, gsSmooth = {};
+const gsNeeds = k => gs.routes.some(r => GS_SRC[r.src][1] === k);
+function drawGs(){
+  const box = $("gsRoutes"); box.innerHTML = "";
+  gs.routes.forEach((r, i) => {
+    const el = document.createElement("div"); el.className = "rt";
+    el.innerHTML = `<div class="r1"><select data-k="src">${Object.entries(GS_SRC).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select><span class="ar">→</span>
+      <select data-k="dst">${Object.entries(GS_DST).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      <button data-a="inv" class="${r.inv ? "on" : ""}" title="Invert">⇅</button><button data-a="del" title="Remove">✕</button></div><div class="lv"><i></i></div>`;
+    el.querySelector('[data-k="src"]').value = r.src; el.querySelector('[data-k="dst"]').value = r.dst;
+    el.onchange = e => { r[e.target.dataset.k] = e.target.value; gsSave(); gsRestart(); drawGs(); };
+    el.onclick = e => { const a = e.target.dataset.a; if(a === "inv"){ r.inv = !r.inv; gsSave(); drawGs(); } if(a === "del"){ gs.routes.splice(i, 1); gsSave(); gsRestart(); drawGs(); } };
+    box.appendChild(el);
+  });
+  $("gsPitchRow").style.display = gs.routes.some(r => r.dst === "pitch") ? "flex" : "none";
+  $("gsNearRow").style.display = gs.routes.some(r => r.src === "near") ? "flex" : "none";
+  for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(gs[k]));
+  if($("gsPreset").options.length < 2) $("gsPreset").innerHTML += Object.keys(GS_PRESETS).map(n => `<option>${esc(n)}</option>`).join("");
+  $("gsGo").classList.toggle("on", gsOn); $("gsGo").textContent = gsOn ? "■ STOP" : "▶ START";
+  $("gsCamOff").style.display = gsStream ? "none" : "";
+  if(!gsStream){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
+}
+$("gsAdd").onclick = () => { gs.routes.push({src:"x", dst:"mod", inv:false}); gsSave(); gsRestart(); drawGs(); };
+$("gsPreset").onchange = e => { const p = GS_PRESETS[e.target.value]; e.target.value = ""; if(!p) return; gsAllOff(); gs.routes = p.map(([src, dst]) => ({src, dst, inv:false})); gsSave(); gsRestart(); drawGs(); };
+for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; gs[k] = k === "oct" ? +v : v; gsSave(); drawGs(); };
+$("gsFar").onclick = () => { if(gsSmooth.size){ gs.far = gsSmooth.size; if(gs.near <= gs.far + .03) gs.near = gs.far + .2; gsSave(); } };
+$("gsNear").onclick = () => { if(gsSmooth.size){ gs.near = gsSmooth.size; if(gs.far >= gs.near - .03) gs.far = Math.max(.02, gs.near - .2); gsSave(); } };
+$("gsGo").onclick = () => gsOn ? gsStop() : gsStart();
+
+function onGsMotion(e){
+  if(e.type === "deviceorientation"){
+    if(e.beta != null) gsMotion.ptilt = Math.max(0, Math.min(1, (e.beta + 10) / 80));
+    if(e.gamma != null) gsMotion.pside = Math.max(0, Math.min(1, (e.gamma + 45) / 90));
+  } else {
+    const a = e.acceleration || {}, m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    gsMotion.shake = Math.max(Math.min(1, m / 15), gsMotion.shake * .92);
+  }
+}
+async function gsStart(){
+  gsOn = true; drawGs();
+  try{
+    if(gsNeeds("hand")){
+      $("gsCamOff").textContent = "Loading…";
+      gsHL = await getHands();
+      gsStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false});
+      gsVid = document.createElement("video"); gsVid.playsInline = true; gsVid.muted = true; gsVid.srcObject = gsStream; await gsVid.play();
+    }
+    if(gsNeeds("motion")){ addEventListener("deviceorientation", onGsMotion); addEventListener("devicemotion", onGsMotion); }
+    if(gsNeeds("mic")){
+      gsMicStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+      gsMicCtx = new (window.AudioContext || window.webkitAudioContext)(); gsMicAn = gsMicCtx.createAnalyser(); gsMicAn.fftSize = 1024;
+      gsMicCtx.createMediaStreamSource(gsMicStream).connect(gsMicAn); gsMicBuf = new Float32Array(1024);
+    }
+  } catch(e){ gsStop(); return showMsg("The camera or microphone was not allowed. Allow them for this app or site."); }
+  if(!gsOn) return;
+  $("gsCamOff").textContent = "Camera off"; drawGs(); gsLoop();
+}
+function gsAllOff(){
+  const c = lastCh;
+  if(gsNote != null){ send([0x80 | c, gsNote, 0]); gsNote = null; }
+  for(const d in gsSent){ if(GS_CC[d] != null) send([0xB0 | c, GS_CC[d], 0]); }
+  gsSent = {}; ch(c).user = 0; sendBend(c, true);
+}
+function gsStop(){
+  gsOn = false;
+  if(gsRaf) cancelAnimationFrame(gsRaf); gsRaf = null;
+  if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; }
+  if(gsMicStream){ for(const t of gsMicStream.getTracks()) t.stop(); gsMicStream = null; }
+  if(gsMicCtx){ gsMicCtx.close(); gsMicCtx = null; }
+  removeEventListener("deviceorientation", onGsMotion); removeEventListener("devicemotion", onGsMotion);
+  gsAllOff(); gsHand = null;
+  if($("gsGo")) drawGs();
+}
+function gsRestart(){ if(gsOn){ gsStop(); gsStart(); } }
+// --- read all inputs, 0..1 each (null when the hand is not seen) ---
+function gsRead(){
+  const v = {};
+  if(gsStream && gsVid){
+    const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+    g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(gsVid, 0, 0, W, H); g.restore();
+    g.fillStyle = "rgba(10,10,12,.5)"; g.fillRect(0, 0, W, H);
+    if(gsVid.currentTime !== gsLastT){ gsLastT = gsVid.currentTime; const r = gsHL.detectForVideo(gsVid, performance.now()); gsHand = r.landmarks && r.landmarks[0]; }
+    const h = gsHand;
+    if(h){
+      const ar = gsVid.videoWidth / gsVid.videoHeight || 4/3, D = (a, b) => Math.hypot((h[a].x - h[b].x) * ar, h[a].y - h[b].y);
+      const size = (D(0, 5) + D(0, 17) + D(5, 17)) / 3;
+      const sm = (k, x, a = .4) => (gsSmooth[k] = gsSmooth[k] == null ? x : gsSmooth[k] + (x - gsSmooth[k]) * a);
+      sm("size", size);
+      const cx = 1 - (h[0].x + h[5].x + h[17].x) / 3, cy = (h[0].y + h[5].y + h[17].y) / 3;
+      v.near = Math.max(0, Math.min(1, (gsSmooth.size - gs.far) / (gs.near - gs.far)));
+      v.x = sm("x", cx); v.y = sm("y", 1 - cy);
+      gsX.push(cx); if(gsX.length > 24) gsX.shift();                       // waving: how much x swings around its average
+      const mean = gsX.reduce((a, b) => a + b, 0) / gsX.length, swing = Math.sqrt(gsX.reduce((a, b) => a + (b - mean) ** 2, 0) / gsX.length);
+      v.wave = sm("wave", Math.min(1, swing / .07), .25);
+      const tips = [4, 8, 12, 16, 20].reduce((a, k) => a + D(0, k), 0) / 5 / size;
+      v.open = sm("open", Math.max(0, Math.min(1, (tips - 1.1) / 1.0)));
+      const ang = Math.atan2((h[17].y - h[5].y), (h[5].x - h[17].x) * ar) * 180 / Math.PI;
+      v.roll = sm("roll", Math.max(0, Math.min(1, (ang + 60) / 120)));
+      v.pinch = sm("pinch", Math.max(0, Math.min(1, 1 - D(4, 8) / size / .9)), .6);
+      g.strokeStyle = "rgba(244,178,60,.9)"; g.lineWidth = 3; g.fillStyle = "#ffd27a";
+      for(const [a, b] of HAND_LINKS){ g.beginPath(); g.moveTo((1 - h[a].x) * W, h[a].y * H); g.lineTo((1 - h[b].x) * W, h[b].y * H); g.stroke(); }
+      for(const q of h){ g.beginPath(); g.arc((1 - q.x) * W, q.y * H, 3.5, 0, 7); g.fill(); }
+    } else { gsX = []; for(const k of ["near","x","y","wave","open","roll","pinch"]) v[k] = null; }
+  }
+  Object.assign(v, gsMotion);
+  if(gsMicAn){ gsMicAn.getFloatTimeDomainData(gsMicBuf); let r = 0; for(const q of gsMicBuf) r += q * q; r = Math.sqrt(r / gsMicBuf.length);
+    const t = Math.min(1, r * 14); gsSmooth.mic = Math.max(t, (gsSmooth.mic || 0) * .9); v.mic = gsSmooth.mic; }
+  return v;
+}
+// --- write the sound controls ---
+function gsLoop(){
+  const v = gsRead(), c = lastCh, out = {};
+  gs.routes.forEach((r, i) => {
+    let x = v[r.src]; if(x != null && r.inv) x = 1 - x;
+    const bar = $("gsRoutes").children[i]; if(bar) bar.querySelector("i").style.width = ((x || 0) * 100) + "%";
+    if(x == null) return;
+    out[r.dst] = Math.max(out[r.dst] || 0, x);              // two lines to one control: the larger wins
+  });
+  for(const d in GS_CC) if(out[d] != null){
+    const val = d === "sustain" ? (out[d] > .5 ? 127 : 0) : Math.round(out[d] * 127);
+    if(val !== gsSent[d]){ gsSent[d] = val; send([0xB0 | c, GS_CC[d], val]); }
+  }
+  const vib = out.vib ? Math.sin(performance.now() / 1000 * 2 * Math.PI * 5.5) * out.vib * .6 : 0;   // up to ±60 cents at 5.5 Hz
+  const bendSemi = out.bend != null ? (out.bend - .5) * 4 : 0;                                       // ±2 semitones
+  const hasPitch = gs.routes.some(r => r.dst === "pitch");
+  if(hasPitch){
+    const pr = gs.routes.find(r => r.dst === "pitch"), gate = out.pitch != null && !(v.pinch > .7 && gs.routes.every(r => r.src !== "pinch"));
+    if(gate){
+      let p = 12 * (gs.oct + 1) + root + out.pitch * 24;
+      if(gs.mode === "fret"){ const q = Math.round(p); p = q + offsets[((q % 12) + 12) % 12] / 100; }
+      if(gsNote == null || Math.abs(p - gsNote) > 1.6){ const old = gsNote; gsNote = Math.round(p); send([0x90 | c, gsNote, 100]); if(old != null) send([0x80 | c, old, 0]); }
+      const total = p - gsNote + vib + bendSemi, b = Math.max(-8192, Math.min(8191, Math.round(total * 4096))) + 8192;
+      if(b !== ch(c).sent){ ch(c).sent = b; send([0xE0 | c, b & 127, b >> 7]); }
+    } else if(gsNote != null){ send([0x80 | c, gsNote, 0]); gsNote = null; }
+  } else if(out.vib != null || out.bend != null){
+    ch(c).user = Math.round((vib + bendSemi) * 4096); sendBend(c);                // on top of what you play (and the maqam tuning)
+  }
+  gsRaf = requestAnimationFrame(gsLoop);
+}
 
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
