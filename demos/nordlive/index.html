@@ -291,6 +291,18 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #shBox{position:relative;flex:1;border-radius:22px;background:var(--panel);display:grid;place-items:center;overflow:hidden}
 #shWave{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:var(--acc);box-shadow:0 0 20px rgba(244,178,60,.7);transform-origin:center;transition:transform .03s}
 #shVal{position:relative;font:400 15px Michroma,sans-serif;color:var(--muted)}
+/* fx sampler */
+#fxPads{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
+.fxp{border-radius:16px;border:1px solid var(--line);background:linear-gradient(#2a2b31,#1d1e22);display:grid;place-items:center;align-content:center;gap:2px;touch-action:none;position:relative;overflow:hidden;padding:2px}
+.fxp b{font-size:30px;line-height:1}
+.fxp small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fxp.mine{border-color:#3b5a4a}
+.fxp.hit{background:linear-gradient(#f4c870,#c9922f);border-color:var(--acc)}.fxp.hit small{color:#1a1205}
+.fxp.rec{border-color:var(--red);box-shadow:0 0 18px rgba(211,32,59,.5)}.fxp.rec small{color:#ff6b80}
+#fxMenu{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:none;flex-direction:column;gap:8px;padding:14px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+#fxMenu.show{display:flex}
+#fxMenu b{font:400 14px Michroma,sans-serif;margin-bottom:4px}
+#fxMenu button{padding:14px}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -386,6 +398,10 @@ footer{display:flex}
       <button class="tile" data-go="shake">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="16" y="8" width="16" height="32" rx="4"/><path d="M8 16c-3 5-3 11 0 16M40 16c3 5 3 11 0 16M4 12c-5 8-5 16 0 24M44 12c5 8 5 16 0 24" stroke-width="2"/></svg>
         <div><div class="tn">Shake</div><div class="ts">Vibrato by hand</div></div>
+      </button>
+      <button class="tile" data-go="fx">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l4 10 10-4-4 10 10 4-10 4 4 10-10-4-4 10-4-10-10 4 4-10-10-4 10-4-4-10 10 4z"/></svg>
+        <div><div class="tn">FX</div><div class="ts">Booms, meows, sirens</div></div>
       </button>
     </div>
   </section>
@@ -507,7 +523,15 @@ footer{display:flex}
     <div class="seg" id="shTarget"><button data-v="vib">Vibrato</button><button data-v="1">Mod wheel</button><button data-v="4">Organ swell</button></div>
     <div class="row"><div style="flex:1"><p class="lbl">Depth</p><input type="range" id="shDepth" min="5" max="100" style="margin-top:14px"></div><button class="onoff" id="shOn" style="flex:none;width:40%">SHAKE</button></div>
   </section>
+  <!-- FX -->
+  <section class="screen" id="fx">
+    <p class="hint">Tap a pad · <b>hold a pad</b> to record your own sound or load a file</p>
+    <div id="fxPads"></div>
+    <div class="row"><div style="flex:1"><p class="lbl">Volume</p><input type="range" id="fxVol" min="0" max="100" style="margin-top:14px"></div><button class="tg" id="fxKeys" style="flex:none;align-self:stretch">Nord top octave</button></div>
+    <input type="file" id="fxFile" accept="audio/*" style="display:none">
+  </section>
 </main>
+<div id="fxMenu"><b id="fxMenuT"></b><button id="fxRec">🎙 Record from the microphone</button><button id="fxLoad">📁 Load a sound file</button><button id="fxReset">↺ Back to the built-in sound</button><button id="fxCancel">Cancel</button></div>
 
 <footer><button id="panic">■ Stop all notes</button></footer>
 
@@ -545,6 +569,7 @@ function onMidi(e){
   if(typeof lpCapture === "function"){ lpCapture(d); phrCapture(d); }
   if(type === 0x90 && d[2] > 0){
     if(c !== lastCh){ lastCh = c; store.set("ch", c); showConn(); }
+    if(precise && fx.keys && d[1] >= 84 && d[1] < 96){ fxPlay(d[1] - 84, d[2] / 127); return; }   // FX pads from the top octave
     if(precise && arp.on){ arpPress(d[1], d[2]); showLive(); return; }   // the arp plays it instead
     s.held = s.held.filter(n => n !== d[1]); s.held.push(d[1]);
     s.off = offsets[d[1] % 12]; sendBend(c);
@@ -552,6 +577,7 @@ function onMidi(e){
     showLive();
   } else if(type === 0x80 || type === 0x90){
     const k = c * 128 + d[1];
+    if(precise && fx.keys && d[1] >= 84 && d[1] < 96 && !fwd.has(k)) return;
     if(precise && arp.on && !fwd.has(k)){ arpRelease(d[1]); showLive(); return; }
     fwd.delete(k);
     s.held = s.held.filter(n => n !== d[1]);
@@ -622,7 +648,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -643,6 +669,7 @@ function route(){
   if(scr === "blow") drawBl();
   if(scr === "hum") drawHu();
   if(scr === "shake") drawSh();
+  if(scr === "fx") drawFx();
   if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
   if(scr !== "home") setArrange(false);
   if(scr !== "xy" && tilt) setTilt(false);
@@ -1724,6 +1751,124 @@ function shSet(on){
 $("shOn").onclick = () => shSet(!shOn);
 $("shTarget").onclick = e => { const v = e.target.dataset.v; if(!v) return; const was = shOn; shSet(false); sh.target = v; store.set("sh", sh); if(was) shSet(true); drawSh(); };
 $("shDepth").oninput = e => { sh.depth = +e.target.value; store.set("sh", sh); };
+
+// ================= fx sampler =================
+// sound effects played by the phone itself (its audio out goes to a mixer, not through the Nord).
+// The built-in sounds are synthesized here; any pad can take your own recording or a sound file (kept on the phone).
+const fx = Object.assign({vol:80, keys:false}, store.get("fx", {}));
+let fxCtx = null, fxBuf = [], fxGain = null, fxMenuI = -1, fxRecI = -1, fxRecorder = null;
+const FX_N = 12;
+const FX_BUILTIN = [["💥","Boom"],["🔫","Laser"],["🚨","Siren"],["📯","Air horn"],["🚀","Riser"],["⬇️","Drop"],["🌬️","Whoosh"],["🐱","Meow"],["🪙","Coin"],["👏","Clap"],["⚡","Zap"],["🥁","Kick"]];
+let fxMine = store.get("fxMine", Array(FX_N).fill(null));        // names of your own sounds (audio kept in IndexedDB)
+// --- IndexedDB for your recordings ---
+const fxDB = () => new Promise((ok, no) => { const r = indexedDB.open("nordlive-fx", 1); r.onupgradeneeded = () => r.result.createObjectStore("s"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function fxDbPut(i, blob){ const db = await fxDB(); return new Promise(ok => { const t = db.transaction("s", "readwrite"); blob ? t.objectStore("s").put(blob, i) : t.objectStore("s").delete(i); t.oncomplete = ok; }); }
+async function fxDbGet(i){ const db = await fxDB(); return new Promise(ok => { const r = db.transaction("s").objectStore("s").get(i); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
+// --- the built-in sounds, rendered once ---
+async function fxRender(i){
+  const sr = 44100, dur = [2.2, .5, 2.2, 1.6, 3, 1.2, 1.2, .8, .45, .25, .35, .6][i];
+  const o = new OfflineAudioContext(1, Math.ceil(sr * dur), sr), out = o.createGain(); out.connect(o.destination);
+  const noise = (len) => { const b = o.createBuffer(1, Math.ceil(sr * len), sr), d = b.getChannelData(0); for(let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const s = o.createBufferSource(); s.buffer = b; return s; };
+  const env = (g, pts) => { g.gain.setValueAtTime(pts[0][1], 0); for(const [t, v] of pts.slice(1)) g.gain.linearRampToValueAtTime(v, t); };
+  const osc = (type, f) => { const x = o.createOscillator(); x.type = type; x.frequency.setValueAtTime(f, 0); return x; };
+  if(i === 0){ // boom
+    const n = noise(dur), lp = o.createBiquadFilter(), g = o.createGain(); lp.type = "lowpass"; lp.frequency.setValueAtTime(3000, 0); lp.frequency.exponentialRampToValueAtTime(80, 1.8);
+    n.connect(lp).connect(g).connect(out); env(g, [[0,1],[.05,.9],[2.1,0]]); n.start();
+    const s = osc("sine", 70), g2 = o.createGain(); s.frequency.exponentialRampToValueAtTime(28, 1.5); s.connect(g2).connect(out); env(g2, [[0,1],[1.8,0]]); s.start();
+  } else if(i === 1){ const s = osc("sawtooth", 2400), g = o.createGain(); s.frequency.exponentialRampToValueAtTime(180, .45); s.connect(g).connect(out); env(g, [[0,.5],[.45,0]]); s.start(); }
+  else if(i === 2){ const s = osc("sine", 750), l = osc("sine", 1.6), lg = o.createGain(), g = o.createGain(); lg.gain.value = 300; l.connect(lg).connect(s.frequency); s.connect(g).connect(out); env(g, [[0,0],[.05,.6],[2,.6],[2.2,0]]); s.start(); l.start(); }
+  else if(i === 3){ for(const f of [466, 470, 233]){ const s = osc("sawtooth", f), bp = o.createBiquadFilter(), g = o.createGain(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = .8; s.connect(bp).connect(g).connect(out);
+      env(g, [[0,0],[.02,.35],[.35,.35],[.4,0],[.5,0],[.52,.35],[.85,.35],[.9,0],[1,0],[1.02,.35],[1.55,.35],[1.6,0]]); s.start(); } }
+  else if(i === 4){ const s = osc("sawtooth", 150), n = noise(dur), hp = o.createBiquadFilter(), g = o.createGain(), g2 = o.createGain(); s.frequency.exponentialRampToValueAtTime(1800, 3); hp.type = "bandpass"; hp.frequency.setValueAtTime(400, 0); hp.frequency.exponentialRampToValueAtTime(6000, 3);
+      s.connect(g).connect(out); n.connect(hp).connect(g2).connect(out); env(g, [[0,0],[2.8,.3],[3,0]]); env(g2, [[0,0],[2.8,.6],[3,0]]); s.start(); n.start(); }
+  else if(i === 5){ const s = osc("sine", 160), g = o.createGain(); s.frequency.exponentialRampToValueAtTime(35, 1.1); s.connect(g).connect(out); env(g, [[0,1],[1.2,0]]); s.start(); }
+  else if(i === 6){ const n = noise(dur), bp = o.createBiquadFilter(), g = o.createGain(); bp.type = "bandpass"; bp.Q.value = 3; bp.frequency.setValueAtTime(300, 0); bp.frequency.exponentialRampToValueAtTime(4000, .6); bp.frequency.exponentialRampToValueAtTime(500, 1.2); n.connect(bp).connect(g).connect(out); env(g, [[0,0],[.6,1],[1.2,0]]); n.start(); }
+  else if(i === 7){ // meow: a voice-like buzz whose pitch and vowel glide "mi-aa-oo"
+    const s = osc("sawtooth", 520), g = o.createGain(); s.frequency.linearRampToValueAtTime(820, .25); s.frequency.linearRampToValueAtTime(600, .55); s.frequency.linearRampToValueAtTime(430, .8);
+    const f1 = o.createBiquadFilter(), f2 = o.createBiquadFilter(), m = o.createGain(); f1.type = f2.type = "bandpass"; f1.Q.value = f2.Q.value = 6;
+    f1.frequency.setValueAtTime(400, 0); f1.frequency.linearRampToValueAtTime(900, .3); f1.frequency.linearRampToValueAtTime(450, .8);
+    f2.frequency.setValueAtTime(2300, 0); f2.frequency.linearRampToValueAtTime(1300, .4); f2.frequency.linearRampToValueAtTime(900, .8);
+    s.connect(f1).connect(m); s.connect(f2).connect(m); m.connect(g).connect(out); env(g, [[0,0],[.06,1.4],[.6,1.2],[.8,0]]); s.start(); }
+  else if(i === 8){ const s = osc("square", 988), g = o.createGain(); s.frequency.setValueAtTime(1319, .08); s.connect(g).connect(out); env(g, [[0,.25],[.08,.25],[.45,0]]); s.start(); }
+  else if(i === 9){ const n = noise(dur), bp = o.createBiquadFilter(), g = o.createGain(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 1; n.connect(bp).connect(g).connect(out); env(g, [[0,1],[.01,.3],[.02,1],[.03,.3],[.04,1],[.25,0]]); n.start(); }
+  else if(i === 10){ const s = osc("square", 3000), g = o.createGain(); s.frequency.exponentialRampToValueAtTime(60, .35); s.connect(g).connect(out); env(g, [[0,.3],[.35,0]]); s.start(); }
+  else { const s = osc("sine", 140), g = o.createGain(); s.frequency.exponentialRampToValueAtTime(45, .25); s.connect(g).connect(out); env(g, [[0,1],[.6,0]]); s.start(); }
+  const b = await o.startRendering(), d = b.getChannelData(0);
+  let pk = 0; for(const v of d) pk = Math.max(pk, Math.abs(v));
+  if(pk > 0){ const k = .9 / pk; for(let n = 0; n < d.length; n++) d[n] *= k; }     // same loudness, no clipping
+  return b;
+}
+async function fxInit(){
+  if(fxCtx) return;
+  fxCtx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:"interactive"});
+  fxGain = fxCtx.createGain(); fxGain.gain.value = fx.vol / 100; fxGain.connect(fxCtx.destination);
+  for(let i = 0; i < FX_N; i++){
+    fxBuf[i] = await fxRender(i);
+    if(fxMine[i]){ const b = await fxDbGet(i); if(b) try{ fxBuf[i] = await fxCtx.decodeAudioData(await b.arrayBuffer()); }catch(e){} }
+  }
+}
+function fxPlay(i, v = 1){
+  if(!fxCtx){ fxInit().then(() => fxPlay(i, v)); return; }
+  if(fxCtx.state !== "running") fxCtx.resume();
+  const b = fxBuf[i]; if(!b) return;
+  const s = fxCtx.createBufferSource(), g = fxCtx.createGain(); s.buffer = b; g.gain.value = .3 + .7 * v; s.connect(g).connect(fxGain); s.start();
+  const el = $("fxPads").children[i]; if(el){ el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), Math.min(400, b.duration * 1000)); }
+}
+function drawFx(){
+  const box = $("fxPads");
+  if(box.children.length !== FX_N) box.innerHTML = Array.from({length: FX_N}, (_, i) => `<div class="fxp" data-i="${i}"><b></b><small></small></div>`).join("");
+  [...box.children].forEach((el, i) => {
+    el.classList.toggle("mine", !!fxMine[i]); el.classList.toggle("rec", fxRecI === i);
+    el.querySelector("b").textContent = fxRecI === i ? "🎙" : fxMine[i] ? "🎤" : FX_BUILTIN[i][0];
+    el.querySelector("small").textContent = fxRecI === i ? "tap to stop" : fxMine[i] || FX_BUILTIN[i][1];
+  });
+  $("fxVol").value = fx.vol; $("fxKeys").classList.toggle("on", fx.keys);
+  fxInit();
+}
+let fxLP = null, fxLong = false;
+$("fxPads").addEventListener("pointerdown", e => {
+  const el = e.target.closest(".fxp"); if(!el) return; const i = +el.dataset.i; fxLong = false;
+  if(fxRecI === i){ fxStopRec(); return; }
+  fxPlay(i);                                                     // plays on touch, right away
+  fxLP = setTimeout(() => { fxLong = true; fxMenuI = i; $("fxMenuT").textContent = `PAD ${i + 1} · ${fxMine[i] || FX_BUILTIN[i][1]}`; $("fxMenu").classList.add("show"); }, 650);
+});
+for(const ev of ["pointerup","pointercancel","pointerleave"]) $("fxPads").addEventListener(ev, () => clearTimeout(fxLP));
+const fxCloseMenu = () => $("fxMenu").classList.remove("show");
+$("fxCancel").onclick = fxCloseMenu;
+$("fxReset").onclick = async () => { const i = fxMenuI; fxCloseMenu(); fxMine[i] = null; store.set("fxMine", fxMine); await fxDbPut(i, null); fxBuf[i] = await fxRender(i); drawFx(); };
+$("fxLoad").onclick = () => { fxCloseMenu(); $("fxFile").click(); };
+$("fxFile").onchange = async e => {
+  const f = e.target.files[0], i = fxMenuI; e.target.value = ""; if(!f) return;
+  await fxInit();
+  try{ fxBuf[i] = await fxCtx.decodeAudioData(await f.arrayBuffer()); }catch(err){ return showMsg("That file could not be read as audio."); }
+  fxMine[i] = f.name.replace(/\.[^.]+$/, "").slice(0, 18); store.set("fxMine", fxMine); await fxDbPut(i, f); drawFx(); fxPlay(i);
+};
+$("fxRec").onclick = async () => {
+  const i = fxMenuI; fxCloseMenu();
+  let st; try{ st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:true}}); }
+  catch(err){ return showMsg("The microphone was not allowed. Allow the microphone for this app or site."); }
+  const chunks = []; fxRecorder = new MediaRecorder(st); fxRecI = i;
+  fxRecorder.ondataavailable = ev => chunks.push(ev.data);
+  fxRecorder.onstop = async () => {
+    for(const t of st.getTracks()) t.stop();
+    const blob = new Blob(chunks, {type: fxRecorder.mimeType}); fxRecI = -1;
+    await fxInit();
+    try{ fxBuf[i] = fxTrim(await fxCtx.decodeAudioData(await blob.arrayBuffer())); }catch(err){ drawFx(); return showMsg("The recording could not be read."); }
+    fxMine[i] = "My sound " + (i + 1); store.set("fxMine", fxMine); await fxDbPut(i, blob); drawFx(); fxPlay(i);
+  };
+  fxRecorder.start(); drawFx();
+  setTimeout(() => { if(fxRecI === i) fxStopRec(); }, 10000);   // at most 10 seconds
+};
+function fxStopRec(){ if(fxRecorder && fxRecorder.state === "recording") fxRecorder.stop(); }
+function fxTrim(b){   // cut the silence before the sound starts
+  const d = b.getChannelData(0); let k = 0; while(k < d.length && Math.abs(d[k]) < .02) k++;
+  k = Math.max(0, k - 400); if(k < 2000) return b;
+  const n = fxCtx.createBuffer(b.numberOfChannels, b.length - k, b.sampleRate);
+  for(let c = 0; c < b.numberOfChannels; c++) n.copyToChannel(b.getChannelData(c).subarray(k), c);
+  return n;
+}
+$("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
+$("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
 
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");

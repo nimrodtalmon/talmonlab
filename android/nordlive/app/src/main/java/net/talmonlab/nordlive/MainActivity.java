@@ -30,6 +30,12 @@ public class MainActivity extends Activity {
   WebView web;
   boolean usedLocal = false;
   PermissionRequest pending;
+  android.webkit.ValueCallback<Uri[]> fileCb;
+
+  @Override protected void onActivityResult(int code, int result, Intent data) {
+    if (code == 8 && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data)); fileCb = null; }
+    else super.onActivityResult(code, result, data);
+  }
 
   @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
     if (pending == null) return;
@@ -64,6 +70,12 @@ public class MainActivity extends Activity {
       }
     });
     web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (fileCb != null) fileCb.onReceiveValue(null);       // a sound file for the FX pads
+        fileCb = cb;
+        try { startActivityForResult(p.createIntent(), 8); } catch (Exception e) { fileCb = null; return false; }
+        return true;
+      }
       @Override public void onPermissionRequest(final PermissionRequest r) {
         runOnUiThread(() -> {                               // Web MIDI, camera (theremin), microphone (blow)
           java.util.ArrayList<String> need = new java.util.ArrayList<>();
@@ -115,6 +127,6 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void flightSettings() {
       startActivity(new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS));
     }
-    @JavascriptInterface public String version() { return "1.1"; }
+    @JavascriptInterface public String version() { return "1.3"; }
   }
 }
