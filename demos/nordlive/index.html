@@ -292,6 +292,10 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #shWave{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:var(--acc);box-shadow:0 0 20px rgba(244,178,60,.7);transform-origin:center;transition:transform .03s}
 #shVal{position:relative;font:400 15px Michroma,sans-serif;color:var(--muted)}
 /* fx sampler */
+#ltCv{flex:1;min-height:0;width:100%;border-radius:18px;background:#0d0e10;touch-action:none}
+#leds .chips button{padding:9px 11px}
+#ltGo{white-space:nowrap;padding-left:8px;padding-right:8px}
+#ltGo.on{background:var(--ok);border-color:var(--ok);color:#06140d}
 #fxPads{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
 .fxp{border-radius:16px;border:1px solid var(--line);background:linear-gradient(#2a2b31,#1d1e22);display:grid;place-items:center;align-content:center;gap:2px;touch-action:none;position:relative;overflow:hidden;padding:2px}
 .fxp b{font-size:30px;line-height:1}
@@ -420,6 +424,10 @@ footer{display:flex}
       <button class="tile" data-go="fx">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l4 10 10-4-4 10 10 4-10 4 4 10-10-4-4 10-4-10-10 4 4-10-10-4 10-4-4-10 10 4z"/></svg>
         <div><div class="tn">FX</div><div class="ts">Booms, meows, sirens</div></div>
+      </button>
+      <button class="tile" data-go="leds">
+        <svg viewBox="0 0 48 48" fill="currentColor"><rect x="5" y="26" width="5" height="16" rx="1"/><rect x="12" y="16" width="5" height="26" rx="1"/><rect x="19" y="8" width="5" height="34" rx="1"/><rect x="26" y="14" width="5" height="28" rx="1"/><rect x="33" y="24" width="5" height="18" rx="1"/><rect x="40" y="32" width="4" height="10" rx="1"/></svg>
+        <div><div class="tn">Lights</div><div class="ts">Draw on the drawbar LEDs</div></div>
       </button>
       <button class="tile" data-go="gest">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
@@ -552,6 +560,14 @@ footer{display:flex}
     <div class="row"><div style="flex:1"><p class="lbl">Volume</p><input type="range" id="fxVol" min="0" max="100" style="margin-top:14px"></div><button class="tg" id="fxKeys" style="flex:none;align-self:stretch">Nord top octave</button></div>
     <input type="file" id="fxFile" accept="audio/*" style="display:none">
   </section>
+  <!-- LIGHTS -->
+  <section class="screen" id="leds">
+    <p class="hint">The drawbar LEDs are a screen: <b>draw</b> or pick a show</p>
+    <canvas id="ltCv"></canvas>
+    <div class="chips wrap" id="ltModes"></div>
+    <div class="row"><div class="seg" id="ltSpeed" style="flex:1.3"><button data-v=".5">Slow</button><button data-v="1">Mid</button><button data-v="2">Fast</button></div><div class="seg" id="ltPanel" style="flex:1"><button data-v="0">Panel A</button><button data-v="1">Panel B</button></div></div>
+    <div class="row"><button id="ltFlip" style="flex:none">⇅ LEDs fill down</button><button id="ltClear" style="flex:1">Clear</button><button class="onoff" id="ltGo" style="flex:1.2">▶ START</button></div>
+  </section>
   <!-- GESTURES -->
   <section class="screen" id="gest">
     <p class="hint">Each line: <b>a gesture → a sound control</b></p>
@@ -601,6 +617,7 @@ function onMidi(e){
   if(type === 0x90 && d[2] > 0){
     if(c !== lastCh){ lastCh = c; store.set("ch", c); showConn(); }
     if(precise && fx.keys && d[1] >= 84 && d[1] < 96){ fxPlay(d[1] - 84, d[2] / 127); return; }   // FX pads from the top octave
+    if(typeof ltNote === "function") ltNote(d[1], d[2]);
     if(precise && arp.on){ arpPress(d[1], d[2]); showLive(); return; }   // the arp plays it instead
     s.held = s.held.filter(n => n !== d[1]); s.held.push(d[1]);
     s.off = offsets[d[1] % 12]; sendBend(c);
@@ -686,7 +703,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -709,6 +726,8 @@ function route(){
   if(scr === "shake") drawSh();
   if(scr === "fx") drawFx();
   if(scr === "gest") drawGs();
+  if(scr === "leds") drawLt();
+  if(scr !== "leds") ltStop();
   if(scr !== "gest") gsStop();
   if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
   if(scr !== "home") setArrange(false);
@@ -2092,6 +2111,107 @@ function gsStep(){
     ch(c).user = Math.round((vib + bendSemi) * 4096); sendBend(c);                // on top of what you play (and the maqam tuning)
   }
 }
+
+// ================= lights: the drawbar LED bars as a 9 x 8 screen =================
+const LT_CC = [9, 14, 15, 16, 17, 18, 19, 20, 21];      // the nine organ drawbars (16' ... 1')
+const LT_MODES = {draw:"✏ Draw", sine:"〰 Wave", scan:"↔ Scanner", bounce:"⤒ Bounce", stairs:"◢ Stairs", dance:"▥ Dance", mic:"🎙 Spectrum", notes:"🎹 Keys"};
+const lt = Object.assign({mode:"sine", speed:1, panel:-1, down:true, pic:[0,2,4,6,8,6,4,2,0]}, store.get("lt", {}));
+const ltSave = () => store.set("lt", {mode:lt.mode, speed:lt.speed, panel:lt.panel, down:lt.down, pic:lt.pic});
+let ltOn = false, ltRaf = null, ltCur = new Array(9).fill(0), ltSent = new Array(9).fill(-1), ltT0 = 0, ltLastSend = 0;
+let ltDance = new Array(9).fill(0), ltDanceT = new Array(9).fill(0), ltHits = new Array(9).fill(0);
+let ltMicStream = null, ltMicCtx = null, ltMicAn = null, ltFFT = null;
+const ltChan = () => lt.panel >= 0 ? lt.panel : lastCh;
+function drawLt(){
+  $("ltModes").innerHTML = Object.entries(LT_MODES).map(([k, v]) => `<button data-v="${k}" class="${lt.mode === k ? "sel" : ""}">${v}</button>`).join("");
+  for(const b of $("ltSpeed").children) b.classList.toggle("sel", +b.dataset.v === lt.speed);
+  for(const b of $("ltPanel").children) b.classList.toggle("sel", +b.dataset.v === ltChan());
+  $("ltFlip").textContent = lt.down ? "⇅ LEDs fill down" : "⇅ LEDs fill up";
+  $("ltClear").style.visibility = lt.mode === "draw" ? "" : "hidden";
+  $("ltGo").classList.toggle("on", ltOn); $("ltGo").textContent = ltOn ? "■ STOP" : "▶ START";
+  ltPaint();
+}
+function ltPaint(){
+  const cv = $("ltCv"), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if(!r.width) return;
+  if(cv.width !== Math.round(r.width * dpr)){ cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, padX = W * .05, padY = H * .07;
+  const cw = (W - 2 * padX) / 9, lh = (H - 2 * padY) / 8, vals = lt.mode === "draw" && !ltOn ? lt.pic : ltCur;
+  g.clearRect(0, 0, W, H);
+  for(let i = 0; i < 9; i++) for(let j = 0; j < 8; j++){
+    const lit = j < Math.round(vals[i]), row = lt.down ? j : 7 - j;
+    g.fillStyle = lit ? "#ff3b3b" : "rgba(255,59,59,.10)";
+    if(lit){ g.shadowColor = "#ff2a2a"; g.shadowBlur = 10 * dpr; } else g.shadowBlur = 0;
+    const x = padX + i * cw + cw * .2, y = padY + row * lh + lh * .18;
+    g.beginPath(); g.roundRect(x, y, cw * .6, lh * .64, 3 * dpr); g.fill();
+  }
+  g.shadowBlur = 0;
+}
+// finger drawing
+(() => {
+  const cv = $("ltCv");
+  const at = e => { const r = cv.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / r.width * 9), f = (e.clientY - r.top) / r.height;
+    let v = Math.round((lt.down ? f : 1 - f) * 8 + .3); return [Math.max(0, Math.min(8, i)), Math.max(0, Math.min(8, v))]; };
+  const paint = e => { const [i, v] = at(e); lt.pic[i] = v; if(lt.mode !== "draw"){ lt.mode = "draw"; drawLt(); } ltPaint(); };
+  cv.addEventListener("pointerdown", e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} paint(e); });
+  cv.addEventListener("pointermove", e => { if(e.buttons) paint(e); });
+  cv.addEventListener("pointerup", () => ltSave());
+})();
+$("ltModes").onclick = e => { const v = e.target.dataset.v; if(!v) return; lt.mode = v; ltSave(); ltMicCheck(); drawLt(); };
+$("ltSpeed").onclick = e => { if(e.target.dataset.v){ lt.speed = +e.target.dataset.v; ltSave(); drawLt(); } };
+$("ltPanel").onclick = e => { if(e.target.dataset.v){ lt.panel = +e.target.dataset.v; ltSent.fill(-1); ltSave(); drawLt(); } };
+$("ltFlip").onclick = () => { lt.down = !lt.down; ltSave(); drawLt(); };
+$("ltClear").onclick = () => { lt.pic.fill(0); ltSave(); ltPaint(); };
+$("ltGo").onclick = () => ltOn ? ltStop() : ltStart();
+function ltNote(n, v){ if(ltOn && lt.mode === "notes") ltHits[Math.floor((n % 12) * 9 / 12)] = 2 + 6 * v / 127; }
+async function ltMicCheck(){
+  if(ltOn && lt.mode === "mic" && !ltMicStream){
+    try{
+      ltMicStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+      ltMicCtx = new (window.AudioContext || window.webkitAudioContext)(); ltMicAn = ltMicCtx.createAnalyser(); ltMicAn.fftSize = 2048; ltMicAn.smoothingTimeConstant = .6;
+      ltMicCtx.createMediaStreamSource(ltMicStream).connect(ltMicAn); ltFFT = new Float32Array(ltMicAn.frequencyBinCount);
+    } catch(e){ showMsg("The microphone was not allowed (" + (e.name || e) + ")."); }
+  }
+  if((!ltOn || lt.mode !== "mic") && ltMicStream){ for(const t of ltMicStream.getTracks()) t.stop(); ltMicStream = null; ltMicCtx.close(); ltMicCtx = null; ltMicAn = null; }
+}
+function ltStart(){ if(!output) return showMsg("Connect to the Nord first (⚙ on the home screen)."); ltOn = true; ltT0 = performance.now(); ltSent.fill(-1); ltMicCheck(); drawLt(); ltLoop(); }
+function ltStop(){ ltOn = false; if(ltRaf) cancelAnimationFrame(ltRaf); ltRaf = null; ltMicCheck(); if($("ltGo")) drawLt(); }
+function ltFrame(t){                          // t in seconds; returns 9 values 0..8
+  const sp = lt.speed, v = new Array(9).fill(0);
+  if(lt.mode === "draw") return lt.pic.slice();
+  if(lt.mode === "sine") for(let i = 0; i < 9; i++) v[i] = 4 + 4 * Math.sin(i / 9 * 2 * Math.PI - t * 3 * sp);
+  if(lt.mode === "scan"){ const pos = 4 + 4 * Math.sin(t * 2.2 * sp); for(let i = 0; i < 9; i++) v[i] = 8 * Math.exp(-((i - pos) ** 2) / 1.2); }
+  if(lt.mode === "bounce") for(let i = 0; i < 9; i++) v[i] = 8 * Math.abs(Math.sin(t * 2.5 * sp + i * .45));
+  if(lt.mode === "stairs"){ const k = (t * 4 * sp) % 18; for(let i = 0; i < 9; i++) v[i] = k < 9 ? (i <= k ? i : 0) : (i > k - 9 ? i : 0); }
+  if(lt.mode === "dance") for(let i = 0; i < 9; i++){
+    if(t > ltDanceT[i]){ ltDance[i] = 1 + Math.random() * 7; ltDanceT[i] = t + (.12 + Math.random() * .25) / sp; }
+    v[i] = ltCur[i] + (ltDance[i] - ltCur[i]) * .35;
+  }
+  if(lt.mode === "mic" && ltMicAn){
+    ltMicAn.getFloatFrequencyData(ltFFT); const hz = ltMicCtx.sampleRate / 2 / ltFFT.length;
+    for(let i = 0; i < 9; i++){
+      const lo = 60 * Math.pow(2, i * 7 / 9), hi = 60 * Math.pow(2, (i + 1) * 7 / 9); let m = -140;
+      for(let b = Math.floor(lo / hz); b <= Math.ceil(hi / hz) && b < ltFFT.length; b++) m = Math.max(m, ltFFT[b]);
+      v[i] = Math.max(0, Math.min(8, (m + 85) / 6));
+    }
+  }
+  if(lt.mode === "notes") for(let i = 0; i < 9; i++){ ltHits[i] *= Math.pow(.95, sp); v[i] = ltHits[i] < .4 ? 0 : ltHits[i]; }
+  return v;
+}
+function ltLoop(){
+  if(!ltOn) return;
+  ltRaf = requestAnimationFrame(ltLoop);
+  const now = performance.now();
+  ltCur = ltFrame((now - ltT0) / 1000);
+  ltPaint();
+  if(now - ltLastSend < 33) return;            // ~30 updates a second is plenty for LEDs (and for MIDI)
+  ltLastSend = now;
+  const c = ltChan();
+  for(let i = 0; i < 9; i++){
+    const lev = Math.max(0, Math.min(8, Math.round(ltCur[i]))), val = Math.round(lev * 127 / 8);
+    if(val !== ltSent[i]){ ltSent[i] = val; send([0xB0 | c, LT_CC[i], val]); }
+  }
+}
+addEventListener("resize", () => { if(location.hash === "#leds") ltPaint(); });
 
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
