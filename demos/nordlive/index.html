@@ -86,7 +86,16 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .tile .tn{font:400 15px/1 Michroma,sans-serif;letter-spacing:.03em}
 .tile .ts{color:var(--muted);font-size:14px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile.live .ts{color:var(--acc)}
-.tile:first-child{grid-column:1/-1}
+.tile .xb{display:none;position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:#3a1820;color:#ff8597;font-size:14px;line-height:26px;text-align:center}
+.tile{position:relative}
+body.arrange .tile .xb{display:block}
+body:not(.arrange) .tile.hid{display:none}
+.tile.hid{opacity:.35}
+.tile.hid .xb{background:#143024;color:var(--ok)}
+body.g3 .tiles{grid-template-columns:repeat(3,1fr)}
+body.g3 .tile{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:8px 6px}
+body.g3 .tile .tn{font-size:12px}
+body.g3 .tile .ts{font-size:12px;margin-top:4px}
 
 /* maqam */
 .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1}
@@ -236,6 +245,22 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 .pad small{color:var(--muted);font-size:13px}
 .pad.on{background:linear-gradient(#f4c870,#c9922f);border-color:var(--acc);box-shadow:0 0 24px rgba(244,178,60,.55)}
 .pad.on b,.pad.on small{color:#1a1205}
+/* scale pad */
+#sp{position:relative;flex:1;border-radius:20px;overflow:hidden;touch-action:none;background:#16171a;display:flex}
+#sp .col{flex:1;border-right:1px solid rgba(255,255,255,.05);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:400 10px/1 Michroma,sans-serif;color:#6d7078;transition:background .08s}
+#sp .col.root{color:#ff5a70;background:rgba(211,32,59,.06)}
+#sp .col.on{background:linear-gradient(0deg,rgba(244,178,60,.35),rgba(244,178,60,.05));color:#fff}
+#spCanvas{position:absolute;inset:0;pointer-events:none}
+/* phrases */
+#phrPads{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+.ph{border-radius:18px;border:1px solid var(--line);background:#1a1b1f;display:grid;place-items:center;align-content:center;gap:4px;touch-action:none;position:relative;overflow:hidden}
+.ph b{font:400 20px/1 Michroma,sans-serif;color:var(--muted)}
+.ph small{color:var(--muted);font-size:13px}
+.ph.full{background:linear-gradient(#2c2d33,#1f2024)}.ph.full b{color:var(--ink)}
+.ph.arm{border-color:#7a2a36}.ph.arm b{color:#ff9aa8}
+.ph.rec{border-color:var(--red);box-shadow:0 0 20px rgba(211,32,59,.45)}.ph.rec b{color:#ff6b80}
+.ph.play{border-color:var(--acc);box-shadow:0 0 22px rgba(244,178,60,.5)}
+.ph .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -261,14 +286,16 @@ footer{display:flex}
   <div id="ports"><select id="inSel" aria-label="MIDI in"></select><select id="outSel" aria-label="MIDI out"></select></div>
   <div class="seg" id="mode"><button data-m="precise">Precise</button><button data-m="safe">Safe</button></div>
   <p class="hint" id="hint"></p>
-  <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ Arrange home</button></div>
+  <div class="row"><span class="hint">Home grid</span><div class="seg" id="gridSeg" style="flex:1"><button data-v="2">2 columns</button><button data-v="3">3 columns</button></div></div>
+  <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ Arrange apps</button></div>
+  <a id="apkLink" href="nordlive.apk" download="NordLive.apk" style="display:block;text-align:center;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none">📱 Get the Android app</a>
+  <div class="row" id="nativeRow" style="display:none"><button id="dndBtn" style="flex:1">🔕 Do not disturb</button><button id="airBtn" style="flex:1">✈ Flight mode</button></div>
 </div></div>
 <div id="msg"></div>
 
 <main>
   <!-- HOME -->
   <section class="screen" id="home">
-    <div id="connbar"><span>Not connected</span><button id="connect2">Connect</button></div>
     <div class="tiles">
       <button class="tile" data-go="maqam">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="4"/><path d="M14 8v32M24 8v32M34 8v32"/><rect x="10.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><rect x="30.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><path d="M17 33h14" stroke-width="3.5" stroke-linecap="round"/></svg>
@@ -306,6 +333,14 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="5" width="17" height="17" rx="4" fill="currentColor"/><rect x="26" y="5" width="17" height="17" rx="4"/><rect x="5" y="26" width="17" height="17" rx="4"/><rect x="26" y="26" width="17" height="17" rx="4"/></svg>
         <div><div class="tn">Chords</div><div class="ts" id="tsChords"></div></div>
       </button>
+      <button class="tile" data-go="spad">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M13 5v38M21 5v38M29 5v38M37 5v38" stroke-width="1.2" opacity=".5"/><circle cx="25" cy="18" r="5" fill="currentColor"/><path d="M10 36c6-2 9-10 15-18" stroke-width="2" opacity=".7"/></svg>
+        <div><div class="tn">Scales</div><div class="ts">Touch to play</div></div>
+      </button>
+      <button class="tile" data-go="phrases">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="9" width="17" height="13" rx="3"/><rect x="26" y="9" width="17" height="13" rx="3" fill="currentColor"/><rect x="5" y="26" width="17" height="13" rx="3" fill="currentColor"/><rect x="26" y="26" width="17" height="13" rx="3"/></svg>
+        <div><div class="tn">Phrases</div><div class="ts" id="tsPhr"></div></div>
+      </button>
     </div>
   </section>
 
@@ -337,7 +372,7 @@ footer{display:flex}
     <p class="hint" id="arpHint">Hold a chord: <b>the phone plays it as an arpeggio</b></p>
     <div class="bigrow"><button class="onoff" id="arpOn">ARP</button><button class="onoff" id="arpHold">HOLD</button></div>
     <div class="tempo"></div>
-    <div class="seg" id="arpPat"><button data-v="up">Up</button><button data-v="down">Down</button><button data-v="updown">Up+Dn</button><button data-v="random">Random</button><button data-v="played">Played</button></div>
+    <div class="seg" id="arpPat"><button data-v="up">Up</button><button data-v="down">Down</button><button data-v="updown">Up+Dn</button><button data-v="random">Rand</button><button data-v="played">Played</button><button data-v="chord">Chord</button></div>
     <div class="row" style="align-items:flex-start"><div style="flex:none"><p class="lbl">Octaves</p><div class="seg" id="arpOct" style="margin-top:8px"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
       <div style="flex:1"><p class="lbl">Note length</p><input type="range" id="arpGate" min="10" max="95" style="margin-top:18px"></div></div>
     <div id="lights"></div>
@@ -383,6 +418,19 @@ footer{display:flex}
     <div id="pads"></div>
     <div class="row"><div class="rw" id="rwChords" aria-label="Key: drag up or down"></div><div class="seg" id="cdScale" style="flex:1;align-self:stretch"><button data-v="maj">Major</button><button data-v="min">Minor</button></div><button class="tg" id="cd7" style="flex:none;align-self:stretch">7ths</button></div>
   </section>
+  <!-- SCALE PAD -->
+  <section class="screen" id="spad">
+    <p class="hint">Touch and slide: <b>notes of the scale</b> · up and down: <b>filter</b></p>
+    <div id="sp"><canvas id="spCanvas"></canvas></div>
+    <div class="seg" id="spScale"><button data-v="major">Major</button><button data-v="minor">Minor</button><button data-v="penta">Penta</button><button data-v="blues">Blues</button><button data-v="hijaz">Hijaz</button></div>
+    <div class="row"><div class="rw" id="rwSpad" aria-label="Key: drag up or down"></div><button class="tg" id="spHold" style="align-self:stretch">Hold</button><button class="tg" id="spGate" style="align-self:stretch">Gate</button></div>
+  </section>
+
+  <!-- PHRASES -->
+  <section class="screen" id="phrases">
+    <p class="hint">Empty: <b>tap, play, tap</b> · full: <b>tap</b> plays, hold clears</p>
+    <div id="phrPads"></div>
+  </section>
 </main>
 
 <footer><button id="panic">■ Stop all notes</button></footer>
@@ -418,7 +466,7 @@ function onMidi(e){
   const d = e.data, st = d[0];
   if(st >= 0xF0) return;
   const type = st & 0xF0, c = st & 15, s = ch(c), precise = mode === "precise";
-  if(typeof lpCapture === "function") lpCapture(d);
+  if(typeof lpCapture === "function"){ lpCapture(d); phrCapture(d); }
   if(type === 0x90 && d[2] > 0){
     if(c !== lastCh){ lastCh = c; store.set("ch", c); showConn(); }
     if(precise && arp.on){ arpPress(d[1], d[2]); showLive(); return; }   // the arp plays it instead
@@ -450,7 +498,7 @@ function panic(){
     send([0xB0|c, 64, 0]); send([0xB0|c, 123, 0]); send([0xB0|c, 1, 0]); sendBend(c, true);
   }
   xyPut(0.5, 0, true);
-  if(typeof arpStop === "function"){ arpStop(); aHeld = []; aDown = 0; droneSet(false); bkStop(); lpStopPlay(); }
+  if(typeof arpStop === "function"){ arpStop(); aHeld = []; aDown = 0; droneSet(false); bkStop(); lpStopPlay(); spStop(true); }
   fwd.clear(); showLive();
 }
 
@@ -478,7 +526,6 @@ function showConn(){
   $("dot").classList.toggle("on", ok); $("conn").classList.toggle("on", ok);
   $("cbig").textContent = ok ? "Connected" : (access ? "No MIDI cable found" : "Not connected");
   $("csmall").textContent = ok ? `${input.name} · channel ${lastCh + 1}` : "Plug the MIDI cable into the phone";
-  $("connbar").classList.toggle("show", !ok);
   if(ok) hideMsg();
 }
 let lock = null;
@@ -499,7 +546,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS"};
+const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -514,6 +561,8 @@ function route(){
   if(scr === "looper") drawLp();
   if(scr === "ribbon") drawRib();
   if(scr === "chords") drawPads();
+  if(scr === "spad") drawSp();
+  if(scr === "phrases") drawPhr();
   if(scr !== "home") setArrange(false);
   if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
@@ -856,8 +905,15 @@ function arpTick(){
   aOut = aOut.filter(o => o.off > now);
   if(aNext < now - stepMs()) aNext = now;
   while(aNext < now + 60){
+    const len = stepMs(), t = Math.max(aNext, now), c = lastCh, s = ch(c);
+    if(arp.pat === "chord"){                       // the whole chord on every step: a rhythmic gate
+      for(const x of aHeld) for(let o = 0; o < arp.oct; o++){ const n = x.n + 12 * o; if(n > 127) continue;
+        sendAt([0x90 | c, n, x.v], t); sendAt([0x80 | c, n, 0], t + len * arp.gate / 100); aOut.push({c, n, off: t + len * arp.gate / 100}); }
+      setTimeout(() => { aLit = -2; drawLights(); setTimeout(() => { aLit = -1; drawLights(); }, len * arp.gate / 100); }, Math.max(0, t - now));
+      aStep++; aNext += len; continue;
+    }
     const i = arp.pat === "random" ? Math.floor(Math.random() * seq.length) : aStep % seq.length;
-    const {n, v} = seq[i], len = stepMs(), t = Math.max(aNext, now), c = lastCh, s = ch(c);
+    const {n, v} = seq[i];
     s.off = offsets[n % 12];                         // maqam tuning for this note
     let b = Math.max(-8192, Math.min(8191, s.user + Math.round(s.off * UNITS_PER_CENT))) + 8192;
     if(b !== s.sent){ s.sent = b; sendAt([0xE0 | c, b & 127, b >> 7], t); }
@@ -872,7 +928,7 @@ function drawLights(){
   const box = $("lights"); if(!box) return;
   const seq = arpSeq();
   if(!seq.length){ box.innerHTML = `<span class="lights-empty">${arp.on ? "Hold a chord on the Nord" : "Turn the arp on"}</span>`; return; }
-  box.innerHTML = seq.map((x, i) => `<span class="lt${i === aLit ? " on" : ""}">${noteName(x.n)}</span>`).join("");
+  box.innerHTML = seq.map((x, i) => `<span class="lt${i === aLit || aLit === -2 ? " on" : ""}">${noteName(x.n)}</span>`).join("");
 }
 function drawArp(){
   $("arpOn").classList.toggle("on", arp.on); $("arpHold").classList.toggle("on", arp.hold);
@@ -1233,11 +1289,140 @@ $("pads").addEventListener("pointerup", padUp); $("pads").addEventListener("poin
 $("cdScale").onclick = e => { const v = e.target.dataset.v; if(!v) return; cd.scale = v; store.set("cd", cd); drawPads(); };
 $("cd7").onclick = () => { cd.sev = !cd.sev; store.set("cd", cd); drawPads(); };
 
+// ================= scale pad =================
+// touch plays notes of a scale (key shared with backing and chords); x = note, y = mod wheel
+const SCALES = {major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10], penta:[0,2,4,7,9], blues:[0,3,5,6,7,10], hijaz:[0,1,4,5,7,8,10]};
+const sp = Object.assign({scale:"minor", hold:false, gate:false}, store.get("sp", {}));
+let spNotes = [], spCur = null, spPid = null, spGateT = null, spTrail = [];
+function spBuild(){
+  const sc = SCALES[sp.scale], base = 48 + bk.key;
+  spNotes = []; for(let o = 0; o < 2; o++) for(const d of sc) spNotes.push(base + 12 * o + d); spNotes.push(base + 24);
+}
+function drawSp(){
+  spBuild();
+  const box = $("sp"); for(const c of box.querySelectorAll(".col")) c.remove();
+  spNotes.forEach((n, i) => { const c = document.createElement("div"); c.className = "col" + (n % 12 === bk.key ? " root" : "") + (n === spCur ? " on" : ""); c.textContent = NAMES[n % 12]; box.insertBefore(c, $("spCanvas")); });
+  for(const b of $("spScale").children) b.classList.toggle("sel", b.dataset.v === sp.scale);
+  $("spHold").classList.toggle("on", sp.hold); $("spGate").classList.toggle("on", sp.gate);
+  const cv = $("spCanvas"); cv.width = box.clientWidth * devicePixelRatio; cv.height = box.clientHeight * devicePixelRatio;
+}
+function spNote(n){
+  const c = lastCh;
+  if(n === spCur) return;
+  send([0x90 | c, n, 100]); if(spCur != null) send([0x80 | c, spCur, 0]);
+  spCur = n; [...$("sp").querySelectorAll(".col")].forEach((el, i) => el.classList.toggle("on", spNotes[i] === n));
+}
+function spStop(force){
+  if(spCur != null) send([0x80 | lastCh, spCur, 0]);
+  spCur = null; clearInterval(spGateT); spGateT = null;
+  for(const el of $("sp").querySelectorAll(".col")) el.classList.remove("on");
+  if(force){ spPid = null; }
+}
+function spAt(e){
+  const r = $("sp").getBoundingClientRect(), x = Math.max(0, Math.min(.999, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+  spTrail.push({x: e.clientX - r.left, y: e.clientY - r.top, a: 1});
+  spNote(spNotes[Math.floor(x * spNotes.length)]);
+  send([0xB0 | lastCh, 1, Math.round(y * 127)]);
+}
+$("sp").addEventListener("pointerdown", e => {
+  if(spPid != null) return; spPid = e.pointerId; try{ $("sp").setPointerCapture(e.pointerId); }catch(err){}
+  if(sp.hold && spCur != null){ send([0x80 | lastCh, spCur, 0]); spCur = null; }
+  spAt(e); spTrailLoop();
+  if(sp.gate && !spGateT) spGateT = setInterval(() => { if(spCur == null) return; const n = spCur, c = lastCh; send([0x80 | c, n, 0]); send([0x90 | c, n, 100]); }, 60000 / arp.bpm / 4);
+});
+$("sp").addEventListener("pointermove", e => { if(e.pointerId === spPid) spAt(e); });
+const spUp = e => { if(e.pointerId !== spPid) return; spPid = null; if(!sp.hold) spStop(); };
+$("sp").addEventListener("pointerup", spUp); $("sp").addEventListener("pointercancel", spUp);
+let spRaf = null;
+function spTrailLoop(){
+  if(spRaf) return;
+  const cv = $("spCanvas"), g = cv.getContext("2d"), k = devicePixelRatio;
+  const step = () => {
+    g.clearRect(0, 0, cv.width, cv.height);
+    for(const p of spTrail){ g.beginPath(); g.arc(p.x * k, p.y * k, 26 * k * p.a, 0, 7); g.fillStyle = `rgba(244,178,60,${.35 * p.a})`; g.fill(); p.a *= .9; }
+    spTrail = spTrail.filter(p => p.a > .03);
+    spRaf = spTrail.length ? requestAnimationFrame(step) : null;
+  };
+  spRaf = requestAnimationFrame(step);
+}
+$("spScale").onclick = e => { const v = e.target.dataset.v; if(!v) return; spStop(); sp.scale = v; store.set("sp", sp); drawSp(); };
+$("spHold").onclick = () => { sp.hold = !sp.hold; if(!sp.hold) spStop(); store.set("sp", sp); drawSp(); };
+$("spGate").onclick = () => { sp.gate = !sp.gate; if(!sp.gate){ clearInterval(spGateT); spGateT = null; } store.set("sp", sp); drawSp(); };
+window.addEventListener("resize", () => { if($("spad").classList.contains("show")) drawSp(); });
+
+// ================= phrases =================
+// a MIDI sampler: record short phrases you play on the Nord onto pads, then fire them; the sound is always the Nord's
+const PH_N = 8;
+let phr = store.get("phrases", Array(PH_N).fill(null));            // each: [[t, b0, b1, b2], ...] or null
+let phArm = -1, phRec = null, phT0 = 0, phOpen = null;
+const phPlaying = {};
+function phrCapture(d){
+  if(phArm < 0) return;
+  const type = d[0] & 0xF0;
+  if(!(type === 0x90 || type === 0x80 || (type === 0xB0 && d[1] === 64))) return;
+  const now = performance.now();
+  if(!phRec){ if(!(type === 0x90 && d[2] > 0)) return; phRec = []; phOpen = new Map(); phT0 = now; drawPhr(); }   // starts at the first note
+  const k = (d[0] & 15) * 128 + d[1];
+  if(type === 0x90 && d[2] > 0) phOpen.set(k, d[0] & 15); else if(type !== 0xB0) phOpen.delete(k);
+  phRec.push([Math.round(now - phT0), d[0], d[1], d[2] || 0]);
+}
+function phStopRec(){
+  const i = phArm; phArm = -1;
+  if(phRec && phRec.length){
+    const t = Math.round(performance.now() - phT0);
+    for(const [k, c] of phOpen) phRec.push([t, 0x80 | c, k % 128, 0]);
+    phr[i] = phRec; store.set("phrases", phr);
+  }
+  phRec = null; phOpen = null; drawPhr();
+}
+function phPlay(i){
+  const ev = phr[i]; if(!ev) return;
+  const t0 = performance.now() + 5, len = ev[ev.length - 1][0];
+  for(const [t, a, b, c] of ev) sendAt([a, b, c], t0 + t);
+  phPlaying[i] = {t0, len}; drawPhr();
+  const bar = $("phrPads").children[i].querySelector(".bar");
+  bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth;
+  bar.style.transition = `width ${len}ms linear`; bar.style.width = "100%";
+  setTimeout(() => { if(phPlaying[i] && phPlaying[i].t0 === t0){ delete phPlaying[i]; drawPhr(); } }, len + 10);
+}
+function drawPhr(){
+  const box = $("phrPads");
+  if(box.children.length !== PH_N){
+    box.innerHTML = Array.from({length: PH_N}, (_, i) => `<div class="ph" data-i="${i}"><b></b><small></small><div class="bar"></div></div>`).join("");
+  }
+  [...box.children].forEach((el, i) => {
+    const full = !!phr[i], arm = phArm === i, rec = arm && !!phRec, play = !!phPlaying[i];
+    el.className = "ph" + (full ? " full" : "") + (arm ? (rec ? " rec" : " arm") : "") + (play ? " play" : "");
+    el.querySelector("b").textContent = rec ? "REC ●" : arm ? "READY" : full ? i + 1 : "+";
+    el.querySelector("small").textContent = rec ? "tap to stop" : arm ? "play on the Nord" : full ? `${(phr[i][phr[i].length - 1][0] / 1000).toFixed(1)} s` : "empty";
+  });
+  const n = phr.filter(Boolean).length; $("tsPhr").textContent = n ? `${n} phrase${n > 1 ? "s" : ""}` : "MIDI sampler";
+}
+let phLP = null, phLong = false;
+$("phrPads").addEventListener("pointerdown", e => {
+  const el = e.target.closest(".ph"); if(!el) return; const i = +el.dataset.i; phLong = false;
+  if(phr[i] && phArm < 0) phLP = setTimeout(() => { phLong = true; if(confirm(`Clear phrase ${i + 1}?`)){ phr[i] = null; store.set("phrases", phr); drawPhr(); } }, 650);
+});
+$("phrPads").addEventListener("pointerup", e => {
+  clearTimeout(phLP); const el = e.target.closest(".ph"); if(!el || phLong) return; const i = +el.dataset.i;
+  if(phArm === i) return phStopRec();
+  if(phArm >= 0) phStopRec();
+  if(phr[i]) phPlay(i); else { phArm = i; drawPhr(); }
+});
+
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
 (function(){ const order = store.get("order", []);
   for(const id of order){ const t = tilesBox.querySelector(`[data-go="${id}"]`); if(t) tilesBox.appendChild(t); } })();
 // tiles that are not in the saved order (new apps) stay after the ordered ones
+let hidden = store.get("hidden", []);
+for(const t of tilesBox.children){ const x = document.createElement("span"); x.className = "xb"; t.appendChild(x); }
+function drawHidden(){ for(const t of tilesBox.children){ const h = hidden.includes(t.dataset.go); t.classList.toggle("hid", h); t.querySelector(".xb").textContent = h ? "＋" : "✕"; } }
+drawHidden();
+let grid = store.get("grid", 2);
+function setGrid(g){ grid = g; store.set("grid", g); document.body.classList.toggle("g3", g === 3); for(const b of $("gridSeg").children) b.classList.toggle("sel", +b.dataset.v === g); }
+$("gridSeg").onclick = e => { if(e.target.dataset.v) setGrid(+e.target.dataset.v); };
+setGrid(grid);
 function setArrange(on){
   document.body.classList.toggle("arrange", on);
   if(!on) store.set("order", [...tilesBox.children].map(t => t.dataset.go));
@@ -1247,7 +1432,13 @@ $("arrBtn").onclick = () => { $("sheet").classList.remove("show"); location.hash
 let lpT = null;
 tilesBox.addEventListener("pointerdown", e => {
   const t = e.target.closest(".tile"); if(!t) return;
-  if(document.body.classList.contains("arrange")) return startDrag(t, e);
+  if(document.body.classList.contains("arrange")){
+    if(e.target.classList.contains("xb")){                  // ✕ hides an app, ＋ brings it back
+      const id = t.dataset.go; hidden = hidden.includes(id) ? hidden.filter(x => x !== id) : [...hidden, id];
+      store.set("hidden", hidden); drawHidden(); return;
+    }
+    return startDrag(t, e);
+  }
   lpT = setTimeout(() => { lpT = null; setArrange(true); }, 600);        // long-press a tile to arrange
 });
 for(const ev of ["pointerup","pointercancel","pointerleave"]) tilesBox.addEventListener(ev, () => { if(lpT){ clearTimeout(lpT); lpT = null; } });
@@ -1273,9 +1464,16 @@ function startDrag(t, e){
 $("gear").onclick = () => $("sheet").classList.add("show");
 $("sclose").onclick = () => $("sheet").classList.remove("show");
 $("sheet").onclick = e => { if(e.target.id === "sheet") $("sheet").classList.remove("show"); };
-$("connect2").onclick = () => { $("sheet").classList.add("show"); connect(); };
 $("fsBtn").onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen && d.requestFullscreen({navigationUI:"hide"})).catch?.(() => {}); };
 if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// inside the Android app: do-not-disturb and flight-mode shortcuts
+if(window.NordLiveApp){
+  $("nativeRow").style.display = "flex"; $("fsBtn").style.display = "none"; $("apkLink").style.display = "none";
+  const dndShow = () => { const on = NordLiveApp.dndOn(); $("dndBtn").classList.toggle("tg", true); $("dndBtn").classList.toggle("on", on); };
+  $("dndBtn").onclick = () => { NordLiveApp.setDnd(!NordLiveApp.dndOn()); setTimeout(dndShow, 300); };
+  $("airBtn").onclick = () => NordLiveApp.flightSettings();
+  dndShow(); document.addEventListener("visibilitychange", dndShow);
+}
 
 // ================= start =================
 $("connect").onclick = connect;
@@ -1285,7 +1483,8 @@ makeWheel($("rwPreset"), () => tuningNames().indexOf(preset), i => choose(tuning
 makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
 makeWheel($("rwProg"), () => progNames().indexOf(bk.prog), i => { bk.prog = progNames()[i]; bkSave(); drawBk(); }, progNames);
 makeWheel($("rwChords"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
-buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); showConn(); route();
+makeWheel($("rwSpad"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); spStop(); drawSp(); });
+buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); drawPhr(); showConn(); route();
 if(navigator.permissions && navigator.requestMIDIAccess){
   navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
 }
