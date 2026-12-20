@@ -439,6 +439,10 @@ footer{display:flex}
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M30 44V8"/><path d="M30 8c0-3 6-3 6 0"/><path d="M8 30c4-1 7-4 9-8" stroke-width="2"/><path d="M6 38c7-2 12-7 14-14" stroke-width="2" opacity=".6"/><circle cx="20" cy="18" r="3" fill="currentColor"/></svg>
         <div><div class="tn">Theremin</div><div class="ts">Hand in the air</div></div>
       </button>
+      <button class="tile" data-go="gest">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
+        <div><div class="tn">Gestures</div><div class="ts">Moves → sound</div></div>
+      </button>
       <button class="tile" data-go="blow">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
         <div><div class="tn">Blow</div><div class="ts">Breath → swell</div></div>
@@ -466,10 +470,6 @@ footer{display:flex}
       <button class="tile" data-go="turing">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="24" cy="24" r="17"/><path d="M24 7v6M36 12l-4 4M41 24h-6M24 41v-6M12 12l4 4"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>
         <div><div class="tn">Turing</div><div class="ts" id="tsTu">Random loop, lockable</div></div>
-      </button>
-      <button class="tile" data-go="gest">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
-        <div><div class="tn">Gestures</div><div class="ts">Moves → sound</div></div>
       </button>
     </div>
   </section>
@@ -2025,14 +2025,15 @@ const GS_SRC = {
 const GS_DST = {pitch:"🎵 Notes", vib:"〰 Vibrato", bend:"↕ Bend", mod:"Mod wheel", filter:"Filter", reso:"Resonance", swell:"Swell", sustain:"Sustain"};
 const GS_CC = {mod:1, swell:4, filter:48, reso:49, sustain:64};
 const GS_PRESETS = {
+  "Filter hand": [["near","filter"],["open","reso",true]],
   "Theremin + wave vibrato": [["near","pitch"],["wave","vib"],["x","filter"]],
   "Wah hand": [["open","filter"],["near","reso"]],
   "Organ player": [["near","swell"],["wave","mod"]],
   "Phone as a whammy": [["pside","bend"],["shake","vib"],["ptilt","mod"]],
   "Breath and hand": [["mic","swell"],["x","filter"],["wave","vib"]]
 };
-const gs = Object.assign({routes: GS_PRESETS["Theremin + wave vibrato"].map(([src, dst]) => ({src, dst, inv:false})), mode:"free", oct:4, far:.10, near:.38}, store.get("gs", {}));
-const gsSave = () => store.set("gs", gs);
+const gs = Object.assign({routes: GS_PRESETS["Filter hand"].map(([src, dst, inv]) => ({src, dst, inv:!!inv})), mode:"free", oct:4, far:.10, near:.38}, store.get("gs2", {}));
+const gsSave = () => store.set("gs2", gs);
 let gsOn = false, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null;
 let gsMotion = {ptilt:.5, pside:.5, shake:0}, gsMicCtx = null, gsMicAn = null, gsMicStream = null, gsMicBuf = null;
 let gsErr = null, gsX = [], gsVal = {}, gsSent = {}, gsNote = null, gsSmooth = {};
@@ -2061,7 +2062,7 @@ function drawGs(){
   if(!gsStream){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
 }
 $("gsAdd").onclick = () => { gs.routes.push({src:"x", dst:"mod", inv:false}); gsSave(); gsRestart(); drawGs(); };
-$("gsPreset").onchange = e => { const p = GS_PRESETS[e.target.value]; e.target.value = ""; if(!p) return; gsAllOff(); gs.routes = p.map(([src, dst]) => ({src, dst, inv:false})); gsSave(); gsRestart(); drawGs(); };
+$("gsPreset").onchange = e => { const p = GS_PRESETS[e.target.value]; e.target.value = ""; if(!p) return; gsAllOff(); gs.routes = p.map(([src, dst, inv]) => ({src, dst, inv:!!inv})); gsSave(); gsRestart(); drawGs(); };
 for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; gs[k] = k === "oct" ? +v : v; gsSave(); drawGs(); };
 $("gsFar").onclick = () => { if(gsSmooth.size){ gs.far = gsSmooth.size; if(gs.near <= gs.far + .03) gs.near = gs.far + .2; gsSave(); } };
 $("gsNear").onclick = () => { if(gsSmooth.size){ gs.near = gsSmooth.size; if(gs.far >= gs.near - .03) gs.far = Math.max(.02, gs.near - .2); gsSave(); } };
