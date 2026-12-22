@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מי יגיע הביתה?</title>
+<meta name="description" content="נמלה, שיכור וציפור הולכים באקראי. מי מהם חוזר הביתה? הדגמה של משפט Pólya.">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Rubik"; font-weight: 300 900; font-display: swap; src: url(/aidemocracy/fonts/rubik-hebrew-wght-normal.woff2) format("woff2"); unicode-range: U+0590-05FF, U+200C-2010, U+20AA; }
+@font-face { font-family: "Rubik"; font-weight: 300 900; font-display: swap; src: url(/aidemocracy/fonts/rubik-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-200B, U+2011-206F; }
+:root { color-scheme: light dark; --bg: #f6f5f1; --card: #ffffff; --text: #1f2328; --muted: #5c6067; --line: #d5d2ca; --on: #26215c; --on-text: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16181b; --card: #1f2226; --text: #e8e6e1; --muted: #a9adb4; --line: #3b4047; --on: #cecbf6; --on-text: #26215c; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 "Rubik", system-ui, "Segoe UI", Arial, sans-serif; }
+main { max-width: 70rem; margin: 0 auto; padding: 1.2rem 1.2rem 2rem; }
+h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); font-weight: 800; line-height: 1.15; }
+.lead { margin: .3rem 0 1.1rem; color: var(--muted); font-size: 1.1rem; }
+.scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.scene { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.scene canvas { display: block; width: 100%; height: 300px; }
+.txt { padding: .8rem 1rem 1rem; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.muted { color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.pct { font-size: 2.2rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin: 1.1rem 0 1.4rem; }
+button, .speed label { font: inherit; font-weight: 600; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; }
+button:hover, .speed label:hover { border-color: var(--muted); }
+#play { min-width: 6.2rem; background: var(--on); border-color: var(--on); color: var(--on-text); }
+.speed { display: flex; align-items: center; border: 0; margin: 0; padding: 0; min-width: 0; }
+.speed legend { float: right; padding: 0; margin-inline-end: .7rem; font-weight: 600; }
+.speed div { display: flex; }
+.speed input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.speed label { display: flex; align-items: center; border-radius: 0; margin-inline-start: -1px; padding: 0 .95rem; }
+.speed label:first-of-type { border-radius: 0 10px 10px 0; margin: 0; } .speed label:last-of-type { border-radius: 10px 0 0 10px; }
+.speed input:checked + label { background: var(--on); border-color: var(--on); color: var(--on-text); }
+button:focus-visible, a:focus-visible, .speed input:focus-visible + label { outline: 3px solid #378add; outline-offset: 2px; position: relative; z-index: 1; }
+.why { max-width: 44rem; margin: 0; } .why + .why { margin-top: .5rem; }
+.back { display: inline-block; margin-top: 1.2rem; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  main { padding: .9rem .9rem 1.6rem; } .lead { margin-bottom: .8rem; font-size: 1rem; line-height: 1.4; }
+  .scenes { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .scene canvas { height: clamp(110px, calc((100dvh - 460px) / 3), 230px); }
+  .txt { padding: .4rem .8rem .5rem; display: grid; grid-template-columns: 1fr auto; column-gap: .8rem; align-items: center; }
+  .txt .row { grid-column: 1; justify-content: flex-start; } .txt .end { grid-column: 1; } .muted { font-size: .875rem; }
+  .pct { grid-column: 2; grid-row: 1 / span 3; font-size: 2rem; }
+  .controls { margin: .8rem 0 1.1rem; gap: .6rem; }
+  .controls button { flex: 1 1 auto; padding: 0 .5rem; } .speed { width: 100%; order: 3; } .speed div { flex: 1; } .speed label { flex: 1; justify-content: center; padding: 0 .3rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>מי יגיע הביתה?</h1>
+  <p class="lead">שלושתם שתו קצת יותר מדי. בכל צעד כל אחד בוחר כיוון באקראי.</p>
+  <div class="scenes">
+    <section class="scene" aria-labelledby="h0">
+      <canvas id="c0" dir="ltr" role="img" aria-label="נמלה שיכורה הולכת ימינה ושמאלה על חבל, הבית שלה באמצע"></canvas>
+      <div class="txt">
+        <div class="row"><h2 id="h0">נמלה על חבל</h2><span class="muted" id="s0"></span></div>
+        <div class="pct" id="p0">–</div>
+        <div class="muted end" id="t0"></div>
+        <div class="muted end">ממד 1, בלי הגבלת זמן: <b>100%</b></div>
+      </div>
+    </section>
+    <section class="scene" aria-labelledby="h1">
+      <canvas id="c1" dir="ltr" role="img" aria-label="שיכור משוטט ברחובות עיר בלילה, הבית שלו באמצע"></canvas>
+      <div class="txt">
+        <div class="row"><h2 id="h1">שיכור בעיר</h2><span class="muted" id="s1"></span></div>
+        <div class="pct" id="p1">–</div>
+        <div class="muted end" id="t1"></div>
+        <div class="muted end">ממד 2, בלי הגבלת זמן: <b>100%</b></div>
+      </div>
+    </section>
+    <section class="scene" aria-labelledby="h2">
+      <canvas id="c2" dir="ltr" role="img" aria-label="ציפור שיכורה עפה לכל הכיוונים, תיבת הקינון שלה באמצע"></canvas>
+      <div class="txt">
+        <div class="row"><h2 id="h2">ציפור בשמיים</h2><span class="muted" id="s2"></span></div>
+        <div class="pct" id="p2">–</div>
+        <div class="muted end" id="t2"></div>
+        <div class="muted end">ממד 3, בלי הגבלת זמן: <b>34%</b></div>
+      </div>
+    </section>
+  </div>
+  <div class="controls">
+    <button id="play" type="button">עצור</button>
+    <fieldset class="speed"><legend>מהירות</legend><div>
+      <input type="radio" name="v" id="v0" value="0.3"><label for="v0">לאט</label>
+      <input type="radio" name="v" id="v1" value="1" checked><label for="v1">רגיל</label>
+      <input type="radio" name="v" id="v2" value="3"><label for="v2">מהר</label>
+      <input type="radio" name="v" id="v3" value="10"><label for="v3">טורבו</label>
+    </div></fieldset>
+    <button id="more" type="button">עוד 100 לילות בבת אחת</button>
+  </div>
+  <p class="why">האחוז הוא כמה מהלילות נגמרו בבית. לילה נגמר כשמגיעים הביתה, או אחרי 10,000 צעדים. ככל שהלילה מתארך הצעדים מואצים, כדי שלא נחכה עד הבוקר.</p>
+  <p class="why">על חבל ובעיר תמיד חוזרים בסוף, גם אם זה לוקח המון זמן. בשמיים יש יותר מדי לאן ללכת לאיבוד, ורק כשליש מהציפורים חוזרות. שהגבול עובר בדיוק בין המישור למרחב הוכיח George Pólya ב-1921.</p>
+  <a class="back" href="/demos/">לכל ההדגמות</a>
+  <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+(function () {
+  var CAP = 10000, TAU = Math.PI * 2, $ = function (i) { return document.getElementById(i); };
+  var on = !matchMedia('(prefers-reduced-motion: reduce)').matches, speed = 1, clock = 0, last = 0;
+  var A = [make(1), make(2), make(3)];
+  var WHO = [['חזרה', 'עוד בדרך'], ['חזר', 'עוד בדרך'], ['חזרה', 'אבודה בשמיים']];
+
+  // ---- the walk: d dimensions, 2d equally likely directions ----
+  function make(d) { var a = { d: d, home: 0, all: 0 }; fresh(a); return a; }
+  function fresh(a) { a.q = [0, 0, 0]; a.n = 0; a.f = 0; a.trail = [a.q]; a.end = 0; a.wait = 0; a.ex = a.up = a.dn = 1; a.lo = a.hi = 0; a.s = 40; a.face = 1; hop(a); }
+  function hop(a) {
+    var r = (Math.random() * 2 * a.d) | 0, p = a.q.slice(); p[r >> 1] += r & 1 ? 1 : -1; a.p = p;
+    var dx = flat(a, p)[0] - flat(a, a.q)[0]; if (dx) a.face = dx > 0 ? 1 : -1;
+    var v = flat(a, p); a.ex = Math.max(a.ex, Math.abs(v[0])); a.up = Math.max(a.up, -v[1]); a.dn = Math.max(a.dn, v[1]);
+    a.lo = Math.min(a.lo, a.q[0]); a.hi = Math.max(a.hi, a.q[0]);
+  }
+  function isHome(p) { return !p[0] && !p[1] && !p[2]; }
+  function finish(a, how) { a.end = how; a.all++; if (how === 1) a.home++; a.wait = 100; a.f = 0; a.p = a.q; }
+  // f: time since the last frame, in 1/60 s. The pace grows with the length of the night.
+  function tick(a, f) {
+    if (a.end) { a.wait -= f * Math.min(speed, 3); if (a.wait <= 0) fresh(a); return; }
+    a.f += (0.07 + a.n * 0.02) * f * speed;
+    while (a.f >= 1) {
+      a.f--; a.q = a.p; a.n++; a.trail.push(a.q);
+      if (isHome(a.q)) { finish(a, 1); break; }
+      if (a.n >= CAP) { finish(a, 2); break; }
+      hop(a);
+    }
+    if (a.trail.length > 700) a.trail.splice(0, a.trail.length - 700);
+  }
+  function night(d) {
+    var p = [0, 0, 0];
+    for (var n = 0; n < CAP; n++) { var r = (Math.random() * 2 * d) | 0; p[r >> 1] += r & 1 ? 1 : -1; if (isHome(p)) return 1; }
+    return 0;
+  }
+
+  // ---- drawing ----
+  function flat(a, p) { return a.d === 1 ? [p[0], 0] : a.d === 2 ? [p[0], p[1]] : [(p[0] - p[1]) * 0.8, (p[0] + p[1]) * 0.4 - p[2]]; }
+  function el(g, x, y, rx, ry, c, r) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r || 0, 0, TAU); g.fill(); }
+  function poly(g, c, pts) { g.fillStyle = c; g.beginPath(); pts.forEach(function (p, i) { i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.fill(); }
+  function line(g, c, w, pts) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(function (p, i) { i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); }
+  function dizzy(g, x, y, r, c) { for (var i = 0; i < 3; i++) { var t = clock * 0.07 + i * TAU / 3; el(g, x + Math.cos(t) * r, y + Math.sin(t) * r * 0.35, 1.8, 1.8, c); } }
+  function city(g, w, h, s) {
+    g.fillStyle = '#26215C'; g.fillRect(0, 0, w, h);
+    var m = 1; while (s * m < 16) m *= 2;
+    var c = s * m, b = c * 0.68, I = Math.ceil(w / 2 / c) + 1, J = Math.ceil(h / 2 / c) + 1;
+    for (var i = -I; i < I; i++) for (var j = -J; j < J; j++) {
+      var x = w / 2 + (i + 0.5) * c - b / 2, y = h / 2 + (j + 0.5) * c - b / 2, k = Math.abs(i * 73 + j * 151 + i * j * 31) % 7;
+      g.fillStyle = '#3C3489'; g.fillRect(x, y, b, b);
+      if (c > 24 && k < 2) { g.fillStyle = '#FAC775'; g.fillRect(x + b * (0.2 + k * 0.4), y + b * 0.25, b * 0.17, b * 0.22); }
+    }
+  }
+  function house(g, x, y, lit) {
+    if (lit) el(g, x, y - 8, 34, 34, 'rgba(250,199,117,0.35)');
+    g.fillStyle = '#F5C4B3'; g.fillRect(x - 13, y - 14, 26, 22);
+    poly(g, '#D85A30', [[x - 18, y - 13], [x, y - 29], [x + 18, y - 13]]);
+    g.fillStyle = '#712B13'; g.fillRect(x - 9, y - 5, 8, 13);
+    g.fillStyle = lit ? '#FAC775' : '#993C1D'; g.fillRect(x + 3, y - 7, 7, 7);
+  }
+  function drunk(g, x, y, a) {
+    var t = clock * 0.16, k = a.end === 1 ? 0 : Math.sin(clock * 0.09) * 0.24, l = a.end ? 0 : Math.sin(t) * 5;
+    g.save(); g.translate(x, y); g.scale(a.face * 1.15, 1.15);
+    el(g, 0, 1, 11, 3, 'rgba(0,0,0,0.35)'); g.rotate(k);
+    line(g, '#B5D4F4', 4, [[0, -13], [-3 - l, 0]]); line(g, '#B5D4F4', 4, [[0, -13], [3 + l, 0]]);
+    line(g, '#5DCAA5', 11, [[0, -16], [0, -24]]);
+    line(g, '#5DCAA5', 4, [[-3, -25], [-10, -18 + l * 0.5]]);
+    line(g, '#5DCAA5', 4, [[3, -25], [12, -27 - l * 0.4]]);
+    g.save(); g.translate(13, -28 - l * 0.4); g.rotate(0.5); g.fillStyle = '#97C459'; g.fillRect(-3, -9, 6, 11); g.fillRect(-1.3, -14, 2.6, 6); g.restore();
+    el(g, 0, -36, 7.5, 7.5, '#F5C4B3'); el(g, 6.5, -35, 2.8, 2.4, '#E24B4A');
+    line(g, '#4A1B0C', 1.3, [[1, -38.5], [4, -37.5]]); line(g, '#4A1B0C', 1.3, [[1, -32], [4, -31.4], [6, -32.4]]);
+    g.fillStyle = '#EF9F27'; g.fillRect(-10, -42, 19, 2.6); g.fillRect(-6, -49, 12, 8);
+    dizzy(g, 0, -53, 11, '#FAC775'); g.restore();
+  }
+  function sky(g, w, h, s) {
+    g.fillStyle = '#B5D4F4'; g.fillRect(0, 0, w, h);
+    [[0.18, 0.14, 1], [0.8, 0.22, 0.8], [0.7, 0.86, 0.9]].forEach(function (q) {
+      var x = w * q[0], y = h * q[1], r = 13 * q[2];
+      el(g, x, y, r * 2.3, r * 0.8, '#E6F1FB'); el(g, x - r * 0.6, y - r * 0.5, r, r * 0.8, '#E6F1FB'); el(g, x + r * 0.6, y - r * 0.4, r * 0.8, r * 0.7, '#E6F1FB');
+    });
+    var m = 1; while (s * m < 16) m *= 2;
+    var c = s * m, N = 4; g.globalAlpha = 0.35;
+    for (var i = -N; i <= N; i++) {
+      line(g, '#378ADD', 1, [[w / 2 + (i + N) * 0.8 * c, h / 2 + (i - N) * 0.4 * c], [w / 2 + (i - N) * 0.8 * c, h / 2 + (i + N) * 0.4 * c]]);
+      line(g, '#378ADD', 1, [[w / 2 + (-N - i) * 0.8 * c, h / 2 + (i - N) * 0.4 * c], [w / 2 + (N - i) * 0.8 * c, h / 2 + (i + N) * 0.4 * c]]);
+    }
+    g.globalAlpha = 1;
+  }
+  function nest(g, x, y, h, lit) {
+    g.fillStyle = '#854F0B'; g.fillRect(x - 2.5, y + 8, 5, h);
+    if (lit) el(g, x, y - 6, 34, 34, 'rgba(250,238,218,0.8)');
+    g.fillStyle = '#EF9F27'; g.fillRect(x - 12, y - 14, 24, 24);
+    poly(g, '#993C1D', [[x - 17, y - 13], [x, y - 29], [x + 17, y - 13]]);
+    el(g, x, y - 3, 5.5, 5.5, lit ? '#FAEEDA' : '#412402'); line(g, '#412402', 2, [[x, y + 6], [x, y + 9]]);
+  }
+  function bird(g, x, y, a) {
+    var fl = Math.sin(clock * 0.45), k = a.end === 1 ? 0 : Math.sin(clock * 0.08) * 0.35;
+    g.save(); g.translate(x, y + Math.sin(clock * 0.12) * 2); g.scale(a.face * 1.25, 1.25); g.rotate(k);
+    poly(g, '#993556', [[-11, -1], [-23, -7], [-21, 0], [-23, 6]]);
+    el(g, 0, 0, 14, 9.5, '#D4537E'); el(g, 3, 3.5, 8, 5, '#FBEAF0'); el(g, 11, -7, 7.5, 7.5, '#D4537E');
+    poly(g, '#EF9F27', [[17, -9], [25, -6], [17, -4]]);
+    el(g, 13, -8.5, 3.2, 3.2, '#FFFFFF'); line(g, '#4B1528', 1.2, [[11.4, -10], [14.6, -7]]); line(g, '#4B1528', 1.2, [[14.6, -10], [11.4, -7]]);
+    poly(g, '#993556', [[-6, -3], [5, -3], [-5, -3 - fl * 19]]);
+    dizzy(g, 11, -18, 10, '#854F0B'); g.restore();
+  }
+  function garden(g, w, h, s, a) {
+    var X = w / 2, Y = h / 2;
+    g.fillStyle = '#FAEEDA'; g.fillRect(0, 0, w, h);
+    el(g, w * 0.84, h * 0.2, 17, 17, '#FAC775');
+    el(g, w * 0.2, h * 1.12, w * 0.5, h * 0.42, '#C0DD97'); el(g, w * 0.85, h * 1.15, w * 0.55, h * 0.36, '#97C459');
+    [[0.1, 0.86], [0.27, 0.9], [0.68, 0.93], [0.9, 0.88]].forEach(function (q, i) {
+      var x = w * q[0], y = h * q[1]; line(g, '#3B6D11', 2, [[x, y], [x, y + 14]]);
+      for (var k = 0; k < 5; k++) el(g, x + Math.cos(k * TAU / 5) * 4, y + Math.sin(k * TAU / 5) * 4, 3, 3, i % 2 ? '#ED93B1' : '#FFFFFF');
+      el(g, x, y, 2.6, 2.6, '#EF9F27');
+    });
+    line(g, '#BA7517', 5, [[-9, Y], [w + 9, Y]]);
+    var m = 1; while (s * m < 16) m *= 2;
+    line(g, '#D85A30', 5, [[X + a.lo * s, Y], [X + a.hi * s, Y]]);
+    for (var i = -Math.ceil(X / s / m); i <= X / s / m; i++) el(g, X + i * m * s, Y, 2.2, 4.2, '#854F0B');
+  }
+  function mushroom(g, x, y, lit) {
+    if (lit) el(g, x, y - 18, 36, 36, 'rgba(239,159,39,0.35)');
+    g.fillStyle = '#FFFFFF'; g.fillRect(x - 10, y - 20, 20, 19);
+    g.fillStyle = lit ? '#FAC775' : '#712B13'; g.beginPath(); g.arc(x, y - 9, 5, Math.PI, 0); g.lineTo(x + 5, y - 1); g.lineTo(x - 5, y - 1); g.fill();
+    g.fillStyle = '#A32D2D'; g.beginPath(); g.ellipse(x, y - 18, 21, 19, 0, Math.PI, 0); g.fill();
+    el(g, x - 9, y - 25, 3.2, 2.6, '#FFFFFF'); el(g, x + 2, y - 31, 3.4, 2.8, '#FFFFFF'); el(g, x + 12, y - 23, 2.8, 2.3, '#FFFFFF');
+  }
+  function ant(g, x, y, a) {
+    var t = clock * 0.35, k = a.end === 1 ? 0 : Math.sin(clock * 0.09) * 0.13;
+    g.save(); g.translate(x, y - 2); g.scale(a.face * 1.3, 1.3); g.rotate(k);
+    for (var i = 0; i < 3; i++) { var l = a.end ? 0 : Math.sin(t + i * 2.1) * 3; line(g, '#412402', 1.8, [[-3 + i * 3, -9], [-9 + i * 8 + l * 0.4, -7], [-10 + i * 9 + l, 0]]); }
+    el(g, -11, -11, 8.5, 6, '#712B13', 0.15); el(g, 0, -10, 5, 4, '#993C1D'); el(g, 9, -14, 6.5, 6, '#712B13');
+    line(g, '#412402', 1.5, [[11, -19], [14, -25], [18, -25]]); line(g, '#412402', 1.5, [[8, -19], [9, -26], [13, -28]]);
+    el(g, 11, -15, 3, 3, '#FFFFFF'); line(g, '#412402', 1.2, [[9.5, -16.5], [12.5, -13.5]]); line(g, '#412402', 1.2, [[12.5, -16.5], [9.5, -13.5]]);
+    dizzy(g, 9, -31, 10, '#BA7517'); g.restore();
+  }
+  function at0(g, x, y, z, f) { g.save(); g.translate(x, y); g.scale(z, z); f(); g.restore(); }
+  function draw(i) {
+    var a = A[i], cv = $('c' + i), r = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    var g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0);
+    var z = Math.min(1, h / 230), room = h / 2 - [40, 72, 34][i] * z;  // z: size of the figures; room: above the home, for a figure's head
+    a.s += (Math.min(40, (w / 2 - 26 * z) / a.ex, room / a.up, (h / 2 - 16) / a.dn) - a.s) * 0.15;
+    var s = a.s, X = w / 2, Y = h / 2, lit = a.end === 1, at = function (p) { var v = flat(a, p); return [X + v[0] * s, Y + v[1] * s]; };
+    var now = a.q.map(function (v, k) { return v + (a.p[k] - v) * a.f; }), P = at(now);
+    if (i === 0) { garden(g, w, h, s, a); at0(g, X, Y, z, function () { mushroom(g, 0, 0, lit); }); at0(g, P[0], P[1], z, function () { ant(g, 0, 0, a); }); return; }
+    if (i === 1) city(g, w, h, s); else { sky(g, w, h, s); at0(g, X, Y, z, function () { nest(g, 0, 0, h, lit); }); }
+    g.globalAlpha = 0.75; line(g, i === 1 ? '#EF9F27' : '#185FA5', 2, a.trail.map(at).concat([P])); g.globalAlpha = 1;
+    if (i === 1) { at0(g, X, Y, z, function () { house(g, 0, 0, lit); }); at0(g, P[0], P[1], z, function () { drunk(g, 0, 0, a); }); return; }
+    var S = at([now[0], now[1], 0]); g.setLineDash([3, 4]); line(g, '#0C447C', 1, [P, S]); g.setLineDash([]);
+    el(g, S[0], S[1], 9, 4, 'rgba(4,44,83,0.35)'); at0(g, P[0], P[1], z, function () { bird(g, 0, 0, a); });
+  }
+  function put(id, t) { var e = $(id); if (e.textContent !== t) e.textContent = t; }
+  function words(i) {
+    var a = A[i];
+    put('s' + i, a.end === 1 ? 'בבית!' : a.end === 2 ? WHO[i][1] : 'צעד ' + a.n.toLocaleString('en-US'));
+    put('p' + i, a.all ? (a.home < a.all ? Math.min(99, Math.round(100 * a.home / a.all)) : 100) + '%' : '–');
+    put('t' + i, a.all ? WHO[i][0] + ' הביתה ב-' + a.home + ' מתוך ' + a.all + ' לילות' : 'הלילה הראשון');
+  }
+  function show() { for (var i = 0; i < 3; i++) { draw(i); words(i); } }
+
+  // ---- running and controls ----
+  function frame(t) {
+    var f = Math.min(3, last ? (t - last) / 16.7 : 1); last = t;
+    if (on) { clock += f * (speed < 1 ? 0.5 : 1); A.forEach(function (a) { tick(a, f); }); show(); }
+    requestAnimationFrame(frame);
+  }
+  function label() { $('play').textContent = on ? 'עצור' : 'המשך'; }
+  $('play').addEventListener('click', function () { on = !on; label(); });
+  document.querySelectorAll('input[name=v]').forEach(function (e) {
+    if (e.checked) speed = +e.value;
+    e.addEventListener('change', function () { speed = +e.value; });
+  });
+  $('more').addEventListener('click', function () {
+    A.forEach(function (a) { for (var k = 0; k < 100; k++) { a.all++; a.home += night(a.d); } });
+    show();
+    $('live').textContent = [0, 1, 2].map(function (i) { return $('h' + i).textContent + ': ' + $('p' + i).textContent; }).join(', ');
+  });
+  addEventListener('resize', show);
+  label(); show(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
