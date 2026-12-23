@@ -60,6 +60,16 @@ body.arrange .tile:nth-child(2n){animation-delay:.12s}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 .screen{display:none;flex:1;flex-direction:column;gap:12px;min-height:0}
 .screen.show{display:flex}
+/* two sides: the front is for playing, full screen; the back has the cables */
+.front,.rear{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.screen.map .front,.screen:not(.map) .rear{display:none}
+.screen.turn{animation:turn .26s ease-out}
+@keyframes turn{from{transform:perspective(1100px) rotateY(-88deg)}to{transform:perspective(1100px) rotateY(0)}}
+@media (prefers-reduced-motion:reduce){.screen.turn{animation:none}}
+body.play{padding:8px 6px max(6px,env(safe-area-inset-bottom));gap:8px}
+body.play footer{display:none}
+#flipB{flex:none;width:58px;height:48px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--acc)}#flipB svg{width:32px;height:32px}
+#flipB.on{background:var(--acc);border-color:var(--acc);color:#1a1205}
 .hint{margin:0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint b{color:var(--ink);font-weight:600}
 .row{display:flex;gap:8px;align-items:center}
@@ -333,40 +343,45 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #fxMenu b{font:400 14px Michroma,sans-serif;margin-bottom:4px}
 #fxMenu button{padding:14px}
 /* gestures */
-#gsCam{position:relative;flex:1;min-height:120px;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
+#gsCam{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
 #gsCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #gsCamOff{position:absolute;inset:0;margin:auto;width:70%;height:60px;z-index:2;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
 #gsStat{position:absolute;left:10px;top:8px;font-size:14px;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:var(--ink)}
 #gsStat.ok{color:var(--ok)}#gsStat.bad{color:#ff8a8a}
-.lmap{flex:none;display:flex;flex-direction:column;gap:8px}
-.lm{position:relative;display:flex;justify-content:space-between;height:282px;touch-action:none;user-select:none;-webkit-user-select:none}
-#xyMap .lm{height:252px}#xyMap .gn.sn{height:38px}#xyMap .gn.mv{height:54px}
-.cm,.cs{display:flex;flex-direction:column;justify-content:space-between;width:41%}.cs{width:33%}#xyMap .cm{justify-content:space-evenly}
-.lm svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lmap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.lm{position:relative;flex:1;min-height:0;display:flex;justify-content:space-between;padding:22px 14px;border-radius:14px;border:1px solid #34363d;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle at 10px 10px,#6a6d76 0 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 10px) 10px,#6a6d76 0 3px,transparent 3.6px),radial-gradient(circle at 10px calc(100% - 10px),#6a6d76 0 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#6a6d76 0 3px,transparent 3.6px),linear-gradient(#1b1c20,#141518)}
+.cm,.cs{display:flex;flex-direction:column;justify-content:space-between;width:40%}.cs{width:35%}.cm,.cs{justify-content:space-around}
+.lm svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .lm path{fill:none;stroke-linecap:round}
-.lm .hit{stroke:transparent;stroke-width:30;pointer-events:stroke}
-.lm .wire{stroke-width:4;opacity:.75}
-.lm .wire.sel{stroke-width:7!important;opacity:1!important;filter:drop-shadow(0 0 5px #fff)}
-.lm .wire.new{stroke:var(--ink);stroke-dasharray:2 8;stroke-width:4}
-.gn{position:relative;z-index:1;display:flex;align-items:center;gap:7px;height:42px;padding:0 10px;overflow:visible;text-align:left;color:var(--muted);touch-action:none}
-.gn.sn{height:50px}
+.lm .hit{stroke:transparent;stroke-width:36;pointer-events:stroke}
+.lm .shade{stroke:rgba(0,0,0,.5);stroke-width:10;transform:translate(2px,5px)}
+.lm .wire{stroke-width:7}
+.lm .gloss{stroke:rgba(255,255,255,.35);stroke-width:1.6;transform:translate(-1px,-1.5px)}
+.lm .wire.sel{filter:drop-shadow(0 0 6px #fff)}
+.lm .wire.new{stroke:var(--ink)}
+.gn{position:relative;z-index:1;display:flex;align-items:center;gap:7px;flex:0 1 56px;min-height:36px;padding:0 10px;overflow:visible;text-align:left;color:var(--muted);touch-action:none}
 .gn b{position:relative;font-size:15px;white-space:nowrap}.gn .gi{position:relative;font-size:20px;opacity:.55}
 .gn .gm{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:11px;background:var(--c,#d9d6cd);opacity:.28}
-.gn u{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--panel);border:2px solid #5d5f67}
-.gn.mv u{right:-8px}.gn.sn u{left:-8px}.gn.sn{padding-left:16px}
-.gn.on{color:var(--ink)}.gn.on .gi{opacity:1}.gn.mv.on u{background:var(--ink);border-color:var(--ink)}
-.gn.sn.on{border-color:var(--c)}.gn.sn.on u{background:var(--c);border-color:var(--c)}
+.gn u{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle,#050506 0 5px,#3c3f47 5.6px 8px,#1a1b1f 8.6px);border:1.5px solid #5d5f67}
+.gn.mv u{right:-12px}.gn.sn u{left:-12px}.gn.sn{padding-left:18px}
+.gn.on{color:var(--ink)}.gn.on .gi{opacity:1}.gn.mv.on u{border-color:var(--ink)}
+.gn.sn.on{border-color:var(--c)}.gn.sn.on u{border-color:var(--c)}
 .gn.pick{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+@media(max-width:375px){.gn{gap:4px;padding:0 7px}.gn b{font-size:14px}.gn .gi{font-size:17px}}
 .gn.wait{animation:wait .7s ease-in-out infinite alternate}
 .lb{height:44px;display:grid;align-items:center}.lb .hint{text-align:center}
 .le{display:flex;align-items:center;gap:8px}.le b{font-size:15px;white-space:nowrap;min-width:112px}.le input{flex:1;min-width:0}
 .le button{width:46px;height:42px;padding:0;flex:none}.le .del{color:#ff96a5}
 .offnote{display:none}#maqam.off .offnote{display:inline;color:var(--acc)}#maqam.off #kb{opacity:.45}
+#gsBars{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;pointer-events:none}
+#gsBars span{flex:1;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;overflow:hidden;white-space:nowrap}
+#gsBars i{display:block;height:8px;margin-top:4px;border-radius:4px;background:rgba(0,0,0,.55);overflow:hidden}#gsBars i b{display:block;height:100%;width:0;border-radius:4px;background:var(--c)}
+#tiltOn{display:none;position:absolute;left:0;right:0;top:45%;text-align:center;color:var(--ink);pointer-events:none}#pad.tilt #tiltOn{display:block}
 /* on and off */
 .pw,#hpw{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:19px;padding:0;color:var(--ink)}
 .pw.on,#hpw.on{background:var(--acc);border-color:var(--acc);color:#1a1205}
 #hpw{height:48px;width:48px}
-#pad{min-height:110px}
 body.app .bar .spacer{display:none}
 body:not(.g1):not(.arrange) .tiles{grid-auto-rows:minmax(0,150px)}body.g3 .tile>div{max-width:100%}
 .tile>div{flex:1}
@@ -417,7 +432,7 @@ footer{display:flex}
 <div class="bar">
   <button id="back" aria-label="Back">‹</button>
   <h1 class="logo"><b>NORD</b> LIVE</h1>
-  <span id="title"></span><button id="hpw" style="display:none" aria-label="On or off"></button>
+  <span id="title"></span><button id="flipB" style="display:none" aria-label="Turn around: cables"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="9" cy="12" r="5"/><circle cx="9" cy="34" r="5"/><circle cx="39" cy="12" r="5"/><circle cx="39" cy="34" r="5"/><path d="M14 13c9 3 8 22 20 21M14 34c10 2 12-4 13-8M30 19c1-4 2-6 4-7"/></svg></button><button id="hpw" style="display:none" aria-label="On or off"></button>
   <span class="spacer"></span>
   <button id="done">Done</button>
   <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="dot" id="dot"></span></button>
@@ -513,8 +528,8 @@ footer{display:flex}
         <div><div class="tn">Theremin</div><div class="ts">Hand in the air</div></div>
       </button>
       <button class="tile" data-go="gest">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
-        <div><div class="tn">Air Pad</div><div class="ts" id="tsGest"></div></div>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 26V11a3 3 0 0 1 6 0v11M23 22V8a3 3 0 0 1 6 0v14M29 22V11a3 3 0 0 1 6 0v18c0 8-5 13-12 13-6 0-9-3-12-8l-5-8c-1-3 3-5 5-3l6 6"/><path d="M39 9c2 2 3 5 3 8M8 9c-2 2-3 5-3 8" stroke-width="2" opacity=".6"/></svg>
+        <div><div class="tn">Maestro</div><div class="ts" id="tsGest"></div></div>
       </button>
       <button class="tile" data-go="blow">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
@@ -556,10 +571,10 @@ footer{display:flex}
 
   <!-- XY -->
   <section class="screen" id="xy">
-    <div id="pad"><div class="grid"></div><div class="mid"></div><div id="hx"></div><div id="hy"></div><div id="puck"></div>
-      <span class="axis" id="axY" style="left:12px;top:10px"></span><span class="axis" id="axX" style="right:12px;bottom:10px"></span></div>
-    <div id="xyMap"></div>
-    <div class="row"><button class="tg" id="tgTilt" style="flex:none">Tilt</button><span class="hint">Finger off</span><div class="seg" id="xyAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div>
+    <div class="front"><div id="pad"><div class="grid"></div><div class="mid"></div><div id="hx"></div><div id="hy"></div><div id="puck"></div>
+      <span class="axis" id="axY" style="left:12px;top:10px"></span><span class="axis" id="axX" style="right:12px;bottom:10px"></span><span id="tiltOn">Tilt is on · touch to use your finger</span></div></div>
+    <div class="rear"><div id="xyMap"></div>
+    <div class="row"><button class="tg" id="tgTilt" style="flex:none">Tilt</button><span class="hint">Finger off</span><div class="seg" id="xyAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div></div>
   </section>
 
   <!-- SETLIST -->
@@ -718,9 +733,9 @@ footer{display:flex}
   </section>
   <!-- GESTURES -->
   <section class="screen" id="gest">
-    <div id="gsCam"><canvas id="gsCv" width="480" height="360"></canvas><span id="gsStat"></span><button id="gsCamOff">▶ START</button></div>
-    <div id="gsMapBox"></div>
-    <div class="row"><span class="hint">Hand away</span><div class="seg" id="gsAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div>
+    <div class="front"><div id="gsCam"><canvas id="gsCv" width="480" height="360"></canvas><span id="gsStat"></span><div id="gsBars"></div><button id="gsCamOff">▶ START</button></div></div>
+    <div class="rear"><div id="gsMapBox"></div>
+    <div class="row"><span class="hint">Hand away</span><div class="seg" id="gsAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div></div>
   </section>
 </main>
 <div id="fxMenu"><b id="fxMenuT"></b><button id="fxRec">🎙 Record from the microphone</button><button id="fxLoad">📁 Load a sound file</button><button id="fxReset">↺ Back to the built-in sound</button><button id="fxCancel">Cancel</button></div>
@@ -912,11 +927,28 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"AIR PAD", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
+const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"MAESTRO", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
+const scrNow = () => { const s = location.hash.slice(1).split(":")[0]; return TITLES[s] ? s : "home"; };
+const FLIPS = ["xy", "gest"];                          // screens with two sides, like a rack: play on the front, cables on the back
+function flipSide(){
+  const scr = scrNow(); if(!FLIPS.includes(scr)) return;
+  if(!$(scr).classList.contains("map")){ flipSide.pushed = true; location.hash = scr + ":map"; }
+  else if(flipSide.pushed) history.back(); else location.replace("#" + scr);
+}
+$("flipB").onclick = flipSide;
+addEventListener("keydown", e => { if(e.key === "Tab" && FLIPS.includes(scrNow())){ e.preventDefault(); flipSide(); } });      // as in Reason
 function route(){
-  const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
+  const scr = scrNow(), back = FLIPS.includes(scr) && location.hash.endsWith(":map");
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
   document.body.classList.toggle("app", scr !== "home");
+  { const el = $(scr), was = el.classList.contains("map");
+    for(const f of FLIPS) $(f).classList.toggle("map", f === scr && back);
+    if(!back) flipSide.pushed = false;
+    if(route.last === scr && was !== back && FLIPS.includes(scr)){ el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn"); }
+    route.last = scr;
+    if(xyFinger != null && (scr !== "xy" || back)){ xyFinger = null; xyRun(); }      // the pad went away under the finger: let go
+    document.body.classList.toggle("play", FLIPS.includes(scr) && !back);
+    $("flipB").style.display = FLIPS.includes(scr) ? "" : "none"; $("flipB").classList.toggle("on", back); }
   $("title").textContent = TITLES[scr] || "";
   if(scr === "maqam") layoutKb(true);
   wheels.forEach(w => w.place(w.get()));
@@ -1116,7 +1148,7 @@ function showLive(){
   keys.forEach((k, i) => k.classList.toggle("live", live.has(i)));
 }
 
-// ================= the map: moves on the left, sounds on the right, lines between them (shared by the XY pad and the Air pad) =================
+// ================= the map: moves on the left, sounds on the right, lines between them (shared by the XY pad and Maestro) =================
 // rest: where a sound goes when nothing moves it, unless its knob on the Nord was turned
 const SOUND_LIST = [
   {id:"filter", t:"Filter",    col:"#f4b23c", cc:48, rest:1},
@@ -1187,15 +1219,16 @@ function linkMap(o){
   amt.oninput = () => { const l = chosen(); if(l){ l.amt = amt.value / 100; save(); } };
   del.onclick = () => { const l = chosen(); if(l) me.unlink(l.m, l.s); };
   me.draw = () => {
-    const bx = map.getBoundingClientRect(); if(!bx.width) return;
-    const port = n => { const r = n.querySelector("u").getBoundingClientRect(); return [r.left + r.width / 2 - bx.left, r.top + r.height / 2 - bx.top]; };
-    const curve = ([x0, y0], [x1, y1]) => { const k = (x1 - x0) * .5; return `M${x0} ${y0} C${x0 + k} ${y0} ${x1 - k} ${y1} ${x1} ${y1}`; };
-    svg.setAttribute("viewBox", `0 0 ${bx.width} ${bx.height}`);
+    const W = map.clientWidth, H = map.clientHeight, bx = map.getBoundingClientRect(); if(!W) return;
+    const port = n => { const u = n.querySelector("u"); return [n.offsetLeft + n.clientLeft + u.offsetLeft + u.offsetWidth / 2, n.offsetTop + n.clientTop + u.offsetTop + u.offsetHeight / 2]; };
+    const curve = ([x0, y0], [x1, y1], i = 0) => { const k = (x1 - x0) * .42, sag = 26 + i % 3 * 12; return `M${x0} ${y0} C${x0 + k} ${y0 + sag} ${x1 - k} ${y1 + sag} ${x1} ${y1}`; };
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     let h = "";
-    for(const l of st.links){ const k = l.m + ">" + l.s, d = curve(port(N("mv", l.m)), port(N("sn", l.s)));
-      h += `<path class="hit" data-k="${k}" d="${d}"/><path class="wire${me.sel === k ? " sel" : ""}" data-w="${k}" d="${d}" stroke="${soundOf(l.s).col}"/>`; }
+    const cable = (d, cls, col, k) => `<path class="shade" d="${d}"/><path class="wire ${cls}" ${k ? `data-w="${k}"` : ""} d="${d}" stroke="${col}"/><path class="gloss" d="${d}"/>`;
+    st.links.forEach((l, i) => { const k = l.m + ">" + l.s, d = curve(port(N("mv", l.m)), port(N("sn", l.s)), i);
+      h += cable(d, me.sel === k ? "sel" : "", soundOf(l.s).col, k) + `<path class="hit" data-k="${k}" d="${d}"/>`; });
     if(drag && drag.moved){ const a = port(drag.from), b = drag.to ? port(drag.to) : [drag.x - bx.left, drag.y - bx.top];
-      h += `<path class="wire new" d="${drag.side === "mv" ? curve(a, b) : curve(b, a)}"/>`; }
+      h += cable(drag.side === "mv" ? curve(a, b) : curve(b, a), "new", "#eeeae2"); }
     svg.innerHTML = h;
     for(const n of nodes){
       const mv = n.classList.contains("mv"), id = n.dataset.id;
@@ -1204,14 +1237,15 @@ function linkMap(o){
       n.classList.toggle("wait", !!pick && (pick.side === "mv") !== mv);
     }
     const l = chosen(); hint.style.display = l ? "none" : ""; edit.style.display = l ? "" : "none";
-    hint.textContent = pick ? `Now tap a ${pick.side === "mv" ? "sound" : o.word}` : `Drag from a ${o.word} to a sound` + (st.links.length ? " · tap a line to change it" : "");
+    hint.textContent = pick ? `Now tap a ${pick.side === "mv" ? "sound" : o.word}` : me.note || `Drag from a ${o.word} to a sound` + (st.links.length ? " · tap a cable to change it" : "");
     if(l){ name.textContent = `${move(l.m).t} → ${soundOf(l.s).t}`; amt.value = Math.round(l.amt * 100); flip.classList.toggle("on", !!l.flip); }
     me.meters();
   };
+  me.setNote = t => { if(t !== me.note){ me.note = t; me.draw(); } };      // something more pressing than the usual hint
   me.meters = () => {                                     // live levels on the boxes and the lines
     const lv = m => me.on && me.present ? Math.min(1, Math.abs(me.M[m] || 0)) : 0;
     for(const n of nodes){ const id = n.dataset.id; n.firstChild.style.width = 100 * (n.classList.contains("mv") ? lv(id) : me.on && me.linked(id) ? Math.min(1, Math.abs(me.V[id] || 0)) : 0) + "%"; }
-    for(const p of svg.querySelectorAll(".wire[data-w]")){ const v = lv(p.dataset.w.split(">")[0]); p.style.strokeWidth = 3 + 5 * v; p.style.opacity = me.on && me.present ? .4 + .6 * v : ""; }
+    for(const p of svg.querySelectorAll(".wire[data-w]")){ const v = lv(p.dataset.w.split(">")[0]); p.style.strokeWidth = 7 + 4 * v; p.style.opacity = me.on && me.present ? .45 + .55 * v : ""; }
   };
 
   // ---------- sound ----------
@@ -1283,7 +1317,7 @@ function xyLoop(){
   xyRaf = null; const here = xyFinger != null || tilt, busy = xyMap.write(performance.now(), here);
   if(!here && xyMap.st.away === "back"){ px += (.5 - px) * .25; py -= py * .25; if(Math.abs(px - .5) + py < .004){ px = .5; py = 0; } }
   const home = here || xyMap.st.away === "stay" || (px === .5 && py === 0);
-  if($("xy").classList.contains("show")){ xyDraw(); xyMap.meters(); }
+  if($("xy").classList.contains("show")){ if($("xy").classList.contains("map")) xyMap.meters(); else xyDraw(); }
   if(busy || !home) xyRaf = requestAnimationFrame(xyLoop);
 }
 function xyStop(){                                       // everything back to rest, now
@@ -1299,11 +1333,11 @@ function xyAxes(){ $("axX").textContent = xyMap.soundsOf("x").join(" + ") + " �
   $("axX").style.display = xyMap.soundsOf("x").length ? "" : "none"; $("axY").style.display = xyMap.soundsOf("y").length ? "" : "none"; $("tsXy").textContent = xyMap.names(); }
 (function(){
   const pad = $("pad");
-  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (r.bottom - e.clientY) / r.height]; };
-  pad.addEventListener("pointerdown", e => { if(tilt || xyFinger != null) return; pad.setPointerCapture(e.pointerId); xyFinger = e.pointerId; xySet(...at(e)); });
+  const at = e => { const r = pad.getBoundingClientRect(); return [((e.clientX - r.left) / r.width - .04) / .92, ((r.bottom - e.clientY) / r.height - .03) / .94]; };      // all the way is just before the edge
+  pad.addEventListener("pointerdown", e => { if(xyFinger != null) return; if(tilt) setTilt(false); pad.setPointerCapture(e.pointerId); xyFinger = e.pointerId; xySet(...at(e)); });
   pad.addEventListener("pointermove", e => { if(e.pointerId === xyFinger) xySet(...at(e)); });
   const up = e => { if(e.pointerId === xyFinger){ xyFinger = null; xyRun(); } };
-  pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
+  for(const ev of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(ev, up);
 })();
 function onTilt(e){
   if(e.beta == null) return;
@@ -1311,7 +1345,7 @@ function onTilt(e){
   xySet(.5 + (e.gamma - tilt0[1]) / 60, (tilt0[0] - e.beta) / 45);   // 30° sideways or 45° forward = all the way
 }
 function setTilt(on){
-  tilt = on; tilt0 = null; $("tgTilt").classList.toggle("on", on);
+  tilt = on; tilt0 = null; $("tgTilt").classList.toggle("on", on); $("pad").classList.toggle("tilt", on);
   if(on) window.addEventListener("deviceorientation", onTilt);
   else { window.removeEventListener("deviceorientation", onTilt); xyRun(); }
 }
@@ -1951,7 +1985,7 @@ $("phrPads").addEventListener("pointerup", e => {
   if(phr[i]) phPlay(i); else { phArm = i; drawPhr(); }
 });
 
-// ================= hand tracking (shared by Theremin and the Air pad) =================
+// ================= hand tracking (shared by Theremin and Maestro) =================
 let handsP = null;
 function getHands(){
   return handsP || (handsP = (async () => {
@@ -2306,21 +2340,23 @@ function fxTrim(b){   // cut the silence before the sound starts
 $("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
 $("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
 
-// ================= Air pad (id gest): hand moves in front of the camera =================
+// ================= Maestro (id gest): hand moves in front of the camera =================
 const gsMap = linkMap({box:"gsMapBox", away:"gsAway", key:"gs4", word:"move", bend:"ges", slow:{in:.045, out:.4}, letGo:true,
   moves:[{id:"near", ic:"✋", t:"Closer"}, {id:"fist", ic:"✊", t:"Fist"}, {id:"pinch", ic:"🤏", t:"Pinch"}, {id:"wave", ic:"👋", t:"Wave"}, {id:"tilt", ic:"🫱", t:"Tip sideways", bi:true}, {id:"high", ic:"☝️", t:"Higher"}],
   sounds:["filter", "reso", "delay", "vib", "bend"],
-  links:[{m:"near", s:"filter", amt:1, flip:false}, {m:"fist", s:"reso", amt:1, flip:false}]});
+  links:[{m:"near", s:"filter", amt:1, flip:false}, {m:"fist", s:"reso", amt:1, flip:false}], changed:() => gsBarsMake()});
 let gsOn = false, gsStarting = 0, gsTry = 0, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null, gsSeen = -1e9, gsLastF = 0;
 let gsF = {}, gsX = [], gsM = gsMap.M, gsLo = .11, gsHi = .32, gsErr = null;
 function drawGs(){
   $("gsCamOff").style.display = gsOn ? "none" : ""; $("gsCamOff").textContent = gsStarting ? "Starting…" : "▶ START";
-  $("gsStat").style.display = gsOn ? "" : "none";
+  $("gsStat").style.display = $("gsBars").style.display = gsOn ? "" : "none";
   if(!gsOn){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
   gsMap.draw(); drawPw();
 }
 $("gsCamOff").onclick = () => gsSwitch(!gsStarting);
-function gsStatus(t, cls = ""){ const e = $("gsStat"); if(e.textContent !== t) e.textContent = t; e.className = cls; }
+function gsStatus(t, cls = ""){ const e = $("gsStat"); if(e.textContent !== t) e.textContent = t; e.className = cls; gsMap.setNote(cls === "ok" ? "" : t); }
+function gsBarsMake(){ $("gsBars").innerHTML = gsMap.sounds.filter(x => gsMap.linked(x.id)).map(x => `<span style="--c:${x.col}">${x.t}<i><b data-s="${x.id}"></b></i></span>`).join(""); }
+gsBarsMake();
 const gsSwitch = on => on ? gsStart() : gsStop();
 async function gsStart(){                              // runs on until switched off, also while you are on another screen
   if(gsOn || gsStarting) return;
@@ -2344,7 +2380,7 @@ function gsStop(){
   if(gsRaf) cancelAnimationFrame(gsRaf); gsRaf = null;
   if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; }
   gsOn = false; gsMap.stop();
-  gsHand = null; drawGs();
+  gsHand = null; gsMap.setNote(""); drawGs();
 }
 // one-euro filter: steady when the hand is still, quick when it moves
 function gsEuro(k, x, dt, min, beta){
@@ -2382,18 +2418,20 @@ function gsLoop(){
   if(!gsOn) return;
   gsRaf = requestAnimationFrame(gsLoop);
   const now = performance.now();
-  try{ gsRead(now); gsMap.write(now, !!gsHand); if($("gest").classList.contains("show")){ gsPaint(); gsMap.meters(); } } catch(e){ gsErr = e.message || String(e); }
+  try{ gsRead(now); gsMap.write(now, !!gsHand); if($("gest").classList.contains("show")){ if($("gest").classList.contains("map")) gsMap.meters(); else gsPaint(); } } catch(e){ gsErr = e.message || String(e); }
   if(gsErr) gsStatus("Tracker: " + gsErr.slice(0, 60), "bad"); else gsStatus(gsHand ? "Hand found" : "Show your hand to the camera", gsHand ? "ok" : "");
 }
 function gsPaint(){
-  const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const cv = $("gsCv"), g = cv.getContext("2d"); if(gsVid.videoWidth && cv.width !== gsVid.videoWidth || cv.height !== gsVid.videoHeight){ cv.width = gsVid.videoWidth; cv.height = gsVid.videoHeight; }
+  const W = cv.width, H = cv.height, U = Math.min(W, H) / 360;
+  for(const b of $("gsBars").querySelectorAll("b")) b.style.width = Math.min(1, Math.abs(gsMap.V[b.dataset.s] || 0)) * 100 + "%";
   g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(gsVid, 0, 0, W, H); g.restore();
-  g.fillStyle = "rgba(10,10,12,.55)"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(10,10,12,.42)"; g.fillRect(0, 0, W, H);
   const h = gsHand; if(!h) return;
   const P = i => [(1 - h[i].x) * W, h[i].y * H], cx = (P(0)[0] + P(5)[0] + P(17)[0]) / 3, cy = (P(0)[1] + P(5)[1] + P(17)[1]) / 3;
-  const r = 40 + (gsM.near || 0) * 120, col = "244,178,60", gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+  const r = (40 + (gsM.near || 0) * 120) * U, col = "244,178,60", gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
   gr.addColorStop(0, `rgba(${col},.55)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
-  g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 3; g.lineCap = "round";
+  g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 3 * U; g.lineCap = "round";
   for(const [a, b] of HAND_LINKS){ g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); }
 }
 
@@ -2429,12 +2467,12 @@ function flipApp(id, v = !SWITCH[id].on()){ if(SWITCH[id].on() !== v) SWITCH[id]
 function drawPw(){
   const put = (b, on) => { const t = on ? "■" : "▶"; if(b.textContent !== t) b.textContent = t; b.classList.toggle("on", on); };
   for(const id in SWITCH){ const on = SWITCH[id].on(); put(pwOf[id], on); pwOf[id].parentElement.classList.toggle("live", on); }
-  const scr = location.hash.slice(1), s = SWITCH[scr], hb = $("hpw");
+  const scr = scrNow(), s = SWITCH[scr], hb = $("hpw");
   hb.style.display = s && s.head ? "" : "none"; if(s && s.head) put(hb, s.on());
   const t = $("tsGest"), txt = gsStarting ? "Starting…" : gsOn ? (gsErr ? "Tracker problem" : gsHand ? "Hand found" : "Show your hand") : gsMap.names();
   if(t.textContent !== txt) t.textContent = txt;
 }
-$("hpw").onclick = () => flipApp(location.hash.slice(1));
+$("hpw").onclick = () => flipApp(scrNow());
 
 // ================= lights: the drawbar LED bars as a 9 x 8 screen =================
 const LT_CC = [9, 14, 15, 16, 17, 18, 19, 20, 21];      // the nine organ drawbars (16' ... 1')
@@ -3213,12 +3251,12 @@ function understand(text){
   if((m = t.match(/^(?:tempo |set (?:the )?tempo (?:to )?|טמפו )?(\d{2,3})(?: ?bpm)?$/)) && +m[1] >= 40 && +m[1] <= 240) return {tempo:+m[1]};
   if(/^drone(?: off| stop)$|^(?:stop|no) (?:the )?drone$/.test(t)) return {drone:{on:false}};
   if((m = t.match(new RegExp(`^(?:start |put |give me )?(?:a |the )?drone(?: on)?(?: (?:in|on|to))?(?: ${NOTE})?$`)))) return {drone:{on:true, note:m[1]}};
-  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "air pad":"gest", "airpad":"gest", "xy pad":"xy", "xy":"xy", "tilt":"xy", "ג׳סטות":"gest", "מחוות":"gest"};
+  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "maestro":"gest", "air pad":"gest", "xy pad":"xy", "xy":"xy", "tilt":"xy", "ג׳סטות":"gest", "מחוות":"gest"};
     const a = t.match(/^(?:turn |switch )?(on|off)(?: the)? (air pad|xy pad|\S+)$/), b = t.match(/^(?:turn |switch )?(?:the )?(air pad|xy pad|\S+) (on|off)$/), id = a ? APP[a[2]] : b ? APP[b[1]] : null;
     if(id) return {app:{id, on:(a ? a[1] : b[2]) === "on"}}; }
   if((m = t.match(/^(?:map |make |let )?(?:the |my )?(closer|fist|pinch|wave|waving|tilt|tip sideways|higher|x|y)(?: (?:to|control|controls|do|does|is|=))?(?: the)? (filter|resonance|reso|delay|vibrato|bend|pitch bend|mod|mod wheel)$/)))
     return {map:[{move:{waving:"wave", tilt:"tip sideways", x:"sideways", y:"up"}[m[1]] || m[1], sound:{reso:"resonance", "pitch bend":"bend", mod:"mod wheel"}[m[2]] || m[2], on:true}]};
-  if(/^(?:open )?(?:the )?(?:gestures?|air ?pad)$/.test(t)) return {open:"gest"};
+  if(/^(?:open )?(?:the )?(?:gestures?|maestro|air ?pad)$/.test(t)) return {open:"gest"};
   if(/^(?:open )?(?:the )?xy(?: ?pad)?$/.test(t)) return {open:"xy"};
   if((m = t.match(new RegExp(`^(?:tune to |tuning )?(rast|bayati|saba|sikah|huzam)(?: (?:in|on))?(?: ${NOTE})?$`)))) return {tuning:{name:m[1], root:m[2]}};
   if(/^(?:normal|plain|regular|equal|standard) tuning$|^tuning off$/.test(t)) return {tuning:{name:"off"}};
@@ -3249,7 +3287,7 @@ tempo: beats per minute, 40 to 240.
 drone: one long low note. on, note.
 tuning: a maqam, with root. off = normal tuning.
 filter, resonance, delay: 0 to 100. Brighter = higher filter, darker = lower; more echo = higher delay.
-gestures: true or false, the Air Pad (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
+gestures: true or false, Maestro (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
 stop: true stops all the music.
 say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
 A mood or a style ("something sad", "bossa in D minor") means: choose a sound, a band with own bars in that style, and a tempo.
@@ -3354,7 +3392,7 @@ function perform(cmd){                              // checks every field, does 
     drawPw(); did.push(`${mv.t} ${x.on === false ? "✕" : "→"} ${sn.t}`);
   }
   const sw = cmd.app && SWITCH[cmd.app.id] ? cmd.app : typeof cmd.gestures === "boolean" ? {id:"gest", on:cmd.gestures} : null;
-  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${sw.id === "gest" ? "Air Pad" : sw.id === "xy" ? "XY tilt" : n[0] + n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
+  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${sw.id === "gest" ? "Maestro" : sw.id === "xy" ? "XY tilt" : n[0] + n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
   if(TITLES[cmd.open]){ location.hash = cmd.open; did.push(TITLES[cmd.open]); }
   drawNow();
   return did.join(" · ");
@@ -3536,7 +3574,7 @@ makeWheel($("rwProg"), () => progNames().indexOf(bk.prog), i => { bk.prog = prog
 makeWheel($("rwChords"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
 makeWheel($("rwSpad"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); spStop(); drawSp(); });
 buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); drawPhr(); showConn(); drawVLang(); drawLab(); drawGs(); $("maqam").classList.toggle("off", !tunOn); route();
-setInterval(() => { if(!location.hash || location.hash === "#" || ["gest", "theremin", "blow", "hum"].includes(location.hash.slice(1))) drawPw(); }, 250);
+setInterval(() => { if(["home", "gest", "theremin", "blow", "hum"].includes(scrNow())) drawPw(); }, 250);
 if(labKey()) askLab("", true).catch(() => {});        // the model reads its instructions ahead of time, so the first request is quicker
 if(window.NordLiveApp) connect();
 if(!window.NordLiveApp && navigator.permissions && navigator.requestMIDIAccess){
