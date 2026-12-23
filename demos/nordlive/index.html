@@ -153,8 +153,7 @@ body.g3 .tile .ts{font-size:12px;margin-top:4px}
 #hx{left:0;right:0;height:1px}
 #hy{top:0;bottom:0;width:1px}
 #puck{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle,#ffd27a,#f4b23c 45%,rgba(211,32,59,.85) 70%,rgba(211,32,59,0) 72%);box-shadow:0 0 30px rgba(244,178,60,.6)}
-.axis{position:absolute;color:var(--muted);font-size:13px;pointer-events:none}
-#readout{position:absolute;top:12px;left:0;right:0;text-align:center;font:400 13px/1.2 Michroma,sans-serif;color:rgba(255,255,255,.8);pointer-events:none}
+.axis{position:absolute;color:var(--ink);opacity:.8;font-size:15px;pointer-events:none}
 .toggles{display:flex;gap:8px}
 .tg{flex:1;color:var(--muted)}
 .tg.on{background:var(--acc);border-color:var(--acc);color:#1a1205;font-weight:700}
@@ -339,14 +338,16 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #gsCamOff{position:absolute;inset:0;margin:auto;width:70%;height:60px;z-index:2;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
 #gsStat{position:absolute;left:10px;top:8px;font-size:14px;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:var(--ink)}
 #gsStat.ok{color:var(--ok)}#gsStat.bad{color:#ff8a8a}
-#gsMap{position:relative;flex:none;display:flex;justify-content:space-between;height:282px;touch-action:none;user-select:none;-webkit-user-select:none}
-#gsMv,#gsSn{display:flex;flex-direction:column;justify-content:space-between;width:41%}#gsSn{width:33%}
-#gsWires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#gsWires path{fill:none;stroke-linecap:round}
-#gsWires .hit{stroke:transparent;stroke-width:30;pointer-events:stroke}
-#gsWires .wire{stroke-width:4;opacity:.75}
-#gsWires .wire.sel{stroke-width:7!important;opacity:1!important;filter:drop-shadow(0 0 5px #fff)}
-#gsWires .wire.new{stroke:var(--ink);stroke-dasharray:2 8;stroke-width:4}
+.lmap{flex:none;display:flex;flex-direction:column;gap:8px}
+.lm{position:relative;display:flex;justify-content:space-between;height:282px;touch-action:none;user-select:none;-webkit-user-select:none}
+#xyMap .lm{height:252px}#xyMap .gn.sn{height:38px}#xyMap .gn.mv{height:54px}
+.cm,.cs{display:flex;flex-direction:column;justify-content:space-between;width:41%}.cs{width:33%}#xyMap .cm{justify-content:space-evenly}
+.lm svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lm path{fill:none;stroke-linecap:round}
+.lm .hit{stroke:transparent;stroke-width:30;pointer-events:stroke}
+.lm .wire{stroke-width:4;opacity:.75}
+.lm .wire.sel{stroke-width:7!important;opacity:1!important;filter:drop-shadow(0 0 5px #fff)}
+.lm .wire.new{stroke:var(--ink);stroke-dasharray:2 8;stroke-width:4}
 .gn{position:relative;z-index:1;display:flex;align-items:center;gap:7px;height:42px;padding:0 10px;overflow:visible;text-align:left;color:var(--muted);touch-action:none}
 .gn.sn{height:50px}
 .gn b{position:relative;font-size:15px;white-space:nowrap}.gn .gi{position:relative;font-size:20px;opacity:.55}
@@ -357,15 +358,15 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 .gn.sn.on{border-color:var(--c)}.gn.sn.on u{background:var(--c);border-color:var(--c)}
 .gn.pick{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .gn.wait{animation:wait .7s ease-in-out infinite alternate}
-#gsBar{flex:none;height:44px;display:grid;align-items:center}
-#gsBar .hint{text-align:center}
-#gsEdit{display:flex;align-items:center;gap:8px}#gsName{font-size:15px;white-space:nowrap;min-width:112px}#gsEdit input{flex:1;min-width:0}
-#gsEdit button{width:46px;height:42px;padding:0;flex:none}#gsDel{color:#ff96a5}
+.lb{height:44px;display:grid;align-items:center}.lb .hint{text-align:center}
+.le{display:flex;align-items:center;gap:8px}.le b{font-size:15px;white-space:nowrap;min-width:112px}.le input{flex:1;min-width:0}
+.le button{width:46px;height:42px;padding:0;flex:none}.le .del{color:#ff96a5}
 .offnote{display:none}#maqam.off .offnote{display:inline;color:var(--acc)}#maqam.off #kb{opacity:.45}
 /* on and off */
 .pw,#hpw{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:19px;padding:0;color:var(--ink)}
 .pw.on,#hpw.on{background:var(--acc);border-color:var(--acc);color:#1a1205}
 #hpw{height:48px;width:48px}
+#pad{min-height:110px}
 body.app .bar .spacer{display:none}
 body:not(.g1):not(.arrange) .tiles{grid-auto-rows:minmax(0,150px)}body.g3 .tile>div{max-width:100%}
 .tile>div{flex:1}
@@ -465,7 +466,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="xy">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M24 9v30M9 24h30" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="31" cy="17" r="5" fill="currentColor"/></svg>
-        <div><div class="tn">XY Pad</div><div class="ts">Bend + mod</div></div>
+        <div><div class="tn">XY Pad</div><div class="ts" id="tsXy"></div></div>
       </button>
       <button class="tile" data-go="setlist">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 12h24M18 24h24M18 36h24"/><circle cx="8" cy="12" r="3" fill="currentColor"/><circle cx="8" cy="24" r="3"/><circle cx="8" cy="36" r="3"/></svg>
@@ -513,7 +514,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="gest">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
-        <div><div class="tn">Gestures</div><div class="ts" id="tsGest"></div></div>
+        <div><div class="tn">Air Pad</div><div class="ts" id="tsGest"></div></div>
       </button>
       <button class="tile" data-go="blow">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
@@ -555,11 +556,10 @@ footer{display:flex}
 
   <!-- XY -->
   <section class="screen" id="xy">
-    <p class="hint">Up: <b>mod wheel</b> · left and right: <b>pitch bend</b></p>
     <div id="pad"><div class="grid"></div><div class="mid"></div><div id="hx"></div><div id="hy"></div><div id="puck"></div>
-      <span class="axis" style="left:10px;bottom:8px">♭ bend</span><span class="axis" style="right:10px;bottom:8px">bend ♯</span>
-      <div id="readout"></div></div>
-    <div class="toggles"><button class="tg" id="tgTilt">Tilt</button><button class="tg" id="tgSpring">Spring back</button></div>
+      <span class="axis" id="axY" style="left:12px;top:10px"></span><span class="axis" id="axX" style="right:12px;bottom:10px"></span></div>
+    <div id="xyMap"></div>
+    <div class="row"><button class="tg" id="tgTilt" style="flex:none">Tilt</button><span class="hint">Finger off</span><div class="seg" id="xyAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div>
   </section>
 
   <!-- SETLIST -->
@@ -719,8 +719,7 @@ footer{display:flex}
   <!-- GESTURES -->
   <section class="screen" id="gest">
     <div id="gsCam"><canvas id="gsCv" width="480" height="360"></canvas><span id="gsStat"></span><button id="gsCamOff">▶ START</button></div>
-    <div id="gsMap"><svg id="gsWires"></svg><div id="gsMv"></div><div id="gsSn"></div></div>
-    <div id="gsBar"><p class="hint" id="gsHint"></p><div id="gsEdit" style="display:none"><b id="gsName"></b><input type="range" id="gsAmt" min="10" max="100" aria-label="How much"><button class="tg" id="gsFlip" aria-label="Flip the direction">⇅</button><button id="gsDel" aria-label="Remove the line">✕</button></div></div>
+    <div id="gsMapBox"></div>
     <div class="row"><span class="hint">Hand away</span><div class="seg" id="gsAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div>
   </section>
 </main>
@@ -794,7 +793,7 @@ function vOff(tag, n){ let at = lastCh; const m = voices[tag]; if(m) for(const [
 const UNITS_PER_CENT = 8192/200;              // the Nord's bend range is fixed at ±2 semitones
 function sendBend(c, force){
   const s = ch(c);
-  let v = s.user + (s.ges || 0) + Math.round(s.off * UNITS_PER_CENT);      // your stick + gestures + the tuning
+  let v = s.user + (s.ges || 0) + (s.xyb || 0) + Math.round(s.off * UNITS_PER_CENT);      // your stick + the two pads + the tuning
   v = Math.max(-8192, Math.min(8191, v)) + 8192;
   if(!force && v === s.sent) return;
   s.sent = v; send([0xE0 | c, v & 127, v >> 7]);
@@ -837,7 +836,7 @@ function retuneHeld(){
 }
 // everything the phone plays by itself
 function stopApps(){
-  droneSet(false); bkStop(); arpStop(); aHeld = []; aDown = 0; spStop(true); tuStop(); bandStop(); gsStop(); thStop(); huStop(); blStop(); shSet(false); ltStop(); flStop(); if(tilt) setTilt(false); ribStop();
+  droneSet(false); bkStop(); arpStop(); aHeld = []; aDown = 0; spStop(true); tuStop(); bandStop(); gsStop(); thStop(); huStop(); blStop(); shSet(false); ltStop(); flStop(); xyStop(); ribStop();
   if(lp.state !== "empty") lpStopPlay();
   for(const i in phPlaying) delete phPlaying[i];
   for(const t in voices) vOff(t);
@@ -847,13 +846,13 @@ function panic(){
   stopApps(); silence(true); fwd.clear();
   const used = new Set([0, 1, lastCh, ...Object.keys(chans).map(Number)]);
   for(const c of used){
-    const s = ch(c); s.held = []; s.user = 0; s.off = 0; s.ges = 0;
+    const s = ch(c); s.held = []; s.user = 0; s.off = 0; s.ges = 0; s.xyb = 0;
     raw([0xB0|c, 64, 0]); raw([0xB0|c, 123, 0]); raw([0xB0|c, 1, 0]); sendBend(c, true);
   }
   // then a note off for every key, in small groups so the cable keeps up
   const all = []; for(const c of used) for(let n = 21; n < 109; n++) all.push(c * 128 + n);
   clearInterval(panic.t); panic.t = setInterval(() => { for(const k of all.splice(0, 8)) if(!sounding(k)) rawOff(k); if(!all.length) clearInterval(panic.t); }, 12);
-  xyPut(0.5, 0, true); showLive();
+  showLive();
 }
 // leaving the app must not leave a note behind
 addEventListener("pagehide", () => stopApps());
@@ -913,7 +912,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
+const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"AIR PAD", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -921,7 +920,7 @@ function route(){
   $("title").textContent = TITLES[scr] || "";
   if(scr === "maqam") layoutKb(true);
   wheels.forEach(w => w.place(w.get()));
-  if(scr === "xy") xyDraw();
+  if(scr === "xy"){ xyDraw(); xyMap.draw(); }
   if(scr === "arp") drawArp();
   if(scr === "drone") drawDrone();
   if(scr === "backing") drawBk();
@@ -1117,55 +1116,208 @@ function showLive(){
   keys.forEach((k, i) => k.classList.toggle("live", live.has(i)));
 }
 
-// ================= XY pad =================
-// x: 0..1 (0.5 = no bend), y: 0..1 (mod wheel)
-let px = 0.5, py = 0, spring = store.get("spring", true), tilt = false, tilt0 = null, anim = null;
-let sentMod = null;
-function xyPut(x, y, force){
-  px = Math.max(0, Math.min(1, x)); py = Math.max(0, Math.min(1, y));
-  const mod = Math.round(py * 127);
-  if(force || mod !== sentMod){ sentMod = mod; send([0xB0 | lastCh, 1, mod]); }
-  let bend = Math.round((px - 0.5) * 2 * 8192); if(Math.abs(bend) < 200) bend = 0;   // small dead zone in the middle
-  const s = ch(lastCh); if(force || bend !== s.user){ s.user = bend; sendBend(lastCh, force); }
-  xyDraw();
+// ================= the map: moves on the left, sounds on the right, lines between them (shared by the XY pad and the Air pad) =================
+// rest: where a sound goes when nothing moves it, unless its knob on the Nord was turned
+const SOUND_LIST = [
+  {id:"filter", t:"Filter",    col:"#f4b23c", cc:48, rest:1},
+  {id:"reso",   t:"Resonance", col:"#ff5a6e", cc:49, rest:0},
+  {id:"delay",  t:"Delay",     col:"#4fc3d9", cc:76, rest:0, sw:80},      // sw: the delay's on/off button
+  {id:"vib",    t:"Vibrato",   col:"#b790ff", rest:0},
+  {id:"bend",   t:"Bend",      col:"#7ad28a", rest:0},
+  {id:"mod",    t:"Mod wheel", col:"#e8e2d4", cc:1,  rest:0}
+];
+const soundOf = id => SOUND_LIST.find(s => s.id === id);
+const clamp01 = x => Math.max(0, Math.min(1, x)), clampB = x => Math.max(-1, Math.min(1, x));
+const allMaps = [];
+// o: box (element id), key (storage), moves [{id, ic, t, bi}] (bi: goes both ways, -1..1), sounds [ids], links (first ones),
+//    bend (the channel field for its bend), slow {in, out} in seconds, letGo (bend and vibrato end even when the rest stays), hint
+function linkMap(o){
+  const sounds = o.sounds.map(soundOf), move = id => o.moves.find(m => m.id === id);
+  const st = Object.assign({links:o.links, away:"back"}, store.get(o.key, o.old || {}));
+  st.links = st.links.filter(l => move(l.m) && sounds.some(s => s.id === l.s));
+  const me = {st, moves:o.moves, sounds, M:{}, V:{}, present:false, on:false, sel:null};
+  let ch0 = 0, sent = {}, sentAt = {}, last = 0, pick = null, drag = null;
+  const save = () => store.set(o.key, st), find = (m, s) => st.links.find(l => l.m === m && l.s === s);
+  me.linked = s => st.links.some(l => l.s === s);
+  const rest = s => { const k = s.cc && (ch(ch0).knob || {})[s.cc]; return k != null ? k / 127 : s.rest; };
+  const held = cc => allMaps.some(x => x !== me && x.present && x.sounds.some(s => s.cc === cc && x.linked(s.id)));     // the other pad moves it now
+  me.names = () => [...new Set(st.links.map(l => soundOf(l.s).t))].join(", ") || "Nothing mapped yet";
+  me.soundsOf = m => st.links.filter(l => l.m === m).map(l => soundOf(l.s).t);
+
+  // ---------- drawing and editing ----------
+  const box = $(o.box); box.className = "lmap";
+  box.innerHTML = `<div class="lm"><svg></svg><div class="cm"></div><div class="cs"></div></div><div class="lb"><p class="hint"></p><div class="le"><b></b><input type="range" min="10" max="100" aria-label="How much"><button class="tg" aria-label="Flip the direction">⇅</button><button class="del" aria-label="Remove the line">✕</button></div></div>`;
+  const map = box.querySelector(".lm"), svg = box.querySelector("svg"), hint = box.querySelector(".hint"), edit = box.querySelector(".le"), [name, amt, flip, del] = edit.children;
+  const node = (x, side) => { const b = document.createElement("button"); b.className = "gn " + side; b.dataset.id = x.id;
+    b.innerHTML = side === "mv" ? `<i class="gm"></i><span class="gi">${x.ic}</span><b>${x.t}</b><u></u>` : `<i class="gm"></i><u></u><b>${x.t}</b>`;
+    if(x.col) b.style.setProperty("--c", x.col); return b; };
+  for(const m of o.moves) box.querySelector(".cm").appendChild(node(m, "mv"));
+  for(const s of sounds) box.querySelector(".cs").appendChild(node(s, "sn"));
+  const nodes = [...map.querySelectorAll(".gn")], N = (side, id) => nodes.find(n => n.classList.contains(side) && n.dataset.id === id);
+  // near enough counts: the finger covers the target
+  const target = (x, y, side) => { let best = null, bd = 60; for(const n of nodes) if(n.classList.contains(side)){ const r = n.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if(d < bd){ bd = d; best = n; } } return best; };
+  map.addEventListener("pointerdown", e => {
+    const n = e.target.closest(".gn");
+    if(!n){ const p = e.target.closest("path[data-k]"); pick = null; me.sel = p ? p.dataset.k : null; return me.draw(); }
+    e.preventDefault(); map.setPointerCapture(e.pointerId);
+    drag = {from:n, side:n.classList.contains("mv") ? "mv" : "sn", x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, moved:false, to:null};
+  });
+  map.addEventListener("pointermove", e => {
+    if(!drag) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if(Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 10) drag.moved = true;
+    if(drag.moved){ pick = null; drag.to = target(e.clientX, e.clientY, drag.side === "mv" ? "sn" : "mv"); me.draw(); }
+  });
+  map.addEventListener("pointerup", () => {
+    const d = drag; drag = null; if(!d) return;
+    const a = {side:d.side, id:d.from.dataset.id}, join = (p, q) => p.side === "mv" ? me.connect(p.id, q.id) : me.connect(q.id, p.id);
+    if(d.moved){ if(d.to) join(a, {id:d.to.dataset.id}); }
+    else if(pick && pick.side !== a.side){ const p = pick; pick = null; join(p, a); }        // tap one side, then the other
+    else pick = pick && pick.id === a.id ? null : a;
+    if(pick) me.sel = null;
+    me.draw();
+  });
+  map.addEventListener("pointercancel", () => { drag = null; me.draw(); });
+  addEventListener("resize", () => me.draw());
+  me.connect = (m, s) => { if(!find(m, s)){ st.links.push({m, s, amt:1, flip:false}); save(); } me.sel = m + ">" + s; changed(); };      // chosen, so its settings show
+  me.unlink = (m, s) => { st.links = st.links.filter(l => !(l.m === m && l.s === s)); if(!me.linked(s)) release(soundOf(s)); save(); me.sel = null; me.draw(); changed(); };
+  const changed = () => { if(o.changed) o.changed(); };
+  const chosen = () => { if(!me.sel) return null; const [m, s] = me.sel.split(">"); return find(m, s); };
+  flip.onclick = () => { const l = chosen(); if(l){ l.flip = !l.flip; save(); me.draw(); } };
+  amt.oninput = () => { const l = chosen(); if(l){ l.amt = amt.value / 100; save(); } };
+  del.onclick = () => { const l = chosen(); if(l) me.unlink(l.m, l.s); };
+  me.draw = () => {
+    const bx = map.getBoundingClientRect(); if(!bx.width) return;
+    const port = n => { const r = n.querySelector("u").getBoundingClientRect(); return [r.left + r.width / 2 - bx.left, r.top + r.height / 2 - bx.top]; };
+    const curve = ([x0, y0], [x1, y1]) => { const k = (x1 - x0) * .5; return `M${x0} ${y0} C${x0 + k} ${y0} ${x1 - k} ${y1} ${x1} ${y1}`; };
+    svg.setAttribute("viewBox", `0 0 ${bx.width} ${bx.height}`);
+    let h = "";
+    for(const l of st.links){ const k = l.m + ">" + l.s, d = curve(port(N("mv", l.m)), port(N("sn", l.s)));
+      h += `<path class="hit" data-k="${k}" d="${d}"/><path class="wire${me.sel === k ? " sel" : ""}" data-w="${k}" d="${d}" stroke="${soundOf(l.s).col}"/>`; }
+    if(drag && drag.moved){ const a = port(drag.from), b = drag.to ? port(drag.to) : [drag.x - bx.left, drag.y - bx.top];
+      h += `<path class="wire new" d="${drag.side === "mv" ? curve(a, b) : curve(b, a)}"/>`; }
+    svg.innerHTML = h;
+    for(const n of nodes){
+      const mv = n.classList.contains("mv"), id = n.dataset.id;
+      n.classList.toggle("on", st.links.some(l => (mv ? l.m : l.s) === id));
+      n.classList.toggle("pick", !!(pick && pick.id === id) || !!(drag && drag.moved && (drag.to === n || drag.from === n)));
+      n.classList.toggle("wait", !!pick && (pick.side === "mv") !== mv);
+    }
+    const l = chosen(); hint.style.display = l ? "none" : ""; edit.style.display = l ? "" : "none";
+    hint.textContent = pick ? `Now tap a ${pick.side === "mv" ? "sound" : o.word}` : `Drag from a ${o.word} to a sound` + (st.links.length ? " · tap a line to change it" : "");
+    if(l){ name.textContent = `${move(l.m).t} → ${soundOf(l.s).t}`; amt.value = Math.round(l.amt * 100); flip.classList.toggle("on", !!l.flip); }
+    me.meters();
+  };
+  me.meters = () => {                                     // live levels on the boxes and the lines
+    const lv = m => me.on && me.present ? Math.min(1, Math.abs(me.M[m] || 0)) : 0;
+    for(const n of nodes){ const id = n.dataset.id; n.firstChild.style.width = 100 * (n.classList.contains("mv") ? lv(id) : me.on && me.linked(id) ? Math.min(1, Math.abs(me.V[id] || 0)) : 0) + "%"; }
+    for(const p of svg.querySelectorAll(".wire[data-w]")){ const v = lv(p.dataset.w.split(">")[0]); p.style.strokeWidth = 3 + 5 * v; p.style.opacity = me.on && me.present ? .4 + .6 * v : ""; }
+  };
+
+  // ---------- sound ----------
+  const bendOff = () => { ch(ch0)[o.bend] = 0; sendBend(ch0); };
+  function release(s){                                    // put one sound back where it rests
+    if(!s.cc){ me.V[s.id] = 0; if(!me.on || !["vib", "bend"].some(me.linked)) bendOff(); return; }
+    if(sent[s.id] == null) return;
+    me.V[s.id] = rest(s); if(!held(s.cc)) send([0xB0 | ch0, s.cc, Math.round(me.V[s.id] * 127)]); delete sent[s.id];
+  }
+  me.start = () => { ch0 = lastCh; sent = {}; sentAt = {}; me.M = {}; last = performance.now(); for(const s of sounds) me.V[s.id] = rest(s); me.on = true; };
+  me.stop = () => { if(!me.on) return; me.on = me.present = false; for(const s of sounds) release(s); };
+  me.fresh = () => { sent = {}; };                          // a new program has its own values: send again at the next move
+  // what the lines ask of one sound: 0..1 (bend: -1..1); with several lines the strongest one wins
+  function ask(s){
+    let best = null;
+    for(const l of st.links) if(l.s === s.id){
+      let v = me.M[l.m] || 0; const bi = move(l.m).bi;
+      if(s.id === "bend"){ best = clampB((best || 0) + (l.flip ? -v : v) * l.amt); continue; }
+      if(bi) v = (v + 1) / 2;                               // the middle is half
+      if(l.flip) v = 1 - v;
+      v = s.rest ? 1 - l.amt * (1 - v) : v * l.amt;         // the amount is how far it moves away from rest
+      best = best == null ? v : Math.max(best, v);
+    }
+    return s.id === "filter" && best != null ? .12 + .88 * best : best;        // never fully shut, so the sound does not vanish
+  }
+  me.write = (now, present) => {                           // returns false when nothing moves any more
+    const dt = Math.min(.1, (now - last) / 1000), stay = st.away === "stay"; last = now; me.present = present; let busy = present;
+    if(lastCh !== ch0 && !present){ for(const s of sounds) release(s); bendOff(); ch0 = lastCh; }          // you moved to the other panel
+    for(const s of sounds){
+      const id = s.id; if(!me.linked(id)) continue;
+      const keep = stay && (s.cc ? sent[id] != null : !o.letGo), to = present ? ask(s) : keep ? me.V[id] : s.cc ? rest(s) : 0;
+      me.V[id] += (to - me.V[id]) * (1 - Math.exp(-dt / (present ? o.slow.in : s.cc ? o.slow.out : .06)));
+      if(Math.abs(to - me.V[id]) < .002) me.V[id] = to; else busy = true;
+      if(id === "vib" && me.V[id]) busy = true;
+      if(!s.cc) continue;
+      const v = Math.round(clamp01(me.V[id]) * 127);
+      if(sent[id] == null && !present) continue;                                              // say nothing until something moved
+      if(v !== sent[id] && (present || !held(s.cc))){
+        if(now - (sentAt[id] || 0) <= 15){ busy = true; continue; }
+        if(sent[id] == null && s.sw) send([0xB0 | ch0, s.sw, 127]);                           // the delay has to be on to be heard
+        sent[id] = v; sentAt[id] = now; send([0xB0 | ch0, s.cc, v]);
+      }
+    }
+    const vib = me.linked("vib") ? Math.sin(now / 1000 * 2 * Math.PI * 5.5) * me.V.vib * .5 : 0, bend = me.linked("bend") ? me.V.bend * 2 : 0;
+    const u = Math.abs(vib) + Math.abs(bend) < .01 ? 0 : Math.round((vib + bend) * 4096);
+    if(u !== (ch(ch0)[o.bend] || 0)){ ch(ch0)[o.bend] = u; sendBend(ch0); }
+    return busy;
+  };
+  // "goes back" or "stays", when the hand or the finger is gone
+  const seg = $(o.away), drawSeg = () => { for(const b of seg.children) b.classList.toggle("sel", b.dataset.v === st.away); };
+  seg.onclick = e => { const v = e.target.dataset.v; if(v){ st.away = v; save(); drawSeg(); if(o.moved) o.moved(); } };
+  drawSeg();
+  allMaps.push(me); return me;
+}
+
+// ================= XY pad: a finger, or the tilt of the phone =================
+const xyMap = linkMap({box:"xyMap", away:"xyAway", key:"xy1", old:store.get("spring", true) ? {} : {away:"stay"}, word:"direction", bend:"xyb", slow:{in:.015, out:.06}, letGo:false,
+  moves:[{id:"y", ic:"↕", t:"Up"}, {id:"x", ic:"↔", t:"Sideways", bi:true}],
+  sounds:["filter", "reso", "delay", "vib", "bend", "mod"],
+  links:[{m:"y", s:"mod", amt:1, flip:false}, {m:"x", s:"bend", amt:1, flip:false}],
+  changed:() => xyAxes(), moved:() => xyRun()});
+let px = .5, py = 0, tilt = false, tilt0 = null, xyFinger = null, xyRaf = null;       // x: 0..1, the middle is .5; y: 0..1 from the bottom
+function xySet(x, y){ px = clamp01(x); py = clamp01(y); const v = (px - .5) * 2; xyMap.M = {x: Math.abs(v) < .03 ? 0 : v, y: py}; xyRun(); }
+function xyRun(){
+  if(!xyMap.on){ const m = xyMap.M; xyMap.start(); xyMap.M = m; }
+  if(!xyRaf) xyRaf = requestAnimationFrame(xyLoop);
+}
+function xyLoop(){
+  xyRaf = null; const here = xyFinger != null || tilt, busy = xyMap.write(performance.now(), here);
+  if(!here && xyMap.st.away === "back"){ px += (.5 - px) * .25; py -= py * .25; if(Math.abs(px - .5) + py < .004){ px = .5; py = 0; } }
+  const home = here || xyMap.st.away === "stay" || (px === .5 && py === 0);
+  if($("xy").classList.contains("show")){ xyDraw(); xyMap.meters(); }
+  if(busy || !home) xyRaf = requestAnimationFrame(xyLoop);
+}
+function xyStop(){                                       // everything back to rest, now
+  xyFinger = null; if(tilt) setTilt(false); if(xyRaf) cancelAnimationFrame(xyRaf); xyRaf = null;
+  xyMap.stop(); px = .5; py = 0; xyMap.M = {}; xyDraw(); xyMap.meters();
 }
 function xyDraw(){
-  const pad = $("pad"), W = pad.clientWidth, H = pad.clientHeight;
-  const x = px * W, y = (1 - py) * H;
+  const pad = $("pad"), W = pad.clientWidth, H = pad.clientHeight, x = px * W, y = (1 - py) * H;
   $("puck").style.left = x + "px"; $("puck").style.top = y + "px";
   $("hx").style.top = y + "px"; $("hy").style.left = x + "px";
-  const st = ch(lastCh).user / 8192 * 2;
-  $("readout").textContent = `MOD ${Math.round(py * 127)}   ·   BEND ${st >= 0 ? "+" : "−"}${Math.abs(st).toFixed(2)}`;
 }
-function springHome(){
-  cancelAnimationFrame(anim);
-  const x0 = px, y0 = py, t0 = performance.now();
-  const step = t => { const k = Math.min(1, (t - t0) / 160), e = 1 - Math.pow(1 - k, 3);
-    xyPut(x0 + (0.5 - x0) * e, y0 * (1 - e)); if(k < 1) anim = requestAnimationFrame(step); };
-  anim = requestAnimationFrame(step);
-}
+function xyAxes(){ $("axX").textContent = xyMap.soundsOf("x").join(" + ") + " →"; $("axY").textContent = "↑ " + xyMap.soundsOf("y").join(" + ");
+  $("axX").style.display = xyMap.soundsOf("x").length ? "" : "none"; $("axY").style.display = xyMap.soundsOf("y").length ? "" : "none"; $("tsXy").textContent = xyMap.names(); }
 (function(){
   const pad = $("pad");
   const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (r.bottom - e.clientY) / r.height]; };
-  pad.addEventListener("pointerdown", e => { if(tilt) return; cancelAnimationFrame(anim); pad.setPointerCapture(e.pointerId); xyPut(...at(e)); });
-  pad.addEventListener("pointermove", e => { if(!tilt && pad.hasPointerCapture(e.pointerId)) xyPut(...at(e)); });
-  const up = () => { if(!tilt && spring) springHome(); };
+  pad.addEventListener("pointerdown", e => { if(tilt || xyFinger != null) return; pad.setPointerCapture(e.pointerId); xyFinger = e.pointerId; xySet(...at(e)); });
+  pad.addEventListener("pointermove", e => { if(e.pointerId === xyFinger) xySet(...at(e)); });
+  const up = e => { if(e.pointerId === xyFinger){ xyFinger = null; xyRun(); } };
   pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
 })();
 function onTilt(e){
   if(e.beta == null) return;
   if(tilt0 == null) tilt0 = [e.beta, e.gamma];          // the position when tilt was turned on is the rest point
-  xyPut(0.5 + (e.gamma - tilt0[1]) / 60, (tilt0[0] - e.beta) / 45);   // ±30° sideways = full bend; 45° forward = full mod
+  xySet(.5 + (e.gamma - tilt0[1]) / 60, (tilt0[0] - e.beta) / 45);   // 30° sideways or 45° forward = all the way
 }
 function setTilt(on){
   tilt = on; tilt0 = null; $("tgTilt").classList.toggle("on", on);
   if(on) window.addEventListener("deviceorientation", onTilt);
-  else { window.removeEventListener("deviceorientation", onTilt); springHome(); }
+  else { window.removeEventListener("deviceorientation", onTilt); xyRun(); }
 }
 $("tgTilt").onclick = () => setTilt(!tilt);
-$("tgSpring").onclick = () => { spring = !spring; store.set("spring", spring); $("tgSpring").classList.toggle("on", spring); if(spring) springHome(); };
-$("tgSpring").classList.toggle("on", spring);
 window.addEventListener("resize", xyDraw);
+xyAxes();
 
 // ================= setlist =================
 // program names from the NT bank of the Synth editor (21 pages × 6 programs)
@@ -1799,7 +1951,7 @@ $("phrPads").addEventListener("pointerup", e => {
   if(phr[i]) phPlay(i); else { phArm = i; drawPhr(); }
 });
 
-// ================= hand tracking (shared by Theremin and Gestures) =================
+// ================= hand tracking (shared by Theremin and the Air pad) =================
 let handsP = null;
 function getHands(){
   return handsP || (handsP = (async () => {
@@ -2154,118 +2306,19 @@ function fxTrim(b){   // cut the silence before the sound starts
 $("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
 $("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
 
-// ================= gestures: hand moves on the left, sounds on the right, lines between them =================
-const GS_MOVES = [
-  {id:"near",  ic:"✋", t:"Closer"},
-  {id:"fist",  ic:"✊", t:"Fist"},
-  {id:"pinch", ic:"🤏", t:"Pinch"},
-  {id:"wave",  ic:"👋", t:"Wave"},
-  {id:"tilt",  ic:"🫱", t:"Tip sideways"},
-  {id:"high",  ic:"☝️", t:"Higher"}
-];
-// rest: where a sound goes when no hand is there, unless its knob on the Nord was turned
-const GS_SOUNDS = [
-  {id:"filter", t:"Filter",    col:"#f4b23c", cc:48, rest:1},
-  {id:"reso",   t:"Resonance", col:"#ff5a6e", cc:49, rest:0},
-  {id:"delay",  t:"Delay",     col:"#4fc3d9", cc:76, rest:0, sw:80},      // sw: the delay's on/off button
-  {id:"vib",    t:"Vibrato",   col:"#b790ff", rest:0},
-  {id:"bend",   t:"Bend",      col:"#7ad28a", rest:0}
-];
-const gsMove = id => GS_MOVES.find(m => m.id === id), gsSound = id => GS_SOUNDS.find(s => s.id === id);
-const gs = Object.assign({links:[{m:"near", s:"filter", amt:1, flip:false}, {m:"fist", s:"reso", amt:1, flip:false}], away:"back"}, store.get("gs4", {}));
-gs.links = gs.links.filter(l => gsMove(l.m) && gsSound(l.s));
-const gsSave = () => store.set("gs4", gs);
-const gsLinked = s => gs.links.some(l => l.s === s);
-const gsFind = (m, s) => gs.links.find(l => l.m === m && l.s === s);
+// ================= Air pad (id gest): hand moves in front of the camera =================
+const gsMap = linkMap({box:"gsMapBox", away:"gsAway", key:"gs4", word:"move", bend:"ges", slow:{in:.045, out:.4}, letGo:true,
+  moves:[{id:"near", ic:"✋", t:"Closer"}, {id:"fist", ic:"✊", t:"Fist"}, {id:"pinch", ic:"🤏", t:"Pinch"}, {id:"wave", ic:"👋", t:"Wave"}, {id:"tilt", ic:"🫱", t:"Tip sideways", bi:true}, {id:"high", ic:"☝️", t:"Higher"}],
+  sounds:["filter", "reso", "delay", "vib", "bend"],
+  links:[{m:"near", s:"filter", amt:1, flip:false}, {m:"fist", s:"reso", amt:1, flip:false}]});
 let gsOn = false, gsStarting = 0, gsTry = 0, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null, gsSeen = -1e9, gsLastF = 0;
-let gsF = {}, gsX = [], gsT = {}, gsM = {}, gsV = {}, gsSent = {}, gsSentAt = {}, gsCh = 0, gsLo = .11, gsHi = .32, gsErr = null, gsW = 0;
-let gsSel = null, gsPick = null, gsDrag = null;      // the chosen line, a tapped move waiting for a sound, a line being drawn
-const gsRest = s => { const k = s.cc && (ch(gsCh).knob || {})[s.cc]; return k != null ? k / 127 : s.rest; };
-
-// ---------- the map ----------
-(function(){
-  const node = (o, side) => { const b = document.createElement("button"); b.className = "gn " + side; b.dataset.id = o.id;
-    b.innerHTML = side === "mv" ? `<i class="gm"></i><span class="gi">${o.ic}</span><b>${o.t}</b><u></u>` : `<i class="gm"></i><u></u><b>${o.t}</b>`;
-    if(o.col) b.style.setProperty("--c", o.col); return b; };
-  for(const m of GS_MOVES) $("gsMv").appendChild(node(m, "mv"));
-  for(const s of GS_SOUNDS) $("gsSn").appendChild(node(s, "sn"));
-  const map = $("gsMap"), nodeAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest(".gn"); };
-  // near enough counts: the finger covers the target
-  const target = (x, y, side) => { const hit = nodeAt(x, y); if(hit && hit.classList.contains(side)) return hit;
-    let best = null, bd = 60; for(const n of map.querySelectorAll("." + side)){ const r = n.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = n; } } return best; };
-  map.addEventListener("pointerdown", e => {
-    const n = e.target.closest(".gn");
-    if(!n){ const p = e.target.closest("path[data-k]"); gsPick = null; gsSel = p ? p.dataset.k : null; return drawMap(); }
-    e.preventDefault(); map.setPointerCapture(e.pointerId);
-    gsDrag = {from:n, side:n.classList.contains("mv") ? "mv" : "sn", x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, moved:false, to:null};
-  });
-  map.addEventListener("pointermove", e => {
-    if(!gsDrag) return;
-    gsDrag.x = e.clientX; gsDrag.y = e.clientY;
-    if(Math.hypot(e.clientX - gsDrag.x0, e.clientY - gsDrag.y0) > 10) gsDrag.moved = true;
-    if(gsDrag.moved){ gsPick = null; gsDrag.to = target(e.clientX, e.clientY, gsDrag.side === "mv" ? "sn" : "mv"); drawMap(); }
-  });
-  map.addEventListener("pointerup", () => {
-    const d = gsDrag; gsDrag = null; if(!d) return;
-    const me = {side:d.side, id:d.from.dataset.id};
-    if(d.moved){ if(d.to) gsConnect(me, {side:d.side === "mv" ? "sn" : "mv", id:d.to.dataset.id}); }
-    else if(gsPick && gsPick.side !== me.side){ const p = gsPick; gsPick = null; gsConnect(p, me); }        // tap one side, then the other
-    else gsPick = gsPick && gsPick.id === me.id ? null : me;
-    if(gsPick) gsSel = null;
-    drawMap();
-  });
-  map.addEventListener("pointercancel", () => { gsDrag = null; drawMap(); });
-  addEventListener("resize", () => drawMap());
-})();
-function gsConnect(a, b){
-  const m = a.side === "mv" ? a.id : b.id, s = a.side === "mv" ? b.id : a.id;
-  if(!gsFind(m, s)){ gs.links.push({m, s, amt:1, flip:false}); gsSave(); }
-  gsSel = m + ">" + s;                                 // new or already there: chosen, so its settings show
-}
-function gsUnlink(m, s){ gs.links = gs.links.filter(l => !(l.m === m && l.s === s)); if(!gsLinked(s)) gsRelease(s); gsSave(); gsSel = null; drawMap(); }
-const gsSelLink = () => { if(!gsSel) return null; const [m, s] = gsSel.split(">"); return gsFind(m, s); };
-function drawMap(){
-  const map = $("gsMap"), svg = $("gsWires"), box = map.getBoundingClientRect(); if(!box.width) return;
-  const port = n => { const r = n.querySelector("u").getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; };
-  const curve = ([x0, y0], [x1, y1]) => { const k = (x1 - x0) * .5; return `M${x0} ${y0} C${x0 + k} ${y0} ${x1 - k} ${y1} ${x1} ${y1}`; };
-  const N = (side, id) => map.querySelector(`.${side}[data-id="${id}"]`);
-  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-  let h = "";
-  for(const l of gs.links){ const k = l.m + ">" + l.s, d = curve(port(N("mv", l.m)), port(N("sn", l.s)));
-    h += `<path class="hit" data-k="${k}" d="${d}"/><path class="wire${gsSel === k ? " sel" : ""}" data-w="${k}" d="${d}" stroke="${gsSound(l.s).col}"/>`; }
-  if(gsDrag && gsDrag.moved){ const a = port(gsDrag.from), b = gsDrag.to ? port(gsDrag.to) : [gsDrag.x - box.left, gsDrag.y - box.top];
-    h += `<path class="wire new" d="${gsDrag.side === "mv" ? curve(a, b) : curve(b, a)}"/>`; }
-  svg.innerHTML = h;
-  for(const n of map.querySelectorAll(".gn")){
-    const mv = n.classList.contains("mv"), id = n.dataset.id;
-    n.classList.toggle("on", gs.links.some(l => (mv ? l.m : l.s) === id));
-    n.classList.toggle("pick", !!(gsPick && gsPick.id === id) || !!(gsDrag && gsDrag.moved && (gsDrag.to === n || gsDrag.from === n)));
-    n.classList.toggle("wait", !!gsPick && (gsPick.side === "mv") !== mv);
-  }
-  const l = gsSelLink(); $("gsHint").style.display = l ? "none" : ""; $("gsEdit").style.display = l ? "" : "none";
-  $("gsHint").textContent = gsPick ? `Now tap a ${gsPick.side === "mv" ? "sound" : "move"}` : gs.links.length ? "Drag from a move to a sound · tap a line to change it" : "Drag from a move to a sound";
-  if(l){ $("gsName").textContent = `${gsMove(l.m).t} → ${gsSound(l.s).t}`; $("gsAmt").value = Math.round(l.amt * 100); $("gsFlip").classList.toggle("on", !!l.flip); }
-}
-$("gsFlip").onclick = () => { const l = gsSelLink(); if(l){ l.flip = !l.flip; gsSave(); drawMap(); } };
-$("gsAmt").oninput = e => { const l = gsSelLink(); if(l){ l.amt = e.target.value / 100; gsSave(); } };
-$("gsDel").onclick = () => { const l = gsSelLink(); if(l) gsUnlink(l.m, l.s); };
-
-function gsMeters(){                                    // live levels on the nodes and the lines
-  const show = $("gest").classList.contains("show"); if(!show) return;
-  for(const n of $("gsMap").querySelectorAll(".gn")){
-    const mv = n.classList.contains("mv"), v = !gsOn ? 0 : mv ? (gsHand ? Math.abs(gsM[n.dataset.id] || 0) : 0) : gsLinked(n.dataset.id) ? Math.abs(gsV[n.dataset.id] || 0) : 0;
-    n.firstChild.style.width = Math.min(1, v) * 100 + "%";
-  }
-  for(const p of $("gsWires").querySelectorAll(".wire[data-w]")){ const v = gsOn && gsHand ? Math.min(1, Math.abs(gsM[p.dataset.w.split(">")[0]] || 0)) : 0; p.style.strokeWidth = 3 + 5 * v; p.style.opacity = gsOn && gsHand ? .4 + .6 * v : ""; }
-}
+let gsF = {}, gsX = [], gsM = gsMap.M, gsLo = .11, gsHi = .32, gsErr = null;
 function drawGs(){
-  for(const b of $("gsAway").children) b.classList.toggle("sel", b.dataset.v === gs.away);
   $("gsCamOff").style.display = gsOn ? "none" : ""; $("gsCamOff").textContent = gsStarting ? "Starting…" : "▶ START";
   $("gsStat").style.display = gsOn ? "" : "none";
   if(!gsOn){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
-  drawMap(); gsMeters(); drawPw();
+  gsMap.draw(); drawPw();
 }
-$("gsAway").onclick = e => { const v = e.target.dataset.v; if(v){ gs.away = v; gsSave(); drawGs(); } };
 $("gsCamOff").onclick = () => gsSwitch(!gsStarting);
 function gsStatus(t, cls = ""){ const e = $("gsStat"); if(e.textContent !== t) e.textContent = t; e.className = cls; }
 const gsSwitch = on => on ? gsStart() : gsStop();
@@ -2283,21 +2336,14 @@ async function gsStart(){                              // runs on until switched
   const vid = document.createElement("video"); vid.playsInline = true; vid.muted = true; vid.srcObject = stream;
   try{ await vid.play(); } catch(e){ return quit("The camera did not start: " + (e.message || e)); }
   if(gsStarting !== me) return quit();
-  gsStream = stream; gsVid = vid; gsStarting = 0; gsOn = true; gsCh = lastCh; gsF = {}; gsX = []; gsM = {}; gsT = {}; gsSent = {}; gsHand = null; gsSeen = -1e9; gsLo = .11; gsHi = .32; gsLastT = -1; gsErr = null;
-  gsV = {}; for(const s of GS_SOUNDS) gsV[s.id] = gsRest(s);
+  gsStream = stream; gsVid = vid; gsStarting = 0; gsOn = true; gsMap.start(); gsM = gsMap.M; gsF = {}; gsX = []; gsHand = null; gsSeen = -1e9; gsLo = .11; gsHi = .32; gsLastT = -1; gsErr = null;
   drawGs(); gsLoop();
-}
-function gsRelease(id){                                 // put one sound back where it rests
-  const s = gsSound(id);
-  if(!s.cc){ gsV[id] = 0; if(!["vib", "bend"].some(gsLinked) || !gsOn){ ch(gsCh).ges = 0; sendBend(gsCh); } return; }
-  if(gsSent[id] == null) return;
-  gsV[id] = gsRest(s); send([0xB0 | gsCh, s.cc, Math.round(gsV[id] * 127)]); delete gsSent[id];
 }
 function gsStop(){
   gsStarting = 0;
   if(gsRaf) cancelAnimationFrame(gsRaf); gsRaf = null;
   if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; }
-  if(gsOn){ gsOn = false; for(const s of GS_SOUNDS) gsRelease(s.id); }
+  gsOn = false; gsMap.stop();
   gsHand = null; drawGs();
 }
 // one-euro filter: steady when the hand is still, quick when it moves
@@ -2306,7 +2352,6 @@ function gsEuro(k, x, dt, min, beta){
   const a = c => 1 / (1 + 1 / (2 * Math.PI * c * dt));
   f.d += ((x - f.x) / dt - f.d) * a(1); f.x += (x - f.x) * a(min + beta * Math.abs(f.d)); return f.x;
 }
-const clamp01 = x => Math.max(0, Math.min(1, x));
 // read the hand: how much of each move there is, 0..1 (tilt: -1..1)
 function gsRead(now){
   if(!(gsVid.readyState >= 2 && gsVid.currentTime !== gsLastT)) return;
@@ -2333,46 +2378,12 @@ function gsRead(now){
   gsM.high = clamp01((.85 - gsEuro("cy", cy, dt, 1.5, 4)) / .6);
   gsM.pinch = clamp01((1 - gsEuro("pd", D(4, 8) / palm, dt, 2, 2)) / .75) * clamp01((.95 - gsM.fist) / .25);      // thumb to index, but not in a fist
 }
-// what the lines ask of one sound: 0..1 (bend: -1..1); with several lines the strongest one wins
-function gsAsk(s){
-  let best = null;
-  for(const l of gs.links) if(l.s === s.id){
-    let v = gsM[l.m] || 0;
-    if(s.id === "bend"){ v = (l.flip ? -v : v) * l.amt; best = clampB((best || 0) + v); continue; }
-    if(l.m === "tilt") v = (v + 1) / 2;                 // level hand = the middle
-    if(l.flip) v = 1 - v;
-    v = s.rest ? 1 - l.amt * (1 - v) : v * l.amt;       // the amount is how far it moves away from rest
-    best = best == null ? v : Math.max(best, v);
-  }
-  return s.id === "filter" && best != null ? .12 + .88 * best : best;        // never fully shut, so the sound does not vanish
-}
-const clampB = x => Math.max(-1, Math.min(1, x));
 function gsLoop(){
   if(!gsOn) return;
   gsRaf = requestAnimationFrame(gsLoop);
   const now = performance.now();
-  try{ gsRead(now); gsWrite(now); if($("gest").classList.contains("show")){ gsPaint(); gsMeters(); } } catch(e){ gsErr = e.message || String(e); }
+  try{ gsRead(now); gsMap.write(now, !!gsHand); if($("gest").classList.contains("show")){ gsPaint(); gsMap.meters(); } } catch(e){ gsErr = e.message || String(e); }
   if(gsErr) gsStatus("Tracker: " + gsErr.slice(0, 60), "bad"); else gsStatus(gsHand ? "Hand found" : "Show your hand to the camera", gsHand ? "ok" : "");
-}
-function gsWrite(now){
-  const dt = Math.min(.1, (now - gsW) / 1000); gsW = now;
-  if(lastCh !== gsCh && !gsHand){ for(const s of GS_SOUNDS) gsRelease(s.id); ch(gsCh).ges = 0; sendBend(gsCh); gsCh = lastCh; }   // you moved to the other panel
-  for(const s of GS_SOUNDS){
-    const id = s.id; if(!gsLinked(id)) continue;
-    // no hand: vibrato and bend always let go; the rest goes back slowly, or stays
-    const to = gsHand ? gsAsk(s) : !s.cc ? 0 : gs.away === "stay" && gsSent[id] != null ? gsV[id] : gsRest(s);
-    gsV[id] += (to - gsV[id]) * (1 - Math.exp(-dt / (gsHand ? .045 : s.cc ? .4 : .06)));
-    if(!s.cc) continue;
-    const v = Math.round(clamp01(gsV[id]) * 127);
-    if(gsSent[id] == null && !gsHand) continue;                                             // say nothing until a hand has been there
-    if(v !== gsSent[id] && now - (gsSentAt[id] || 0) > 15){
-      if(gsSent[id] == null && s.sw) send([0xB0 | gsCh, s.sw, 127]);                        // the delay has to be on to be heard
-      gsSent[id] = v; gsSentAt[id] = now; send([0xB0 | gsCh, s.cc, v]);
-    }
-  }
-  const vib = gsLinked("vib") ? Math.sin(now / 1000 * 2 * Math.PI * 5.5) * gsV.vib * .5 : 0, bend = gsLinked("bend") ? gsV.bend * 2 : 0;
-  const u = Math.abs(vib) + Math.abs(bend) < .01 ? 0 : Math.round((vib + bend) * 4096);
-  if(u !== (ch(gsCh).ges || 0)){ ch(gsCh).ges = u; sendBend(gsCh); }
 }
 function gsPaint(){
   const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -2420,7 +2431,7 @@ function drawPw(){
   for(const id in SWITCH){ const on = SWITCH[id].on(); put(pwOf[id], on); pwOf[id].parentElement.classList.toggle("live", on); }
   const scr = location.hash.slice(1), s = SWITCH[scr], hb = $("hpw");
   hb.style.display = s && s.head ? "" : "none"; if(s && s.head) put(hb, s.on());
-  const t = $("tsGest"), txt = gsStarting ? "Starting…" : gsOn ? (gsErr ? "Tracker problem" : gsHand ? "Hand found" : "Show your hand") : gs.links.length ? [...new Set(gs.links.map(l => gsSound(l.s).t))].join(", ") : "Nothing mapped yet";
+  const t = $("tsGest"), txt = gsStarting ? "Starting…" : gsOn ? (gsErr ? "Tracker problem" : gsHand ? "Hand found" : "Show your hand") : gsMap.names();
   if(t.textContent !== txt) t.textContent = txt;
 }
 $("hpw").onclick = () => flipApp(location.hash.slice(1));
@@ -3171,7 +3182,7 @@ function setProgram(p){                             // a note held across a prog
   const again = drone.on; if(again) droneSet(false);
   for(const k of [...down]){ rawOff(k); down.delete(k); }
   send([0xC0 | lastCh, p]); nowProg(p);
-  gsSent = {};                                      // the new program has its own filter and delay; the hand sets them again
+  for(const m of allMaps) m.fresh();                // the new program has its own filter and delay; the hand sets them again
   if(again) setTimeout(() => droneSet(true), 300);
   drawNow();
 }
@@ -3202,12 +3213,13 @@ function understand(text){
   if((m = t.match(/^(?:tempo |set (?:the )?tempo (?:to )?|טמפו )?(\d{2,3})(?: ?bpm)?$/)) && +m[1] >= 40 && +m[1] <= 240) return {tempo:+m[1]};
   if(/^drone(?: off| stop)$|^(?:stop|no) (?:the )?drone$/.test(t)) return {drone:{on:false}};
   if((m = t.match(new RegExp(`^(?:start |put |give me )?(?:a |the )?drone(?: on)?(?: (?:in|on|to))?(?: ${NOTE})?$`)))) return {drone:{on:true, note:m[1]}};
-  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "ג׳סטות":"gest", "מחוות":"gest"};
-    const a = t.match(/^(?:turn |switch )?(on|off)(?: the)? (\S+)$/), b = t.match(/^(?:turn |switch )?(?:the )?(\S+) (on|off)$/), id = a ? APP[a[2]] : b ? APP[b[1]] : null;
+  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "air pad":"gest", "airpad":"gest", "xy pad":"xy", "xy":"xy", "tilt":"xy", "ג׳סטות":"gest", "מחוות":"gest"};
+    const a = t.match(/^(?:turn |switch )?(on|off)(?: the)? (air pad|xy pad|\S+)$/), b = t.match(/^(?:turn |switch )?(?:the )?(air pad|xy pad|\S+) (on|off)$/), id = a ? APP[a[2]] : b ? APP[b[1]] : null;
     if(id) return {app:{id, on:(a ? a[1] : b[2]) === "on"}}; }
-  if((m = t.match(/^(?:map |make |let )?(?:the |my )?(closer|fist|pinch|wave|waving|tilt|tip sideways|higher)(?: (?:to|control|controls|do|does|is|=))?(?: the)? (filter|resonance|reso|delay|vibrato|bend|pitch bend)$/)))
-    return {map:[{move:{waving:"wave", tilt:"tip sideways"}[m[1]] || m[1], sound:{reso:"resonance", "pitch bend":"bend"}[m[2]] || m[2], on:true}]};
-  if(/^(?:open )?(?:the )?gestures?$/.test(t)) return {open:"gest"};
+  if((m = t.match(/^(?:map |make |let )?(?:the |my )?(closer|fist|pinch|wave|waving|tilt|tip sideways|higher|x|y)(?: (?:to|control|controls|do|does|is|=))?(?: the)? (filter|resonance|reso|delay|vibrato|bend|pitch bend|mod|mod wheel)$/)))
+    return {map:[{move:{waving:"wave", tilt:"tip sideways", x:"sideways", y:"up"}[m[1]] || m[1], sound:{reso:"resonance", "pitch bend":"bend", mod:"mod wheel"}[m[2]] || m[2], on:true}]};
+  if(/^(?:open )?(?:the )?(?:gestures?|air ?pad)$/.test(t)) return {open:"gest"};
+  if(/^(?:open )?(?:the )?xy(?: ?pad)?$/.test(t)) return {open:"xy"};
   if((m = t.match(new RegExp(`^(?:tune to |tuning )?(rast|bayati|saba|sikah|huzam)(?: (?:in|on))?(?: ${NOTE})?$`)))) return {tuning:{name:m[1], root:m[2]}};
   if(/^(?:normal|plain|regular|equal|standard) tuning$|^tuning off$/.test(t)) return {tuning:{name:"off"}};
   if((m = t.match(new RegExp(`^(?:play |put |give me |let'?s play |start )?(?:an? |the |some )?(minor blues|quick blues|blues|ii v i|2 5 1|rhythm changes|andalusian)(?: (?:in|on))?(?: ${NOTE}( ?m(?:inor)?)?)?(?: (?:at |tempo )?(\\d{2,3})(?: ?bpm)?)?$`))))
@@ -3227,7 +3239,7 @@ const LAB_SCHEMA = {type:"object", additionalProperties:false, properties:{
   tuning:{type:"object", additionalProperties:false, properties:{name:{type:"string", enum:["off","rast","bayati","saba","sikah","huzam"]}, root:{type:"string"}}, required:["name"]},
   filter:{type:"integer"}, resonance:{type:"integer"}, delay:{type:"integer"},
   gestures:{type:"boolean"},
-  map:{type:"array", items:{type:"object", additionalProperties:false, properties:{move:{type:"string", enum:["closer","fist","pinch","wave","tip sideways","higher"]}, sound:{type:"string", enum:["filter","resonance","delay","vibrato","bend"]}, on:{type:"boolean"}}, required:["move","sound","on"]}},
+  map:{type:"array", items:{type:"object", additionalProperties:false, properties:{move:{type:"string", enum:["closer","fist","pinch","wave","tip sideways","higher","up","sideways"]}, sound:{type:"string", enum:["filter","resonance","delay","vibrato","bend","mod wheel"]}, on:{type:"boolean"}}, required:["move","sound","on"]}},
   stop:{type:"boolean"}, say:{type:"string"}
 }};
 const LAB_PROMPT = `You turn a musician's message into JSON that controls his Nord Stage keyboard. The message may be in English or Hebrew, and may come from speech recognition. Include only the fields that must change; leave out all the others. Never repeat what is already set.
@@ -3237,7 +3249,7 @@ tempo: beats per minute, 40 to 240.
 drone: one long low note. on, note.
 tuning: a maqam, with root. off = normal tuning.
 filter, resonance, delay: 0 to 100. Brighter = higher filter, darker = lower; more echo = higher delay.
-gestures: true or false, the camera hand control. map: which hand move controls which sound; on: false removes that line.
+gestures: true or false, the Air Pad (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
 stop: true stops all the music.
 say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
 A mood or a style ("something sad", "bossa in D minor") means: choose a sound, a band with own bars in that style, and a tempo.
@@ -3336,12 +3348,13 @@ function perform(cmd){                              // checks every field, does 
     send([0xB0 | lastCh, cc, Math.round(v * 1.27)]); sentCtl[f] = v; did.push(`${label} ${v}%`);
   }
   if(Array.isArray(cmd.map)) for(const x of cmd.map.slice(0, 12)){
-    const mv = GS_MOVES.find(a => a.t.toLowerCase() === (x && x.move)), sn = GS_SOUNDS.find(a => a.t.toLowerCase() === (x && x.sound)); if(!mv || !sn) continue;
-    if(x.on === false) gsUnlink(mv.id, sn.id); else { gsConnect({side:"mv", id:mv.id}, {side:"sn", id:sn.id}); gsSel = null; }
-    drawGs(); did.push(`${mv.t} ${x.on === false ? "✕" : "→"} ${sn.t}`);
+    const mp = allMaps.find(a => a.moves.some(v => v.t.toLowerCase() === (x && x.move))); if(!mp) continue;
+    const mv = mp.moves.find(a => a.t.toLowerCase() === x.move), sn = mp.sounds.find(a => a.t.toLowerCase() === x.sound); if(!sn) continue;
+    if(x.on === false) mp.unlink(mv.id, sn.id); else { mp.connect(mv.id, sn.id); mp.sel = null; mp.draw(); }
+    drawPw(); did.push(`${mv.t} ${x.on === false ? "✕" : "→"} ${sn.t}`);
   }
   const sw = cmd.app && SWITCH[cmd.app.id] ? cmd.app : typeof cmd.gestures === "boolean" ? {id:"gest", on:cmd.gestures} : null;
-  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${n[0]}${n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
+  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${sw.id === "gest" ? "Air Pad" : sw.id === "xy" ? "XY tilt" : n[0] + n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
   if(TITLES[cmd.open]){ location.hash = cmd.open; did.push(TITLES[cmd.open]); }
   drawNow();
   return did.join(" · ");
