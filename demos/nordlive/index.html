@@ -529,7 +529,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="gest">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 26V11a3 3 0 0 1 6 0v11M23 22V8a3 3 0 0 1 6 0v14M29 22V11a3 3 0 0 1 6 0v18c0 8-5 13-12 13-6 0-9-3-12-8l-5-8c-1-3 3-5 5-3l6 6"/><path d="M39 9c2 2 3 5 3 8M8 9c-2 2-3 5-3 8" stroke-width="2" opacity=".6"/></svg>
-        <div><div class="tn">Maestro</div><div class="ts" id="tsGest"></div></div>
+        <div><div class="tn">Ether Pad</div><div class="ts" id="tsGest"></div></div>
       </button>
       <button class="tile" data-go="blow">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
@@ -927,7 +927,7 @@ function setMode(m){
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"MAESTRO", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
+const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"ETHER PAD", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
 const scrNow = () => { const s = location.hash.slice(1).split(":")[0]; return TITLES[s] ? s : "home"; };
 const FLIPS = ["xy", "gest"];                          // screens with two sides, like a rack: play on the front, cables on the back
 function flipSide(){
@@ -1148,7 +1148,7 @@ function showLive(){
   keys.forEach((k, i) => k.classList.toggle("live", live.has(i)));
 }
 
-// ================= the map: moves on the left, sounds on the right, lines between them (shared by the XY pad and Maestro) =================
+// ================= the map: moves on the left, sounds on the right, lines between them (shared by the XY pad and the Ether pad) =================
 // rest: where a sound goes when nothing moves it, unless its knob on the Nord was turned
 const SOUND_LIST = [
   {id:"filter", t:"Filter",    col:"#f4b23c", cc:48, rest:1},
@@ -1985,7 +1985,7 @@ $("phrPads").addEventListener("pointerup", e => {
   if(phr[i]) phPlay(i); else { phArm = i; drawPhr(); }
 });
 
-// ================= hand tracking (shared by Theremin and Maestro) =================
+// ================= hand tracking (shared by Theremin and the Ether pad) =================
 let handsP = null;
 function getHands(){
   return handsP || (handsP = (async () => {
@@ -2340,7 +2340,7 @@ function fxTrim(b){   // cut the silence before the sound starts
 $("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
 $("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
 
-// ================= Maestro (id gest): hand moves in front of the camera =================
+// ================= Ether pad (id gest): hand moves in front of the camera =================
 const gsMap = linkMap({box:"gsMapBox", away:"gsAway", key:"gs4", word:"move", bend:"ges", slow:{in:.045, out:.4}, letGo:true,
   moves:[{id:"near", ic:"✋", t:"Closer"}, {id:"fist", ic:"✊", t:"Fist"}, {id:"pinch", ic:"🤏", t:"Pinch"}, {id:"wave", ic:"👋", t:"Wave"}, {id:"tilt", ic:"🫱", t:"Tip sideways", bi:true}, {id:"high", ic:"☝️", t:"Higher"}],
   sounds:["filter", "reso", "delay", "vib", "bend"],
@@ -3251,12 +3251,12 @@ function understand(text){
   if((m = t.match(/^(?:tempo |set (?:the )?tempo (?:to )?|טמפו )?(\d{2,3})(?: ?bpm)?$/)) && +m[1] >= 40 && +m[1] <= 240) return {tempo:+m[1]};
   if(/^drone(?: off| stop)$|^(?:stop|no) (?:the )?drone$/.test(t)) return {drone:{on:false}};
   if((m = t.match(new RegExp(`^(?:start |put |give me )?(?:a |the )?drone(?: on)?(?: (?:in|on|to))?(?: ${NOTE})?$`)))) return {drone:{on:true, note:m[1]}};
-  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "maestro":"gest", "air pad":"gest", "xy pad":"xy", "xy":"xy", "tilt":"xy", "ג׳סטות":"gest", "מחוות":"gest"};
-    const a = t.match(/^(?:turn |switch )?(on|off)(?: the)? (air pad|xy pad|\S+)$/), b = t.match(/^(?:turn |switch )?(?:the )?(air pad|xy pad|\S+) (on|off)$/), id = a ? APP[a[2]] : b ? APP[b[1]] : null;
+  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "ether pad":"gest", "ether":"gest", "either pad":"gest", "maestro":"gest", "xy pad":"xy", "xy":"xy", "tilt":"xy", "ג׳סטות":"gest", "מחוות":"gest"};
+    const a = t.match(/^(?:turn |switch )?(on|off)(?: the)? (ether pad|either pad|xy pad|\S+)$/), b = t.match(/^(?:turn |switch )?(?:the )?(ether pad|either pad|xy pad|\S+) (on|off)$/), id = a ? APP[a[2]] : b ? APP[b[1]] : null;
     if(id) return {app:{id, on:(a ? a[1] : b[2]) === "on"}}; }
   if((m = t.match(/^(?:map |make |let )?(?:the |my )?(closer|fist|pinch|wave|waving|tilt|tip sideways|higher|x|y)(?: (?:to|control|controls|do|does|is|=))?(?: the)? (filter|resonance|reso|delay|vibrato|bend|pitch bend|mod|mod wheel)$/)))
     return {map:[{move:{waving:"wave", tilt:"tip sideways", x:"sideways", y:"up"}[m[1]] || m[1], sound:{reso:"resonance", "pitch bend":"bend", mod:"mod wheel"}[m[2]] || m[2], on:true}]};
-  if(/^(?:open )?(?:the )?(?:gestures?|maestro|air ?pad)$/.test(t)) return {open:"gest"};
+  if(/^(?:open )?(?:the )?(?:gestures?|maestro|(?:ether|either) pad|ether)$/.test(t)) return {open:"gest"};
   if(/^(?:open )?(?:the )?xy(?: ?pad)?$/.test(t)) return {open:"xy"};
   if((m = t.match(new RegExp(`^(?:tune to |tuning )?(rast|bayati|saba|sikah|huzam)(?: (?:in|on))?(?: ${NOTE})?$`)))) return {tuning:{name:m[1], root:m[2]}};
   if(/^(?:normal|plain|regular|equal|standard) tuning$|^tuning off$/.test(t)) return {tuning:{name:"off"}};
@@ -3287,7 +3287,7 @@ tempo: beats per minute, 40 to 240.
 drone: one long low note. on, note.
 tuning: a maqam, with root. off = normal tuning.
 filter, resonance, delay: 0 to 100. Brighter = higher filter, darker = lower; more echo = higher delay.
-gestures: true or false, Maestro (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
+gestures: true or false, the Ether pad (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
 stop: true stops all the music.
 say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
 A mood or a style ("something sad", "bossa in D minor") means: choose a sound, a band with own bars in that style, and a tempo.
@@ -3392,7 +3392,7 @@ function perform(cmd){                              // checks every field, does 
     drawPw(); did.push(`${mv.t} ${x.on === false ? "✕" : "→"} ${sn.t}`);
   }
   const sw = cmd.app && SWITCH[cmd.app.id] ? cmd.app : typeof cmd.gestures === "boolean" ? {id:"gest", on:cmd.gestures} : null;
-  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${sw.id === "gest" ? "Maestro" : sw.id === "xy" ? "XY tilt" : n[0] + n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
+  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${sw.id === "gest" ? "Ether Pad" : sw.id === "xy" ? "XY tilt" : n[0] + n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
   if(TITLES[cmd.open]){ location.hash = cmd.open; did.push(TITLES[cmd.open]); }
   drawNow();
   return did.join(" · ");
