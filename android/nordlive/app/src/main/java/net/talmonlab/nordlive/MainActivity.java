@@ -2,6 +2,17 @@ package net.talmonlab.nordlive;
 
 import android.Manifest;
 import android.app.Activity;
+import android.annotation.SuppressLint;
+import android.hardware.usb.UsbManager;
+import android.media.AudioDeviceInfo;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
+import android.os.Build;
+import android.os.ParcelFileDescriptor;
+import java.io.IOException;
+import java.io.OutputStream;
 import android.content.pm.PackageManager;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -122,6 +133,57 @@ public class MainActivity extends Activity {
 
   // ---- speech to text, by the phone's own recognizer; the page gets nordHeard(text, final) or nordHeardError(message) ----
   SpeechRecognizer speech;
+  OwnMic ownMic;                                             // set while the app itself records for the recognizer
+  boolean skipOwnMic;                                        // the recognizer refused our recording: next time let it use the microphone itself
+
+  /** Something is on the USB port. Android may then listen to it (many MIDI cables count as sound cards) instead of the phone's microphone. */
+  boolean usbAttached() {
+    UsbManager u = getSystemService(UsbManager.class);
+    if (u != null && !u.getDeviceList().isEmpty()) return true;
+    for (AudioDeviceInfo d : getSystemService(AudioManager.class).getDevices(AudioManager.GET_DEVICES_INPUTS))
+      if (d.getType() == AudioDeviceInfo.TYPE_USB_DEVICE || d.getType() == AudioDeviceInfo.TYPE_USB_HEADSET) return true;
+    return false;
+  }
+
+  /** Records from the phone's built-in microphone into a pipe that the recognizer reads. Ends after a pause, or after 9 seconds. */
+  class OwnMic extends Thread {
+    static final int RATE = 16000;
+    final ParcelFileDescriptor readEnd, writeEnd;
+    final AudioRecord rec;
+    volatile boolean on = true;
+    volatile String using = "";
+    @SuppressLint("MissingPermission") OwnMic() throws IOException {
+      int size = Math.max(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), 6400);
+      rec = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size * 2);
+      if (rec.getState() != AudioRecord.STATE_INITIALIZED) { rec.release(); throw new IOException("microphone busy"); }
+      for (AudioDeviceInfo d : getSystemService(AudioManager.class).getDevices(AudioManager.GET_DEVICES_INPUTS))
+        if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_MIC) { rec.setPreferredDevice(d); break; }
+      ParcelFileDescriptor[] p = ParcelFileDescriptor.createPipe(); readEnd = p[0]; writeEnd = p[1];
+    }
+    @Override public void run() {
+      byte[] b = new byte[3200];                             // 0.1 second
+      try (OutputStream out = new ParcelFileDescriptor.AutoCloseOutputStream(writeEnd)) {
+        rec.startRecording();
+        double floor = -1; int quiet = 0, loud = 0;
+        for (int i = 0; on && i < 90; i++) {
+          int n = rec.read(b, 0, b.length); if (n <= 0) break;
+          out.write(b, 0, n);
+          if (i == 2) { AudioDeviceInfo d = rec.getRoutedDevice(); using = d == null ? "?" : d.getType() == AudioDeviceInfo.TYPE_BUILTIN_MIC ? "phone" : String.valueOf(d.getProductName()); }
+          double sum = 0; for (int k = 0; k + 1 < n; k += 2) { int v = (short) ((b[k] & 255) | (b[k + 1] << 8)); sum += v * v; }
+          double rms = Math.sqrt(sum / Math.max(1, n / 2));
+          if (i < 3) continue;                               // some phones start with silence
+          floor = floor < 0 ? rms : Math.min(rms, floor * 1.02 + 1);           // how loud the room is without you
+          if (rms > Math.max(250, floor * 2.5)) { loud++; quiet = 0; } else quiet++;
+          if (loud >= 3 && quiet >= 12) break;               // you spoke, then 1.2 seconds of quiet
+        }
+      } catch (IOException e) { /* the recognizer closed its end: it has what it needs */ }
+      try { rec.stop(); } catch (IllegalStateException e) { /* never started */ }
+      rec.release();
+    }
+    void finish() { on = false; }
+    void close() { on = false; try { readEnd.close(); } catch (IOException e) { /* closed already */ } }
+  }
+  void endOwnMic() { if (ownMic != null) { ownMic.close(); ownMic = null; } }
   String speechLang = "en-US";
   void js(String call) { web.evaluateJavascript(call, null); }
   void heardError(String m) { js("window.nordHeardError && nordHeardError(" + JSONObject.quote(m) + ")"); }
@@ -132,6 +194,9 @@ public class MainActivity extends Activity {
     }
     if (!SpeechRecognizer.isRecognitionAvailable(this)) { heardError("This phone has no speech recognition. You can type."); return; }
     if (speech != null) speech.destroy();
+    endOwnMic();
+    boolean usb = usbAttached();
+    if (usb && !skipOwnMic && Build.VERSION.SDK_INT >= 33) try { ownMic = new OwnMic(); } catch (Exception e) { ownMic = null; }
     speech = SpeechRecognizer.createSpeechRecognizer(this);
     speech.setRecognitionListener(new RecognitionListener() {
       void pass(Bundle b, boolean last) {
@@ -139,10 +204,19 @@ public class MainActivity extends Activity {
         String t = r == null || r.isEmpty() ? "" : r.get(0);
         if (last || !t.isEmpty()) js("window.nordHeard && nordHeard(" + JSONObject.quote(t) + "," + last + ")");
       }
-      @Override public void onResults(Bundle b) { pass(b, true); }
+      @Override public void onResults(Bundle b) { endOwnMic(); pass(b, true); }
       @Override public void onPartialResults(Bundle b) { pass(b, false); }
       @Override public void onError(int e) {
-        heardError(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "I heard nothing."
+        boolean nothing = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT, net = e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT;
+        if (usb) {                                           // with a cable in, say which microphone was used, and try the other way next time
+          String m = ownMic != null ? ownMic.using : "chosen by Android"; boolean own = ownMic != null; endOwnMic();
+          if (!net) {
+            skipOwnMic = own;
+            heardError((nothing ? "I heard nothing" : "Voice did not work") + " (" + e + ", microphone: " + m + "). Try once more.");
+            return;
+          }
+        }
+        heardError(nothing ? "I heard nothing."
             : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Voice needs a connection. You can type."
             : "Voice did not work (" + e + "). You can type.");
       }
@@ -153,17 +227,25 @@ public class MainActivity extends Activity {
       @Override public void onEndOfSpeech() {}
       @Override public void onEvent(int t, Bundle b) {}
     });
-    speech.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+    Intent ask = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
-        .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true));
+        .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+    if (ownMic != null) {
+      ask.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, ownMic.readEnd)
+          .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+          .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+          .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, OwnMic.RATE);
+      ownMic.start();
+    }
+    speech.startListening(ask);
   }
-  @Override protected void onDestroy() { if (speech != null) speech.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { endOwnMic(); if (speech != null) speech.destroy(); super.onDestroy(); }
 
   /** Called from the page as window.NordLiveApp */
   class Bridge {
     @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> startListening(lang)); }
-    @JavascriptInterface public void stopListening() { runOnUiThread(() -> { if (speech != null) speech.cancel(); }); }
+    @JavascriptInterface public void stopListening() { runOnUiThread(() -> { if (ownMic != null) ownMic.finish(); else if (speech != null) speech.stopListening(); }); }
     @JavascriptInterface public boolean dndOn() {
       NotificationManager n = getSystemService(NotificationManager.class);
       return n.getCurrentInterruptionFilter() != NotificationManager.INTERRUPTION_FILTER_ALL;

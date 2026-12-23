@@ -10,3 +10,5 @@ Build (needs Android SDK 34; the signing key is kept outside the repo):
 The spoken requests (1.5) need the app itself: Android WebView has no speech recognition, so MainActivity passes the phone's own recognizer to the page.
 
 Output: app/build/outputs/apk/release/app-release.apk → copy to ../../demos/nordlive/nordlive.apk and set its version in app-version.json (the app then offers the update). About 10 MB; much less means the hand tracker (mp) was left out.
+
+Since 1.6: with something on the USB port, the app records from the built-in microphone itself and hands the sound to the recognizer (Android 13+), because Android may otherwise listen to the MIDI cable.
