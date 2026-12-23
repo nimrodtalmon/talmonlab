@@ -339,14 +339,38 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #gsCamOff{position:absolute;inset:0;margin:auto;width:70%;height:60px;z-index:2;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
 #gsStat{position:absolute;left:10px;top:8px;font-size:14px;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:var(--ink)}
 #gsStat.ok{color:var(--ok)}#gsStat.bad{color:#ff8a8a}
-#gsList{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
-.gr{position:relative;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;overflow:hidden;min-height:58px;color:var(--muted)}
-.gr .gm{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(244,178,60,.28)}
-.gr .gi{position:relative;font-size:22px;opacity:.45}
-.gr .gt{position:relative;flex:1;line-height:1.15}.gr .gt b{display:block;font-size:16px}.gr .gt small{font-size:13px;color:var(--muted)}
-.gr.on{border-color:var(--acc)}.gr.on b{color:var(--ink)}.gr.on .gi{opacity:1}
-.gr .sw{position:relative;flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #5d5f67}
-.gr.on .sw{background:var(--acc);border-color:var(--acc);box-shadow:0 0 8px var(--acc)}
+#gsMap{position:relative;flex:none;display:flex;justify-content:space-between;height:282px;touch-action:none;user-select:none;-webkit-user-select:none}
+#gsMv,#gsSn{display:flex;flex-direction:column;justify-content:space-between;width:41%}#gsSn{width:33%}
+#gsWires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#gsWires path{fill:none;stroke-linecap:round}
+#gsWires .hit{stroke:transparent;stroke-width:30;pointer-events:stroke}
+#gsWires .wire{stroke-width:4;opacity:.75}
+#gsWires .wire.sel{stroke-width:7!important;opacity:1!important;filter:drop-shadow(0 0 5px #fff)}
+#gsWires .wire.new{stroke:var(--ink);stroke-dasharray:2 8;stroke-width:4}
+.gn{position:relative;z-index:1;display:flex;align-items:center;gap:7px;height:42px;padding:0 10px;overflow:visible;text-align:left;color:var(--muted);touch-action:none}
+.gn.sn{height:50px}
+.gn b{position:relative;font-size:15px;white-space:nowrap}.gn .gi{position:relative;font-size:20px;opacity:.55}
+.gn .gm{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:11px;background:var(--c,#d9d6cd);opacity:.28}
+.gn u{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--panel);border:2px solid #5d5f67}
+.gn.mv u{right:-8px}.gn.sn u{left:-8px}.gn.sn{padding-left:16px}
+.gn.on{color:var(--ink)}.gn.on .gi{opacity:1}.gn.mv.on u{background:var(--ink);border-color:var(--ink)}
+.gn.sn.on{border-color:var(--c)}.gn.sn.on u{background:var(--c);border-color:var(--c)}
+.gn.pick{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.gn.wait{animation:wait .7s ease-in-out infinite alternate}
+#gsBar{flex:none;height:44px;display:grid;align-items:center}
+#gsBar .hint{text-align:center}
+#gsEdit{display:flex;align-items:center;gap:8px}#gsName{font-size:15px;white-space:nowrap;min-width:112px}#gsEdit input{flex:1;min-width:0}
+#gsEdit button{width:46px;height:42px;padding:0;flex:none}#gsDel{color:#ff96a5}
+.offnote{display:none}#maqam.off .offnote{display:inline;color:var(--acc)}#maqam.off #kb{opacity:.45}
+/* on and off */
+.pw,#hpw{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:19px;padding:0;color:var(--ink)}
+.pw.on,#hpw.on{background:var(--acc);border-color:var(--acc);color:#1a1205}
+#hpw{height:48px;width:48px}
+body.app .bar .spacer{display:none}
+body:not(.g1):not(.arrange) .tiles{grid-auto-rows:minmax(0,150px)}body.g3 .tile>div{max-width:100%}
+.tile>div{flex:1}
+body:not(.g1):not(.g3) .tile{gap:8px;padding:8px 10px}body:not(.g1):not(.g3) .tile svg{width:26px;height:26px}body:not(.g1):not(.g3) .tile .tn{font-size:13px}body:not(.g1):not(.g3) .pw{width:40px;height:40px;font-size:15px}
+body.g3 .tile>div{flex:none}body.g3 .pw{position:absolute;right:5px;top:5px;width:34px;height:34px;font-size:12px}
 /* talk */
 #talk{display:flex;flex-direction:column;gap:10px;flex:none}
 #lcd{border-radius:14px;padding:14px 16px;background:#190a0d;border:1px solid #45131d;box-shadow:inset 0 2px 14px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px;min-height:112px;justify-content:center}
@@ -368,13 +392,15 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #tkMic.on{animation:mic .8s ease-in-out infinite alternate}
 @keyframes mic{from{box-shadow:0 0 0 0 rgba(211,32,59,.7)}to{box-shadow:0 0 0 10px rgba(211,32,59,.12)}}
 #tkGo{width:50px;padding:0}
-#tkChips{flex:none}#tkChips .chip{color:var(--ink);padding:9px 15px}
+#tkForm{position:relative}
+#tkSug{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 8px);display:none;flex-wrap:wrap;gap:8px;padding:12px;max-height:210px;overflow-y:auto;border-radius:16px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.65)}
+#tkSug.show{display:flex}
+#tkSug button{color:var(--ink);background:var(--panel);padding:10px 15px;border-radius:20px}
+#tkSug button.old{color:var(--acc)}
 body.arrange #talk{display:none}
 body.arrange .tiles{grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:minmax(0,1fr)!important;max-height:none!important;overflow:hidden!important;touch-action:none!important}
 body.arrange .tile{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:6px!important}
-body.arrange .tile>div{flex:none!important}body.arrange .tile .tn{font-size:12px}body.arrange .tile .ts,body.arrange #drQuick{display:none}
-#drQuick{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:19px}
-#drQuick.on{background:var(--acc);border-color:var(--acc);color:#1a1205}
+body.arrange .tile>div{flex:none!important}body.arrange .tile .tn{font-size:12px}body.arrange .tile .ts,body.arrange .pw{display:none}
 .mk2.ton::before{content:"";position:absolute;left:50%;bottom:4px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:var(--red)}
 #labBox{position:fixed;inset:0;z-index:55;display:none;background:rgba(0,0,0,.6)}#labBox.show{display:block}
 #labForm{margin:0;padding:14px 12px 16px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px}
@@ -390,7 +416,7 @@ footer{display:flex}
 <div class="bar">
   <button id="back" aria-label="Back">‹</button>
   <h1 class="logo"><b>NORD</b> LIVE</h1>
-  <span id="title"></span>
+  <span id="title"></span><button id="hpw" style="display:none" aria-label="On or off"></button>
   <span class="spacer"></span>
   <button id="done">Done</button>
   <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="dot" id="dot"></span></button>
@@ -430,8 +456,7 @@ footer{display:flex}
         <div id="nowBand" style="display:none"><button id="nowBandT"></button><button id="nowStop" aria-label="Stop the band">■</button></div>
         <div id="tkSay" aria-live="polite">Tell the Nord what you want</div>
       </div>
-      <form id="tkForm"><button type="button" id="tkMic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="tkIn" placeholder="something dreamy in Eb" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="Tell the Nord"><button id="tkGo" aria-label="Send">➤</button></form>
-      <div class="chips" id="tkChips"><button class="chip">Piano</button><button class="chip">Strings</button><button class="chip">Organ</button><button class="chip">Wurli</button><button class="chip">Blues in F</button><button class="chip">Faster</button><button class="chip">Slower</button><button class="chip">Stop</button></div>
+      <form id="tkForm"><button type="button" id="tkMic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="tkIn" placeholder="something dreamy in Eb" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="Tell the Nord"><button id="tkGo" aria-label="Send">➤</button><div id="tkSug"></div></form>
     </div>
     <div class="tiles">
       <button class="tile" data-go="maqam">
@@ -452,7 +477,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="drone">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0 4 4 4 0"/><path d="M4 34h40" stroke-width="2" opacity=".6"/></svg>
-        <div style="flex:1"><div class="tn">Drone</div><div class="ts" id="tsDrone"></div></div><span id="drQuick" role="button" aria-label="Start or stop the drone">▶</span>
+        <div><div class="tn">Drone</div><div class="ts" id="tsDrone"></div></div>
       </button>
       <button class="tile" data-go="backing">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M14 9v18M24 9v18M34 9v18" stroke-width="5"/><path d="M5 31h38" stroke-width="1.5"/></svg>
@@ -523,7 +548,7 @@ footer{display:flex}
 
   <!-- MAQAM -->
   <section class="screen" id="maqam">
-    <p class="hint">Wheels: maqam and tonic · tap a key: <b>¼ tone down</b></p>
+    <p class="hint">Wheels: maqam and tonic · tap a key: <b>¼ tone down</b><span class="offnote"> · off now, ▶ to hear it</span></p>
     <div class="row"><div class="rw wide" id="rwPreset" aria-label="Maqam: drag up or down"></div><div class="rw" id="rwMaqam" aria-label="Tonic: drag up or down"></div><div class="sbtns"><button id="saveTun">＋ Save</button><button id="delTun">🗑 Delete</button></div></div>
     <div id="kb"></div>
   </section>
@@ -694,8 +719,9 @@ footer{display:flex}
   <!-- GESTURES -->
   <section class="screen" id="gest">
     <div id="gsCam"><canvas id="gsCv" width="480" height="360"></canvas><span id="gsStat"></span><button id="gsCamOff">▶ START</button></div>
-    <div id="gsList"></div>
-    <div class="row"><span class="hint">Hand away</span><div class="seg" id="gsAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div><button id="gsGo" style="flex:none">■ Stop</button></div>
+    <div id="gsMap"><svg id="gsWires"></svg><div id="gsMv"></div><div id="gsSn"></div></div>
+    <div id="gsBar"><p class="hint" id="gsHint"></p><div id="gsEdit" style="display:none"><b id="gsName"></b><input type="range" id="gsAmt" min="10" max="100" aria-label="How much"><button class="tg" id="gsFlip" aria-label="Flip the direction">⇅</button><button id="gsDel" aria-label="Remove the line">✕</button></div></div>
+    <div class="row"><span class="hint">Hand away</span><div class="seg" id="gsAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div></div>
   </section>
 </main>
 <div id="fxMenu"><b id="fxMenuT"></b><button id="fxRec">🎙 Record from the microphone</button><button id="fxLoad">📁 Load a sound file</button><button id="fxReset">↺ Back to the built-in sound</button><button id="fxCancel">Cancel</button></div>
@@ -784,7 +810,7 @@ function onMidi(e){
     if(typeof ltNote === "function") ltNote(d[1], d[2]);
     if(precise && arp.on){ arpPress(d[1], d[2]); showLive(); return; }   // the arp plays it instead
     s.held = s.held.filter(n => n !== d[1]); s.held.push(d[1]);
-    s.off = offsets[d[1] % 12]; sendBend(c);
+    s.off = tun(d[1]); sendBend(c);
     if(precise){ send(d); fwd.add(c * 128 + d[1]); }
     showLive();
   } else if(type === 0x80 || type === 0x90){
@@ -794,7 +820,7 @@ function onMidi(e){
     fwd.delete(k);
     s.held = s.held.filter(n => n !== d[1]);
     if(precise) send(d);
-    if(s.held.length){ s.off = offsets[s.held[s.held.length-1] % 12]; sendBend(c); }
+    if(s.held.length){ s.off = tun(s.held[s.held.length-1]); sendBend(c); }
     showLive();
   } else if(type === 0xE0){
     s.user = ((d[2] << 7) | d[1]) - 8192;
@@ -807,11 +833,11 @@ function onMidi(e){
   }
 }
 function retuneHeld(){
-  for(const c in chans){ const s = chans[c]; if(s.held.length){ s.off = offsets[s.held[s.held.length-1] % 12]; sendBend(+c); } }
+  for(const c in chans){ const s = chans[c]; if(s.held.length){ s.off = tun(s.held[s.held.length-1]); sendBend(+c); } }
 }
 // everything the phone plays by itself
 function stopApps(){
-  droneSet(false); bkStop(); arpStop(); aHeld = []; aDown = 0; spStop(true); tuStop(); bandStop(); gsStop(); thStop(); huOff(); ribStop();
+  droneSet(false); bkStop(); arpStop(); aHeld = []; aDown = 0; spStop(true); tuStop(); bandStop(); gsStop(); thStop(); huStop(); blStop(); shSet(false); ltStop(); flStop(); if(tilt) setTilt(false); ribStop();
   if(lp.state !== "empty") lpStopPlay();
   for(const i in phPlaying) delete phPlaying[i];
   for(const t in voices) vOff(t);
@@ -909,34 +935,26 @@ function route(){
   if(scr === "hum") drawHu();
   if(scr === "shake") drawSh();
   if(scr === "fx") drawFx();
-  if(scr === "gest" && !gsOn) gsOpen();
+  if(scr === "gest"){ drawGs(); getHands().catch(() => {}); }
   if(scr === "leds") drawLt();
   if(scr === "band") drawBand();
   if(scr === "floor") drawFl();
-  if(scr !== "floor") flStop();
   if(scr === "turing") drawTu();
-  if(scr !== "leds") ltStop();
-  if(scr !== "gest") gsStop();
-  if(scr !== "theremin") thStop(); if(scr !== "blow") blStop(); if(scr !== "hum") huStop(); if(scr !== "shake") shSet(false);
   if(scr !== "home") setArrange(false);
-  if(scr !== "xy" && tilt) setTilt(false);
   homeInfo();
 }
 window.addEventListener("hashchange", route);
 for(const t of document.querySelectorAll("[data-go]")) t.onclick = () => { if(!document.body.classList.contains("arrange")) location.hash = t.dataset.go; };
 $("back").onclick = () => history.length > 1 ? history.back() : (location.hash = "");
 function homeInfo(){
-  const tm = $("tsMaqam"), moved = offsets.some(v => v);
-  tm.textContent = !moved ? "Normal" : (preset && preset !== "Off" ? `${preset} on ${NAMES[root]}` : `Custom, on ${NAMES[root]}`);
-  tm.closest(".tile").classList.toggle("live", moved);
+  $("tsMaqam").textContent = (tunOn ? "On · " : "") + (preset ? `${preset} on ${NAMES[root]}` : `Custom, on ${NAMES[root]}`);
   const cur = songs[curSong];
   $("tsSet").textContent = cur ? `Now: ${cur.name}` : (songs.length ? `${songs.length} songs` : "Your songs");
   $("tsSet").closest(".tile").classList.toggle("live", !!cur);
   $("tsArp").textContent = arp.on ? `On · ${arp.bpm} BPM` : "Off";
   $("tsArp").closest(".tile").classList.toggle("live", arp.on);
   $("tsDrone").textContent = `${drone.on ? "On" : "Off"} · ${NAMES[droneNote()]}${drone.fifth ? " + 5th" : ""}`;
-  $("drQuick").textContent = drone.on ? "■" : "▶"; $("drQuick").classList.toggle("on", drone.on);
-  drawNow();
+  drawNow(); drawPw();
   $("tsDrone").closest(".tile").classList.toggle("live", drone.on);
   $("tsBack").textContent = bk.on ? `Playing · ${progTitle()}` : progTitle();
   $("tsBack").closest(".tile").classList.toggle("live", bk.on);
@@ -948,7 +966,6 @@ function homeInfo(){
 const NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const SOLF  = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
 const PRESETS = [
-  {name:"Off",    root:0, rel:{}},
   {name:"Rast",   root:0, rel:{4:-50, 11:-50}},
   {name:"Bayati", root:2, rel:{2:-50}},
   {name:"Saba",   root:2, rel:{2:-50}},
@@ -958,13 +975,17 @@ const PRESETS = [
 const CENTS_MAX = 50, PX_PER_50 = 90;
 let offsets = store.get("offsets", new Array(12).fill(0)).map(v => Math.max(-CENTS_MAX, Math.min(CENTS_MAX, v)));
 let root    = store.get("root", 0);
-let preset  = store.get("preset", "Off");
+let preset  = store.get("preset", "Rast");
+let tunOn   = store.get("tunOn", offsets.some(v => v));             // off: the keys play normal tuning, and the set tuning waits
+if(preset === "Off" || (preset === "Rast" && !offsets.some(v => v))){ preset = "Rast"; offsets = applyRel({4:-50, 11:-50}, root); }
+const tun = n => tunOn ? offsets[((n % 12) + 12) % 12] : 0;          // cents for a note, as it sounds now
+function tuneSet(on){ tunOn = on; tuned(); }
 let customs = store.get("customs", []);
 
 function applyRel(rel, r){ const o = new Array(12).fill(0); for(const k in rel) o[(+k + r) % 12] = rel[k]; return o; }
 function choose(name){
   const p = PRESETS.find(p => p.name === name), cu = customs.find(c => c.name === name);
-  if(p){ if(name !== "Off") root = p.root; offsets = applyRel(p.rel, root); }
+  if(p){ root = p.root; offsets = applyRel(p.rel, root); }
   else if(cu){ root = cu.root; offsets = cu.offsets.slice(); }
   preset = name; tuned();
 }
@@ -979,7 +1000,8 @@ function saveCustom(){
   store.set("customs", customs); preset = name; tuned();
 }
 function tuned(){
-  store.set("offsets", offsets); store.set("root", root); store.set("preset", preset);
+  store.set("offsets", offsets); store.set("root", root); store.set("preset", preset); store.set("tunOn", tunOn);
+  $("maqam").classList.toggle("off", !tunOn);
   drawChips(); layoutKb(); drawKb(); retuneHeld();
   if(drone.on) droneSet(true); else drawDrone();
   homeInfo();
@@ -1272,7 +1294,7 @@ function arpTick(){
     }
     const i = arp.pat === "random" ? Math.floor(Math.random() * seq.length) : aStep % seq.length;
     const {n, v} = seq[i];
-    s.off = offsets[n % 12];                         // maqam tuning for this note
+    s.off = tun(n);                         // maqam tuning for this note
     let b = Math.max(-8192, Math.min(8191, s.user + Math.round(s.off * UNITS_PER_CENT))) + 8192;
     if(b !== s.sent){ s.sent = b; sendAt([0xE0 | c, b & 127, b >> 7], t); }
     sendAt([0x90 | c, n, v], t); sendAt([0x80 | c, n, 0], t + len * arp.gate / 100);
@@ -1343,7 +1365,7 @@ function droneSet(on, again){                        // again: strike the notes 
   const stay = keep && c === dCh ? dNotes.filter(n => want.includes(n)) : [];
   for(const n of dNotes) if(!stay.includes(n)) send([0x80 | dCh, n, 0]);
   if(on){
-    dCh = c; const s = ch(c); s.off = offsets[droneNote()]; sendBend(c, true);      // tuned like the same key in the tuning
+    dCh = c; const s = ch(c); s.off = tun(droneNote()); sendBend(c, true);      // tuned like the same key in the tuning
     for(const n of want) if(!stay.includes(n)) send([0x90 | c, n, drone.vel]);
   }
   dNotes = want; drone.on = on;
@@ -1369,7 +1391,7 @@ function drawDrone(){
   $("dKeys")._lay(); [...$("dKeys").children].forEach((k, i) => { k.classList.toggle("sel", i === n); k.classList.toggle("ton", i === root); });
   $("dbtn").classList.toggle("on", drone.on);
   $("dName").textContent = NAMES[n];
-  const v = offsets[n];
+  const v = tun(n);
   $("dSub").textContent = (drone.on ? "Tap to stop" : "Tap to start") + (v ? ` · ${v > 0 ? "+" : "−"}${Math.abs(v)}¢` : "");
   $("d5").classList.toggle("on", drone.fifth); $("d8").classList.toggle("on", drone.octave);
   for(const b of $("dOct").children) b.classList.toggle("sel", +b.dataset.v === drone.oct);
@@ -1387,7 +1409,6 @@ $("d8").onclick = () => { drone.octave = !drone.octave; droneRefresh(); };
 $("dOct").onclick = e => { if(e.target.dataset.v){ drone.oct = +e.target.dataset.v; droneRefresh(); } };
 $("dVel").onchange = e => { drone.vel = +e.target.value; droneRefresh(true); };
 $("dCh").onchange = e => { drone.chan = +e.target.value; droneRefresh(true); };
-$("drQuick").addEventListener("click", e => { e.stopPropagation(); droneSet(!drone.on); });      // start and stop from the home screen
 
 // ================= backing =================
 // chord symbols: root + quality; progressions in Roman numerals follow the key
@@ -1581,8 +1602,8 @@ function drawRib(){
   const [lo] = ribRange(), H = box.clientHeight;
   for(let k = 0; k <= RIB_SEMIS; k++){
     const n = lo + k, f = document.createElement("div"), pc = n % 12;
-    f.className = "fr" + (isBlack(pc) ? "" : " w") + (pc === root ? " root" : "") + (offsets[pc] ? " moved" : "");
-    f.style.top = (H - ((k + offsets[pc] / 100) / RIB_SEMIS) * H) + "px";
+    f.className = "fr" + (isBlack(pc) ? "" : " w") + (pc === root ? " root" : "") + (tun(pc) ? " moved" : "");
+    f.style.top = (H - ((k + tun(pc) / 100) / RIB_SEMIS) * H) + "px";
     f.innerHTML = `<span>${NAMES[pc]}</span>`; box.appendChild(f);
   }
   for(const [id, k] of [["ribMode","mode"],["ribOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(rib[k]));
@@ -1590,7 +1611,7 @@ function drawRib(){
 function ribAt(e){
   const r = $("rib").getBoundingClientRect(), [lo] = ribRange();
   let p = lo + (1 - (e.clientY - r.top) / r.height) * RIB_SEMIS;
-  if(rib.mode === "fret"){ const n = Math.round(p); p = n + offsets[((n % 12) + 12) % 12] / 100; }
+  if(rib.mode === "fret"){ const n = Math.round(p); p = n + tun(n) / 100; }
   return {p, x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: e.clientY - r.top, xp: e.clientX - r.left};
 }
 function ribBend(p){
@@ -1801,6 +1822,8 @@ function drawTh(){
   $("thStart").style.display = thStream ? "none" : "";
 }
 async function thStart(){
+  if(thStream || thStart.busy) return; thStart.busy = true; setTimeout(() => thStart.busy = false, 1500);
+  oneCamera("theremin");
   $("thStart").textContent = "Loading…";
   try{
     thHL = await getHands();
@@ -1838,7 +1861,7 @@ function thLoop(){
     if(pinch) thVoiceOff();
     else {
       let p = 12 * (th.oct + 1) + root + k * 24;
-      if(th.mode === "fret"){ const q = Math.round(p); p = q + offsets[((q % 12) + 12) % 12] / 100; }
+      if(th.mode === "fret"){ const q = Math.round(p); p = q + tun(q) / 100; }
       thVoice(p, thX);
     }
   } else { thVoiceOff(); $("thMeter").firstChild.style.width = "0"; }
@@ -1873,6 +1896,7 @@ function drawBl(){
   $("blSens").value = bl.sens;
 }
 async function blStart(){
+  if(blStream || blStart.busy) return; blStart.busy = true; setTimeout(() => blStart.busy = false, 1500);
   try{ blStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch(e){ return showMsg("The microphone was not allowed. Allow the microphone for this app or site."); }
   blCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1928,6 +1952,7 @@ function pitchOf(buf, sr){
   return sr / (bestLag + sh);
 }
 async function huStart(){
+  if(huStream || huStart.busy) return; huStart.busy = true; setTimeout(() => huStart.busy = false, 1500);
   try{ huStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch(e){ return showMsg("The microphone was not allowed. Allow the microphone for this app or site."); }
   huCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1959,7 +1984,7 @@ async function huStart(){
 }
 function huPlay(n){
   const c = lastCh; vOff("hu"); vOn("hu", n, 96); huNote = n;
-  const s = ch(c); s.off = offsets[((n % 12) + 12) % 12]; sendBend(c);          // follows the maqam tuning
+  const s = ch(c); s.off = tun(n); sendBend(c);          // follows the maqam tuning
 }
 function huGlide(m){
   const c = lastCh;
@@ -2129,70 +2154,151 @@ function fxTrim(b){   // cut the silence before the sound starts
 $("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
 $("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
 
-// ================= gestures: ready-made hand moves, each switched on or off =================
-const GS = [
-  {id:"near",  ic:"✋", t:"Closer",       d:"opens the filter"},
-  {id:"fist",  ic:"✊", t:"Fist",         d:"adds resonance"},
-  {id:"wave",  ic:"👋", t:"Wave",         d:"vibrato"},
-  {id:"tilt",  ic:"🫱", t:"Tip sideways", d:"bends the pitch"},
-  {id:"high",  ic:"☝️", t:"Higher",       d:"organ volume"},
-  {id:"pinch", ic:"🤏", t:"Pinch",        d:"holds the notes"}
+// ================= gestures: hand moves on the left, sounds on the right, lines between them =================
+const GS_MOVES = [
+  {id:"near",  ic:"✋", t:"Closer"},
+  {id:"fist",  ic:"✊", t:"Fist"},
+  {id:"pinch", ic:"🤏", t:"Pinch"},
+  {id:"wave",  ic:"👋", t:"Wave"},
+  {id:"tilt",  ic:"🫱", t:"Tip sideways"},
+  {id:"high",  ic:"☝️", t:"Higher"}
 ];
-const GS_CC = {near:48, fist:49, high:4, pinch:64};
-const gs = Object.assign({on:["near", "fist"], away:"back"}, store.get("gs3", {}));
-const gsSave = () => store.set("gs3", gs);
-let gsOn = false, gsStarting = false, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null, gsSeen = -1e9, gsLastF = 0;
-let gsF = {}, gsX = [], gsT = {}, gsV = {}, gsSent = {}, gsSentAt = {}, gsCh = 0, gsLo = .11, gsHi = .32, gsPin = false, gsErr = null;
-// where a control rests when no hand is there: the knob's own value if you have turned it, otherwise fully open (filter, volume) or off
-const gsRest = id => { const k = (ch(gsCh).knob || {})[GS_CC[id]]; return id === "near" || id === "high" ? (k ?? 127) / 127 : id === "fist" ? (k ?? 0) / 127 : 0; };
+// rest: where a sound goes when no hand is there, unless its knob on the Nord was turned
+const GS_SOUNDS = [
+  {id:"filter", t:"Filter",    col:"#f4b23c", cc:48, rest:1},
+  {id:"reso",   t:"Resonance", col:"#ff5a6e", cc:49, rest:0},
+  {id:"delay",  t:"Delay",     col:"#4fc3d9", cc:76, rest:0, sw:80},      // sw: the delay's on/off button
+  {id:"vib",    t:"Vibrato",   col:"#b790ff", rest:0},
+  {id:"bend",   t:"Bend",      col:"#7ad28a", rest:0}
+];
+const gsMove = id => GS_MOVES.find(m => m.id === id), gsSound = id => GS_SOUNDS.find(s => s.id === id);
+const gs = Object.assign({links:[{m:"near", s:"filter", amt:1, flip:false}, {m:"fist", s:"reso", amt:1, flip:false}], away:"back"}, store.get("gs4", {}));
+gs.links = gs.links.filter(l => gsMove(l.m) && gsSound(l.s));
+const gsSave = () => store.set("gs4", gs);
+const gsLinked = s => gs.links.some(l => l.s === s);
+const gsFind = (m, s) => gs.links.find(l => l.m === m && l.s === s);
+let gsOn = false, gsStarting = 0, gsTry = 0, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null, gsSeen = -1e9, gsLastF = 0;
+let gsF = {}, gsX = [], gsT = {}, gsM = {}, gsV = {}, gsSent = {}, gsSentAt = {}, gsCh = 0, gsLo = .11, gsHi = .32, gsErr = null, gsW = 0;
+let gsSel = null, gsPick = null, gsDrag = null;      // the chosen line, a tapped move waiting for a sound, a line being drawn
+const gsRest = s => { const k = s.cc && (ch(gsCh).knob || {})[s.cc]; return k != null ? k / 127 : s.rest; };
+
+// ---------- the map ----------
 (function(){
-  for(const g of GS){
-    const b = document.createElement("button"); b.className = "gr"; b.dataset.id = g.id;
-    b.innerHTML = `<i class="gm"></i><span class="gi">${g.ic}</span><span class="gt"><b>${g.t}</b><small>${g.d}</small></span><span class="sw"></span>`;
-    b.onclick = () => { gs.on = gs.on.includes(g.id) ? gs.on.filter(x => x !== g.id) : [...gs.on, g.id]; if(!gs.on.includes(g.id)) gsRelease(g.id); gsSave(); drawGs(); };
-    $("gsList").appendChild(b);
-  }
+  const node = (o, side) => { const b = document.createElement("button"); b.className = "gn " + side; b.dataset.id = o.id;
+    b.innerHTML = side === "mv" ? `<i class="gm"></i><span class="gi">${o.ic}</span><b>${o.t}</b><u></u>` : `<i class="gm"></i><u></u><b>${o.t}</b>`;
+    if(o.col) b.style.setProperty("--c", o.col); return b; };
+  for(const m of GS_MOVES) $("gsMv").appendChild(node(m, "mv"));
+  for(const s of GS_SOUNDS) $("gsSn").appendChild(node(s, "sn"));
+  const map = $("gsMap"), nodeAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest(".gn"); };
+  // near enough counts: the finger covers the target
+  const target = (x, y, side) => { const hit = nodeAt(x, y); if(hit && hit.classList.contains(side)) return hit;
+    let best = null, bd = 60; for(const n of map.querySelectorAll("." + side)){ const r = n.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = n; } } return best; };
+  map.addEventListener("pointerdown", e => {
+    const n = e.target.closest(".gn");
+    if(!n){ const p = e.target.closest("path[data-k]"); gsPick = null; gsSel = p ? p.dataset.k : null; return drawMap(); }
+    e.preventDefault(); map.setPointerCapture(e.pointerId);
+    gsDrag = {from:n, side:n.classList.contains("mv") ? "mv" : "sn", x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, moved:false, to:null};
+  });
+  map.addEventListener("pointermove", e => {
+    if(!gsDrag) return;
+    gsDrag.x = e.clientX; gsDrag.y = e.clientY;
+    if(Math.hypot(e.clientX - gsDrag.x0, e.clientY - gsDrag.y0) > 10) gsDrag.moved = true;
+    if(gsDrag.moved){ gsPick = null; gsDrag.to = target(e.clientX, e.clientY, gsDrag.side === "mv" ? "sn" : "mv"); drawMap(); }
+  });
+  map.addEventListener("pointerup", () => {
+    const d = gsDrag; gsDrag = null; if(!d) return;
+    const me = {side:d.side, id:d.from.dataset.id};
+    if(d.moved){ if(d.to) gsConnect(me, {side:d.side === "mv" ? "sn" : "mv", id:d.to.dataset.id}); }
+    else if(gsPick && gsPick.side !== me.side){ const p = gsPick; gsPick = null; gsConnect(p, me); }        // tap one side, then the other
+    else gsPick = gsPick && gsPick.id === me.id ? null : me;
+    if(gsPick) gsSel = null;
+    drawMap();
+  });
+  map.addEventListener("pointercancel", () => { gsDrag = null; drawMap(); });
+  addEventListener("resize", () => drawMap());
 })();
+function gsConnect(a, b){
+  const m = a.side === "mv" ? a.id : b.id, s = a.side === "mv" ? b.id : a.id;
+  if(!gsFind(m, s)){ gs.links.push({m, s, amt:1, flip:false}); gsSave(); }
+  gsSel = m + ">" + s;                                 // new or already there: chosen, so its settings show
+}
+function gsUnlink(m, s){ gs.links = gs.links.filter(l => !(l.m === m && l.s === s)); if(!gsLinked(s)) gsRelease(s); gsSave(); gsSel = null; drawMap(); }
+const gsSelLink = () => { if(!gsSel) return null; const [m, s] = gsSel.split(">"); return gsFind(m, s); };
+function drawMap(){
+  const map = $("gsMap"), svg = $("gsWires"), box = map.getBoundingClientRect(); if(!box.width) return;
+  const port = n => { const r = n.querySelector("u").getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; };
+  const curve = ([x0, y0], [x1, y1]) => { const k = (x1 - x0) * .5; return `M${x0} ${y0} C${x0 + k} ${y0} ${x1 - k} ${y1} ${x1} ${y1}`; };
+  const N = (side, id) => map.querySelector(`.${side}[data-id="${id}"]`);
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  let h = "";
+  for(const l of gs.links){ const k = l.m + ">" + l.s, d = curve(port(N("mv", l.m)), port(N("sn", l.s)));
+    h += `<path class="hit" data-k="${k}" d="${d}"/><path class="wire${gsSel === k ? " sel" : ""}" data-w="${k}" d="${d}" stroke="${gsSound(l.s).col}"/>`; }
+  if(gsDrag && gsDrag.moved){ const a = port(gsDrag.from), b = gsDrag.to ? port(gsDrag.to) : [gsDrag.x - box.left, gsDrag.y - box.top];
+    h += `<path class="wire new" d="${gsDrag.side === "mv" ? curve(a, b) : curve(b, a)}"/>`; }
+  svg.innerHTML = h;
+  for(const n of map.querySelectorAll(".gn")){
+    const mv = n.classList.contains("mv"), id = n.dataset.id;
+    n.classList.toggle("on", gs.links.some(l => (mv ? l.m : l.s) === id));
+    n.classList.toggle("pick", !!(gsPick && gsPick.id === id) || !!(gsDrag && gsDrag.moved && (gsDrag.to === n || gsDrag.from === n)));
+    n.classList.toggle("wait", !!gsPick && (gsPick.side === "mv") !== mv);
+  }
+  const l = gsSelLink(); $("gsHint").style.display = l ? "none" : ""; $("gsEdit").style.display = l ? "" : "none";
+  $("gsHint").textContent = gsPick ? `Now tap a ${gsPick.side === "mv" ? "sound" : "move"}` : gs.links.length ? "Drag from a move to a sound · tap a line to change it" : "Drag from a move to a sound";
+  if(l){ $("gsName").textContent = `${gsMove(l.m).t} → ${gsSound(l.s).t}`; $("gsAmt").value = Math.round(l.amt * 100); $("gsFlip").classList.toggle("on", !!l.flip); }
+}
+$("gsFlip").onclick = () => { const l = gsSelLink(); if(l){ l.flip = !l.flip; gsSave(); drawMap(); } };
+$("gsAmt").oninput = e => { const l = gsSelLink(); if(l){ l.amt = e.target.value / 100; gsSave(); } };
+$("gsDel").onclick = () => { const l = gsSelLink(); if(l) gsUnlink(l.m, l.s); };
+
+function gsMeters(){                                    // live levels on the nodes and the lines
+  const show = $("gest").classList.contains("show"); if(!show) return;
+  for(const n of $("gsMap").querySelectorAll(".gn")){
+    const mv = n.classList.contains("mv"), v = !gsOn ? 0 : mv ? (gsHand ? Math.abs(gsM[n.dataset.id] || 0) : 0) : gsLinked(n.dataset.id) ? Math.abs(gsV[n.dataset.id] || 0) : 0;
+    n.firstChild.style.width = Math.min(1, v) * 100 + "%";
+  }
+  for(const p of $("gsWires").querySelectorAll(".wire[data-w]")){ const v = gsOn && gsHand ? Math.min(1, Math.abs(gsM[p.dataset.w.split(">")[0]] || 0)) : 0; p.style.strokeWidth = 3 + 5 * v; p.style.opacity = gsOn && gsHand ? .4 + .6 * v : ""; }
+}
 function drawGs(){
-  for(const b of $("gsList").children) b.classList.toggle("on", gs.on.includes(b.dataset.id));
   for(const b of $("gsAway").children) b.classList.toggle("sel", b.dataset.v === gs.away);
   $("gsCamOff").style.display = gsOn ? "none" : ""; $("gsCamOff").textContent = gsStarting ? "Starting…" : "▶ START";
-  $("gsGo").style.visibility = gsOn ? "visible" : "hidden"; $("gsStat").style.display = gsOn ? "" : "none";
-  if(!gsOn){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); for(const b of $("gsList").children) b.firstChild.style.width = "0"; }
-  const t = $("tsGest"); if(t){ t.textContent = gsOn ? "On" : gs.on.length ? GS.filter(g => gs.on.includes(g.id)).map(g => g.t).join(", ") : "None chosen"; }
+  $("gsStat").style.display = gsOn ? "" : "none";
+  if(!gsOn){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
+  drawMap(); gsMeters(); drawPw();
 }
 $("gsAway").onclick = e => { const v = e.target.dataset.v; if(v){ gs.away = v; gsSave(); drawGs(); } };
-$("gsGo").onclick = () => gsStop();
-$("gsCamOff").onclick = () => gsStart();
+$("gsCamOff").onclick = () => gsSwitch(!gsStarting);
 function gsStatus(t, cls = ""){ const e = $("gsStat"); if(e.textContent !== t) e.textContent = t; e.className = cls; }
-async function gsOpen(){                              // on opening the screen: load the tracker ahead; start at once if the camera is already allowed
-  drawGs(); getHands().catch(() => {});
-  try{ const p = await navigator.permissions.query({name:"camera"}); if(p.state === "granted" && $("gest").classList.contains("show")) gsStart(); }catch(e){}
-}
-async function gsStart(){
+const gsSwitch = on => on ? gsStart() : gsStop();
+async function gsStart(){                              // runs on until switched off, also while you are on another screen
   if(gsOn || gsStarting) return;
-  gsStarting = true; drawGs();
-  const quit = m => { gsStarting = false; if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; } drawGs(); if(m) showMsg(m); };
+  oneCamera("gest");
+  const me = gsStarting = ++gsTry; drawGs();
+  let stream = null;
+  const quit = m => { if(stream) for(const t of stream.getTracks()) t.stop(); if(gsStarting === me) gsStarting = 0; drawGs(); if(m) showMsg(m); };
   try{ gsHL = await getHands(); } catch(e){ return quit("The hand tracker did not load: " + (e.message || e)); }
-  try{ gsStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}}, audio:false}); }
+  if(gsStarting !== me) return quit();
+  try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}}, audio:false}); }
   catch(e){ return quit("The camera was not allowed (" + (e.name || e) + "). Allow it for this app or site."); }
-  gsVid = document.createElement("video"); gsVid.playsInline = true; gsVid.muted = true; gsVid.srcObject = gsStream;
-  try{ await gsVid.play(); } catch(e){ return quit("The camera did not start: " + (e.message || e)); }
-  if(!$("gest").classList.contains("show") || document.visibilityState === "hidden") return quit();      // left the screen meanwhile
-  gsStarting = false; gsOn = true; gsCh = lastCh; gsF = {}; gsX = []; gsT = {}; gsSent = {}; gsHand = null; gsSeen = -1e9; gsLo = .11; gsHi = .32; gsPin = false;
-  gsV = {}; for(const g of GS) gsV[g.id] = gsRest(g.id);
+  if(gsStarting !== me) return quit();                  // switched off meanwhile
+  const vid = document.createElement("video"); vid.playsInline = true; vid.muted = true; vid.srcObject = stream;
+  try{ await vid.play(); } catch(e){ return quit("The camera did not start: " + (e.message || e)); }
+  if(gsStarting !== me) return quit();
+  gsStream = stream; gsVid = vid; gsStarting = 0; gsOn = true; gsCh = lastCh; gsF = {}; gsX = []; gsM = {}; gsT = {}; gsSent = {}; gsHand = null; gsSeen = -1e9; gsLo = .11; gsHi = .32; gsLastT = -1; gsErr = null;
+  gsV = {}; for(const s of GS_SOUNDS) gsV[s.id] = gsRest(s);
   drawGs(); gsLoop();
 }
-function gsRelease(id){                               // put one control back where it rests
-  if(id === "wave" || id === "tilt"){ gsT[id] = gsV[id] = 0; if(!gsOn || !gs.on.some(x => x === "wave" || x === "tilt")){ ch(gsCh).ges = 0; sendBend(gsCh); } return; }
+function gsRelease(id){                                 // put one sound back where it rests
+  const s = gsSound(id);
+  if(!s.cc){ gsV[id] = 0; if(!["vib", "bend"].some(gsLinked) || !gsOn){ ch(gsCh).ges = 0; sendBend(gsCh); } return; }
   if(gsSent[id] == null) return;
-  gsV[id] = gsRest(id); send([0xB0 | gsCh, GS_CC[id], Math.round(gsV[id] * 127)]); delete gsSent[id]; delete gsT[id];
+  gsV[id] = gsRest(s); send([0xB0 | gsCh, s.cc, Math.round(gsV[id] * 127)]); delete gsSent[id];
 }
 function gsStop(){
+  gsStarting = 0;
   if(gsRaf) cancelAnimationFrame(gsRaf); gsRaf = null;
   if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; }
-  if(gsOn){ for(const g of GS) gsRelease(g.id); ch(gsCh).ges = 0; sendBend(gsCh); }
-  gsOn = false; gsHand = null; drawGs();
+  if(gsOn){ gsOn = false; for(const s of GS_SOUNDS) gsRelease(s.id); }
+  gsHand = null; drawGs();
 }
 // one-euro filter: steady when the hand is still, quick when it moves
 function gsEuro(k, x, dt, min, beta){
@@ -2201,7 +2307,7 @@ function gsEuro(k, x, dt, min, beta){
   f.d += ((x - f.x) / dt - f.d) * a(1); f.x += (x - f.x) * a(min + beta * Math.abs(f.d)); return f.x;
 }
 const clamp01 = x => Math.max(0, Math.min(1, x));
-// read the hand: what each move asks for, 0..1 (tilt: -1..1)
+// read the hand: how much of each move there is, 0..1 (tilt: -1..1)
 function gsRead(now){
   if(!(gsVid.readyState >= 2 && gsVid.currentTime !== gsLastT)) return;
   gsLastT = gsVid.currentTime; let h = null;
@@ -2214,49 +2320,59 @@ function gsRead(now){
   // the range learns how near and far you really go
   if(size > gsHi) gsHi += (Math.min(.6, size) - gsHi) * .15; if(size < gsLo) gsLo += (Math.max(.05, size) - gsLo) * .15;
   const cx = 1 - (h[0].x + h[5].x + h[17].x) / 3, cy = (h[0].y + h[5].y + h[17].y) / 3;
-  gsT.near = .12 + .88 * clamp01((size - gsLo) / (gsHi - gsLo));                           // never fully shut, so the sound does not vanish
+  gsM.near = clamp01((size - gsLo) / (gsHi - gsLo));
   const tips = [8, 12, 16, 20].reduce((a, k) => a + D(0, k), 0) / 4 / palm;                 // about 2 for an open hand, 1 for a fist
-  gsT.fist = clamp01((1.7 - gsEuro("tips", tips, dt, 2, 1)) / .55);
+  gsM.fist = clamp01((1.7 - gsEuro("tips", tips, dt, 2, 1)) / .55);
   gsX.push({x:cx, t:now}); gsX = gsX.filter(p => now - p.t < 700);                          // waving: quick turns left and right
   let turns = 0, dir = 0, ext = gsX[0].x; for(const p of gsX){ const d = p.x - ext; if(Math.abs(d) > .012 && Math.sign(d) !== dir){ if(dir) turns++; dir = Math.sign(d); ext = p.x; } else if(Math.sign(d) === dir) ext = p.x; }
   const span = Math.max(...gsX.map(p => p.x)) - Math.min(...gsX.map(p => p.x));
-  gsT.wave = turns >= 2 ? clamp01(.35 + span * 3) : 0;
+  gsM.wave = turns >= 2 ? clamp01(.35 + span * 3) : 0;
   let vx = -(h[17].x - h[5].x) * ar, vy = h[17].y - h[5].y; if(vx < 0){ vx = -vx; vy = -vy; }  // the line of the knuckles, as you see it in the mirror
   const ang = gsEuro("ang", Math.atan2(vy, Math.max(.001, vx)) * 180 / Math.PI, dt, 1.5, .02);
-  gsT.tilt = Math.abs(ang) < 14 ? 0 : Math.sign(ang) * clamp01((Math.abs(ang) - 14) / 36);
-  gsT.high = clamp01((.85 - gsEuro("cy", cy, dt, 1.5, 4)) / .6);
-  const pd = D(4, 8) / palm; gsPin = gsPin ? pd < .5 : pd < .3; gsT.pinch = gsPin && gsT.fist < .6 ? 1 : 0;
+  gsM.tilt = Math.abs(ang) < 14 ? 0 : Math.sign(ang) * clamp01((Math.abs(ang) - 14) / 36);
+  gsM.high = clamp01((.85 - gsEuro("cy", cy, dt, 1.5, 4)) / .6);
+  gsM.pinch = clamp01((1 - gsEuro("pd", D(4, 8) / palm, dt, 2, 2)) / .75) * clamp01((.95 - gsM.fist) / .25);      // thumb to index, but not in a fist
 }
+// what the lines ask of one sound: 0..1 (bend: -1..1); with several lines the strongest one wins
+function gsAsk(s){
+  let best = null;
+  for(const l of gs.links) if(l.s === s.id){
+    let v = gsM[l.m] || 0;
+    if(s.id === "bend"){ v = (l.flip ? -v : v) * l.amt; best = clampB((best || 0) + v); continue; }
+    if(l.m === "tilt") v = (v + 1) / 2;                 // level hand = the middle
+    if(l.flip) v = 1 - v;
+    v = s.rest ? 1 - l.amt * (1 - v) : v * l.amt;       // the amount is how far it moves away from rest
+    best = best == null ? v : Math.max(best, v);
+  }
+  return s.id === "filter" && best != null ? .12 + .88 * best : best;        // never fully shut, so the sound does not vanish
+}
+const clampB = x => Math.max(-1, Math.min(1, x));
 function gsLoop(){
   if(!gsOn) return;
   gsRaf = requestAnimationFrame(gsLoop);
   const now = performance.now();
-  try{ gsRead(now); gsWrite(now); gsPaint(); } catch(e){ gsErr = e.message || String(e); }
+  try{ gsRead(now); gsWrite(now); if($("gest").classList.contains("show")){ gsPaint(); gsMeters(); } } catch(e){ gsErr = e.message || String(e); }
   if(gsErr) gsStatus("Tracker: " + gsErr.slice(0, 60), "bad"); else gsStatus(gsHand ? "Hand found" : "Show your hand to the camera", gsHand ? "ok" : "");
 }
-let gsW = 0;
 function gsWrite(now){
   const dt = Math.min(.1, (now - gsW) / 1000); gsW = now;
-  if(lastCh !== gsCh && !gsHand){ for(const g of GS) gsRelease(g.id); ch(gsCh).ges = 0; sendBend(gsCh); gsCh = lastCh; }   // you moved to the other panel
-  for(const g of GS){
-    const id = g.id, on = gs.on.includes(id), row = $("gsList").children[GS.indexOf(g)];
-    if(!on){ row.firstChild.style.width = "0"; continue; }
-    const quick = id === "wave" || id === "tilt" || id === "pinch";
-    // no hand: notes, vibrato and bend always let go; the rest goes back slowly, or stays
-    const to = gsHand ? (gsT[id] ?? gsRest(id)) : quick ? 0 : gs.away === "stay" && gsSent[id] != null ? gsV[id] : gsRest(id);
-    const tau = id === "pinch" ? 0 : gsHand ? .045 : quick ? .06 : .4;
-    gsV[id] = tau ? gsV[id] + (to - gsV[id]) * (1 - Math.exp(-dt / tau)) : to;
-    row.firstChild.style.width = Math.abs(gsV[id]) * 100 + "%";
-    if(GS_CC[id] == null) continue;
+  if(lastCh !== gsCh && !gsHand){ for(const s of GS_SOUNDS) gsRelease(s.id); ch(gsCh).ges = 0; sendBend(gsCh); gsCh = lastCh; }   // you moved to the other panel
+  for(const s of GS_SOUNDS){
+    const id = s.id; if(!gsLinked(id)) continue;
+    // no hand: vibrato and bend always let go; the rest goes back slowly, or stays
+    const to = gsHand ? gsAsk(s) : !s.cc ? 0 : gs.away === "stay" && gsSent[id] != null ? gsV[id] : gsRest(s);
+    gsV[id] += (to - gsV[id]) * (1 - Math.exp(-dt / (gsHand ? .045 : s.cc ? .4 : .06)));
+    if(!s.cc) continue;
     const v = Math.round(clamp01(gsV[id]) * 127);
     if(gsSent[id] == null && !gsHand) continue;                                             // say nothing until a hand has been there
-    if(v !== gsSent[id] && now - (gsSentAt[id] || 0) > 15){ gsSent[id] = v; gsSentAt[id] = now; send([0xB0 | gsCh, GS_CC[id], v]); }
+    if(v !== gsSent[id] && now - (gsSentAt[id] || 0) > 15){
+      if(gsSent[id] == null && s.sw) send([0xB0 | gsCh, s.sw, 127]);                        // the delay has to be on to be heard
+      gsSent[id] = v; gsSentAt[id] = now; send([0xB0 | gsCh, s.cc, v]);
+    }
   }
-  if(gs.on.includes("wave") || gs.on.includes("tilt")){
-    const vib = gs.on.includes("wave") ? Math.sin(now / 1000 * 2 * Math.PI * 5.5) * gsV.wave * .5 : 0, bend = gs.on.includes("tilt") ? gsV.tilt * 2 : 0;
-    const u = Math.abs(vib) + Math.abs(bend) < .01 ? 0 : Math.round((vib + bend) * 4096);
-    if(u !== ch(gsCh).ges){ ch(gsCh).ges = u; sendBend(gsCh); }
-  }
+  const vib = gsLinked("vib") ? Math.sin(now / 1000 * 2 * Math.PI * 5.5) * gsV.vib * .5 : 0, bend = gsLinked("bend") ? gsV.bend * 2 : 0;
+  const u = Math.abs(vib) + Math.abs(bend) < .01 ? 0 : Math.round((vib + bend) * 4096);
+  if(u !== (ch(gsCh).ges || 0)){ ch(gsCh).ges = u; sendBend(gsCh); }
 }
 function gsPaint(){
   const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -2264,13 +2380,50 @@ function gsPaint(){
   g.fillStyle = "rgba(10,10,12,.55)"; g.fillRect(0, 0, W, H);
   const h = gsHand; if(!h) return;
   const P = i => [(1 - h[i].x) * W, h[i].y * H], cx = (P(0)[0] + P(5)[0] + P(17)[0]) / 3, cy = (P(0)[1] + P(5)[1] + P(17)[1]) / 3;
-  const n = gs.on.includes("near") ? clamp01(gsV.near) : .4, f = gs.on.includes("fist") ? clamp01(gsV.fist) : 0, r = 40 + n * 120;
-  const col = `${Math.round(244 - 33 * f)},${Math.round(178 - 146 * f)},60`, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+  const r = 40 + (gsM.near || 0) * 120, col = "244,178,60", gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
   gr.addColorStop(0, `rgba(${col},.55)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
   g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 3; g.lineCap = "round";
   for(const [a, b] of HAND_LINKS){ g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); }
-  if(gsPin && gs.on.includes("pinch")){ const [x, y] = P(8); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
 }
+
+// ================= on and off from the home screen, for every app that can run by itself =================
+// (Setlist, Ribbon, Chords, Scales, and Phrases only play while you touch them, so they have no switch)
+const SWITCH = {
+  maqam:   {on:() => tunOn,       set:v => tuneSet(v), head:true},
+  gest:    {on:() => gsOn || !!gsStarting, set:v => gsSwitch(v), head:true},
+  drone:   {on:() => drone.on,    set:v => droneSet(v)},
+  xy:      {on:() => tilt,        set:v => setTilt(v)},
+  arp:     {on:() => arp.on,      set:v => { if(v && mode !== "precise") return showMsg("The arp needs Precise mode (⚙) and Local Off on the Nord."); if(v !== arp.on) $("arpOn").onclick(); }},
+  backing: {on:() => bk.on,       set:v => v ? bkStart() : bkStop()},
+  band:    {on:() => band.on,     set:v => v ? bandStart() : bandStop()},
+  looper:  {on:() => lp.state === "play" || lp.state === "dub" || lp.state === "rec", set:v => { if(!v) lpStopPlay(); else if(lp.state === "empty") location.hash = "looper"; else lpMain(); }},
+  theremin:{on:() => !!thStream,  set:v => v ? thStart() : thStop(), head:true},
+  blow:    {on:() => !!blStream,  set:v => v ? blStart() : blStop(), head:true},
+  hum:     {on:() => !!huStream,  set:v => v ? huStart() : huStop(), head:true},
+  shake:   {on:() => shOn,        set:v => shSet(v)},
+  fx:      {on:() => fx.keys,     set:v => { if(v !== fx.keys) $("fxKeys").onclick(); }},      // the Nord's top octave plays the pads
+  leds:    {on:() => ltOn,        set:v => v ? ltStart() : ltStop()},
+  floor:   {on:() => !!flStream,  set:v => v ? flStart() : flStop()},
+  turing:  {on:() => tu.on,       set:v => v ? tuStart() : tuStop()}
+};
+const oneCamera = who => { if(who !== "gest") gsStop(); if(who !== "theremin") thStop(); if(who !== "floor") flStop(); };
+const pwOf = {};
+for(const id in SWITCH){
+  const t = document.querySelector(`.tile[data-go="${id}"]`), b = document.createElement("span");
+  b.className = "pw"; b.setAttribute("role", "button"); b.setAttribute("aria-label", "On or off"); t.appendChild(b); pwOf[id] = b;
+  b.addEventListener("pointerdown", e => { if(!document.body.classList.contains("arrange")) e.stopPropagation(); });
+  b.addEventListener("click", e => { if(document.body.classList.contains("arrange")) return; e.stopPropagation(); flipApp(id); });
+}
+function flipApp(id, v = !SWITCH[id].on()){ if(SWITCH[id].on() !== v) SWITCH[id].set(v); drawPw(); }
+function drawPw(){
+  const put = (b, on) => { const t = on ? "■" : "▶"; if(b.textContent !== t) b.textContent = t; b.classList.toggle("on", on); };
+  for(const id in SWITCH){ const on = SWITCH[id].on(); put(pwOf[id], on); pwOf[id].parentElement.classList.toggle("live", on); }
+  const scr = location.hash.slice(1), s = SWITCH[scr], hb = $("hpw");
+  hb.style.display = s && s.head ? "" : "none"; if(s && s.head) put(hb, s.on());
+  const t = $("tsGest"), txt = gsStarting ? "Starting…" : gsOn ? (gsErr ? "Tracker problem" : gsHand ? "Hand found" : "Show your hand") : gs.links.length ? [...new Set(gs.links.map(l => gsSound(l.s).t))].join(", ") : "Nothing mapped yet";
+  if(t.textContent !== txt) t.textContent = txt;
+}
+$("hpw").onclick = () => flipApp(location.hash.slice(1));
 
 // ================= lights: the drawbar LED bars as a 9 x 8 screen =================
 const LT_CC = [9, 14, 15, 16, 17, 18, 19, 20, 21];      // the nine organ drawbars (16' ... 1')
@@ -2823,7 +2976,7 @@ function drawFl(){
 }
 for(const [id, key] of [["flGrid","grid"],["flSnd","snd"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; fl[key] = v; flSave(); drawFl(); };
 $("flSens").oninput = e => { fl.sens = +e.target.value; flSave(); };
-$("flCam").onclick = () => { fl.cam = fl.cam === "environment" ? "user" : "environment"; flSave(); if(flStream){ flStop(); flStart(); } else drawFl(); };
+$("flCam").onclick = () => { fl.cam = fl.cam === "environment" ? "user" : "environment"; flSave(); if(flStream){ flStop(); flStart.busy = false; flStart(); } else drawFl(); };
 $("flStart").onclick = () => flStart();
 $("flStop").onclick = () => flStop();
 $("flCv").addEventListener("pointerdown", e => {
@@ -2835,6 +2988,8 @@ $("flCv").addEventListener("pointerdown", e => {
   if(!flStream) flPaint();
 });
 async function flStart(){
+  if(flStream || flStart.busy) return; flStart.busy = true; setTimeout(() => flStart.busy = false, 1500);
+  oneCamera("floor");
   $("flStart").textContent = "Starting…";
   try{ flStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:fl.cam, width:{ideal:640}, height:{ideal:480}}, audio:false}); }
   catch(e){ $("flStart").textContent = "▶ START CAMERA"; return showMsg("The camera was not allowed (" + (e.name || e) + "). Allow it for this app or site."); }
@@ -2857,7 +3012,7 @@ function flTrigger(k, amt){
     return;
   }
   const n = flNote(k), s = ch(c);
-  s.off = offsets[n % 12]; sendBend(c);
+  s.off = tun(n); sendBend(c);
   sendAt([0x90 | c, n, v], now); sendAt([0x80 | c, n, 0], now + 500);
 }
 function flPaint(){
@@ -2955,7 +3110,7 @@ function tuTick(){
     if(Math.random() > keep){ tu.v[i] = Math.random(); tu.g[i] = Math.random() < tu.dens / 100; }
     if(tu.g[i]){
       const ns = tuNotes(), n = ns[Math.min(ns.length - 1, Math.floor(tu.v[i] * ns.length))], c = lastCh, s = ch(c);
-      s.off = offsets[n % 12];
+      s.off = tun(n);
       const b = Math.max(-8192, Math.min(8191, s.user + Math.round(s.off * UNITS_PER_CENT))) + 8192;
       if(b !== s.sent){ s.sent = b; sendAt([0xE0 | c, b & 127, b >> 7], tuNext); }
       const v = Math.max(30, Math.min(127, Math.round((i === 0 ? 100 : 80) + (tu.v[i] - .5) * 20)));
@@ -3016,7 +3171,7 @@ function setProgram(p){                             // a note held across a prog
   const again = drone.on; if(again) droneSet(false);
   for(const k of [...down]){ rawOff(k); down.delete(k); }
   send([0xC0 | lastCh, p]); nowProg(p);
-  for(const id of ["near", "fist", "high"]) delete gsSent[id];      // the new program has its own filter; the hand sets it again
+  gsSent = {};                                      // the new program has its own filter and delay; the hand sets them again
   if(again) setTimeout(() => droneSet(true), 300);
   drawNow();
 }
@@ -3047,6 +3202,11 @@ function understand(text){
   if((m = t.match(/^(?:tempo |set (?:the )?tempo (?:to )?|טמפו )?(\d{2,3})(?: ?bpm)?$/)) && +m[1] >= 40 && +m[1] <= 240) return {tempo:+m[1]};
   if(/^drone(?: off| stop)$|^(?:stop|no) (?:the )?drone$/.test(t)) return {drone:{on:false}};
   if((m = t.match(new RegExp(`^(?:start |put |give me )?(?:a |the )?drone(?: on)?(?: (?:in|on|to))?(?: ${NOTE})?$`)))) return {drone:{on:true, note:m[1]}};
+  { const APP = {gestures:"gest", gesture:"gest", tuning:"maqam", maqam:"maqam", arp:"arp", lights:"leds", theremin:"theremin", band:"band", "ג׳סטות":"gest", "מחוות":"gest"};
+    const a = t.match(/^(?:turn |switch )?(on|off)(?: the)? (\S+)$/), b = t.match(/^(?:turn |switch )?(?:the )?(\S+) (on|off)$/), id = a ? APP[a[2]] : b ? APP[b[1]] : null;
+    if(id) return {app:{id, on:(a ? a[1] : b[2]) === "on"}}; }
+  if((m = t.match(/^(?:map |make |let )?(?:the |my )?(closer|fist|pinch|wave|waving|tilt|tip sideways|higher)(?: (?:to|control|controls|do|does|is|=))?(?: the)? (filter|resonance|reso|delay|vibrato|bend|pitch bend)$/)))
+    return {map:[{move:{waving:"wave", tilt:"tip sideways"}[m[1]] || m[1], sound:{reso:"resonance", "pitch bend":"bend"}[m[2]] || m[2], on:true}]};
   if(/^(?:open )?(?:the )?gestures?$/.test(t)) return {open:"gest"};
   if((m = t.match(new RegExp(`^(?:tune to |tuning )?(rast|bayati|saba|sikah|huzam)(?: (?:in|on))?(?: ${NOTE})?$`)))) return {tuning:{name:m[1], root:m[2]}};
   if(/^(?:normal|plain|regular|equal|standard) tuning$|^tuning off$/.test(t)) return {tuning:{name:"off"}};
@@ -3065,7 +3225,9 @@ const LAB_SCHEMA = {type:"object", additionalProperties:false, properties:{
   tempo:{type:"integer"},
   drone:{type:"object", additionalProperties:false, properties:{on:{type:"boolean"}, note:{type:"string"}}, required:["on"]},
   tuning:{type:"object", additionalProperties:false, properties:{name:{type:"string", enum:["off","rast","bayati","saba","sikah","huzam"]}, root:{type:"string"}}, required:["name"]},
-  filter:{type:"integer"}, resonance:{type:"integer"}, organ_volume:{type:"integer"},
+  filter:{type:"integer"}, resonance:{type:"integer"}, delay:{type:"integer"},
+  gestures:{type:"boolean"},
+  map:{type:"array", items:{type:"object", additionalProperties:false, properties:{move:{type:"string", enum:["closer","fist","pinch","wave","tip sideways","higher"]}, sound:{type:"string", enum:["filter","resonance","delay","vibrato","bend"]}, on:{type:"boolean"}}, required:["move","sound","on"]}},
   stop:{type:"boolean"}, say:{type:"string"}
 }};
 const LAB_PROMPT = `You turn a musician's message into JSON that controls his Nord Stage keyboard. The message may be in English or Hebrew, and may come from speech recognition. Include only the fields that must change; leave out all the others. Never repeat what is already set.
@@ -3074,7 +3236,8 @@ band: the keyboard accompanies him, looping. form: a known form, or "own bars" w
 tempo: beats per minute, 40 to 240.
 drone: one long low note. on, note.
 tuning: a maqam, with root. off = normal tuning.
-filter, resonance, organ_volume: 0 to 100. Brighter = higher filter, darker = lower.
+filter, resonance, delay: 0 to 100. Brighter = higher filter, darker = lower; more echo = higher delay.
+gestures: true or false, the camera hand control. map: which hand move controls which sound; on: false removes that line.
 stop: true stops all the music.
 say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
 A mood or a style ("something sad", "bossa in D minor") means: choose a sound, a band with own bars in that style, and a tempo.
@@ -3082,10 +3245,11 @@ Examples:
 "something dreamy" {"sound":"electric piano + pad","band":{"form":"own bars","key":"Eb","bars":"Ebmaj7 Cm7 Abmaj7 Bb7","feel":"pad"},"tempo":70}
 "organ, and take the blues down to E" {"sound":"organ","band":{"key":"E"}}
 "a bit darker" {"filter":40}
+"I want my fist to add echo" {"map":[{"move":"fist","sound":"delay","on":true}]}
 "אפשר קצת יותר איטי" {"tempo":90}`;
 let talkLog = store.get("talkLog", []).slice(-3), sentCtl = {};
 const labKey = () => { try{ return localStorage.getItem("talmonlab-llm-key") || ""; }catch(e){ return ""; } };
-const stateLine = () => "(Already set, do not repeat: " + [curProg >= 0 ? "sound " + (Object.keys(SOUNDS).find(k => SOUNDS[k] === curProg) || shortName(curProg)) : "", bk.on ? `band ${bk.prog === "Talk" ? `own bars ${bkBars().map(chordName).join(" ")} in ${NAMES[bk.key]}` : progTitle()}, ${bk.pat}` : "band off", `tempo ${arp.bpm}`, drone.on ? `drone ${NAMES[droneNote()]}` : "", preset && preset !== "Off" ? `tuning ${preset} on ${NAMES[root]}` : "", ...Object.entries(sentCtl).map(([k, v]) => `${k} ${v}`)].filter(Boolean).join("; ") + ")";
+const stateLine = () => "(Already set, do not repeat: " + [curProg >= 0 ? "sound " + (Object.keys(SOUNDS).find(k => SOUNDS[k] === curProg) || shortName(curProg)) : "", bk.on ? `band ${bk.prog === "Talk" ? `own bars ${bkBars().map(chordName).join(" ")} in ${NAMES[bk.key]}` : progTitle()}, ${bk.pat}` : "band off", `tempo ${arp.bpm}`, drone.on ? `drone ${NAMES[droneNote()]}` : "", tunOn ? `tuning ${preset || "custom"} on ${NAMES[root]}` : "", ...Object.entries(sentCtl).map(([k, v]) => `${k} ${v}`)].filter(Boolean).join("; ") + ")";
 async function askLab(text, warm){
   const msgs = [{role:"system", content:LAB_PROMPT}];
   if(!warm) for(const h of talkLog) msgs.push({role:"user", content:h.q}, {role:"assistant", content:h.a});
@@ -3162,13 +3326,22 @@ function perform(cmd){                              // checks every field, does 
   }
   const tn = cmd.tuning;
   if(tn && typeof tn === "object"){
+    if(String(tn.name).toLowerCase() === "off"){ tuneSet(false); did.push("Normal tuning"); }
     const nm = tuningNames().find(x => x.toLowerCase() === String(tn.name).toLowerCase());
-    if(nm){ choose(nm); const k = keyOf(tn.root); if(k != null && nm !== "Off"){ setRoot(k); preset = nm; tuned(); } did.push(nm === "Off" ? "Normal tuning" : `${nm} on ${NAMES[root]}`); }
+    if(nm){ tunOn = true; choose(nm); const k = keyOf(tn.root); if(k != null){ setRoot(k); preset = nm; tuned(); } did.push(`${nm} on ${NAMES[root]}`); }
   }
-  for(const [f, cc, label] of [["filter", 48, "Filter"], ["resonance", 49, "Resonance"], ["organ_volume", 4, "Organ volume"]]){
+  for(const [f, cc, label] of [["filter", 48, "Filter"], ["resonance", 49, "Resonance"], ["delay", 76, "Delay"]]){
     const v = numIn(cmd[f], 0, 100); if(v == null) continue;
+    if(cc === 76 && v) send([0xB0 | lastCh, 80, 127]);        // the delay has to be on to be heard
     send([0xB0 | lastCh, cc, Math.round(v * 1.27)]); sentCtl[f] = v; did.push(`${label} ${v}%`);
   }
+  if(Array.isArray(cmd.map)) for(const x of cmd.map.slice(0, 12)){
+    const mv = GS_MOVES.find(a => a.t.toLowerCase() === (x && x.move)), sn = GS_SOUNDS.find(a => a.t.toLowerCase() === (x && x.sound)); if(!mv || !sn) continue;
+    if(x.on === false) gsUnlink(mv.id, sn.id); else { gsConnect({side:"mv", id:mv.id}, {side:"sn", id:sn.id}); gsSel = null; }
+    drawGs(); did.push(`${mv.t} ${x.on === false ? "✕" : "→"} ${sn.t}`);
+  }
+  const sw = cmd.app && SWITCH[cmd.app.id] ? cmd.app : typeof cmd.gestures === "boolean" ? {id:"gest", on:cmd.gestures} : null;
+  if(sw){ flipApp(sw.id, !!sw.on); const n = TITLES[sw.id]; did.push(`${n[0]}${n.slice(1).toLowerCase()} ${sw.on ? "on" : "off"}`); }
   if(TITLES[cmd.open]){ location.hash = cmd.open; did.push(TITLES[cmd.open]); }
   drawNow();
   return did.join(" · ");
@@ -3188,6 +3361,7 @@ function drawNow(){
 }
 async function talk(text){
   text = String(text || "").trim(); if(!text) return;
+  remember(text);
   const id = ++tkBusy;
   let cmd = understand(text);
   if(!cmd){
@@ -3201,7 +3375,20 @@ async function talk(text){
   say(did || (typeof cmd.say === "string" && cmd.say.slice(0, 160)) || "I did not get that. Say it another way.", did ? "ok" : "");
 }
 $("tkForm").onsubmit = e => { e.preventDefault(); const v = $("tkIn").value; $("tkIn").value = ""; $("tkIn").blur(); talk(v); };
-$("tkChips").onclick = e => { if(e.target.tagName === "BUTTON") talk(e.target.textContent); };
+// ideas open under the text box while you are in it: what you asked before, then the usual ones; typing narrows them down
+const IDEAS = ["Piano", "Strings", "Organ", "Wurli", "Blues in F", "Faster", "Slower", "Drone on D", "Rast on C", "Stop"];
+let asked = store.get("asked", []);
+function drawSug(){
+  const q = $("tkIn").value.trim().toLowerCase(), open = document.activeElement === $("tkIn"), box = $("tkSug"); box.innerHTML = "";
+  const all = q ? [...asked, ...IDEAS, ...Object.keys(SOUNDS)].filter((x, i, l) => l.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).filter(x => x.toLowerCase().includes(q) && x.toLowerCase() !== q).slice(0, 8) : [...asked, ...IDEAS];
+  for(const x of all){ const b = document.createElement("button"); b.type = "button"; b.textContent = x; b.dir = "auto"; if(asked.includes(x)) b.className = "old"; box.appendChild(b); }
+  box.classList.toggle("show", open && all.length > 0);
+}
+$("tkIn").addEventListener("focus", drawSug); $("tkIn").addEventListener("input", drawSug);
+$("tkIn").addEventListener("blur", () => setTimeout(drawSug, 120));
+$("tkSug").addEventListener("pointerdown", e => { if(e.pointerType === "mouse") e.preventDefault(); });
+$("tkSug").onclick = e => { if(e.target.tagName !== "BUTTON") return; const t = e.target.textContent; $("tkIn").value = ""; $("tkIn").blur(); $("tkSug").classList.remove("show"); talk(t); };
+function remember(t){ if(IDEAS.some(x => x.toLowerCase() === t.toLowerCase())) return; asked = [t, ...asked.filter(x => x.toLowerCase() !== t.toLowerCase())].slice(0, 4); store.set("asked", asked); }
 $("nowStop").onclick = () => { bkStop(); say(""); };
 $("nowBandT").onclick = () => location.hash = "backing";
 $("nowOff").onclick = connect;
@@ -3330,7 +3517,8 @@ makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); draw
 makeWheel($("rwProg"), () => progNames().indexOf(bk.prog), i => { bk.prog = progNames()[i]; bkSave(); drawBk(); }, progNames);
 makeWheel($("rwChords"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
 makeWheel($("rwSpad"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); spStop(); drawSp(); });
-buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); drawPhr(); showConn(); drawVLang(); drawLab(); drawGs(); route();
+buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); drawPhr(); showConn(); drawVLang(); drawLab(); drawGs(); $("maqam").classList.toggle("off", !tunOn); route();
+setInterval(() => { if(!location.hash || location.hash === "#" || ["gest", "theremin", "blow", "hum"].includes(location.hash.slice(1))) drawPw(); }, 250);
 if(labKey()) askLab("", true).catch(() => {});        // the model reads its instructions ahead of time, so the first request is quicker
 if(window.NordLiveApp) connect();
 if(!window.NordLiveApp && navigator.permissions && navigator.requestMIDIAccess){
