@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>talmonlab · calls</title>
+<style>
+:root { --bg:#f6f5f1; --card:#fff; --text:#1f2328; --muted:#6b6f76; --line:#e4e2dc; --soft:#eeece6;
+        --t1:#b4520f; --t2:#2f7a64; --t3:#6a5acd; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181b; --card:#1f2226; --text:#e8e6e1; --muted:#9a9ea5; --line:#2e3237; --soft:#262a2f;
+          --t1:#d9935f; --t2:#8cbfad; --t3:#b2a8e6; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+header { height: 56px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 13px; letter-spacing: .12em; }
+.brand svg { transition: transform .3s; } .brand:hover svg { transform: rotate(120deg); }
+h1 { font-size: 16px; margin: 0 0 0 6px; }
+.spacer { flex: 1; }
+header a.back { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.rec { display: flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
+.rec input { accent-color: var(--t2); width: 16px; height: 16px; margin: 0; }
+.bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.bar input, .bar select { height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 12px; min-width: 0; }
+#q { width: 280px; }
+.btn { background: none; border: 1px solid var(--line); border-radius: 10px; height: 36px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.btn:hover { background: var(--soft); }
+.btn:disabled { opacity: .4; cursor: default; }
+.count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.wrap { flex: 1; min-height: 0; display: flex; }
+.list { width: 360px; flex: none; overflow-y: auto; border-right: 1px solid var(--line); padding: 8px; }
+.call { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 8px 10px; }
+.call:hover, .call[aria-current="true"] { background: var(--soft); }
+.call b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.call small { display: flex; gap: 10px; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.call small .who { color: var(--t2); }
+.bad { color: var(--t1) !important; }
+.one { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px 16px 16px; gap: 10px; }
+.facts { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.facts b { color: var(--text); font-weight: 500; }
+.pair { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.pane h2 { flex: none; display: flex; align-items: center; margin: 0; padding: 8px 8px 8px 14px; font-size: 13px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+.pane .body { flex: 1; overflow-y: auto; padding: 12px 14px; }
+.m { margin: 0 0 16px; }
+.m .role { font-size: 12.5px; font-weight: 600; color: var(--t3); }
+.m .role.user { color: var(--t1); } .m .role.assistant { color: var(--t2); }
+.txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.think { color: var(--muted); font-size: 14px; border-left: 2px solid var(--line); padding-left: 12px; margin-bottom: 12px; }
+.linkish { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 2px 6px; font-weight: 400; }
+.none { margin: auto; color: var(--muted); text-align: center; max-width: 420px; padding: 20px; }
+.none a { color: inherit; }
+#backBtn { display: none; }
+@media (max-width: 900px) {
+  .brand span, header a.back { display: none; }
+  .bar { flex-wrap: wrap; } #q { flex: 1 1 160px; width: auto; }
+  .list { width: 100%; border: 0; }
+  .one { display: none; }
+  body.open .list, body.open .bar { display: none; }
+  body.open .one { display: flex; }
+  #backBtn { display: inline-block; }
+  .pair { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/" title="talmonlab">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+      <g style="stroke:var(--muted)" stroke-width="2" stroke-linecap="round" opacity=".55">
+        <line x1="9" y1="12" x2="23" y2="12"/><line x1="9" y1="12" x2="16" y2="24"/><line x1="23" y1="12" x2="16" y2="24"/></g>
+      <circle cx="9" cy="12" r="5" style="fill:var(--t1)"/><circle cx="23" cy="12" r="5" style="fill:var(--t2)"/><circle cx="16" cy="24" r="5" style="fill:var(--t3)"/>
+    </svg><span>TALMONLAB</span></a>
+  <h1>Calls</h1>
+  <span class="spacer"></span>
+  <label class="rec" id="rec" hidden><input type="checkbox" id="every"> Record everyone</label>
+  <a class="back" href="../">← back to the chat</a>
+</header>
+<div class="bar" id="bar" hidden>
+  <input type="search" id="q" placeholder="Search prompts and answers" aria-label="Search prompts and answers">
+  <select id="who" aria-label="Whose calls" hidden></select>
+  <span class="count" id="count"></span>
+  <span class="spacer"></span>
+  <button type="button" class="btn" id="down">Download</button>
+  <button type="button" class="btn" id="wipe">Delete these</button>
+</div>
+<div class="wrap">
+  <div class="list" id="list" hidden></div>
+  <section class="one" id="one" hidden>
+    <div class="facts"><button type="button" class="btn" id="backBtn">← List</button><span id="facts" style="display:contents"></span>
+      <span class="spacer"></span><button type="button" class="linkish" id="del">delete</button></div>
+    <div class="pair">
+      <div class="pane"><h2>Call</h2><div class="body" id="msgs"></div></div>
+      <div class="pane"><h2>Answer<span class="spacer"></span><button type="button" class="linkish" id="copy">copy</button></h2><div class="body" id="ans"></div></div>
+    </div>
+  </section>
+  <div class="none" id="none">Loading…</div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var key = null; try { key = localStorage.getItem('talmonlab-llm-key'); } catch (e) {}
+  var rows = [], total = 0, cur = null, info = null, seq = 0, loading = false;
+
+  function api(path, opt) {
+    opt = opt || {}; opt.headers = { 'X-Key': key || '', 'Content-Type': 'application/json' };
+    return fetch('../api/calls' + path, opt);
+  }
+  function query(extra) {
+    var p = new URLSearchParams(extra || {}), q = $('q').value.trim();
+    if (q) p.set('q', q); if ($('who').value) p.set('user', $('who').value);
+    var s = p.toString(); return s ? '?' + s : '';
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function say(html) { $('none').innerHTML = html; $('none').hidden = false; $('one').hidden = true; }
+  function calls(n) { return n.toLocaleString('en') + (n === 1 ? ' call' : ' calls'); }
+  function when(at) {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    var today = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    return at.slice(0, 10) === today ? at.slice(11) : at.slice(0, 16);
+  }
+
+  async function load(more) {
+    var mine = ++seq; loading = true;
+    try {
+      var r = await api(query(more && rows.length ? { before: rows[rows.length - 1].id } : {}));
+      if (mine !== seq) return;
+      if (r.status === 403) { $('bar').hidden = $('list').hidden = true; return say('<a href="../">Sign in on the chat page</a>, then come back here.'); }
+      if (!r.ok) throw new Error();
+      info = await r.json(); if (mine !== seq) return;
+      total = info.total;
+      if (more) rows = rows.concat(info.calls);
+      else {  // keep the older pages already loaded when only new calls arrived
+        var last = info.calls.length ? info.calls[info.calls.length - 1].id : 0;
+        rows = info.calls.concat(info.calls.length === 50 ? rows.filter(function (c) { return c.id < last; }) : []);
+      }
+      draw();
+    } catch (e) { if (mine === seq && !rows.length) say('Cannot reach the server.'); }
+    finally { if (mine === seq) loading = false; }
+  }
+  function draw() {
+    var filtered = $('q').value.trim() || $('who').value;
+    $('rec').hidden = !info.owner; $('every').checked = info.everyone;
+    $('who').hidden = !info.owner;
+    if (info.owner) {
+      var v = $('who').value, names = info.users.slice(); if (v && names.indexOf(v) < 0) names.push(v);
+      if (names.length + 1 !== $('who').options.length) {
+        $('who').innerHTML = ''; $('who').add(new Option('Everyone', ''));
+        names.forEach(function (n) { $('who').add(new Option(n, n)); }); $('who').value = v;
+      }
+    }
+    $('count').textContent = calls(total);
+    $('down').disabled = $('wipe').disabled = !total;
+    $('bar').hidden = !total && !filtered; $('list').hidden = !rows.length;
+    var box = $('list'), top = box.scrollTop; box.innerHTML = '';
+    rows.forEach(function (c) {
+      var b = el('button', 'call'); b.type = 'button'; b.setAttribute('aria-current', String(cur === c.id));
+      var t = el('b', '', c.first || '(empty)'); t.dir = 'auto'; b.appendChild(t);
+      var s = el('small'); s.appendChild(el('span', '', when(c.at)));
+      if (info.owner) s.appendChild(el('span', 'who', c.user));
+      if (c.ended === 'error' || c.ended === 'cut') s.appendChild(el('span', 'bad', c.ended === 'cut' ? 'cut off' : 'failed'));
+      else s.appendChild(el('span', '', (c.tokens_out == null ? '–' : c.tokens_out) + ' tokens'));
+      s.appendChild(el('span', '', c.seconds + ' s'));
+      b.appendChild(s); b.onclick = function () { open(c.id); }; box.appendChild(b);
+    });
+    box.scrollTop = top;
+    if (!rows.length) {
+      cur = null; document.body.classList.remove('open');
+      say(filtered ? 'No calls match.' : (info.owner || info.everyone)
+        ? 'No calls yet. Calls made with your key show up here, each with its answer.'
+        : 'Calls by lab members are not being recorded now.');
+    } else if (cur == null) say('Pick a call to see it with its answer.');
+  }
+  function fact(name, value, bad) { var s = el('span', '', name ? name + ' ' : ''); s.appendChild(el('b', bad ? 'bad' : '', value)); $('facts').appendChild(s); }
+  function text(cls, t) { var d = el('div', 'txt' + (cls ? ' ' + cls : ''), t); d.dir = 'auto'; return d; }
+  async function open(id) {
+    var r = await api('/' + id).catch(function () { return null; });
+    if (!r || !r.ok) { if (r && r.status === 404) load(); return; }
+    var c = await r.json(); cur = c.id; $('none').hidden = true; $('one').hidden = false; document.body.classList.add('open');
+    $('list').querySelectorAll('.call').forEach(function (b, i) { b.setAttribute('aria-current', String(rows[i].id === cur)); });
+    $('facts').innerHTML = '';
+    fact('', c.at); if (info.owner) fact('', c.user); fact('', c.model);
+    if (c.tokens_in != null) fact('tokens', c.tokens_in + ' in, ' + c.tokens_out + ' out');
+    fact('took', c.seconds + ' s' + (c.wait_s >= 0.5 ? ' after waiting ' + c.wait_s + ' s' : ''));
+    Object.keys(c.settings).forEach(function (k) {
+      var v = c.settings[k];
+      if (k === 'chat_template_kwargs' && v && typeof v === 'object' && Object.keys(v).join() === 'enable_thinking') { if (v.enable_thinking) fact('think', 'on'); return; }
+      fact(k, typeof v === 'string' ? v : JSON.stringify(v));
+    });
+    if (c.ended === 'length') fact('', 'stopped at max_tokens', true);
+    $('msgs').innerHTML = '';
+    c.messages.forEach(function (m) { var d = el('div', 'm'); d.appendChild(el('div', 'role ' + m.role, m.role)); d.appendChild(text('', m.content)); $('msgs').appendChild(d); });
+    $('ans').innerHTML = '';
+    if (c.thinking) $('ans').appendChild(text('think', c.thinking));
+    if (c.answer) $('ans').appendChild(text('', c.answer));
+    if (c.ended === 'error') $('ans').appendChild(text('bad', 'Failed: ' + c.error));
+    else if (c.ended === 'cut') $('ans').appendChild(text('bad', 'Cut off: the connection closed before the answer ended.'));
+    else if (!c.answer) $('ans').appendChild(text('think', '(empty answer)'));
+    $('msgs').scrollTop = $('ans').scrollTop = 0;
+    $('copy').hidden = !c.answer;
+    $('copy').onclick = function () { navigator.clipboard.writeText(c.answer).then(function () { $('copy').textContent = 'copied'; setTimeout(function () { $('copy').textContent = 'copy'; }, 1500); }); };
+    $('del').onclick = async function () {
+      if (!confirm('Delete this call? This cannot be undone.')) return;
+      var x = await api('/' + c.id, { method: 'DELETE' }).catch(function () { return null; });
+      if (!x || !x.ok) return alert('Could not delete it.');
+      close(); rows = rows.filter(function (y) { return y.id !== c.id; }); load();
+    };
+  }
+  function close() { cur = null; document.body.classList.remove('open'); $('one').hidden = true; if (info) draw(); }
+  $('backBtn').onclick = close;
+  function fresh() { rows = []; cur = null; document.body.classList.remove('open'); $('list').scrollTop = 0; load(); }
+  var typing = null;
+  $('q').addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(fresh, 300); });
+  $('who').onchange = fresh;
+  $('list').addEventListener('scroll', function () {
+    if (!loading && rows.length < total && this.scrollTop + this.clientHeight > this.scrollHeight - 200) load(true);
+  });
+  $('down').onclick = async function () {
+    this.disabled = true;
+    try {
+      var r = await api('.jsonl' + query()); if (!r.ok) throw new Error();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'calls.jsonl'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    } catch (e) { alert('The download failed.'); }
+    this.disabled = false;
+  };
+  $('wipe').onclick = async function () {
+    if (!rows.length) return;
+    var who = info.owner ? ($('who').value ? ' by ' + $('who').value : ' by all members') : '', q = $('q').value.trim();
+    if (!confirm('Delete ' + calls(total) + who + (q ? ' matching "' + q + '"' : '') + '? This cannot be undone.')) return;
+    var r = await api(query({ upto: rows[0].id }), { method: 'DELETE' }).catch(function () { return null; });
+    if (!r || !r.ok) alert('Could not delete them.');
+    fresh();
+  };
+  $('every').onchange = async function () {
+    var on = this.checked;
+    if (on && !confirm('Record the API calls of all lab members from now on? Tell them first.')) { this.checked = false; return; }
+    var r = await api('/everyone', { method: 'POST', body: JSON.stringify({ on: on }) }).catch(function () { return null; });
+    if (!r || !r.ok) { this.checked = !on; return alert('Could not change it.'); }
+    info.everyone = on;
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && cur != null) return close();
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || /INPUT|SELECT/.test(document.activeElement.tagName) || !rows.length) return;
+    var i = rows.findIndex(function (c) { return c.id === cur; }), j = e.key === 'ArrowDown' ? i + 1 : Math.max(i - 1, 0);
+    if (j < rows.length) { e.preventDefault(); open(rows[j].id).then(function () { var b = $('list').children[j]; if (b) b.scrollIntoView({ block: 'nearest' }); }); }
+  });
+  setInterval(function () { if (info && !loading && !document.hidden && $('list').scrollTop < 5) load(); }, 5000);
+  load();
+})();
+</script>
+</body>
+</html>

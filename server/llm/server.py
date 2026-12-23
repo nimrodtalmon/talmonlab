@@ -10,6 +10,7 @@ Python standard library only. Two ports:
         /status       plain-text status
         /api/info     model, machine and live numbers (no prompts, nothing private)
         /api/me, /api/settings, /api/chats[/<id>], /api/chat   need a user's key (header X-Key)
+        /calls/       the Calls page (calls.html): recorded API calls, with /api/calls behind it
         /help         what the settings do, and how to use the API
         /v1/models, /v1/chat/completions   OpenAI-compatible API for programs (Authorization:
                       Bearer <user's key>); requests wait for a free slot (up to API_WAIT_S)
@@ -21,6 +22,7 @@ Self sign-up: llm-signup.txt (private pages) holds one password hash shared by t
 with a new name and that password creates the account (users\\<name>\\account.json, with its key).
 Per user, on this server only (D:\\bench-data\\users\\<name>): settings.json (their instructions,
 added at the start of every conversation) and chats\\<id>.json.
+API calls are recorded in calls.db there (calls.py): each member sees their own, OWNER everyone's.
 Each llama-server runs at below-normal priority with 24 threads (the machine has 48 cores).
 Two models: MODEL_ID (always loaded) and UNC_ID, the same model with its refusals removed
 (huihui-ai's abliteration, mradermacher's GGUF), chosen by "model" in a request.
@@ -39,8 +41,11 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
+
+from calls import Calls
 
 MODEL_REPO = "ggml-org/Qwen3.6-35B-A3B-GGUF"
 MODEL_QUANT = "Q4_K_M"
@@ -56,6 +61,8 @@ MAX_TOKENS = 2048
 MAX_INPUT_CHARS = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
 USERS = os.path.join(DATA, "users")
+OWNER = "Nimrod"  # sees everyone's API calls; must also be a line of llm-key.txt
+calls = Calls(os.path.join(DATA, "calls.db"))
 MAX_PROMPT_CHARS = 8000
 MODEL_ID = "qwen3.6-35b-a3b"
 UNC_ID = "qwen3.6-35b-a3b-uncensored"
@@ -119,7 +126,8 @@ MACHINE_INFO = {
     "memory": "512 GB",
     "gpu": "none: runs on the CPUs",
     "engine": "llama.cpp (llama-server), below-normal priority",
-    "privacy": "nothing leaves the server; your chats are kept on it, for you only",
+    "privacy": "nothing leaves the server; your chats are kept on it, for you only; "
+               "API calls may be recorded, for you and %s (see Calls)" % OWNER,
 }
 
 state = {"phase": "starting", "server": None, "selftest": None, "last": None,
@@ -382,6 +390,11 @@ def accounts():
     return out
 
 
+def is_owner(key):
+    """Only the key listed for OWNER in llm-key.txt; an account made by sign-up never counts."""
+    return any(k == key and n == OWNER for k, n, _ in accounts())
+
+
 SIGNUP_NAME = re.compile(r"^[a-z][a-z0-9_-]{1,29}$")
 
 
@@ -546,12 +559,53 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def jsend(self, code, obj):
         self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
 
-    def user(self):
+    def key(self):
         k = self.headers.get("X-Key", "")
         auth = self.headers.get("Authorization", "")
         if not k and auth.lower().startswith("bearer "):
             k = auth[7:].strip()
-        return keys().get(k)
+        return k
+
+    def user(self):
+        return keys().get(self.key())
+
+    def calls_scope(self, name):
+        """(user to look at, search text, query): None as user means everyone, for the owner only."""
+        qs = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
+        who = name if not is_owner(self.key()) else (qs.get("user") or None)
+        return who, qs.get("q", "").strip()[:200], qs
+
+    def calls_get(self, path, name):
+        who, q, qs = self.calls_scope(name)
+        if path == "/api/calls":
+            before = int(qs["before"]) if qs.get("before", "").isdigit() and len(qs["before"]) < 16 else None
+            own = is_owner(self.key())
+            out = calls.page(who, q, before)
+            out.update({"me": name, "owner": own, "owner_name": OWNER, "everyone": calls.everyone(),
+                        "users": calls.users() if own else []})
+            return self.jsend(200, out)
+        if path == "/api/calls.jsonl":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            try:
+                for c in calls.every(who, q):
+                    self.wfile.write((json.dumps(c, ensure_ascii=False) + "\n").encode("utf-8"))
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return None
+        cid = path[len("/api/calls/"):]
+        c = calls.get(int(cid), who) if cid.isdigit() and len(cid) < 16 else None
+        return self.jsend(200, c) if c else self.jsend(404, {"error": "no such call"})
+
+    def record(self, name, mid, body, **kw):
+        """Keep an API call; a failure here never reaches the caller."""
+        try:
+            if is_owner(self.key()) or calls.everyone():
+                calls.add(now(), name, mid, body, **kw)
+        except Exception as e:
+            note("record error: %r" % (e,))
 
     def oai_error(self, code, message, etype):
         return self.jsend(code, {"error": {"message": message, "type": etype, "code": etype}})
@@ -567,6 +621,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send(200, f.read(), "text/html; charset=utf-8")
         if path in ("/help", "/help/"):
             with open(os.path.join(HERE, "help.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path == "/calls":
+            self.send_response(302)
+            self.send_header("Location", "calls/")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
+        if path == "/calls/":
+            with open(os.path.join(HERE, "calls.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
         if path == "/status":
             return self.send(200, status_text(), "text/plain; charset=utf-8")
@@ -587,6 +649,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.jsend(200, {"name": name, "system_prompt": s.get("system_prompt", ""),
                                     "params": clean_params(s.get("params")),
                                     "defaults": clean_params({})})
+        if path in ("/api/calls", "/api/calls.jsonl") or path.startswith("/api/calls/"):
+            return self.calls_get(path, name)
         if path == "/api/chats":
             return self.jsend(200, chat_list(name))
         if path.startswith("/api/chats/") and ID_OK.match(path[11:]):
@@ -604,6 +668,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if os.path.exists(p):
                 os.remove(p)
             return self.jsend(200, {"ok": True})
+        if path == "/api/calls" or path.startswith("/api/calls/"):
+            who, q, qs = self.calls_scope(name)
+            cid = path[len("/api/calls/"):]
+            if cid.isdigit() and len(cid) < 16:
+                return self.jsend(200, {"deleted": calls.delete(int(cid), who)})
+            if path == "/api/calls" and qs.get("upto", "").isdigit() and len(qs["upto"]) < 16:
+                return self.jsend(200, {"deleted": calls.delete_matching(who, q, int(qs["upto"]))})
+            return self.jsend(400, {"error": "bad request"})
         return self.send(404, "not found\n", "text/plain")
 
     def login(self):
@@ -675,16 +747,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try:
                 port = unc_wake(API_WAIT_S)
                 if port is None:
+                    self.record(name, mid, body, ended="error", error="uncensored model not available")
                     return self.oai_error(503, "The uncensored model is not available now (%s); try "
                                           "again later." % unc["phase"], "model_unavailable")
-                return self.api_forward(body, mid, port, unc_busy, stream)
+                return self.api_forward(name, body, mid, port, unc_busy, stream)
             finally:
                 unc_leave()
-        return self.api_forward(body, mid, LLM_PORT, busy, stream)
+        return self.api_forward(name, body, mid, LLM_PORT, busy, stream)
 
-    def api_forward(self, body, mid, port, sem, stream):
+    def api_forward(self, name, body, mid, port, sem, stream):
+        t0 = time.time()
         if not sem.acquire(timeout=API_WAIT_S):
+            self.record(name, mid, body, ended="error", error="the model was busy", wait_s=time.time() - t0)
             return self.oai_error(429, "The model is busy; try again soon.", "rate_limit_exceeded")
+        t1 = time.time()
+        got = {"wait_s": t1 - t0}
+
+        def failed(why):
+            self.record(name, mid, body, ended="error", error=why, seconds=time.time() - t1, **got)
         try:
             try:
                 up = urllib.request.urlopen(urllib.request.Request(
@@ -692,38 +772,69 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     data=json.dumps(body).encode("utf-8"),
                     headers={"Content-Type": "application/json"}), timeout=900)
             except urllib.error.HTTPError as e:
-                return self.oai_error(e.code, "The model refused the request: %s" % e.read()[:300].decode(
-                    "utf-8", "replace"), "upstream_error")
+                why = e.read()[:300].decode("utf-8", "replace")
+                failed(why)
+                return self.oai_error(e.code, "The model refused the request: %s" % why, "upstream_error")
             except Exception as e:
                 note("api error: %r" % (e,))
+                failed("the model did not answer")
                 return self.oai_error(502, "The model did not answer.", "upstream_error")
             with lock:
                 state["api_calls"] += 1
             if not stream:
-                r = json.loads(up.read().decode("utf-8"))
-                up.close()
+                try:
+                    r = json.loads(up.read().decode("utf-8"))
+                except Exception as e:
+                    note("api error: %r" % (e,))
+                    failed("the answer broke off")
+                    return self.oai_error(502, "The model did not answer.", "upstream_error")
+                finally:
+                    up.close()
                 r["model"] = mid
+                ch, use = (r.get("choices") or [{}])[0], r.get("usage") or {}
+                m = ch.get("message") or {}
+                self.record(name, mid, body, answer=m.get("content") or "",
+                            thinking=m.get("reasoning_content") or "", ended=ch.get("finish_reason") or "",
+                            tokens_in=use.get("prompt_tokens"), tokens_out=use.get("completion_tokens"),
+                            seconds=time.time() - t1, **got)
                 return self.jsend(200, r)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
+            answer, thinking, end = [], [], {"ended": "cut"}  # "cut" unless the stream says how it ended
             try:
                 for line in up:
-                    if line.startswith(b"data:") and b'"model"' in line:
+                    if line.startswith(b"data:") and b"{" in line:
                         try:
                             o = json.loads(line[5:].decode("utf-8"))
-                            o["model"] = mid
-                            line = ("data: " + json.dumps(o, ensure_ascii=False) + "\n").encode("utf-8")
+                            if "model" in o:
+                                o["model"] = mid
+                                line = ("data: " + json.dumps(o, ensure_ascii=False) + "\n").encode("utf-8")
+                            for ch in o.get("choices") or []:
+                                d = ch.get("delta") or {}
+                                answer.append(d.get("content") or "")
+                                thinking.append(d.get("reasoning_content") or "")
+                                if ch.get("finish_reason"):
+                                    end["ended"] = ch["finish_reason"]
+                            use, tim = o.get("usage") or {}, o.get("timings") or {}
+                            if tim:  # prompt_n leaves out the part of the prompt already in the cache
+                                end["tokens_in"] = (tim.get("prompt_n") or 0) + (tim.get("cache_n") or 0)
+                                end["tokens_out"] = tim.get("predicted_n")
+                            if use:
+                                end["tokens_in"] = use.get("prompt_tokens")
+                                end["tokens_out"] = use.get("completion_tokens")
                         except Exception:
                             pass
                     self.wfile.write(line)
                     self.wfile.flush()
-            except (BrokenPipeError, ConnectionResetError):
+            except OSError:  # the caller left, or the model stopped
                 pass
             finally:
                 up.close()
+                self.record(name, mid, body, answer="".join(answer), thinking="".join(thinking),
+                            seconds=time.time() - t1, **got, **end)
         finally:
             sem.release()
 
@@ -750,6 +861,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 s["params"] = clean_params(req["params"])
             write_json(os.path.join(udir(name), "settings.json"), s)
             return self.jsend(200, {"ok": True, "params": clean_params(s.get("params"))})
+        if path == "/api/calls/everyone":
+            if not is_owner(self.key()):
+                return self.jsend(403, {"error": "only %s can change this" % OWNER})
+            calls.set_everyone(req.get("on") is True)
+            note("recording of all members' API calls: " + ("on" if calls.everyone() else "off"))
+            return self.jsend(200, {"everyone": calls.everyone()})
         if path != "/api/chat":
             return self.send(404, "not found\n", "text/plain")
         cid = req.get("chat_id") if isinstance(req.get("chat_id"), str) and ID_OK.match(req.get("chat_id")) \

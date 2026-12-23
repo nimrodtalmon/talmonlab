@@ -128,6 +128,8 @@ python -m pytest -m live -v # live smoke test with your settings: lists models, 
 - An answer is at most 4096 tokens (1024 if you do not set `max_tokens`). A conversation can hold
   about 16,000 tokens.
 - The model's step-by-step "thinking" is off, to keep answers fast.
-- Calls through this package are not stored on the server.
+- Calls through this package may be recorded on the server: messages, settings, answer and times. You
+  can see, search, download (JSONL) and delete yours at https://talmonlab.bgu.ac.il/llm/calls/;
+  Nimrod can see everyone's. Do not send anything you would not want recorded.
 
 Any OpenAI-compatible client works with the same base URL, key and model ID.

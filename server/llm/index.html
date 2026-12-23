@@ -156,6 +156,8 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
     <div class="menu" role="menu" id="opts"></div>
   </div>
   <span class="spacer"></span>
+  <a class="btn" href="calls/" style="text-decoration:none;color:inherit" title="API calls and their answers">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Calls</a>
   <button type="button" class="btn" id="hoodBtn" aria-pressed="false">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>Under the hood</button>
 </header>
@@ -225,7 +227,7 @@ dialog textarea { border: 1px solid var(--line); border-radius: 12px; padding: 1
   <label for="sp" style="position:absolute;width:1px;height:1px;overflow:hidden">Your instructions</label>
   <textarea id="sp" placeholder="Answer briefly, in plain words. I am a professor working on social choice."></textarea>
   <h2 style="margin-top:20px">For programs</h2>
-  <p>Use the model from Python with the talmonlab package (or any OpenAI client). Keep the key to yourself. <a href="help/" target="_blank" style="color:var(--muted)">How to use the API</a></p>
+  <p>Use the model from Python with the talmonlab package (or any OpenAI client). Keep the key to yourself. API calls may be recorded on the server: you see yours under <a href="calls/" style="color:var(--muted)">Calls</a>, and Nimrod sees everyone's. Chats here stay yours only. <a href="help/" target="_blank" style="color:var(--muted)">How to use the API</a></p>
   <div class="kv api">
     <span>base URL</span><code id="apiUrl">https://talmonlab.bgu.ac.il/llm/v1</code>
     <span>model</span><code id="apiModel">qwen3.6-35b-a3b</code>
