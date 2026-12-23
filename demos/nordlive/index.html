@@ -3442,6 +3442,11 @@ if(store.get("homeV", 1) < 2){                      // the home screen starts wi
   for(const id of [...keep].reverse()) tilesBox.prepend(tilesBox.querySelector(`[data-go="${id}"]`));
   store.set("order", [...tilesBox.children].map(t => t.dataset.go)); store.set("grid", 1); store.set("homeV", 2);
 }
+if(store.get("homeV", 1) < 3){                      // the XY pad is back, after Gestures (once)
+  store.set("hidden", store.get("hidden", []).filter(x => x !== "xy"));
+  tilesBox.querySelector('[data-go="gest"]').after(tilesBox.querySelector('[data-go="xy"]'));
+  store.set("order", [...tilesBox.children].map(t => t.dataset.go)); store.set("homeV", 3);
+}
 let hidden = store.get("hidden", []);
 for(const t of tilesBox.children){ const x = document.createElement("span"); x.className = "xb"; t.appendChild(x); }
 function drawHidden(){ for(const t of tilesBox.children){ const h = hidden.includes(t.dataset.go); t.classList.toggle("hid", h); t.querySelector(".xb").textContent = h ? "＋" : "✕"; } }
