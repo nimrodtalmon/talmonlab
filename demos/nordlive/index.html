@@ -94,7 +94,7 @@ body:not(.arrange) .tile.hid{display:none}
 .tile.hid{opacity:.35}
 .tile.hid .xb{background:#143024;color:var(--ok)}
 body.g3 .tiles{grid-template-columns:repeat(3,1fr)}
-body.g1 .tiles{grid-template-columns:1fr;grid-auto-rows:minmax(58px,1fr);overflow-y:auto;touch-action:pan-y;max-height:none}
+body.g1 .tiles{grid-template-columns:1fr;grid-auto-rows:minmax(64px,110px);overflow-y:auto;touch-action:pan-y;max-height:none}
 body.g1 .tile{padding:8px 16px}
 body.g3 .tile{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:8px 6px}
 body.g3 .tile .tn{font-size:12px}
@@ -334,22 +334,52 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #fxMenu b{font:400 14px Michroma,sans-serif;margin-bottom:4px}
 #fxMenu button{padding:14px}
 /* gestures */
-#gsCam{position:relative;flex:1;min-height:110px;max-height:36vh;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
-#gsCv{width:100%;height:100%;object-fit:cover}
-#gsCamOff{position:absolute;inset:0;margin:auto;width:70%;height:56px;z-index:2;font:400 14px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
-#gsStat{position:absolute;left:10px;top:8px;font-size:13px;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.55);color:var(--muted)}
+#gsCam{position:relative;flex:1;min-height:120px;border-radius:18px;overflow:hidden;background:#0d0e10;display:grid;place-items:center}
+#gsCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gsCamOff{position:absolute;inset:0;margin:auto;width:70%;height:60px;z-index:2;font:400 15px Michroma,sans-serif;background:var(--red);border-color:var(--red)}
+#gsStat{position:absolute;left:10px;top:8px;font-size:14px;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:var(--ink)}
 #gsStat.ok{color:var(--ok)}#gsStat.bad{color:#ff8a8a}
-#gsRoutes{min-height:150px}
-#gsRoutes{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:6px}
-.rt{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:var(--panel)}
-.rt .r1{display:flex;align-items:center;gap:6px}
-.rt select{flex:1;padding:7px 6px;font-size:14px}
-.rt .ar{color:var(--acc);font-size:16px}
-.rt button{padding:6px 9px;font-size:14px;color:var(--muted)}
-.rt button.on{color:#1a1205;background:var(--acc);border-color:var(--acc)}
-.rt .lv{height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
-.rt .lv i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--acc))}
-#gsGo.on{background:var(--ok);border-color:var(--ok);color:#06140d}
+#gsList{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.gr{position:relative;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;overflow:hidden;min-height:58px;color:var(--muted)}
+.gr .gm{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(244,178,60,.28)}
+.gr .gi{position:relative;font-size:22px;opacity:.45}
+.gr .gt{position:relative;flex:1;line-height:1.15}.gr .gt b{display:block;font-size:16px}.gr .gt small{font-size:13px;color:var(--muted)}
+.gr.on{border-color:var(--acc)}.gr.on b{color:var(--ink)}.gr.on .gi{opacity:1}
+.gr .sw{position:relative;flex:none;width:12px;height:12px;border-radius:50%;border:2px solid #5d5f67}
+.gr.on .sw{background:var(--acc);border-color:var(--acc);box-shadow:0 0 8px var(--acc)}
+/* talk */
+#talk{display:flex;flex-direction:column;gap:10px;flex:none}
+#lcd{border-radius:14px;padding:14px 16px;background:#190a0d;border:1px solid #45131d;box-shadow:inset 0 2px 14px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px;min-height:112px;justify-content:center}
+#nowTop{display:flex;align-items:baseline;gap:10px}
+#nowSound{flex:1;font:400 22px/1.15 Michroma,sans-serif;color:#ff5a6e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowNum{font:400 13px/1 Michroma,sans-serif;color:#b9485a}
+#nowBand{display:flex;align-items:center;gap:8px}
+#nowBandT{flex:1;text-align:left;background:none;border:0;padding:0;color:var(--acc);font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowStop{padding:6px 16px;background:#33161c;border-color:#5d2330;color:#ff96a5}
+#nowOff{background:#33161c;border-color:#5d2330;color:#ffb3bd;padding:9px}
+#tkSay{color:#c9a5ab;font-size:15px;overflow-wrap:anywhere;max-height:62px;overflow:hidden;unicode-bidi:plaintext}
+#tkSay.ok{color:var(--ok)}#tkSay.bad{color:#ffb3bd}#tkSay.wait{animation:wait 1s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.45}}
+#tkForm{display:flex;gap:8px;margin:0}
+#tkIn{flex:1;font-size:17px;padding:12px 14px;border-radius:14px}
+#tkIn::placeholder{color:#6d6f78}
+#tkMic{width:56px;padding:0;display:grid;place-items:center;background:var(--red);border-color:var(--red)}
+#tkMic svg{width:26px;height:26px}
+#tkMic.on{animation:mic .8s ease-in-out infinite alternate}
+@keyframes mic{from{box-shadow:0 0 0 0 rgba(211,32,59,.7)}to{box-shadow:0 0 0 10px rgba(211,32,59,.12)}}
+#tkGo{width:50px;padding:0}
+#tkChips{flex:none}#tkChips .chip{color:var(--ink);padding:9px 15px}
+body.arrange #talk{display:none}
+body.arrange .tiles{grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:minmax(0,1fr)!important;max-height:none!important;overflow:hidden!important;touch-action:none!important}
+body.arrange .tile{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:6px!important}
+body.arrange .tile>div{flex:none!important}body.arrange .tile .tn{font-size:12px}body.arrange .tile .ts,body.arrange #drQuick{display:none}
+#drQuick{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:19px}
+#drQuick.on{background:var(--acc);border-color:var(--acc);color:#1a1205}
+.mk2.ton::before{content:"";position:absolute;left:50%;bottom:4px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:var(--red)}
+#labBox{position:fixed;inset:0;z-index:55;display:none;background:rgba(0,0,0,.6)}#labBox.show{display:block}
+#labForm{margin:0;padding:14px 12px 16px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px}
+#labForm .shead{display:flex;align-items:center}#labForm .shead b{flex:1;font:400 17px/1 Michroma,sans-serif}
+#labForm p{margin:0;color:var(--muted)}#labForm input{padding:12px 14px}#labGo{background:var(--red);border-color:var(--red);font-weight:700;padding:12px}#labErr:empty{display:none}
 footer{display:flex}
 #panic{flex:1;background:#24131a;border-color:#4d1d28;color:#ff96a5;font-weight:700}
 #msg{display:none;padding:10px 12px;border-radius:12px;background:#2a1418;color:#ffb3bd;font-size:14px}
@@ -376,20 +406,37 @@ footer{display:flex}
   <div class="seg" id="mode"><button data-m="precise">Precise</button><button data-m="safe">Safe</button></div>
   <p class="hint" id="hint"></p>
   <div class="row"><span class="hint">Apps per row</span><div class="seg" id="gridSeg" style="flex:1"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-  <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ Arrange apps</button></div>
+  <div class="row"><span class="hint">Voice</span><div class="seg" id="vLang" style="flex:1"><button data-v="en-US">English</button><button data-v="he-IL">עברית</button></div></div>
+  <button id="labBtn"></button>
+  <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ All apps</button></div>
   <a id="apkLink" href="nordlive.apk" download="NordLive.apk" style="display:block;text-align:center;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none">📱 Get the Android app</a>
   <div class="row" id="nativeRow" style="display:none"><button id="dndBtn" style="flex:1">🔕 Do not disturb</button><button id="airBtn" style="flex:1">✈ Flight mode</button></div>
 </div></div>
+<div id="labBox"><form id="labForm">
+  <div class="shead"><b>LAB MODEL</b><button type="button" id="labClose" aria-label="Close">✕</button></div>
+  <p>Free requests go to the lab's model on talmonlab. Sign in once, with your lab account.</p>
+  <input id="labName" placeholder="Name" autocomplete="username" autocapitalize="off" aria-label="Name"><input id="labPw" type="password" placeholder="Lab password" autocomplete="current-password" aria-label="Lab password">
+  <button id="labGo">Sign in</button><p id="labErr"></p></form></div>
 <div id="msg"></div>
 
 <main>
   <!-- HOME -->
   <section class="screen" id="home">
     <button id="upd" style="display:none;background:#143024;border-color:#1f4434;color:var(--ok);font-weight:700;padding:12px">⬇ New app version — tap to download</button>
+    <div id="talk">
+      <div id="lcd">
+        <button id="nowOff" style="display:none">Nord not connected · tap to connect</button>
+        <div id="nowTop"><span id="nowSound"></span><span id="nowNum"></span></div>
+        <div id="nowBand" style="display:none"><button id="nowBandT"></button><button id="nowStop" aria-label="Stop the band">■</button></div>
+        <div id="tkSay" aria-live="polite">Tell the Nord what you want</div>
+      </div>
+      <form id="tkForm"><button type="button" id="tkMic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="tkIn" placeholder="something dreamy in Eb" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="Tell the Nord"><button id="tkGo" aria-label="Send">➤</button></form>
+      <div class="chips" id="tkChips"><button class="chip">Piano</button><button class="chip">Strings</button><button class="chip">Organ</button><button class="chip">Wurli</button><button class="chip">Blues in F</button><button class="chip">Faster</button><button class="chip">Slower</button><button class="chip">Stop</button></div>
+    </div>
     <div class="tiles">
       <button class="tile" data-go="maqam">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="8" width="40" height="32" rx="4"/><path d="M14 8v32M24 8v32M34 8v32"/><rect x="10.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><rect x="30.5" y="8" width="7" height="17" rx="1.5" fill="currentColor"/><path d="M17 33h14" stroke-width="3.5" stroke-linecap="round"/></svg>
-        <div><div class="tn">Maqam</div><div class="ts" id="tsMaqam"></div></div>
+        <div><div class="tn">Tuning</div><div class="ts" id="tsMaqam"></div></div>
       </button>
       <button class="tile" data-go="xy">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M24 9v30M9 24h30" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="31" cy="17" r="5" fill="currentColor"/></svg>
@@ -405,7 +452,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="drone">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0 4 4 4 0"/><path d="M4 34h40" stroke-width="2" opacity=".6"/></svg>
-        <div><div class="tn">Drone</div><div class="ts" id="tsDrone"></div></div>
+        <div style="flex:1"><div class="tn">Drone</div><div class="ts" id="tsDrone"></div></div><span id="drQuick" role="button" aria-label="Start or stop the drone">▶</span>
       </button>
       <button class="tile" data-go="backing">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M14 9v18M24 9v18M34 9v18" stroke-width="5"/><path d="M5 31h38" stroke-width="1.5"/></svg>
@@ -441,7 +488,7 @@ footer{display:flex}
       </button>
       <button class="tile" data-go="gest">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="10" r="4" fill="currentColor"/><circle cx="38" cy="24" r="4" fill="currentColor"/><circle cx="38" cy="38" r="4" fill="currentColor"/><path d="M14 12c10 0 12 12 20 12M14 36c10 0 12-26 20-26M14 36h20" stroke-width="2"/></svg>
-        <div><div class="tn">Gestures</div><div class="ts">Moves → sound</div></div>
+        <div><div class="tn">Gestures</div><div class="ts" id="tsGest"></div></div>
       </button>
       <button class="tile" data-go="blow">
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="17" y="4" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/></svg>
@@ -510,13 +557,13 @@ footer{display:flex}
 
   <!-- DRONE -->
   <section class="screen" id="drone">
-    <p class="hint">Plays the <b>maqam tonic</b> until you stop it</p>
+    <p class="hint">One long note under what you play</p>
     <div class="row" style="justify-content:center;flex:1;min-height:0"><button id="dbtn"><b id="dName"></b><small id="dSub"></small></button></div>
     <div class="minikb" id="dKeys"></div>
     <div class="row"><button class="tg" id="d5">+ 5th</button><button class="tg" id="d8">+ Octave</button></div>
     <div class="seg" id="dOct"><button data-v="2">Low</button><button data-v="3">Mid</button><button data-v="4">High</button></div>
     <div><p class="lbl">Volume</p><input type="range" id="dVel" min="10" max="127"></div>
-    <div class="row"><span class="hint" style="flex:1">Channel</span><select id="dCh"></select></div>
+    <div class="row"><span class="hint" style="flex:1">Plays on</span><select id="dCh"></select></div>
   </section>
   <!-- BACKING -->
   <section class="screen" id="backing">
@@ -646,12 +693,9 @@ footer{display:flex}
   </section>
   <!-- GESTURES -->
   <section class="screen" id="gest">
-    <p class="hint">Each line: <b>a gesture → a sound control</b></p>
-    <div id="gsCam"><canvas id="gsCv" width="320" height="240"></canvas><span id="gsStat"></span><button id="gsCamOff">▶ START</button></div>
-    <div id="gsRoutes"></div>
-    <div class="row" id="gsPitchRow"><div class="seg" id="gsMode" style="flex:1"><button data-v="free">Smooth</button><button data-v="fret">Notes</button></div><div class="seg" id="gsOct" style="flex:1.2"><button data-v="3">Low</button><button data-v="4">Mid</button><button data-v="5">High</button></div></div>
-    <div class="row" id="gsNearRow"><button id="gsFar" style="flex:1">✋ Set far</button><button id="gsNear" style="flex:1">✋ Set near</button></div>
-    <div class="row"><button id="gsAdd">＋ Line</button><select id="gsPreset" style="flex:1"><option value="">Presets…</option></select><button class="onoff go" id="gsGo" style="flex:none;padding:12px 16px">▶ START</button></div>
+    <div id="gsCam"><canvas id="gsCv" width="480" height="360"></canvas><span id="gsStat"></span><button id="gsCamOff">▶ START</button></div>
+    <div id="gsList"></div>
+    <div class="row"><span class="hint">Hand away</span><div class="seg" id="gsAway" style="flex:1"><button data-v="back">Goes back</button><button data-v="stay">Stays</button></div><button id="gsGo" style="flex:none">■ Stop</button></div>
   </section>
 </main>
 <div id="fxMenu"><b id="fxMenuT"></b><button id="fxRec">🎙 Record from the microphone</button><button id="fxLoad">📁 Load a sound file</button><button id="fxReset">↺ Back to the built-in sound</button><button id="fxCancel">Cancel</button></div>
@@ -674,13 +718,57 @@ let lastCh = store.get("ch", 0);            // the Nord's panel channel, learned
 const chans = {};
 const fwd = new Set();                        // notes passed on to the Nord (channel*128+note), so their release follows
 const ch = c => chans[c] || (chans[c] = {held:[], user:0, off:0, sent:null});
-function send(bytes){ if(output) try{ output.send(bytes); }catch(e){} }
-function sendAt(bytes, t){ if(output) try{ output.send(bytes, t); }catch(e){} }
+
+// Every note that goes to the Nord is written down until its note off is sent, on the channel where it started.
+// All notes, from every app, go through send() (now) or sendAt() (a little ahead); nothing else writes to the port.
+const down = new Set();                       // sounding now: channel*128+note
+let queued = [];                              // notes sent ahead of time: {k, on, off}
+let offs = [], offTimer = null;               // note offs that are still far away: kept here, so they can be cancelled
+function raw(bytes, t){ if(output) try{ t ? output.send(bytes, t) : output.send(bytes); }catch(e){} }
+const rawOff = (k, t) => raw([0x80 | (k >> 7), k & 127, 0], t);
+const noteKey = b => (b[0] & 15) * 128 + b[1];
+const isOn = b => (b[0] & 0xF0) === 0x90 && b[2] > 0, isOff = b => (b[0] & 0xF0) === 0x80 || ((b[0] & 0xF0) === 0x90 && b[2] === 0);
+const sounding = k => { const t = performance.now(); return down.has(k) || queued.some(q => q.k === k && q.on <= t + 5 && q.off > t); };
+const offAgain = (k, ms) => setTimeout(() => { if(!sounding(k)) rawOff(k); }, ms);   // said twice: a cable that drops a byte would leave the note on
+function send(bytes){
+  if(isOn(bytes)){ const k = noteKey(bytes); if(down.has(k)) rawOff(k); down.add(k); }   // never two note ons for one note off
+  else if(isOff(bytes)){ const k = noteKey(bytes); down.delete(k); offAgain(k, 40); }
+  raw(bytes);
+}
+function sendAt(bytes, t){
+  const now = performance.now();
+  if(isOn(bytes)){ queued = queued.filter(q => q.off > now - 200); queued.push({k:noteKey(bytes), on:t, off:Infinity}); }
+  else if(isOff(bytes)){
+    const k = noteKey(bytes), q = queued.find(q => q.k === k && q.off === Infinity); if(q) q.off = t;
+    if(t > now + 120){ offs.push({k, t}); if(!offTimer) offTimer = setInterval(flushOffs, 20); return; }
+    offAgain(k, t - now + 40);
+  }
+  raw(bytes, t);
+}
+function flushOffs(){
+  const now = performance.now();
+  offs = offs.filter(o => { if(o.t > now + 60) return true; rawOff(o.k, Math.max(now, o.t)); offAgain(o.k, o.t - now + 40); return false; });
+  if(!offs.length){ clearInterval(offTimer); offTimer = null; }
+}
+function cutNote(c, n){                        // stop a note, also when its start is still on the way
+  const k = c * 128 + n, now = performance.now();
+  rawOff(k); offAgain(k, 40);
+  for(const q of queued) if(q.k === k && q.on > now - 5){ rawOff(k, q.on + 10); offAgain(k, q.on - now + 40); }
+  queued = queued.filter(q => q.k !== k); offs = offs.filter(o => o.k !== k); down.delete(k);
+}
+function silence(all){                         // stop every note; without all, the keys you are holding go on
+  const ks = new Set([...down, ...queued.map(q => q.k)]);
+  for(const k of ks) if(all || !fwd.has(k)) cutNote(k >> 7, k & 127);
+}
+// notes an app holds: remembered with their channel, so the release goes where the start went even if you change panel
+const voices = {};
+function vOn(tag, n, v){ const m = voices[tag] || (voices[tag] = new Map()); if(m.has(n)) vOff(tag, n); m.set(n, lastCh); send([0x90 | lastCh, n, v]); }
+function vOff(tag, n){ let at = lastCh; const m = voices[tag]; if(m) for(const [k, c] of [...m]) if(n == null || k === n){ send([0x80 | c, k, 0]); m.delete(k); at = c; } return at; }
 
 const UNITS_PER_CENT = 8192/200;              // the Nord's bend range is fixed at ±2 semitones
 function sendBend(c, force){
   const s = ch(c);
-  let v = s.user + Math.round(s.off * UNITS_PER_CENT);
+  let v = s.user + (s.ges || 0) + Math.round(s.off * UNITS_PER_CENT);      // your stick + gestures + the tuning
   v = Math.max(-8192, Math.min(8191, v)) + 8192;
   if(!force && v === s.sent) return;
   s.sent = v; send([0xE0 | c, v & 127, v >> 7]);
@@ -711,22 +799,39 @@ function onMidi(e){
   } else if(type === 0xE0){
     s.user = ((d[2] << 7) | d[1]) - 8192;
     if(precise) sendBend(c);
-  } else if(precise){
-    send(d);
+  } else if(type === 0xC0){                     // a program chosen on the Nord itself: show it, never send it back
+    nowProg(d[1]);
+  } else {
+    if(type === 0xB0) s.knob = Object.assign(s.knob || {}, {[d[1]]: d[2]});
+    if(precise && !(type === 0xB0 && (d[1] === 0 || d[1] === 32))) send(d);
   }
 }
 function retuneHeld(){
   for(const c in chans){ const s = chans[c]; if(s.held.length){ s.off = offsets[s.held[s.held.length-1] % 12]; sendBend(+c); } }
 }
-function panic(){
-  for(let c = 0; c < 16; c++){
-    const s = ch(c); s.held = []; s.user = 0; s.off = 0;
-    send([0xB0|c, 64, 0]); send([0xB0|c, 123, 0]); send([0xB0|c, 1, 0]); sendBend(c, true);
-  }
-  xyPut(0.5, 0, true);
-  if(typeof arpStop === "function"){ arpStop(); aHeld = []; aDown = 0; droneSet(false); bkStop(); lpStopPlay(); spStop(true); }
-  fwd.clear(); showLive();
+// everything the phone plays by itself
+function stopApps(){
+  droneSet(false); bkStop(); arpStop(); aHeld = []; aDown = 0; spStop(true); tuStop(); bandStop(); gsStop(); thStop(); huOff(); ribStop();
+  if(lp.state !== "empty") lpStopPlay();
+  for(const i in phPlaying) delete phPlaying[i];
+  for(const t in voices) vOff(t);
+  silence(false);
 }
+function panic(){
+  stopApps(); silence(true); fwd.clear();
+  const used = new Set([0, 1, lastCh, ...Object.keys(chans).map(Number)]);
+  for(const c of used){
+    const s = ch(c); s.held = []; s.user = 0; s.off = 0; s.ges = 0;
+    raw([0xB0|c, 64, 0]); raw([0xB0|c, 123, 0]); raw([0xB0|c, 1, 0]); sendBend(c, true);
+  }
+  // then a note off for every key, in small groups so the cable keeps up
+  const all = []; for(const c of used) for(let n = 21; n < 109; n++) all.push(c * 128 + n);
+  clearInterval(panic.t); panic.t = setInterval(() => { for(const k of all.splice(0, 8)) if(!sounding(k)) rawOff(k); if(!all.length) clearInterval(panic.t); }, 12);
+  xyPut(0.5, 0, true); showLive();
+}
+// leaving the app must not leave a note behind
+addEventListener("pagehide", () => stopApps());
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") stopApps(); });
 
 async function connect(){
   if(!navigator.requestMIDIAccess) return showMsg("No Web MIDI here. On Android, open this page in Chrome.");
@@ -738,7 +843,9 @@ const pick = (list, want) => list.find(p => p.id === want) || list[0] || null;
 function refreshPorts(){
   const ins = [...access.inputs.values()], outs = [...access.outputs.values()];
   if(input) input.onmidimessage = null;
+  const had = output && output.id;
   input = pick(ins, store.get("in", "")); output = pick(outs, store.get("out", ""));
+  if(output && output.id !== had) setTimeout(panic, 50);        // (re)connected: note offs may have been lost with the cable out
   if(input) input.onmidimessage = onMidi;
   fill($("inSel"), ins, input); fill($("outSel"), outs, output);
   $("ports").classList.toggle("show", ins.length > 1 || outs.length > 1);
@@ -753,6 +860,7 @@ function showConn(){
   $("cbig").textContent = ok ? "Connected" : (access ? "No MIDI cable found" : "Not connected");
   $("csmall").textContent = ok ? `${input.name} · channel ${lastCh + 1}` : "Plug the MIDI cable into the phone";
   if(ok) hideMsg();
+  if(typeof drawNow === "function") drawNow();
 }
 let lock = null;
 async function keepAwake(){ try{ if(!lock && navigator.wakeLock){ lock = await navigator.wakeLock.request("screen"); lock.onrelease = () => lock = null; } }catch(e){} }
@@ -773,13 +881,13 @@ function setMode(m){
   $("hint").innerHTML = m === "precise"
     ? "Nord: <b>MIDI menu → Local Off</b> · PSTICK on synth only"
     : "Nord: <b>Local On</b> · notes bend a moment after they start";
-  if(m !== "precise" && typeof arpStop === "function"){ arp.on = false; }
+  if(m !== "precise") arp.on = false;
   panic();
 }
 $("mode").onclick = e => { if(e.target.dataset.m) setMode(e.target.dataset.m); };
 
 // ================= navigation =================
-const TITLES = {maqam:"MAQAM", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
+const TITLES = {maqam:"TUNING", xy:"XY PAD", setlist:"SETLIST", arp:"ARP", drone:"DRONE", backing:"BACKING", looper:"LOOPER", ribbon:"RIBBON", chords:"CHORDS", spad:"SCALES", phrases:"PHRASES", theremin:"THEREMIN", blow:"BLOW", hum:"HUM", shake:"SHAKE", fx:"FX", gest:"GESTURES", leds:"LIGHTS", band:"BAND", floor:"FLOOR", turing:"TURING"};
 function route(){
   const s = location.hash.slice(1), scr = TITLES[s] ? s : "home";
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("show", el.id === scr);
@@ -801,7 +909,7 @@ function route(){
   if(scr === "hum") drawHu();
   if(scr === "shake") drawSh();
   if(scr === "fx") drawFx();
-  if(scr === "gest") drawGs();
+  if(scr === "gest" && !gsOn) gsOpen();
   if(scr === "leds") drawLt();
   if(scr === "band") drawBand();
   if(scr === "floor") drawFl();
@@ -819,14 +927,16 @@ for(const t of document.querySelectorAll("[data-go]")) t.onclick = () => { if(!d
 $("back").onclick = () => history.length > 1 ? history.back() : (location.hash = "");
 function homeInfo(){
   const tm = $("tsMaqam"), moved = offsets.some(v => v);
-  tm.textContent = !moved ? "Plain tuning" : (preset && preset !== "Off" ? `${preset} on ${NAMES[root]}` : `Custom, on ${NAMES[root]}`);
+  tm.textContent = !moved ? "Normal" : (preset && preset !== "Off" ? `${preset} on ${NAMES[root]}` : `Custom, on ${NAMES[root]}`);
   tm.closest(".tile").classList.toggle("live", moved);
   const cur = songs[curSong];
   $("tsSet").textContent = cur ? `Now: ${cur.name}` : (songs.length ? `${songs.length} songs` : "Your songs");
   $("tsSet").closest(".tile").classList.toggle("live", !!cur);
   $("tsArp").textContent = arp.on ? `On · ${arp.bpm} BPM` : "Off";
   $("tsArp").closest(".tile").classList.toggle("live", arp.on);
-  $("tsDrone").textContent = drone.on ? `On · ${NAMES[root]}` : "Off";
+  $("tsDrone").textContent = `${drone.on ? "On" : "Off"} · ${NAMES[droneNote()]}${drone.fifth ? " + 5th" : ""}`;
+  $("drQuick").textContent = drone.on ? "■" : "▶"; $("drQuick").classList.toggle("on", drone.on);
+  drawNow();
   $("tsDrone").closest(".tile").classList.toggle("live", drone.on);
   $("tsBack").textContent = bk.on ? `Playing · ${progTitle()}` : progTitle();
   $("tsBack").closest(".tile").classList.toggle("live", bk.on);
@@ -854,7 +964,7 @@ let customs = store.get("customs", []);
 function applyRel(rel, r){ const o = new Array(12).fill(0); for(const k in rel) o[(+k + r) % 12] = rel[k]; return o; }
 function choose(name){
   const p = PRESETS.find(p => p.name === name), cu = customs.find(c => c.name === name);
-  if(p){ root = p.root; offsets = applyRel(p.rel, root); }
+  if(p){ if(name !== "Off") root = p.root; offsets = applyRel(p.rel, root); }
   else if(cu){ root = cu.root; offsets = cu.offsets.slice(); }
   preset = name; tuned();
 }
@@ -976,6 +1086,7 @@ function dragKey(k, i){
     const v = snap(v0 - dy / PX_PER_50 * 50);
     if(v !== offsets[i]){ offsets[i] = v; preset = null; drawKb(); retuneHeld(); }
   });
+  k.addEventListener("pointercancel", () => { if(moved) tuned(); });
   k.addEventListener("pointerup", () => { if(!moved){ offsets[i] = offsets[i] === 0 ? -50 : 0; preset = null; } tuned(); });
 }
 function showLive(){
@@ -1079,7 +1190,7 @@ function renumber(){
 function save(redraw){ store.set("songs", songs); store.set("cur", curSong); redraw ? drawSongs() : renumber(); }
 function play(i){
   if(!songs[i]) return;
-  curSong = i; store.set("cur", i); send([0xC0 | lastCh, songs[i].prog]); renumber();
+  curSong = i; store.set("cur", i); setProgram(songs[i].prog); renumber();
   const el = $("songs").children[i]; if(el) el.scrollIntoView({block:"nearest", behavior:"smooth"});
 }
 // drag a row by its handle; rows swap as it passes their middle
@@ -1143,7 +1254,7 @@ const stepMs = () => 60000 / arp.bpm / 4;                // sixteenth notes
 function arpStart(){ aStep = 0; aNext = performance.now() + 2; arpTick(); aTimer = setInterval(arpTick, 20); }
 function arpStop(){
   clearInterval(aTimer); aTimer = null;
-  for(const o of aOut) send([0x80 | o.c, o.n, 0]);
+  for(const o of aOut) cutNote(o.c, o.n);
   aOut = []; aLit = -1; drawLights();
 }
 // schedule the next notes a little ahead, with MIDI timestamps, so timing stays tight
@@ -1219,30 +1330,32 @@ for(const [id, k] of [["arpPat","pat"],["arpOct","oct"]])
 $("arpGate").oninput = e => { arp.gate = +e.target.value; arpSave(); };
 
 // ================= drone =================
-const drone = Object.assign({oct:3, fifth:true, octave:false, vel:70, chan:-1}, store.get("drone", {}), {on:false});
+// note: null follows the tonic of the tuning; a key tapped here sets the drone's own note and leaves the tuning alone
+const drone = Object.assign({oct:3, fifth:true, octave:false, vel:70, chan:-1, note:null}, store.get("drone", {}), {on:false});
 let dNotes = [], dCh = 0;
 const droneSave = () => { const {on, ...keep} = drone; store.set("drone", keep); };
+const droneNote = () => drone.note ?? root;
 // by default the drone plays on the other panel's channel, so maqam bends on your panel do not move it
 const droneChan = () => drone.chan >= 0 ? drone.chan : (lastCh === 0 ? 1 : 0);
-function droneSet(on){
-  for(const n of dNotes) send([0x80 | dCh, n, 0]);
-  dNotes = []; drone.on = on;
+function droneSet(on, again){                        // again: strike the notes anew (new volume); otherwise notes that stay are left ringing
+  const want = [], keep = on && drone.on && !again, c = keep && drone.chan < 0 ? dCh : droneChan();
+  if(on){ const t = droneNote() + 12 * (drone.oct + 1); want.push(t); if(drone.fifth) want.push(t + 7); if(drone.octave) want.push(t + 12); }
+  const stay = keep && c === dCh ? dNotes.filter(n => want.includes(n)) : [];
+  for(const n of dNotes) if(!stay.includes(n)) send([0x80 | dCh, n, 0]);
   if(on){
-    dCh = droneChan();
-    const t = root + 12 * (drone.oct + 1);
-    dNotes = [t]; if(drone.fifth) dNotes.push(t + 7); if(drone.octave) dNotes.push(t + 12);
-    const s = ch(dCh); s.off = offsets[root]; sendBend(dCh, true);   // tune the drone to the maqam tonic
-    for(const n of dNotes) send([0x90 | dCh, n, drone.vel]);
+    dCh = c; const s = ch(c); s.off = offsets[droneNote()]; sendBend(c, true);      // tuned like the same key in the tuning
+    for(const n of want) if(!stay.includes(n)) send([0x90 | c, n, drone.vel]);
   }
+  dNotes = want; drone.on = on;
   drawDrone();
 }
-// the tonic, as one octave of small keys
+// one octave of small keys
 (function(){
   const box = $("dKeys"), WH = [0,2,4,5,7,9,11], BP = {1:1, 3:2, 6:4, 8:5, 10:6};
   for(let i = 0; i < 12; i++){
     const b = document.createElement("button"), black = i in BP;
     b.className = "mk2 " + (black ? "b" : "w"); b.textContent = NAMES[i]; b.dataset.i = i;
-    b.onclick = () => setRoot(i);
+    b.onclick = () => { drone.note = i === root ? null : i; droneRefresh(); };
     box.appendChild(b);
   }
   const lay = () => { const W = box.clientWidth, w = W / 7, bw = w * 0.6;
@@ -1252,27 +1365,29 @@ function droneSet(on){
 })();
 function drawDrone(){
   if(!$("dbtn")) return;
-  $("dKeys")._lay(); [...$("dKeys").children].forEach((k, i) => k.classList.toggle("sel", i === root));
+  const n = droneNote();
+  $("dKeys")._lay(); [...$("dKeys").children].forEach((k, i) => { k.classList.toggle("sel", i === n); k.classList.toggle("ton", i === root); });
   $("dbtn").classList.toggle("on", drone.on);
-  $("dName").textContent = NAMES[root];
-  const v = offsets[root];
-  $("dSub").textContent = (drone.on ? "On" : "Tap to start") + (v ? ` · ${v > 0 ? "+" : "−"}${Math.abs(v)}¢` : "");
+  $("dName").textContent = NAMES[n];
+  const v = offsets[n];
+  $("dSub").textContent = (drone.on ? "Tap to stop" : "Tap to start") + (v ? ` · ${v > 0 ? "+" : "−"}${Math.abs(v)}¢` : "");
   $("d5").classList.toggle("on", drone.fifth); $("d8").classList.toggle("on", drone.octave);
   for(const b of $("dOct").children) b.classList.toggle("sel", +b.dataset.v === drone.oct);
   $("dVel").value = drone.vel;
   const other = lastCh === 0 ? 2 : 1;
-  $("dCh").innerHTML = `<option value="-1">Other panel (ch ${other})</option>` +
+  $("dCh").innerHTML = `<option value="-1">the other panel (ch ${other})</option>` +
     Array.from({length:16}, (_, i) => `<option value="${i}">ch ${i + 1}${i === lastCh ? " (your panel)" : ""}</option>`).join("");
   $("dCh").value = drone.chan;
   homeInfo();
 }
-const droneRefresh = () => { droneSave(); if(drone.on) droneSet(true); else drawDrone(); };
+const droneRefresh = again => { droneSave(); if(drone.on) droneSet(true, again); else drawDrone(); };
 $("dbtn").onclick = () => droneSet(!drone.on);
 $("d5").onclick = () => { drone.fifth = !drone.fifth; droneRefresh(); };
 $("d8").onclick = () => { drone.octave = !drone.octave; droneRefresh(); };
 $("dOct").onclick = e => { if(e.target.dataset.v){ drone.oct = +e.target.dataset.v; droneRefresh(); } };
-$("dVel").onchange = e => { drone.vel = +e.target.value; droneRefresh(); };
-$("dCh").onchange = e => { drone.chan = +e.target.value; droneRefresh(); };
+$("dVel").onchange = e => { drone.vel = +e.target.value; droneRefresh(true); };
+$("dCh").onchange = e => { drone.chan = +e.target.value; droneRefresh(true); };
+$("drQuick").addEventListener("click", e => { e.stopPropagation(); droneSet(!drone.on); });      // start and stop from the home screen
 
 // ================= backing =================
 // chord symbols: root + quality; progressions in Roman numerals follow the key
@@ -1330,7 +1445,7 @@ function bkEvents(c, pos, beat){
   }
   return ev;
 }
-let bkTimer = null, bkBarStart = 0, bkPos = 0, bkBar = 0, bkOut = [];
+let bkCh = 0, bkTimer = null, bkBarStart = 0, bkPos = 0, bkBar = 0, bkOut = [];
 function bkTick(){
   const now = performance.now(), bars = bkBars(); if(!bars.length) return;
   bkOut = bkOut.filter(o => o.off > now);
@@ -1341,7 +1456,7 @@ function bkTick(){
     const c = bars[bkBar % bars.length], vel = bk.vel;
     for(const [n, vs, len] of bkEvents(c, bkPos, beat)){
       const v = Math.max(1, Math.min(127, Math.round(vel * vs + (Math.random() * 8 - 4))));
-      sendAt([0x90 | lastCh, n, v], t); sendAt([0x80 | lastCh, n, 0], t + len * beat);
+      sendAt([0x90 | bkCh, n, v], t); sendAt([0x80 | bkCh, n, 0], t + len * beat);
       bkOut.push({n, off: t + len * beat});
     }
     if(bkPos === 0){ const shown = bkBar % bars.length; setTimeout(() => lightBar(shown), Math.max(0, t - now)); }
@@ -1349,11 +1464,11 @@ function bkTick(){
     if(bkPos === 8){ bkPos = 0; bkBarStart += 4 * beat; bkBar++; }
   }
 }
-function bkStart(){ if(bk.on) return; bk.on = true; bkPos = 0; bkBar = 0; bkBarStart = performance.now() + 30; bkTick(); bkTimer = setInterval(bkTick, 20); drawBk(); }
+function bkStart(){ if(bk.on) return; bk.on = true; bkCh = lastCh; bkPos = 0; bkBar = 0; bkBarStart = performance.now() + 30; bkTick(); bkTimer = setInterval(bkTick, 20); drawBk(); }
 function bkStop(){
   if(!bk.on) return;
   bk.on = false; clearInterval(bkTimer); bkTimer = null;
-  for(const o of bkOut) send([0x80 | lastCh, o.n, 0]); bkOut = [];
+  for(const o of bkOut) cutNote(bkCh, o.n); bkOut = [];
   lightBar(-1); drawBk();
 }
 function lightBar(i){ [...$("bars").children].forEach((el, k) => el.classList.toggle("on", k === i)); }
@@ -1431,7 +1546,7 @@ function lpMain(){
   else if(lp.state === "stop"){ lp.t0 = now; lp.sched = now; lp.state = "play"; }
   drawLp();
 }
-const allOff = () => { for(let c = 0; c < 16; c++) send([0xB0 | c, 123, 0]); };
+const allOff = () => silence(false);
 function lpStopPlay(){
   if(lp.state === "dub") lpCommit((performance.now() - lp.t0) % lp.len);
   if(lp.state === "rec"){ lp.cur = null; lp.open = null; lp.state = lp.layers.length ? "stop" : "empty"; }
@@ -1486,8 +1601,7 @@ function ribPlay(e, first){
   const a = ribAt(e), c = lastCh;
   if(first || rNote == null || Math.abs(a.p - rNote) > 1.7){            // too far for the bend: move to a new note
     const old = rNote; rNote = Math.round(a.p);
-    ribBend(a.p); send([0x90 | c, rNote, 100]);
-    if(old != null) send([0x80 | c, old, 0]);
+    ribBend(a.p); if(old != null) vOff("rib"); vOn("rib", rNote, 100);
   } else ribBend(a.p);
   send([0xB0 | c, 1, Math.round(a.x * 127)]);
   const box = $("rib"); box.classList.add("on");
@@ -1496,9 +1610,9 @@ function ribPlay(e, first){
   $("rread").innerHTML = `${NAMES[((near % 12) + 12) % 12]}<small>${cents > 0 ? "+" : cents < 0 ? "−" : ""}${cents ? Math.abs(cents) + "¢" : "in tune"}</small>`;
 }
 function ribStop(){
-  if(rNote != null) send([0x80 | lastCh, rNote, 0]);
-  rNote = null; rPid = null; $("rib").classList.remove("on"); $("rread").innerHTML = "";
-  setTimeout(() => { if(rNote == null){ ch(lastCh).user = 0; sendBend(lastCh, true); send([0xB0 | lastCh, 1, 0]); } }, 300);
+  if(rNote == null) return;
+  const c = vOff("rib"); rNote = null; rPid = null; $("rib").classList.remove("on"); $("rread").innerHTML = "";
+  setTimeout(() => { if(rNote == null){ ch(c).user = 0; sendBend(c, true); send([0xB0 | c, 1, 0]); } }, 300);
 }
 $("rib").addEventListener("pointerdown", e => { if(rPid != null) return; rPid = e.pointerId; $("rib").setPointerCapture(e.pointerId); ribPlay(e, true); });
 $("rib").addEventListener("pointermove", e => { if(e.pointerId === rPid) ribPlay(e, false); });
@@ -1536,9 +1650,9 @@ $("pads").addEventListener("pointerdown", e => {
   const p = e.target.closest(".pad"); if(!p) return;
   try{ $("pads").setPointerCapture(e.pointerId); }catch(err){}
   const ns = padNotes(padChord(+p.dataset.i)); padOn.set(e.pointerId, {ns, p});
-  for(const n of ns) send([0x90 | lastCh, n, 92]); p.classList.add("on");
+  for(const n of ns) vOn("pad" + e.pointerId, n, 92); p.classList.add("on");
 });
-const padUp = e => { const o = padOn.get(e.pointerId); if(!o) return; for(const n of o.ns) send([0x80 | lastCh, n, 0]); o.p.classList.remove("on"); padOn.delete(e.pointerId); };
+const padUp = e => { const o = padOn.get(e.pointerId); if(!o) return; vOff("pad" + e.pointerId); o.p.classList.remove("on"); padOn.delete(e.pointerId); };
 $("pads").addEventListener("pointerup", padUp); $("pads").addEventListener("pointercancel", padUp);
 $("cdScale").onclick = e => { const v = e.target.dataset.v; if(!v) return; cd.scale = v; store.set("cd", cd); drawPads(); };
 $("cd7").onclick = () => { cd.sev = !cd.sev; store.set("cd", cd); drawPads(); };
@@ -1563,11 +1677,11 @@ function drawSp(){
 function spNote(n){
   const c = lastCh;
   if(n === spCur) return;
-  send([0x90 | c, n, 100]); if(spCur != null) send([0x80 | c, spCur, 0]);
+  vOff("sp"); vOn("sp", n, 100);
   spCur = n; [...$("sp").querySelectorAll(".col")].forEach((el, i) => el.classList.toggle("on", spNotes[i] === n));
 }
 function spStop(force){
-  if(spCur != null) send([0x80 | lastCh, spCur, 0]);
+  vOff("sp");
   spCur = null; clearInterval(spGateT); spGateT = null;
   for(const el of $("sp").querySelectorAll(".col")) el.classList.remove("on");
   if(force){ spPid = null; }
@@ -1580,9 +1694,9 @@ function spAt(e){
 }
 $("sp").addEventListener("pointerdown", e => {
   if(spPid != null) return; spPid = e.pointerId; try{ $("sp").setPointerCapture(e.pointerId); }catch(err){}
-  if(sp.hold && spCur != null){ send([0x80 | lastCh, spCur, 0]); spCur = null; }
+  if(sp.hold && spCur != null){ vOff("sp"); spCur = null; }
   spAt(e); spTrailLoop();
-  if(sp.gate && !spGateT) spGateT = setInterval(() => { if(spCur == null) return; const n = spCur, c = lastCh; send([0x80 | c, n, 0]); send([0x90 | c, n, 100]); }, 60000 / arp.bpm / 4);
+  if(sp.gate && !spGateT) spGateT = setInterval(() => { if(spCur == null) return; vOff("sp"); vOn("sp", spCur, 100); }, 60000 / arp.bpm / 4);
 });
 $("sp").addEventListener("pointermove", e => { if(e.pointerId === spPid) spAt(e); });
 const spUp = e => { if(e.pointerId !== spPid) return; spPid = null; if(!sp.hold) spStop(); };
@@ -1733,7 +1847,7 @@ function thLoop(){
 function thVoice(p, x){
   const c = lastCh;
   const bend = v => { v = Math.max(-8192, Math.min(8191, Math.round(v * 4096))) + 8192; if(v !== ch(c).sent){ ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]); } };
-  if(thNote == null || Math.abs(p - thNote) > 1.7){ const old = thNote; thNote = Math.round(p); bend(p - thNote); send([0x90 | c, thNote, 100]); if(old != null) send([0x80 | c, old, 0]); }
+  if(thNote == null || Math.abs(p - thNote) > 1.7){ const old = thNote; thNote = Math.round(p); bend(p - thNote); if(old != null) vOff("th"); vOn("th", thNote, 100); }
   else bend(p - thNote);
   const m = Math.round(x * 127); if(m !== thP){ thP = m; send([0xB0 | c, 1, m]); }
   const near = Math.round(p), cents = Math.round((p - near) * 100);
@@ -1741,7 +1855,7 @@ function thVoice(p, x){
 }
 function thVoiceOff(){
   if(thNote == null) return;
-  send([0x80 | lastCh, thNote, 0]); thNote = null; ch(lastCh).user = 0; sendBend(lastCh, true);
+  const c = vOff("th"); thNote = null; ch(c).user = 0; sendBend(c, true);
   if($("thRead")) $("thRead").innerHTML = "";
 }
 $("thStart").onclick = thStart;
@@ -1844,15 +1958,15 @@ async function huStart(){
   loop();
 }
 function huPlay(n){
-  const c = lastCh; send([0x90 | c, n, 96]); if(huNote != null) send([0x80 | c, huNote, 0]); huNote = n;
+  const c = lastCh; vOff("hu"); vOn("hu", n, 96); huNote = n;
   const s = ch(c); s.off = offsets[((n % 12) + 12) % 12]; sendBend(c);          // follows the maqam tuning
 }
 function huGlide(m){
   const c = lastCh;
-  if(huNote == null || Math.abs(m - huNote) > 1.7){ const old = huNote; huNote = Math.round(m); send([0x90 | c, huNote, 96]); if(old != null) send([0x80 | c, old, 0]); }
+  if(huNote == null || Math.abs(m - huNote) > 1.7){ const old = huNote; huNote = Math.round(m); if(old != null) vOff("hu"); vOn("hu", huNote, 96); }
   const v = Math.max(-8192, Math.min(8191, Math.round((m - huNote) * 4096))) + 8192; if(v !== ch(c).sent){ ch(c).sent = v; send([0xE0 | c, v & 127, v >> 7]); }
 }
-function huOff(){ if(huNote == null) return; send([0x80 | lastCh, huNote, 0]); huNote = null; huCand = null; ch(lastCh).user = 0; ch(lastCh).off = 0; sendBend(lastCh, true); }
+function huOff(){ if(huNote == null) return; const c = vOff("hu"); huNote = null; huCand = null; ch(c).user = 0; ch(c).off = 0; sendBend(c, true); }
 function huStop(){
   if(huRaf) cancelAnimationFrame(huRaf); huRaf = null; huOff();
   if(huStream){ for(const t of huStream.getTracks()) t.stop(); huStream = null; }
@@ -2015,183 +2129,147 @@ function fxTrim(b){   // cut the silence before the sound starts
 $("fxVol").oninput = e => { fx.vol = +e.target.value; store.set("fx", fx); if(fxGain) fxGain.gain.value = fx.vol / 100; };
 $("fxKeys").onclick = () => { fx.keys = !fx.keys; store.set("fx", fx); drawFx(); };
 
-// ================= gestures: route any input to any sound control =================
-const GS_SRC = {
-  near:  ["✋ Near", "hand"], x: ["✋ Left–right", "hand"], y: ["✋ Up–down", "hand"],
-  wave:  ["👋 Wave", "hand"], open: ["🖐 Open/fist", "hand"], roll: ["✋ Tilt", "hand"], pinch: ["🤏 Pinch", "hand"],
-  ptilt: ["📱 Tilt fwd", "motion"], pside: ["📱 Tilt side", "motion"], shake: ["📳 Shake", "motion"],
-  mic:   ["🎙 Mic", "mic"]
-};
-const GS_DST = {pitch:"🎵 Notes", vib:"〰 Vibrato", bend:"↕ Bend", mod:"Mod wheel", filter:"Filter", reso:"Resonance", swell:"Swell", sustain:"Sustain"};
-const GS_CC = {mod:1, swell:4, filter:48, reso:49, sustain:64};
-const GS_PRESETS = {
-  "Filter hand": [["near","filter"],["open","reso",true]],
-  "Theremin + wave vibrato": [["near","pitch"],["wave","vib"],["x","filter"]],
-  "Wah hand": [["open","filter"],["near","reso"]],
-  "Organ player": [["near","swell"],["wave","mod"]],
-  "Phone as a whammy": [["pside","bend"],["shake","vib"],["ptilt","mod"]],
-  "Breath and hand": [["mic","swell"],["x","filter"],["wave","vib"]]
-};
-const gs = Object.assign({routes: GS_PRESETS["Filter hand"].map(([src, dst, inv]) => ({src, dst, inv:!!inv})), mode:"free", oct:4, far:.10, near:.38}, store.get("gs2", {}));
-const gsSave = () => store.set("gs2", gs);
-let gsOn = false, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null;
-let gsMotion = {ptilt:.5, pside:.5, shake:0}, gsMicCtx = null, gsMicAn = null, gsMicStream = null, gsMicBuf = null;
-let gsErr = null, gsX = [], gsVal = {}, gsSent = {}, gsNote = null, gsSmooth = {};
-const gsNeeds = k => gs.routes.some(r => GS_SRC[r.src][1] === k);
+// ================= gestures: ready-made hand moves, each switched on or off =================
+const GS = [
+  {id:"near",  ic:"✋", t:"Closer",       d:"opens the filter"},
+  {id:"fist",  ic:"✊", t:"Fist",         d:"adds resonance"},
+  {id:"wave",  ic:"👋", t:"Wave",         d:"vibrato"},
+  {id:"tilt",  ic:"🫱", t:"Tip sideways", d:"bends the pitch"},
+  {id:"high",  ic:"☝️", t:"Higher",       d:"organ volume"},
+  {id:"pinch", ic:"🤏", t:"Pinch",        d:"holds the notes"}
+];
+const GS_CC = {near:48, fist:49, high:4, pinch:64};
+const gs = Object.assign({on:["near", "fist"], away:"back"}, store.get("gs3", {}));
+const gsSave = () => store.set("gs3", gs);
+let gsOn = false, gsStarting = false, gsStream = null, gsVid = null, gsHL = null, gsRaf = null, gsLastT = -1, gsHand = null, gsSeen = -1e9, gsLastF = 0;
+let gsF = {}, gsX = [], gsT = {}, gsV = {}, gsSent = {}, gsSentAt = {}, gsCh = 0, gsLo = .11, gsHi = .32, gsPin = false, gsErr = null;
+// where a control rests when no hand is there: the knob's own value if you have turned it, otherwise fully open (filter, volume) or off
+const gsRest = id => { const k = (ch(gsCh).knob || {})[GS_CC[id]]; return id === "near" || id === "high" ? (k ?? 127) / 127 : id === "fist" ? (k ?? 0) / 127 : 0; };
+(function(){
+  for(const g of GS){
+    const b = document.createElement("button"); b.className = "gr"; b.dataset.id = g.id;
+    b.innerHTML = `<i class="gm"></i><span class="gi">${g.ic}</span><span class="gt"><b>${g.t}</b><small>${g.d}</small></span><span class="sw"></span>`;
+    b.onclick = () => { gs.on = gs.on.includes(g.id) ? gs.on.filter(x => x !== g.id) : [...gs.on, g.id]; if(!gs.on.includes(g.id)) gsRelease(g.id); gsSave(); drawGs(); };
+    $("gsList").appendChild(b);
+  }
+})();
 function drawGs(){
-  const box = $("gsRoutes"); box.innerHTML = "";
-  gs.routes.forEach((r, i) => {
-    const el = document.createElement("div"); el.className = "rt";
-    el.innerHTML = `<div class="r1"><select data-k="src">${Object.entries(GS_SRC).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select><span class="ar">→</span>
-      <select data-k="dst">${Object.entries(GS_DST).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
-      <button data-a="inv" class="${r.inv ? "on" : ""}" title="Invert">⇅</button><button data-a="del" title="Remove">✕</button></div><div class="lv"><i></i></div>`;
-    el.querySelector('[data-k="src"]').value = r.src; el.querySelector('[data-k="dst"]').value = r.dst;
-    el.onchange = e => { r[e.target.dataset.k] = e.target.value; gsSave(); gsRestart(); drawGs(); };
-    el.onclick = e => { const a = e.target.dataset.a; if(a === "inv"){ r.inv = !r.inv; gsSave(); drawGs(); } if(a === "del"){ gs.routes.splice(i, 1); gsSave(); gsRestart(); drawGs(); } };
-    box.appendChild(el);
-  });
-  $("gsPitchRow").style.display = gs.routes.some(r => r.dst === "pitch") ? "flex" : "none";
-  $("gsNearRow").style.display = gs.routes.some(r => r.src === "near") ? "flex" : "none";
-  for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) for(const b of $(id).children) b.classList.toggle("sel", b.dataset.v === String(gs[k]));
-  if($("gsPreset").options.length < 2) $("gsPreset").innerHTML += Object.keys(GS_PRESETS).map(n => `<option>${esc(n)}</option>`).join("");
-  $("gsGo").classList.toggle("on", gsOn); $("gsGo").textContent = gsOn ? "■ STOP" : "▶ START";
-  $("gsGo").style.display = gsOn || !gsNeeds("hand") ? "" : "none";
-  $("gsCam").style.display = gsNeeds("hand") ? "" : "none";
-  $("gsCamOff").style.display = gsOn ? "none" : "";
-  $("gsStat").style.display = gsOn ? "" : "none";
-  if(!gsStream){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
+  for(const b of $("gsList").children) b.classList.toggle("on", gs.on.includes(b.dataset.id));
+  for(const b of $("gsAway").children) b.classList.toggle("sel", b.dataset.v === gs.away);
+  $("gsCamOff").style.display = gsOn ? "none" : ""; $("gsCamOff").textContent = gsStarting ? "Starting…" : "▶ START";
+  $("gsGo").style.visibility = gsOn ? "visible" : "hidden"; $("gsStat").style.display = gsOn ? "" : "none";
+  if(!gsOn){ const cv = $("gsCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); for(const b of $("gsList").children) b.firstChild.style.width = "0"; }
+  const t = $("tsGest"); if(t){ t.textContent = gsOn ? "On" : gs.on.length ? GS.filter(g => gs.on.includes(g.id)).map(g => g.t).join(", ") : "None chosen"; }
 }
-$("gsAdd").onclick = () => { gs.routes.push({src:"x", dst:"mod", inv:false}); gsSave(); gsRestart(); drawGs(); };
-$("gsPreset").onchange = e => { const p = GS_PRESETS[e.target.value]; e.target.value = ""; if(!p) return; gsAllOff(); gs.routes = p.map(([src, dst, inv]) => ({src, dst, inv:!!inv})); gsSave(); gsRestart(); drawGs(); };
-for(const [id, k] of [["gsMode","mode"],["gsOct","oct"]]) $(id).onclick = e => { const v = e.target.dataset.v; if(v == null) return; gs[k] = k === "oct" ? +v : v; gsSave(); drawGs(); };
-$("gsFar").onclick = () => { if(gsSmooth.size){ gs.far = gsSmooth.size; if(gs.near <= gs.far + .03) gs.near = gs.far + .2; gsSave(); } };
-$("gsNear").onclick = () => { if(gsSmooth.size){ gs.near = gsSmooth.size; if(gs.far >= gs.near - .03) gs.far = Math.max(.02, gs.near - .2); gsSave(); } };
-$("gsGo").onclick = () => gsOn ? gsStop() : gsStart();
+$("gsAway").onclick = e => { const v = e.target.dataset.v; if(v){ gs.away = v; gsSave(); drawGs(); } };
+$("gsGo").onclick = () => gsStop();
 $("gsCamOff").onclick = () => gsStart();
 function gsStatus(t, cls = ""){ const e = $("gsStat"); if(e.textContent !== t) e.textContent = t; e.className = cls; }
-
-function onGsMotion(e){
-  if(e.type === "deviceorientation"){
-    if(e.beta != null) gsMotion.ptilt = Math.max(0, Math.min(1, (e.beta + 10) / 80));
-    if(e.gamma != null) gsMotion.pside = Math.max(0, Math.min(1, (e.gamma + 45) / 90));
-  } else {
-    const a = e.acceleration || {}, m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
-    gsMotion.shake = Math.max(Math.min(1, m / 15), gsMotion.shake * .92);
-  }
+async function gsOpen(){                              // on opening the screen: load the tracker ahead; start at once if the camera is already allowed
+  drawGs(); getHands().catch(() => {});
+  try{ const p = await navigator.permissions.query({name:"camera"}); if(p.state === "granted" && $("gest").classList.contains("show")) gsStart(); }catch(e){}
 }
 async function gsStart(){
-  gsOn = true; drawGs();
-  try{
-    if(gsNeeds("hand")){
-      gsStatus("Loading the hand tracker…");
-      try{ gsHL = await getHands(); }
-      catch(e){ gsStop(); return showMsg("The hand tracker did not load: " + (e.message || e)); }
-      gsStatus("Starting the camera…");
-      gsStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false});
-      gsVid = document.createElement("video"); gsVid.playsInline = true; gsVid.muted = true; gsVid.srcObject = gsStream; await gsVid.play();
-    }
-    if(gsNeeds("motion")){ addEventListener("deviceorientation", onGsMotion); addEventListener("devicemotion", onGsMotion); }
-    if(gsNeeds("mic")){
-      gsMicStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
-      gsMicCtx = new (window.AudioContext || window.webkitAudioContext)(); gsMicAn = gsMicCtx.createAnalyser(); gsMicAn.fftSize = 1024;
-      gsMicCtx.createMediaStreamSource(gsMicStream).connect(gsMicAn); gsMicBuf = new Float32Array(1024);
-    }
-  } catch(e){ gsStop(); return showMsg("The camera or microphone was not allowed (" + (e.name || e) + "). Allow them for this app or site."); }
-  if(!gsOn) return;
+  if(gsOn || gsStarting) return;
+  gsStarting = true; drawGs();
+  const quit = m => { gsStarting = false; if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; } drawGs(); if(m) showMsg(m); };
+  try{ gsHL = await getHands(); } catch(e){ return quit("The hand tracker did not load: " + (e.message || e)); }
+  try{ gsStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}}, audio:false}); }
+  catch(e){ return quit("The camera was not allowed (" + (e.name || e) + "). Allow it for this app or site."); }
+  gsVid = document.createElement("video"); gsVid.playsInline = true; gsVid.muted = true; gsVid.srcObject = gsStream;
+  try{ await gsVid.play(); } catch(e){ return quit("The camera did not start: " + (e.message || e)); }
+  if(!$("gest").classList.contains("show") || document.visibilityState === "hidden") return quit();      // left the screen meanwhile
+  gsStarting = false; gsOn = true; gsCh = lastCh; gsF = {}; gsX = []; gsT = {}; gsSent = {}; gsHand = null; gsSeen = -1e9; gsLo = .11; gsHi = .32; gsPin = false;
+  gsV = {}; for(const g of GS) gsV[g.id] = gsRest(g.id);
   drawGs(); gsLoop();
 }
-function gsAllOff(){
-  const c = lastCh;
-  if(gsNote != null){ send([0x80 | c, gsNote, 0]); gsNote = null; }
-  for(const d in gsSent){ if(GS_CC[d] != null) send([0xB0 | c, GS_CC[d], 0]); }
-  gsSent = {}; ch(c).user = 0; sendBend(c, true);
+function gsRelease(id){                               // put one control back where it rests
+  if(id === "wave" || id === "tilt"){ gsT[id] = gsV[id] = 0; if(!gsOn || !gs.on.some(x => x === "wave" || x === "tilt")){ ch(gsCh).ges = 0; sendBend(gsCh); } return; }
+  if(gsSent[id] == null) return;
+  gsV[id] = gsRest(id); send([0xB0 | gsCh, GS_CC[id], Math.round(gsV[id] * 127)]); delete gsSent[id]; delete gsT[id];
 }
 function gsStop(){
-  gsOn = false;
   if(gsRaf) cancelAnimationFrame(gsRaf); gsRaf = null;
   if(gsStream){ for(const t of gsStream.getTracks()) t.stop(); gsStream = null; }
-  if(gsMicStream){ for(const t of gsMicStream.getTracks()) t.stop(); gsMicStream = null; }
-  if(gsMicCtx){ gsMicCtx.close(); gsMicCtx = null; }
-  removeEventListener("deviceorientation", onGsMotion); removeEventListener("devicemotion", onGsMotion);
-  gsAllOff(); gsHand = null;
-  if($("gsGo")) drawGs();
+  if(gsOn){ for(const g of GS) gsRelease(g.id); ch(gsCh).ges = 0; sendBend(gsCh); }
+  gsOn = false; gsHand = null; drawGs();
 }
-function gsRestart(){ if(gsOn){ gsStop(); gsStart(); } }
-// --- read all inputs, 0..1 each (null when the hand is not seen) ---
-function gsRead(){
-  const v = {};
-  if(gsStream && gsVid){
-    const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
-    g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(gsVid, 0, 0, W, H); g.restore();
-    g.fillStyle = "rgba(10,10,12,.5)"; g.fillRect(0, 0, W, H);
-    if(gsVid.readyState >= 2 && gsVid.currentTime !== gsLastT){
-      gsLastT = gsVid.currentTime;
-      try{ const r = gsHL.detectForVideo(gsVid, performance.now()); gsHand = r.landmarks && r.landmarks[0]; gsErr = null; }
-      catch(e){ gsHand = null; gsErr = e.message || String(e); }
-    }
-    if(gsErr) gsStatus("Tracker error: " + gsErr.slice(0, 60), "bad");
-    else if(!gsVid.videoWidth) gsStatus("Waiting for the camera…");
-    else gsStatus(gsHand ? "✋ Hand found" : "Show your hand to the camera", gsHand ? "ok" : "");
-    const h = gsHand;
-    if(h){
-      const ar = gsVid.videoWidth / gsVid.videoHeight || 4/3, D = (a, b) => Math.hypot((h[a].x - h[b].x) * ar, h[a].y - h[b].y);
-      const size = (D(0, 5) + D(0, 17) + D(5, 17)) / 3;
-      const sm = (k, x, a = .4) => (gsSmooth[k] = gsSmooth[k] == null ? x : gsSmooth[k] + (x - gsSmooth[k]) * a);
-      sm("size", size);
-      const cx = 1 - (h[0].x + h[5].x + h[17].x) / 3, cy = (h[0].y + h[5].y + h[17].y) / 3;
-      v.near = Math.max(0, Math.min(1, (gsSmooth.size - gs.far) / (gs.near - gs.far)));
-      v.x = sm("x", cx); v.y = sm("y", 1 - cy);
-      gsX.push(cx); if(gsX.length > 24) gsX.shift();                       // waving: how much x swings around its average
-      const mean = gsX.reduce((a, b) => a + b, 0) / gsX.length, swing = Math.sqrt(gsX.reduce((a, b) => a + (b - mean) ** 2, 0) / gsX.length);
-      v.wave = sm("wave", Math.min(1, swing / .07), .25);
-      const tips = [4, 8, 12, 16, 20].reduce((a, k) => a + D(0, k), 0) / 5 / size;
-      v.open = sm("open", Math.max(0, Math.min(1, (tips - 1.1) / 1.0)));
-      const ang = Math.atan2((h[17].y - h[5].y), (h[5].x - h[17].x) * ar) * 180 / Math.PI;
-      v.roll = sm("roll", Math.max(0, Math.min(1, (ang + 60) / 120)));
-      v.pinch = sm("pinch", Math.max(0, Math.min(1, 1 - D(4, 8) / size / .9)), .6);
-      g.strokeStyle = "rgba(244,178,60,.9)"; g.lineWidth = 3; g.fillStyle = "#ffd27a";
-      for(const [a, b] of HAND_LINKS){ g.beginPath(); g.moveTo((1 - h[a].x) * W, h[a].y * H); g.lineTo((1 - h[b].x) * W, h[b].y * H); g.stroke(); }
-      for(const q of h){ g.beginPath(); g.arc((1 - q.x) * W, q.y * H, 3.5, 0, 7); g.fill(); }
-    } else { gsX = []; for(const k of ["near","x","y","wave","open","roll","pinch"]) v[k] = null; }
-  }
-  Object.assign(v, gsMotion);
-  if(gsMicAn){ gsMicAn.getFloatTimeDomainData(gsMicBuf); let r = 0; for(const q of gsMicBuf) r += q * q; r = Math.sqrt(r / gsMicBuf.length);
-    const t = Math.min(1, r * 14); gsSmooth.mic = Math.max(t, (gsSmooth.mic || 0) * .9); v.mic = gsSmooth.mic; }
-  return v;
+// one-euro filter: steady when the hand is still, quick when it moves
+function gsEuro(k, x, dt, min, beta){
+  const f = gsF[k]; if(!f){ gsF[k] = {x, d:0}; return x; }
+  const a = c => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+  f.d += ((x - f.x) / dt - f.d) * a(1); f.x += (x - f.x) * a(min + beta * Math.abs(f.d)); return f.x;
 }
-// --- write the sound controls ---
+const clamp01 = x => Math.max(0, Math.min(1, x));
+// read the hand: what each move asks for, 0..1 (tilt: -1..1)
+function gsRead(now){
+  if(!(gsVid.readyState >= 2 && gsVid.currentTime !== gsLastT)) return;
+  gsLastT = gsVid.currentTime; let h = null;
+  try{ const r = gsHL.detectForVideo(gsVid, now); h = r.landmarks && r.landmarks[0]; gsErr = null; } catch(e){ gsErr = e.message || String(e); }
+  const dt = Math.max(.01, Math.min(.2, (now - gsLastF) / 1000)); gsLastF = now;
+  if(!h){ if(now - gsSeen > 250){ gsHand = null; gsF = {}; gsX = []; } return; }           // a missed frame or two is not a hand that left
+  gsSeen = now; gsHand = h;
+  const ar = gsVid.videoWidth / gsVid.videoHeight || 4/3, D = (a, b) => Math.hypot((h[a].x - h[b].x) * ar, h[a].y - h[b].y);
+  const palm = (D(0, 5) + D(0, 17) + D(5, 17)) / 3, size = gsEuro("size", palm, dt, 1.2, 12);
+  // the range learns how near and far you really go
+  if(size > gsHi) gsHi += (Math.min(.6, size) - gsHi) * .15; if(size < gsLo) gsLo += (Math.max(.05, size) - gsLo) * .15;
+  const cx = 1 - (h[0].x + h[5].x + h[17].x) / 3, cy = (h[0].y + h[5].y + h[17].y) / 3;
+  gsT.near = .12 + .88 * clamp01((size - gsLo) / (gsHi - gsLo));                           // never fully shut, so the sound does not vanish
+  const tips = [8, 12, 16, 20].reduce((a, k) => a + D(0, k), 0) / 4 / palm;                 // about 2 for an open hand, 1 for a fist
+  gsT.fist = clamp01((1.7 - gsEuro("tips", tips, dt, 2, 1)) / .55);
+  gsX.push({x:cx, t:now}); gsX = gsX.filter(p => now - p.t < 700);                          // waving: quick turns left and right
+  let turns = 0, dir = 0, ext = gsX[0].x; for(const p of gsX){ const d = p.x - ext; if(Math.abs(d) > .012 && Math.sign(d) !== dir){ if(dir) turns++; dir = Math.sign(d); ext = p.x; } else if(Math.sign(d) === dir) ext = p.x; }
+  const span = Math.max(...gsX.map(p => p.x)) - Math.min(...gsX.map(p => p.x));
+  gsT.wave = turns >= 2 ? clamp01(.35 + span * 3) : 0;
+  let vx = -(h[17].x - h[5].x) * ar, vy = h[17].y - h[5].y; if(vx < 0){ vx = -vx; vy = -vy; }  // the line of the knuckles, as you see it in the mirror
+  const ang = gsEuro("ang", Math.atan2(vy, Math.max(.001, vx)) * 180 / Math.PI, dt, 1.5, .02);
+  gsT.tilt = Math.abs(ang) < 14 ? 0 : Math.sign(ang) * clamp01((Math.abs(ang) - 14) / 36);
+  gsT.high = clamp01((.85 - gsEuro("cy", cy, dt, 1.5, 4)) / .6);
+  const pd = D(4, 8) / palm; gsPin = gsPin ? pd < .5 : pd < .3; gsT.pinch = gsPin && gsT.fist < .6 ? 1 : 0;
+}
 function gsLoop(){
   if(!gsOn) return;
   gsRaf = requestAnimationFrame(gsLoop);
-  try{ gsStep(); } catch(e){ gsStatus("Error: " + (e.message || e).toString().slice(0, 60), "bad"); }
+  const now = performance.now();
+  try{ gsRead(now); gsWrite(now); gsPaint(); } catch(e){ gsErr = e.message || String(e); }
+  if(gsErr) gsStatus("Tracker: " + gsErr.slice(0, 60), "bad"); else gsStatus(gsHand ? "Hand found" : "Show your hand to the camera", gsHand ? "ok" : "");
 }
-function gsStep(){
-  const v = gsRead(), c = lastCh, out = {};
-  gs.routes.forEach((r, i) => {
-    let x = v[r.src]; if(x != null && r.inv) x = 1 - x;
-    const bar = $("gsRoutes").children[i]; if(bar) bar.querySelector("i").style.width = ((x || 0) * 100) + "%";
-    if(x == null) return;
-    out[r.dst] = Math.max(out[r.dst] || 0, x);              // two lines to one control: the larger wins
-  });
-  for(const d in GS_CC) if(out[d] != null){
-    const val = d === "sustain" ? (out[d] > .5 ? 127 : 0) : Math.round(out[d] * 127);
-    if(val !== gsSent[d]){ gsSent[d] = val; send([0xB0 | c, GS_CC[d], val]); }
+let gsW = 0;
+function gsWrite(now){
+  const dt = Math.min(.1, (now - gsW) / 1000); gsW = now;
+  if(lastCh !== gsCh && !gsHand){ for(const g of GS) gsRelease(g.id); ch(gsCh).ges = 0; sendBend(gsCh); gsCh = lastCh; }   // you moved to the other panel
+  for(const g of GS){
+    const id = g.id, on = gs.on.includes(id), row = $("gsList").children[GS.indexOf(g)];
+    if(!on){ row.firstChild.style.width = "0"; continue; }
+    const quick = id === "wave" || id === "tilt" || id === "pinch";
+    // no hand: notes, vibrato and bend always let go; the rest goes back slowly, or stays
+    const to = gsHand ? (gsT[id] ?? gsRest(id)) : quick ? 0 : gs.away === "stay" && gsSent[id] != null ? gsV[id] : gsRest(id);
+    const tau = id === "pinch" ? 0 : gsHand ? .045 : quick ? .06 : .4;
+    gsV[id] = tau ? gsV[id] + (to - gsV[id]) * (1 - Math.exp(-dt / tau)) : to;
+    row.firstChild.style.width = Math.abs(gsV[id]) * 100 + "%";
+    if(GS_CC[id] == null) continue;
+    const v = Math.round(clamp01(gsV[id]) * 127);
+    if(gsSent[id] == null && !gsHand) continue;                                             // say nothing until a hand has been there
+    if(v !== gsSent[id] && now - (gsSentAt[id] || 0) > 15){ gsSent[id] = v; gsSentAt[id] = now; send([0xB0 | gsCh, GS_CC[id], v]); }
   }
-  const vib = out.vib ? Math.sin(performance.now() / 1000 * 2 * Math.PI * 5.5) * out.vib * .6 : 0;   // up to ±60 cents at 5.5 Hz
-  const bendSemi = out.bend != null ? (out.bend - .5) * 4 : 0;                                       // ±2 semitones
-  const hasPitch = gs.routes.some(r => r.dst === "pitch");
-  if(hasPitch){
-    const pr = gs.routes.find(r => r.dst === "pitch"), gate = out.pitch != null && !(v.pinch > .7 && gs.routes.every(r => r.src !== "pinch"));
-    if(gate){
-      let p = 12 * (gs.oct + 1) + root + out.pitch * 24;
-      if(gs.mode === "fret"){ const q = Math.round(p); p = q + offsets[((q % 12) + 12) % 12] / 100; }
-      if(gsNote == null || Math.abs(p - gsNote) > 1.6){ const old = gsNote; gsNote = Math.round(p); send([0x90 | c, gsNote, 100]); if(old != null) send([0x80 | c, old, 0]); }
-      const total = p - gsNote + vib + bendSemi, b = Math.max(-8192, Math.min(8191, Math.round(total * 4096))) + 8192;
-      if(b !== ch(c).sent){ ch(c).sent = b; send([0xE0 | c, b & 127, b >> 7]); }
-    } else if(gsNote != null){ send([0x80 | c, gsNote, 0]); gsNote = null; }
-  } else if(out.vib != null || out.bend != null){
-    ch(c).user = Math.round((vib + bendSemi) * 4096); sendBend(c);                // on top of what you play (and the maqam tuning)
+  if(gs.on.includes("wave") || gs.on.includes("tilt")){
+    const vib = gs.on.includes("wave") ? Math.sin(now / 1000 * 2 * Math.PI * 5.5) * gsV.wave * .5 : 0, bend = gs.on.includes("tilt") ? gsV.tilt * 2 : 0;
+    const u = Math.abs(vib) + Math.abs(bend) < .01 ? 0 : Math.round((vib + bend) * 4096);
+    if(u !== ch(gsCh).ges){ ch(gsCh).ges = u; sendBend(gsCh); }
   }
+}
+function gsPaint(){
+  const cv = $("gsCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(gsVid, 0, 0, W, H); g.restore();
+  g.fillStyle = "rgba(10,10,12,.55)"; g.fillRect(0, 0, W, H);
+  const h = gsHand; if(!h) return;
+  const P = i => [(1 - h[i].x) * W, h[i].y * H], cx = (P(0)[0] + P(5)[0] + P(17)[0]) / 3, cy = (P(0)[1] + P(5)[1] + P(17)[1]) / 3;
+  const n = gs.on.includes("near") ? clamp01(gsV.near) : .4, f = gs.on.includes("fist") ? clamp01(gsV.fist) : 0, r = 40 + n * 120;
+  const col = `${Math.round(244 - 33 * f)},${Math.round(178 - 146 * f)},60`, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+  gr.addColorStop(0, `rgba(${col},.55)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+  g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 3; g.lineCap = "round";
+  for(const [a, b] of HAND_LINKS){ g.beginPath(); g.moveTo(...P(a)); g.lineTo(...P(b)); g.stroke(); }
+  if(gsPin && gs.on.includes("pinch")){ const [x, y] = P(8); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
 }
 
 // ================= lights: the drawbar LED bars as a 9 x 8 screen =================
@@ -2352,7 +2430,7 @@ $("bdFollow").onclick = () => { band.follow = !band.follow; bandSave(); drawBand
 $("bdSwing").onclick = () => { band.swing = !band.swing; bandSave(); drawBand(); };
 $("bdMask").onclick = () => { band.mask = !band.mask; bandSave(); drawBand(); };
 $("bdProg").innerHTML = `<option value="-1">Keep the Nord's program</option>` + PROG_OPTIONS;
-$("bdProg").onchange = e => { band.prog = +e.target.value; bandSave(); if(band.on && band.prog >= 0) send([0xC0 | lastCh, band.prog]); };
+$("bdProg").onchange = e => { band.prog = +e.target.value; bandSave(); if(band.on && band.prog >= 0) setProgram(band.prog); };
 $("bdGo").onclick = () => band.on ? bandStop() : bandStart();
 // touching the tempo box means "I set the tempo": stop following the guitar
 $("bdTempo").addEventListener("pointerdown", () => { if(band.follow){ band.follow = false; bandSave(); drawBand(); } }, true);
@@ -2367,7 +2445,7 @@ async function bandStart(){
   bdFC = new Float32Array(bdAnC.frequencyBinCount); bdFO = new Float32Array(bdAnO.frequencyBinCount); bdPrevO = null;
   bdReset(); band.on = true;
   { const st = bdStream.getAudioTracks()[0].getSettings ? bdStream.getAudioTracks()[0].getSettings() : {}; bd.lat = 25 + (st.latency ? st.latency * 1000 : 25); }   // the mic hears things a little late
-  if(band.prog >= 0) send([0xC0 | lastCh, band.prog]);
+  bd.ch = lastCh; if(band.prog >= 0) setProgram(band.prog);
   bdTimers = [setInterval(bdOnsetStep, 20), setInterval(bdChromaStep, 50), setInterval(bdTick, 20), setInterval(bdTempo, 1000)];
   const loop = () => { bdShow(); bdRaf = requestAnimationFrame(loop); }; loop();
   drawBand(); homeInfo();
@@ -2382,13 +2460,13 @@ function bandStop(){
   bdAllOff(); drawBand(); homeInfo();
 }
 function bdAllOff(){
-  const c = lastCh;
-  if(bd.held){ send([0x80 | c, bd.held.n, 0]); bd.held = null; }
-  for(const o of bd.comp) send([0x80 | c, o.n, 0]); bd.comp = [];
+  const c = bd.ch;
+  if(bd.held){ cutNote(c, bd.held.n); bd.held = null; }
+  for(const o of bd.comp) cutNote(c, o.n); bd.comp = [];
 }
 // every note the Nord plays is remembered, so the phone does not mistake it for the guitar
 function bdPlay(n, v, t, len){
-  const c = lastCh;
+  const c = bd.ch;
   sendAt([0x90 | c, n, v], t); sendAt([0x80 | c, n, 0], t + len);
   bd.own.push({n, t, off:t + len});
 }
@@ -2561,7 +2639,7 @@ function bdScale(c){
 }
 function bdSoloSlot(t, bs){
   const c = bd.chord, d = band.dens, P = bd.period, ph = bd.ph, now = performance.now();
-  if(bd.held && (t - bd.held.t > 1.6 * P || !c)){ sendAt([0x80 | lastCh, bd.held.n, 0], t); bd.held = null; }
+  if(bd.held && (t - bd.held.t > 1.6 * P || !c)){ sendAt([0x80 | bd.ch, bd.held.n, 0], t); bd.held = null; }
   if(!c){ ph.on = false; return; }
   if(now - bd.lastOnset < 120 && bs % 4 === 0 && Math.random() < .5) return;      // listen right after a strum
   if(!ph.on){
@@ -2600,9 +2678,9 @@ function bdSoloSlot(t, bs){
       n = notes[i];
     }
     if(!ph.reuse) ph.rec.push([ph.step - 1, notes.indexOf(n) - notes.indexOf(bd.cur ?? n)]);
-    if(bd.held) sendAt([0x80 | lastCh, bd.held.n, 0], t - 4);
+    if(bd.held) sendAt([0x80 | bd.ch, bd.held.n, 0], t - 4);
     const v = Math.max(30, Math.min(127, Math.round(70 + 25 * d + (bs % 4 === 0 ? 10 : 0) + (Math.random() * 16 - 8))));
-    sendAt([0x90 | lastCh, n, v], t);
+    sendAt([0x90 | bd.ch, n, v], t);
     bd.own.push({n, t, off:t + P});
     bd.held = {n, t}; bd.cur = n;
   }
@@ -2610,7 +2688,7 @@ function bdSoloSlot(t, bs){
     ph.on = false;
     if(!ph.reuse && ph.rec.length >= 3) ph.motif = ph.rec.map(([s, di], k) => [s, k ? di : 0]);
     ph.left = Math.round((4 + Math.random() * 10) * (1.3 - d));
-    if(bd.held){ const off = t + P * (.5 + Math.random()); sendAt([0x80 | lastCh, bd.held.n, 0], off); bd.own.push({n:bd.held.n, t:bd.held.t, off}); bd.held = null; }
+    if(bd.held){ const off = t + P * (.5 + Math.random()); sendAt([0x80 | bd.ch, bd.held.n, 0], off); bd.own.push({n:bd.held.n, t:bd.held.t, off}); bd.held = null; }
   }
 }
 // --- backing a solo ---
@@ -2671,7 +2749,7 @@ function bdBackSlot(t, bs){
     if(bdFit(bdHist(D), bd.bChord) < .15){
       const c = bdChooseChord(D, true);
       if(c && c.rn !== bd.bChord.rn){
-        for(const o of bd.comp) sendAt([0x80 | lastCh, o.n, 0], t - 5); bd.comp = [];
+        for(const o of bd.comp) sendAt([0x80 | bd.ch, o.n, 0], t - 5); bd.comp = [];
         bd.bChord = c; bd.chord = {root:c.root, q:c.q}; bd.history[bd.history.length - 1] = chordName(c);
         bdComp(c, 0, t, P);                                  // re-strike the new chord on beat 2
       }
@@ -2699,7 +2777,7 @@ function bdComp(c, pos, t, P){
   } else if(pos === 0){ ev.push([b, .9, 3.9]); for(const n of vc) ev.push([n, .7, 3.9]); }
   for(const [n, vs, len] of ev){
     const v = Math.max(1, Math.min(127, Math.round(85 * vs + (Math.random() * 8 - 4))));
-    sendAt([0x90 | lastCh, n, v], t); sendAt([0x80 | lastCh, n, 0], t + len * P);
+    sendAt([0x90 | bd.ch, n, v], t); sendAt([0x80 | bd.ch, n, 0], t + len * P);
     bd.comp.push({n, off:t + len * P}); bd.own.push({n, t, off:t + len * P});
   }
 }
@@ -2864,7 +2942,7 @@ $("tuCv").addEventListener("pointerdown", e => {                // tap a step: t
 function tuStart(){ if(tu.on) return; tu.on = true; tuPos = 0; tuNext = performance.now() + 40; tuTick(); tuTimer = setInterval(tuTick, 20); const f = () => { tuPaint(); tuRaf = requestAnimationFrame(f); }; f(); drawTu(); }
 function tuStop(){
   if(!tu.on) return; tu.on = false; clearInterval(tuTimer); tuTimer = null; if(tuRaf) cancelAnimationFrame(tuRaf); tuRaf = null;
-  for(const o of tuOut) send([0x80 | o.c, o.n, 0]); tuOut = []; tuLit = -1; drawTu();
+  for(const o of tuOut) cutNote(o.c, o.n); tuOut = []; tuLit = -1; drawTu();
 }
 function tuTick(){
   const now = performance.now(), len = 60000 / arp.bpm / tu.div;     // div 2: eighths, 4: sixteenths
@@ -2908,11 +2986,275 @@ function tuPaint(){
 addEventListener("resize", () => { if(location.hash === "#turing") tuPaint(); });
 makeWheel($("rwTu"), () => bk.key, k => { bk.key = k; bkSave(); drawTu(); drawBk(); drawPads(); });
 
+// ================= talk: say it in words, the Nord does it =================
+// Common requests are understood right here (instant, also offline). Anything else goes to the lab's own model on
+// talmonlab, which answers with a small JSON of actions; every value is checked here before it reaches the Nord.
+const LAB = (location.hostname === "talmonlab.bgu.ac.il" ? "" : "https://talmonlab.bgu.ac.il") + "/llm";
+const SOUNDS = {                                    // plain names for programs of the NT bank
+  "piano":1, "dry piano":0, "soft piano":3, "electric grand":5, "electric piano":6, "warm electric piano":9, "wurli":10, "warm wurli":11,
+  "clav":12, "soft clav":16, "bright clav":17, "organ":20, "full organ":19, "jazz organ":18, "flute organ":21, "rock organ":23, "vox":24, "farfisa":27,
+  "lead":30, "sync lead":31, "pulse lead":32, "fm lead":33, "soft lead":34, "resonant lead":35,
+  "strings":37, "pad":38, "saw pad":36, "fm pad":39, "bell pad":40, "pulse pad":41,
+  "piano + pad":42, "piano + strings":48, "film strings":49, "electric piano + pad":54, "electric piano + bells":60, "rock wurli":66, "funk clav":72,
+  "bass + wurli":78, "reggae bass + wurli":83, "bass + clav":84, "bass + electric piano":90, "bass + organ":96, "bass + piano":99,
+  "organ bass + piano + lead":105, "synth bass + piano + organ":111, "hoodska":114, "hoopa":120, "hoopa strings":124
+};
+const ALSO = {                                      // other words for the same sounds
+  "grand":"piano", "grand piano":"piano", "acoustic piano":"piano", "ep":"electric piano", "e piano":"electric piano", "rhodes":"electric piano", "fender rhodes":"electric piano", "warm ep":"warm electric piano", "warm rhodes":"warm electric piano",
+  "wurlitzer":"wurli", "clavinet":"clav", "hammond":"organ", "b3":"organ", "hammond organ":"organ", "b3 organ":"organ", "funky clav":"funk clav", "synth lead":"lead", "saw lead":"lead", "synth":"lead", "solo synth":"lead", "solo":"lead",
+  "string":"strings", "synth strings":"strings", "warm pad":"pad", "synth pad":"pad", "bells":"bell pad", "piano strings":"piano + strings", "piano pad":"piano + pad", "ep + pad":"electric piano + pad", "rhodes + pad":"electric piano + pad",
+  "פסנתר":"piano", "פסנתר חשמלי":"electric piano", "רודס":"electric piano", "וורלי":"wurli", "אורגן":"organ", "המונד":"organ", "מיתרים":"strings", "כלי קשת":"strings", "פד":"pad", "ליד":"lead", "סינט":"lead", "קלאב":"clav", "קלאבינט":"clav", "פרפיסה":"farfisa", "פסנתר + מיתרים":"piano + strings"
+};
+const FORMS = {"blues":"Blues", "quick blues":"Quick IV", "minor blues":"Minor blues", "ii v i":"ii V I", "2 5 1":"ii V I", "rhythm changes":"Rhythm (A)", "andalusian":"Andalusian"};
+const FEELS = ["boogie", "comp", "stabs", "pad"];
+Object.assign(QUAL, {"sus4":[0,5,7], "sus2":[0,2,7], "aug":[0,4,8], "m9":[0,3,7,10,14], "maj9":[0,4,7,11,14], "13":[0,4,10,14,21], "7b9":[0,4,7,10,13], "7#9":[0,4,7,10,15], "7sus4":[0,5,7,10]});
+
+let curProg = store.get("prog", -1), prevProg = -1;
+const shortName = p => progName(p).replace(/^NT (?:(?:POS|P|O|S) )?/, "");
+function nowProg(p){ if(p === curProg) return; prevProg = curProg; curProg = p; store.set("prog", p); drawNow(); }
+function setProgram(p){                             // a note held across a program change may never end: release first, change, then bring the drone back
+  const again = drone.on; if(again) droneSet(false);
+  for(const k of [...down]){ rawOff(k); down.delete(k); }
+  send([0xC0 | lastCh, p]); nowProg(p);
+  for(const id of ["near", "fist", "high"]) delete gsSent[id];      // the new program has its own filter; the hand sets it again
+  if(again) setTimeout(() => droneSet(true), 300);
+  drawNow();
+}
+
+function keyOf(t){                                  // "Bb", "b flat", "F sharp", "פה" -> 0..11, or null
+  t = String(t ?? "").trim().toLowerCase().replace(/♭/g, "b").replace(/♯/g, "#").replace(/[\s-]*(flat|במול)$/, "b").replace(/[\s-]*(sharp|דיאז)$/, "#");
+  const HE = {"דו":0, "רה":2, "מי":4, "פה":5, "סול":7, "לה":9, "סי":11}, m = t.match(/^(.+?)([b#]?)$/); if(!m) return null;
+  const base = m[1] in HE ? HE[m[1]] : /^[a-g]$/.test(m[1]) ? LETTER[m[1].toUpperCase()] : t === "b" ? 11 : null;
+  return base == null ? null : (base + (m[2] === "#" ? 1 : m[2] === "b" && t !== "b" ? 11 : 0)) % 12;
+}
+const NOTE = "([a-g](?:[ -]?(?:flat|sharp)|[b#♭♯])?|(?:דו|רה|מי|פה|סול|לה|סי)(?: ?(?:במול|דיאז))?)";
+function findSound(t){                              // a plain name, or words of a program's own name; returns a program or null
+  t = t.replace(/\s*(?:\+|&|\band\b|\bwith\b|\bplus\b|\bover\b)\s*/g, " + ").replace(/ ו(?=\S)/g, " + ").trim();
+  const nm = ALSO[t] || t; if(Object.hasOwn(SOUNDS, nm)) return SOUNDS[nm];
+  const ws = t.replace(/\bnt\b/g, "").split(/[\s+]+/).filter(Boolean); if(ws.length < 2) return null;
+  for(let p = 0; p < BANK.length * 6; p++){ const pw = progName(p).toLowerCase().split(/\s+/); if(ws.every(w => pw.some(x => x.startsWith(w)))) return p; }
+  return null;
+}
+// the requests understood on the phone: returns a command, or null when unsure (then the lab model is asked)
+function understand(text){
+  let t = text.toLowerCase().replace(/[.,!?״"]/g, " ").replace(/\s+/g, " ").trim(), m;
+  t = t.replace(/^(?:ok|okay|hey|hi)? ?(?:nord )?(?:please |can you |could you )?/, "").replace(/ (?:please|now|בבקשה|עכשיו)$/, "").trim();
+  if(!t) return null;
+  if(/^(?:stop|stop it|stop (?:all|everything|the (?:music|band|blues))|quiet|silence|off|עצור|תעצור|סטופ|די|שקט)$/.test(t)) return {stop:true};
+  if(/^(?:undo|back|go back|previous|previous sound)$/.test(t)) return prevProg >= 0 ? {program:prevProg} : null;
+  if(/^(?:a (?:bit|little) )?(?:faster|quicker|מהר יותר|יותר מהר)$/.test(t)) return {tempo:arp.bpm + 12};
+  if(/^(?:a (?:bit|little) )?(?:slower|לאט יותר|יותר לאט)$/.test(t)) return {tempo:arp.bpm - 12};
+  if((m = t.match(/^(?:tempo |set (?:the )?tempo (?:to )?|טמפו )?(\d{2,3})(?: ?bpm)?$/)) && +m[1] >= 40 && +m[1] <= 240) return {tempo:+m[1]};
+  if(/^drone(?: off| stop)$|^(?:stop|no) (?:the )?drone$/.test(t)) return {drone:{on:false}};
+  if((m = t.match(new RegExp(`^(?:start |put |give me )?(?:a |the )?drone(?: on)?(?: (?:in|on|to))?(?: ${NOTE})?$`)))) return {drone:{on:true, note:m[1]}};
+  if(/^(?:open )?(?:the )?gestures?$/.test(t)) return {open:"gest"};
+  if((m = t.match(new RegExp(`^(?:tune to |tuning )?(rast|bayati|saba|sikah|huzam)(?: (?:in|on))?(?: ${NOTE})?$`)))) return {tuning:{name:m[1], root:m[2]}};
+  if(/^(?:normal|plain|regular|equal|standard) tuning$|^tuning off$/.test(t)) return {tuning:{name:"off"}};
+  if((m = t.match(new RegExp(`^(?:play |put |give me |let'?s play |start )?(?:an? |the |some )?(minor blues|quick blues|blues|ii v i|2 5 1|rhythm changes|andalusian)(?: (?:in|on))?(?: ${NOTE}( ?m(?:inor)?)?)?(?: (?:at |tempo )?(\\d{2,3})(?: ?bpm)?)?$`))))
+    return {band:{form: m[1] === "blues" && m[3] ? "minor blues" : m[1], key:m[2], bpm:m[4] && +m[4]}};
+  if((m = t.match(new RegExp(`^(?:תן |תנגן |נגן )?בלוז(?: ב ?${NOTE})?( מינור)?$`)))) return {band:{form:m[2] ? "minor blues" : "blues", key:m[1]}};
+  if(bk.on && (m = t.match(new RegExp(`^(?:in|key|key of|to|change to|move to|take it to) ${NOTE}$`)))) return {band:{key:m[1]}};
+  const song = songs.findIndex(s => s.name.toLowerCase() === t); if(song >= 0) return {song};
+  const w = t.replace(/^(?:put|play|give me|switch to|change to|go to|set|use|i want|load|שים|תשים|תן|תעבור ל|עבור ל)\s*/, "").replace(/^(?:on )?(?:an? |the |some |my |לי )*/, "").replace(/ (?:sounds?|programs?|patch)$/, "").trim();
+  const p = findSound(w); return p == null ? null : {program:p};
+}
+
+const LAB_SCHEMA = {type:"object", additionalProperties:false, properties:{
+  sound:{type:"string", enum:Object.keys(SOUNDS)},
+  band:{type:"object", additionalProperties:false, properties:{form:{type:"string", enum:["blues","quick blues","minor blues","ii v i","rhythm changes","andalusian","own bars"]}, key:{type:"string"}, bars:{type:"string"}, feel:{type:"string", enum:FEELS}, swing:{type:"boolean"}, on:{type:"boolean"}}},
+  tempo:{type:"integer"},
+  drone:{type:"object", additionalProperties:false, properties:{on:{type:"boolean"}, note:{type:"string"}}, required:["on"]},
+  tuning:{type:"object", additionalProperties:false, properties:{name:{type:"string", enum:["off","rast","bayati","saba","sikah","huzam"]}, root:{type:"string"}}, required:["name"]},
+  filter:{type:"integer"}, resonance:{type:"integer"}, organ_volume:{type:"integer"},
+  stop:{type:"boolean"}, say:{type:"string"}
+}};
+const LAB_PROMPT = `You turn a musician's message into JSON that controls his Nord Stage keyboard. The message may be in English or Hebrew, and may come from speech recognition. Include only the fields that must change; leave out all the others. Never repeat what is already set.
+sound: the sound to load, exactly one of: ${Object.keys(SOUNDS).join(", ")}. Pick the closest one.
+band: the keyboard accompanies him, looping. form: a known form, or "own bars" with bars: 4 to 16 chords separated by spaces, one per bar, such as "Dm7 G7 Cmaj7 Cmaj7". key: C to B with b or #. feel: boogie (walking bass), comp (jazz, latin, pop), stabs (reggae, ska), pad (slow, long chords). swing: true or false. on: false stops it.
+tempo: beats per minute, 40 to 240.
+drone: one long low note. on, note.
+tuning: a maqam, with root. off = normal tuning.
+filter, resonance, organ_volume: 0 to 100. Brighter = higher filter, darker = lower.
+stop: true stops all the music.
+say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
+A mood or a style ("something sad", "bossa in D minor") means: choose a sound, a band with own bars in that style, and a tempo.
+Examples:
+"something dreamy" {"sound":"electric piano + pad","band":{"form":"own bars","key":"Eb","bars":"Ebmaj7 Cm7 Abmaj7 Bb7","feel":"pad"},"tempo":70}
+"organ, and take the blues down to E" {"sound":"organ","band":{"key":"E"}}
+"a bit darker" {"filter":40}
+"אפשר קצת יותר איטי" {"tempo":90}`;
+let talkLog = store.get("talkLog", []).slice(-3), sentCtl = {};
+const labKey = () => { try{ return localStorage.getItem("talmonlab-llm-key") || ""; }catch(e){ return ""; } };
+const stateLine = () => "(Already set, do not repeat: " + [curProg >= 0 ? "sound " + (Object.keys(SOUNDS).find(k => SOUNDS[k] === curProg) || shortName(curProg)) : "", bk.on ? `band ${bk.prog === "Talk" ? `own bars ${bkBars().map(chordName).join(" ")} in ${NAMES[bk.key]}` : progTitle()}, ${bk.pat}` : "band off", `tempo ${arp.bpm}`, drone.on ? `drone ${NAMES[droneNote()]}` : "", preset && preset !== "Off" ? `tuning ${preset} on ${NAMES[root]}` : "", ...Object.entries(sentCtl).map(([k, v]) => `${k} ${v}`)].filter(Boolean).join("; ") + ")";
+async function askLab(text, warm){
+  const msgs = [{role:"system", content:LAB_PROMPT}];
+  if(!warm) for(const h of talkLog) msgs.push({role:"user", content:h.q}, {role:"assistant", content:h.a});
+  msgs.push({role:"user", content: warm ? "hi" : `${text}\n${stateLine()}`});
+  const body = {model:"qwen3.6-35b-a3b", messages:msgs, temperature:0, max_tokens: warm ? 1 : 260, think:false};
+  if(!warm) body.response_format = {type:"json_schema", json_schema:{name:"nord", strict:true, schema:LAB_SCHEMA}};
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+  try{
+    const go = () => fetch(LAB + "/v1/chat/completions", {method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/json", Authorization:"Bearer " + labKey()}, body:JSON.stringify(body)});
+    let r = await go();
+    if((r.status === 400 || r.status === 500) && body.response_format){ delete body.response_format; r = await go(); }
+    if(r.status === 401) throw new Error("signin");
+    if(!r.ok) throw new Error(r.status === 429 ? "The lab model is busy. Try again." : `The lab model did not answer (${r.status}).`);
+    if(warm) return null;
+    const txt = (await r.json()).choices[0].message.content || "", m = txt.match(/\{[\s\S]*\}/);
+    let cmd = null; try{ cmd = JSON.parse(m[0]); }catch(e){}
+    if(!cmd || typeof cmd !== "object") throw new Error("The lab model's answer made no sense. Say it another way.");
+    for(const k in cmd) if(cmd[k] == null) delete cmd[k];                     // drop what is only repeated from the current state
+    if(cmd.sound && SOUNDS[cmd.sound] === curProg) delete cmd.sound;
+    if(cmd.tempo === arp.bpm) delete cmd.tempo;
+    if(cmd.stop === false) delete cmd.stop;
+    if(cmd.band && bk.on && cmd.band.on !== false && !cmd.band.bars && (!cmd.band.key || keyOf(cmd.band.key) === bk.key) && (!FORMS[cmd.band.form] || FORMS[cmd.band.form] === bk.prog) && (!cmd.band.feel || cmd.band.feel === bk.pat) && (cmd.band.swing == null || cmd.band.swing === bk.swing)) delete cmd.band;
+    talkLog = [...talkLog, {q:text, a:JSON.stringify(cmd)}].slice(-3); store.set("talkLog", talkLog);
+    return cmd;
+  } catch(e){
+    if(e.name === "AbortError") throw new Error("The lab model took too long. Try again.");
+    if(e instanceof TypeError) throw new Error("No connection to the lab model. Simple requests still work.");
+    throw e;
+  } finally{ clearTimeout(timer); }
+}
+
+// chords as people and models write them -> the names used here; null when a bar is not a chord we can play
+function cleanBar(tok){
+  const m = tok.trim().replace(/♭/g, "b").replace(/♯/g, "#").replace(/\/.*$/, "").match(/^([A-G][b#]?)(.*)$/); if(!m) return null;
+  let q = m[2].replace(/[()]/g, "").replace(/^(?:min|mi|-)/, "m").replace(/^(?:M7|Maj7|[Δ△]7?|ma7|major7)$/, "maj7").replace(/^(?:M|maj|major)$/, "").replace(/^mM7$|^mmaj7$/, "m").replace(/^(?:°|o)7?$/, "dim7").replace(/^(?:ø7?|m7-5)$/, "m7b5").replace(/^\+$/, "aug").replace(/^sus$/, "sus4").replace(/^m11$/, "m9").replace(/^add9$|^6\/9$/, "6").replace(/^(?:11|7alt|7b13|7#5|7#11)$/, "7").replace(/^maj13$/, "maj9");
+  if(QUAL[q] == null) q = /^maj/.test(q) ? "maj7" : /^m/.test(q) ? (/\d/.test(q) ? "m7" : "m") : /^dim/.test(q) ? "dim" : /\d/.test(q) ? "7" : null;
+  return q == null ? null : m[1] + q;
+}
+const numIn = (v, lo, hi) => typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : null;
+function perform(cmd){                              // checks every field, does it, and returns what was done, in words
+  const did = [];
+  if(cmd.stop){ stopApps(); did.push("Stopped"); }
+  let p = numIn(cmd.program, 0, BANK.length * 6 - 1); if(p == null && typeof cmd.sound === "string" && Object.hasOwn(SOUNDS, cmd.sound)) p = SOUNDS[cmd.sound];
+  if(p != null){ setProgram(p); did.push(shortName(p)); }
+  if(Number.isInteger(cmd.song) && songs[cmd.song]){ play(cmd.song); did.push(songs[cmd.song].name); }
+  const bpm = numIn(cmd.tempo ?? (cmd.band && cmd.band.bpm), 40, 240); if(bpm != null) setBpm(bpm);
+  const b = cmd.band;
+  if(b && typeof b === "object"){
+    if(b.on === false){ bkStop(); did.push("Band off"); }
+    else {
+      const k = keyOf(b.key), talkBars = bk.saved.find(x => x.name === "Talk");
+      if(k != null){
+        if(!b.bars && !Object.hasOwn(FORMS, b.form) && bk.prog === "Talk" && talkBars)      // "take it to G": the chords he already has, moved
+          talkBars.bars = talkBars.bars.split(" ").map(t => { const c = parseChord(t); return NAMES[(c.root + k - bk.key + 12) % 12] + c.q; }).join(" ");
+        bk.key = k;
+      }
+      if(typeof b.bars === "string" && (!b.form || b.form === "own bars")){
+        const bars = b.bars.split(/[\s|,]+/).filter(Boolean).map(cleanBar).map((c, i, a) => c || a.slice(0, i).reverse().find(Boolean)).filter(Boolean).slice(0, 32);   // a chord we cannot play: the one before it goes on
+        if(bars.length){ if(k == null) bk.key = parseChord(bars[0]).root; bk.saved = bk.saved.filter(x => x.name !== "Talk"); bk.saved.push({name:"Talk", bars:bars.join(" ")}); bk.prog = "Talk"; }
+      } else if(Object.hasOwn(FORMS, b.form)) bk.prog = FORMS[b.form];
+      if(FEELS.includes(b.feel)) bk.pat = b.feel; else if(/blues/.test(b.form || "")) bk.pat = "boogie";
+      if(typeof b.swing === "boolean") bk.swing = b.swing; else if(/blues/.test(b.form || "")) bk.swing = true;
+      bkSave();
+      const fresh = Object.hasOwn(FORMS, b.form) || b.bars; if(bk.on && fresh) bkStop();
+      if(!bk.on) bkStart(); else drawBk();
+      drawPads(); did.push(bk.prog === "Talk" ? `${bkBars().length} bars in ${NAMES[bk.key]}` : progTitle());
+    }
+  }
+  if(bpm != null) did.push(`${bpm} BPM`);
+  const d = cmd.drone;
+  if(d && typeof d === "object"){
+    if(d.on === false){ droneSet(false); did.push("Drone off"); }
+    else { const k = keyOf(d.note); if(k != null) drone.note = k === root ? null : k; droneSave(); droneSet(true); did.push(`Drone on ${NAMES[droneNote()]}`); }
+  }
+  const tn = cmd.tuning;
+  if(tn && typeof tn === "object"){
+    const nm = tuningNames().find(x => x.toLowerCase() === String(tn.name).toLowerCase());
+    if(nm){ choose(nm); const k = keyOf(tn.root); if(k != null && nm !== "Off"){ setRoot(k); preset = nm; tuned(); } did.push(nm === "Off" ? "Normal tuning" : `${nm} on ${NAMES[root]}`); }
+  }
+  for(const [f, cc, label] of [["filter", 48, "Filter"], ["resonance", 49, "Resonance"], ["organ_volume", 4, "Organ volume"]]){
+    const v = numIn(cmd[f], 0, 100); if(v == null) continue;
+    send([0xB0 | lastCh, cc, Math.round(v * 1.27)]); sentCtl[f] = v; did.push(`${label} ${v}%`);
+  }
+  if(TITLES[cmd.open]){ location.hash = cmd.open; did.push(TITLES[cmd.open]); }
+  drawNow();
+  return did.join(" · ");
+}
+
+// ---------- the home display ----------
+let tkBusy = 0;
+function say(t, cls = ""){ const e = $("tkSay"); e.textContent = t; e.className = cls; }
+function drawNow(){
+  if(!$("nowSound")) return;
+  const ok = !!(input && output);
+  $("nowOff").style.display = ok ? "none" : "";
+  $("nowSound").textContent = curProg >= 0 ? shortName(curProg) : "Nord Live";
+  $("nowNum").textContent = curProg >= 0 ? progNum(curProg) : "";
+  $("nowBand").style.display = bk.on ? "" : "none";
+  if(bk.on) $("nowBandT").textContent = `${arp.bpm} · ${bk.prog === "Talk" ? bkBars().map(chordName).join(" ") : progTitle()}`;
+}
+async function talk(text){
+  text = String(text || "").trim(); if(!text) return;
+  const id = ++tkBusy;
+  let cmd = understand(text);
+  if(!cmd){
+    if(!labKey()) return askSignIn(text);
+    say(text + " …", "wait");
+    try{ cmd = await askLab(text); }
+    catch(e){ if(id !== tkBusy) return; if(e.message === "signin") return askSignIn(text); return say(e.message, "bad"); }
+    if(id !== tkBusy) return;                       // a newer request came in meanwhile
+  }
+  const did = perform(cmd);
+  say(did || (typeof cmd.say === "string" && cmd.say.slice(0, 160)) || "I did not get that. Say it another way.", did ? "ok" : "");
+}
+$("tkForm").onsubmit = e => { e.preventDefault(); const v = $("tkIn").value; $("tkIn").value = ""; $("tkIn").blur(); talk(v); };
+$("tkChips").onclick = e => { if(e.target.tagName === "BUTTON") talk(e.target.textContent); };
+$("nowStop").onclick = () => { bkStop(); say(""); };
+$("nowBandT").onclick = () => location.hash = "backing";
+$("nowOff").onclick = connect;
+
+// ---------- sign in to the lab model (the same account as talmonlab.bgu.ac.il/llm) ----------
+let pending = "";
+function askSignIn(text){ pending = text || ""; $("labErr").textContent = ""; $("labBox").classList.add("show"); $("labName").focus(); }
+function drawLab(){ $("labBtn").textContent = labKey() ? "Lab model: sign out" : "Lab model: sign in"; }
+$("labClose").onclick = () => { $("labBox").classList.remove("show"); if(pending) say("Without the lab model I know sounds, blues in any key, tempo, drone and maqam.", ""); pending = ""; };
+$("labForm").onsubmit = async e => {
+  e.preventDefault(); $("labErr").textContent = "Signing in…";
+  try{
+    const r = await fetch(LAB + "/api/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:$("labName").value.trim(), password:$("labPw").value})}), j = await r.json();
+    if(!r.ok || !j.key){ $("labErr").textContent = j.error || "Could not sign in."; return; }
+    localStorage.setItem("talmonlab-llm-key", j.key); $("labPw").value = ""; $("labBox").classList.remove("show"); drawLab();
+    const t = pending; pending = ""; if(t) talk(t);
+  } catch(err){ $("labErr").textContent = "No connection to talmonlab."; }
+};
+$("labBtn").onclick = () => { if(labKey()){ if(confirm("Sign out of the lab model?")){ localStorage.removeItem("talmonlab-llm-key"); drawLab(); } } else { $("sheet").classList.remove("show"); askSignIn(""); } };
+
+// ---------- voice ----------
+let vLang = store.get("vLang", "en-US"), rec = null, recOn = false;
+const micOn = on => { recOn = on; $("tkMic").classList.toggle("on", on); };
+function heard(text, final){ if(final){ micOn(false); if(text) talk(text); else say("I heard nothing.", ""); } else say(text + " …", "wait"); }
+window.nordHeard = heard;                           // called by the Android app
+window.nordHeardError = t => { micOn(false); say(t, "bad"); };
+function listen(){
+  const app = window.NordLiveApp, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(app && app.listen){ if(recOn){ app.stopListening(); return micOn(false); } micOn(true); say("Listening…", "wait"); return app.listen(vLang); }
+  if(app || !SR){ $("tkIn").focus(); return say("Tap the microphone on your keyboard and speak.", ""); }
+  if(recOn){ rec.stop(); return; }
+  rec = new SR(); rec.lang = vLang; rec.interimResults = true; rec.maxAlternatives = 1;
+  let last = "", done = false;
+  rec.onresult = e => { last = [...e.results].map(r => r[0].transcript).join(" "); if(e.results[e.results.length - 1].isFinal){ done = true; heard(last, true); } else heard(last, false); };
+  rec.onerror = e => { done = true; micOn(false); say(e.error === "not-allowed" ? "The microphone was not allowed. Allow it for this site." : e.error === "no-speech" ? "I heard nothing." : "Voice did not work (" + e.error + "). You can type.", "bad"); };
+  rec.onend = () => { if(!done) heard(last, true); micOn(false); };
+  micOn(true); say("Listening…", "wait"); rec.start();
+}
+$("tkMic").onclick = listen;
+$("vLang").onclick = e => { const v = e.target.dataset.v; if(v){ vLang = v; store.set("vLang", v); drawVLang(); } };
+const drawVLang = () => { for(const b of $("vLang").children) b.classList.toggle("sel", b.dataset.v === vLang); };
+
 // ================= home: arrange tiles, settings =================
 const tilesBox = document.querySelector(".tiles");
 (function(){ const order = store.get("order", []);
   for(const id of order){ const t = tilesBox.querySelector(`[data-go="${id}"]`); if(t) tilesBox.appendChild(t); } })();
 // tiles that are not in the saved order (new apps) stay after the ordered ones
+if(store.get("homeV", 1) < 2){                      // the home screen starts with three apps; the others wait under All apps
+  const keep = ["maqam", "drone", "gest"];
+  store.set("hidden", [...tilesBox.children].map(t => t.dataset.go).filter(x => !keep.includes(x)));
+  for(const id of [...keep].reverse()) tilesBox.prepend(tilesBox.querySelector(`[data-go="${id}"]`));
+  store.set("order", [...tilesBox.children].map(t => t.dataset.go)); store.set("grid", 1); store.set("homeV", 2);
+}
 let hidden = store.get("hidden", []);
 for(const t of tilesBox.children){ const x = document.createElement("span"); x.className = "xb"; t.appendChild(x); }
 function drawHidden(){ for(const t of tilesBox.children){ const h = hidden.includes(t.dataset.go); t.classList.toggle("hid", h); t.querySelector(".xb").textContent = h ? "＋" : "✕"; } }
@@ -2988,8 +3330,10 @@ makeWheel($("rwBack"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); draw
 makeWheel($("rwProg"), () => progNames().indexOf(bk.prog), i => { bk.prog = progNames()[i]; bkSave(); drawBk(); }, progNames);
 makeWheel($("rwChords"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); });
 makeWheel($("rwSpad"), () => bk.key, k => { bk.key = k; bkSave(); drawBk(); drawPads(); spStop(); drawSp(); });
-buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); drawPhr(); showConn(); route();
-if(navigator.permissions && navigator.requestMIDIAccess){
+buildKb(); drawChips(); drawKb(); drawSongs(); setMode(mode); drawArp(); drawDrone(); drawBk(); drawLp(); drawPads(); drawPhr(); showConn(); drawVLang(); drawLab(); drawGs(); route();
+if(labKey()) askLab("", true).catch(() => {});        // the model reads its instructions ahead of time, so the first request is quicker
+if(window.NordLiveApp) connect();
+if(!window.NordLiveApp && navigator.permissions && navigator.requestMIDIAccess){
   navigator.permissions.query({name:"midi"}).then(p => { if(p.state === "granted") connect(); }).catch(() => {});
 }
 </script>

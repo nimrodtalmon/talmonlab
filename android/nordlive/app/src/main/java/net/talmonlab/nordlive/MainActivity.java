@@ -8,6 +8,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -22,6 +25,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
+import java.util.ArrayList;
+import org.json.JSONObject;
 
 /** Nord Live: the talmonlab web app, full screen, screen always on; a copy inside the app is used when the site cannot load. */
 public class MainActivity extends Activity {
@@ -38,6 +43,11 @@ public class MainActivity extends Activity {
   }
 
   @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+    if (code == 9) {                                         // the microphone, for speaking to the Nord
+      if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startListening(speechLang);
+      else heardError("The microphone was not allowed. Allow it for this app.");
+      return;
+    }
     if (pending == null) return;
     boolean ok = true; for (int g : res) ok &= g == PackageManager.PERMISSION_GRANTED;
     if (ok) pending.grant(pending.getResources()); else pending.deny();
@@ -110,8 +120,50 @@ public class MainActivity extends Activity {
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
+  // ---- speech to text, by the phone's own recognizer; the page gets nordHeard(text, final) or nordHeardError(message) ----
+  SpeechRecognizer speech;
+  String speechLang = "en-US";
+  void js(String call) { web.evaluateJavascript(call, null); }
+  void heardError(String m) { js("window.nordHeardError && nordHeardError(" + JSONObject.quote(m) + ")"); }
+  void startListening(String lang) {
+    speechLang = lang;
+    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+      requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 9); return;
+    }
+    if (!SpeechRecognizer.isRecognitionAvailable(this)) { heardError("This phone has no speech recognition. You can type."); return; }
+    if (speech != null) speech.destroy();
+    speech = SpeechRecognizer.createSpeechRecognizer(this);
+    speech.setRecognitionListener(new RecognitionListener() {
+      void pass(Bundle b, boolean last) {
+        ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        String t = r == null || r.isEmpty() ? "" : r.get(0);
+        if (last || !t.isEmpty()) js("window.nordHeard && nordHeard(" + JSONObject.quote(t) + "," + last + ")");
+      }
+      @Override public void onResults(Bundle b) { pass(b, true); }
+      @Override public void onPartialResults(Bundle b) { pass(b, false); }
+      @Override public void onError(int e) {
+        heardError(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "I heard nothing."
+            : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Voice needs a connection. You can type."
+            : "Voice did not work (" + e + "). You can type.");
+      }
+      @Override public void onReadyForSpeech(Bundle b) {}
+      @Override public void onBeginningOfSpeech() {}
+      @Override public void onRmsChanged(float v) {}
+      @Override public void onBufferReceived(byte[] b) {}
+      @Override public void onEndOfSpeech() {}
+      @Override public void onEvent(int t, Bundle b) {}
+    });
+    speech.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+        .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true));
+  }
+  @Override protected void onDestroy() { if (speech != null) speech.destroy(); super.onDestroy(); }
+
   /** Called from the page as window.NordLiveApp */
   class Bridge {
+    @JavascriptInterface public void listen(String lang) { runOnUiThread(() -> startListening(lang)); }
+    @JavascriptInterface public void stopListening() { runOnUiThread(() -> { if (speech != null) speech.cancel(); }); }
     @JavascriptInterface public boolean dndOn() {
       NotificationManager n = getSystemService(NotificationManager.class);
       return n.getCurrentInterruptionFilter() != NotificationManager.INTERRUPTION_FILTER_ALL;
