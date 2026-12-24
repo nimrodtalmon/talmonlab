@@ -842,6 +842,7 @@ function onMidi(e){
   } else if(type === 0xC0){                     // a program chosen on the Nord itself: show it, never send it back
     nowProg(d[1]);
   } else {
+    if(type === 0xB0) heardKnob(d[1], d[2]);
     if(type === 0xB0) s.knob = Object.assign(s.knob || {}, {[d[1]]: d[2]});
     if(precise && !(type === 0xB0 && (d[1] === 0 || d[1] === 32))) send(d);
   }
@@ -3213,13 +3214,14 @@ const FORMS = {"blues":"Blues", "quick blues":"Quick IV", "minor blues":"Minor b
 const FEELS = ["boogie", "comp", "stabs", "pad"];
 Object.assign(QUAL, {"sus4":[0,5,7], "sus2":[0,2,7], "aug":[0,4,8], "m9":[0,3,7,10,14], "maj9":[0,4,7,11,14], "13":[0,4,10,14,21], "7b9":[0,4,7,10,13], "7#9":[0,4,7,10,15], "7sus4":[0,5,7,10]});
 
-let curProg = store.get("prog", -1), prevProg = -1;
+let curProg = store.get("prog", -1), prevProg = -1, sentCtl = {};      // sentCtl: the amounts set by talking
 const shortName = p => progName(p).replace(/^NT (?:(?:POS|P|O|S) )?/, "");
 function nowProg(p){ if(p === curProg) return; prevProg = curProg; curProg = p; store.set("prog", p); drawNow(); }
 function setProgram(p){                             // a note held across a program change may never end: release first, change, then bring the drone back
   const again = drone.on; if(again) droneSet(false);
   for(const k of [...down]){ rawOff(k); down.delete(k); }
   send([0xC0 | lastCh, p]); nowProg(p);
+  sentCtl = {};
   for(const m of allMaps) m.fresh();                // the new program has its own filter and delay; the hand sets them again
   if(again) setTimeout(() => droneSet(true), 300);
   drawNow();
@@ -3239,8 +3241,77 @@ function findSound(t){                              // a plain name, or words of
   for(let p = 0; p < BANK.length * 6; p++){ const pw = progName(p).toLowerCase().split(/\s+/); if(ws.every(w => pw.some(x => x.startsWith(w)))) return p; }
   return null;
 }
+// The Nord's own effects and sections. cc: amount, sw: on/off, src: which section it works on (numbers from the Nord Stage manual).
+const FX = {
+  filter:{t:"Filter", cc:48, def:70}, resonance:{t:"Resonance", cc:49, def:60},
+  delay:{t:"Delay", cc:76, sw:80, src:75, def:50}, feedback:{t:"Delay repeats", cc:78, def:60},
+  distortion:{t:"Distortion", cc:83, sw:87, src:82, def:70}, reverb:{t:"Reverb", cc:95, sw:97, def:50}, compressor:{t:"Compressor", cc:93, sw:94, def:50},
+  effect1:{t:"Effect 1", cc:62, sw:69, src:61, def:60}, effect2:{t:"Effect 2", cc:72, sw:74, src:71, def:60}, percussion:{t:"Percussion", sw:22},
+  organ:{t:"Organ", cc:100, sw:101, def:75}, piano:{t:"Piano", cc:106, sw:107, def:75}, synth:{t:"Synth", cc:112, sw:113, def:75}
+};
+const SECTIONS = ["organ", "piano", "synth"];
+const FX_NAMES = [                                  // how people say them, and how the recognizer mishears them
+  ["feedback", "delay feedback|feedback|repeats"], ["delay", "delays?|the lay|dilay|dealey|relay|echo(?:es)?|דיליי|דילי|אקו"],
+  ["distortion", "distortions?|distorted|distort|this tortion|over ?drive|drive|dirt|dirty|crunch|amp sim|amp|דיסטורשן|עיוות"],
+  ["reverb", "reverbs?|re verb|reverb effect|ריוורב|הד"], ["compressor", "compressor|compression|קומפרסור"], ["resonance", "resonance|reso|רזוננס"], ["filter", "filters?|cut ?off|פילטר"],
+  ["effect1", "(?:effect|fx) (?:1|one)|tremolo|auto ?pan|auto wah|wah(?: wah)?|ring mod(?:ulator)?|טרמולו"], ["effect2", "(?:effect|fx) (?:2|two|to)|phaser|flanger|chorus|פייזר|כורוס"],
+  ["percussion", "percussion"], ["rotor", "rotary speaker|rotor|rotary|leslie|lesley|רוטור|לסלי"], ["all", "effects|fx|אפקטים"],
+  ["organ", "organ|hammond|b3|אורגן"], ["piano", "piano|e piano|ep|rhodes|wurli(?:tzer)?|clav(?:inet)?|פסנתר"], ["synth", "synth|strings?|pad|lead|סינט|מיתרים|פד"]
+].map(([id, w]) => [id, new RegExp(`(^| )(?:ה|את ה)?(?:${w})(?= |$)`, "g")]);
+const FX_WORDS = {}; for(const [k, w] of Object.entries({
+  on:"open on add enable activate engage תפתח תדליק תוסיף פתח תפעיל עם", off:"off no without remove close kill disable mute cut stop סגור תסגור תכבה כבה בלי תוריד",
+  more:"more up higher louder stronger increase raise bigger longer heavier harder עוד יותר חזק", less:"less down lower quieter softer decrease reduce lighter weaker shorter פחות חלש",
+  max:"full max maximum way wide מקסימום", half:"half middle medium חצי", little:"little bit slightly קצת", fast:"fast faster quick מהר מהיר", slow:"slow slower לאט איטי",
+  fill:"the a an to at of my it some put turn switch give me set play use start i want get sound effect level volume percent is in for make את לי של על ה"})) for(const x of w.split(" ")) FX_WORDS[x] = k;
+// "open delay", "more distortion", "reverb 40", "delay on the organ", "piano off", "rotor fast": every word must be known, or this is not such a request
+function fxOf(text){
+  let t = " " + text.replace(/(\d)\s*%/g, "$1") + " ", ids = [];
+  t = t.replace(/ on (?:to )?the /g, " on the ").trim();
+  const type = (t.match(/\b(?:tremolo|auto ?pan|wah|phaser|flanger|chorus)\b/) || [])[0];
+  for(const [id, re] of FX_NAMES) t = t.replace(re, (m, a) => `${a}@${id}`);
+  const has = {}, ws = t.split(/\s+/); let num = null;
+  for(const w of ws){
+    if(w[0] === "@") ids.push(w.slice(1)); else if(/^\d{1,3}$/.test(w) && +w <= 100 && num == null) num = +w;
+    else if(FX_WORDS[w]) has[FX_WORDS[w]] = w; else return null;
+  }
+  const secs = ids.filter(x => SECTIONS.includes(x)), fx = ids.filter(x => !SECTIONS.includes(x));
+  if(fx.length > 1 || secs.length > 1 || !ids.length) return null;
+  if(!fx.length && !(has.on || has.off || has.more || has.less || num != null)) return null;            // "piano", "put strings": a sound, not a section
+  if(fx[0] === "rotor") return {rotor: has.off ? (has.off === "stop" ? "stop" : "off") : has.slow ? "slow" : has.fast ? "fast" : "on"};
+  if(has.fast || has.slow) return null;
+  if(fx[0] === "all") return has.off ? {fx:["delay", "distortion", "reverb", "effect1", "effect2"].map(id => ({id, v:0}))} : null;
+  const id = fx[0] || secs[0], x = {id}; if(fx.length && secs.length) x.src = secs[0];
+  if(num != null) x.v = num; else if(has.more || has.less) x.rel = (has.less ? -1 : 1) * (has.little ? 12 : 25);
+  else if(has.max) x.v = 100; else if(has.half) x.v = 50; else if(has.little) x.v = 25;
+  else if(id === "filter" && (has.on || has.off)) x.v = has.off && /close|סג/.test(has.off) ? 15 : 100;                  // a closed filter is almost silent
+  else if(has.off) x.v = 0;
+  else if(SECTIONS.includes(id)) x.on = true;               // back on, as loud as it was
+  if(type && x.v !== 0) x.type = type;                     // which of the effects it is, only the button on the Nord decides
+  return {fx:[x]};
+}
+// A split cannot be switched on over MIDI (the Nord has no message for it), but the bank has split programs: take the one with what he plays now
+const INST = [["wurli", /wurl/i, 10, 78, 102], ["electric piano", /\bEP\b/, 6, 90, 103], ["clav", /clav|funk/i, 12, 84, 104], ["organ", /^NT O |\bB3\b|farf|vox|swell/i, 20, 96, 114], ["piano", /./, 1, 99, 105]];
+const instOf = p => INST.find(x => x[1].test(p >= 0 ? progName(p) : "")) || INST[4];
+const isSplit = p => p >= 78 && p < 114;
+function splitOf(t){
+  t = t.replace(/ספליט|פיצול/g, "split").replace(/\b(?:splits|spleet|splitted|speed the keyboard|splint)\b/g, "split"); if(!/\bsplit\b/.test(t)) return null;
+  if(/\b(?:off|no|remove|stop|close|without|cancel)\b|בלי|תכבה/.test(t)) return isSplit(curProg) ? {program:instOf(curProg)[2]} : {say:"This sound has no split."};
+  const three = /\b(?:three|3|triple|trio)\b/.test(t), w = t.replace(/\b(?:split|three|3|triple|trio|way|ways|open|put|turn|switch|make|give|me|a|an|the|on|with|and|for|keyboard|keys|it|to|in|two|2|bass|add|start|i|want|do|please|zones?)\b|תן|לי|תפתח|עם/g, " ").replace(/\s+/g, " ").trim();
+  const nm = ALSO[w] || w, i = w ? INST.find(x => x[0] === nm) : instOf(curProg); return i ? {split:three ? i[4] : i[3]} : null;
+}
+const known = store.get("nordSent", {});              // the values the Nord itself sends for its selector buttons, for adding them here
+function heardKnob(cc, v){ if(![60, 61, 70, 71, 75, 81, 82, 88, 96, 102, 108, 114].includes(cc)) return; const l = known[cc] || (known[cc] = []); if(!l.includes(v)){ l.push(v); store.set("nordSent", known); } }
 // the requests understood on the phone: returns a command, or null when unsure (then the lab model is asked)
 function understand(text){
+  const one = understandOne(text); if(one) return one;
+  const parts = text.split(/\s*,\s*|\s+(?:and|with|plus|then)\s+/i).filter(Boolean); if(parts.length < 2 || parts.length > 4) return null;       // "strings with delay"
+  const out = {}; for(const p of parts){
+    const c = understandOne(p) || (parts.length > 1 && fxOf("on " + p.toLowerCase())); if(!c || c.say) return null;
+    for(const k in c){ if(k === "fx" && out.fx) out.fx.push(...c.fx); else if(k in out) return null; else out[k] = c[k]; }
+  }
+  return out;
+}
+function understandOne(text){
   let t = text.toLowerCase().replace(/[.,!?״"]/g, " ").replace(/\s+/g, " ").trim(), m;
   t = t.replace(/^(?:ok|okay|hey|hi)? ?(?:nord )?(?:please |can you |could you )?/, "").replace(/ (?:please|now|בבקשה|עכשיו)$/, "").trim();
   if(!t) return null;
@@ -3265,8 +3336,13 @@ function understand(text){
   if((m = t.match(new RegExp(`^(?:תן |תנגן |נגן )?בלוז(?: ב ?${NOTE})?( מינור)?$`)))) return {band:{form:m[2] ? "minor blues" : "blues", key:m[1]}};
   if(bk.on && (m = t.match(new RegExp(`^(?:in|key|key of|to|change to|move to|take it to) ${NOTE}$`)))) return {band:{key:m[1]}};
   const song = songs.findIndex(s => s.name.toLowerCase() === t); if(song >= 0) return {song};
+  if(/^what did (?:the )?nord (?:send|say)$/.test(t)) return {say:Object.entries(known).map(([c, l]) => `${c}: ${l.join(" ")}`).join(" · ") || "Nothing yet."};
+  if((m = t.match(/^(?:clean|dry)(?: sound)?$/))) return fxOf(m[0].startsWith("clean") ? "distortion off" : "effects off");
+  if((m = t.match(/^(louder|quieter|softer)$/))) return {fx:[{id:instOf(curProg)[0] === "organ" ? "organ" : /^NT S |hoopa/i.test(curProg >= 0 ? progName(curProg) : "") ? "synth" : "piano", rel:m[1] === "louder" ? 25 : -25}]};
+  const sp = splitOf(t); if(sp) return sp;
+  if((m = t.match(/^(?:add|with|תוסיף) (?:some |the |a )?(.+)$/)) && curProg >= 0){ const c = findSound(instOf(curProg)[0] + " + " + (ALSO[m[1]] || m[1])); if(c != null) return {program:c}; }
   const w = t.replace(/^(?:put|play|give me|switch to|change to|go to|set|use|i want|load|שים|תשים|תן|תעבור ל|עבור ל)\s*/, "").replace(/^(?:on )?(?:an? |the |some |my |לי )*/, "").replace(/ (?:sounds?|programs?|patch)$/, "").trim();
-  const p = findSound(w); return p == null ? null : {program:p};
+  const p = findSound(w); return p == null ? fxOf(t) : {program:p};
 }
 
 const LAB_SCHEMA = {type:"object", additionalProperties:false, properties:{
@@ -3275,7 +3351,8 @@ const LAB_SCHEMA = {type:"object", additionalProperties:false, properties:{
   tempo:{type:"integer"},
   drone:{type:"object", additionalProperties:false, properties:{on:{type:"boolean"}, note:{type:"string"}}, required:["on"]},
   tuning:{type:"object", additionalProperties:false, properties:{name:{type:"string", enum:["off","rast","bayati","saba","sikah","huzam"]}, root:{type:"string"}}, required:["name"]},
-  filter:{type:"integer"}, resonance:{type:"integer"}, delay:{type:"integer"},
+  filter:{type:"integer"}, resonance:{type:"integer"}, delay:{type:"integer"}, distortion:{type:"integer"}, reverb:{type:"integer"}, compressor:{type:"integer"},
+  organ:{type:"integer"}, piano:{type:"integer"}, synth:{type:"integer"}, rotor:{type:"string", enum:["fast","slow","stop","off"]}, split:{type:"boolean"},
   gestures:{type:"boolean"},
   map:{type:"array", items:{type:"object", additionalProperties:false, properties:{move:{type:"string", enum:["closer","fist","pinch","wave","tip sideways","higher","up","sideways"]}, sound:{type:"string", enum:["filter","resonance","delay","vibrato","bend","mod wheel"]}, on:{type:"boolean"}}, required:["move","sound","on"]}},
   stop:{type:"boolean"}, say:{type:"string"}
@@ -3286,7 +3363,9 @@ band: the keyboard accompanies him, looping. form: a known form, or "own bars" w
 tempo: beats per minute, 40 to 240.
 drone: one long low note. on, note.
 tuning: a maqam, with root. off = normal tuning.
-filter, resonance, delay: 0 to 100. Brighter = higher filter, darker = lower; more echo = higher delay.
+filter, resonance, delay, distortion, reverb, compressor: 0 to 100, 0 = off. Brighter = higher filter, darker = lower; more echo = higher delay; dirtier, crunchy = distortion.
+organ, piano, synth: how loud that part of the sound is, 0 to 100, 0 = off. rotor: the organ's rotating speaker.
+split: true puts a bass on the left side of the keyboard, under the current sound.
 gestures: true or false, the Ether pad (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
 stop: true stops all the music.
 say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
@@ -3295,9 +3374,10 @@ Examples:
 "something dreamy" {"sound":"electric piano + pad","band":{"form":"own bars","key":"Eb","bars":"Ebmaj7 Cm7 Abmaj7 Bb7","feel":"pad"},"tempo":70}
 "organ, and take the blues down to E" {"sound":"organ","band":{"key":"E"}}
 "a bit darker" {"filter":40}
+"make it dirty and spacious" {"distortion":70,"reverb":60}
 "I want my fist to add echo" {"map":[{"move":"fist","sound":"delay","on":true}]}
 "אפשר קצת יותר איטי" {"tempo":90}`;
-let talkLog = store.get("talkLog", []).slice(-3), sentCtl = {};
+let talkLog = store.get("talkLog", []).slice(-3);
 const labKey = () => { try{ return localStorage.getItem("talmonlab-llm-key") || ""; }catch(e){ return ""; } };
 const stateLine = () => "(Already set, do not repeat: " + [curProg >= 0 ? "sound " + (Object.keys(SOUNDS).find(k => SOUNDS[k] === curProg) || shortName(curProg)) : "", bk.on ? `band ${bk.prog === "Talk" ? `own bars ${bkBars().map(chordName).join(" ")} in ${NAMES[bk.key]}` : progTitle()}, ${bk.pat}` : "band off", `tempo ${arp.bpm}`, drone.on ? `drone ${NAMES[droneNote()]}` : "", tunOn ? `tuning ${preset || "custom"} on ${NAMES[root]}` : "", ...Object.entries(sentCtl).map(([k, v]) => `${k} ${v}`)].filter(Boolean).join("; ") + ")";
 async function askLab(text, warm){
@@ -3343,6 +3423,8 @@ function perform(cmd){                              // checks every field, does 
   const did = [];
   if(cmd.stop){ stopApps(); did.push("Stopped"); }
   let p = numIn(cmd.program, 0, BANK.length * 6 - 1); if(p == null && typeof cmd.sound === "string" && Object.hasOwn(SOUNDS, cmd.sound)) p = SOUNDS[cmd.sound];
+  if(cmd.split === true) cmd.split = instOf(curProg)[3];
+  if(p == null && (isSplit(cmd.split) || cmd.split === 114)){ p = cmd.split; did.push("Split"); }
   if(p != null){ setProgram(p); did.push(shortName(p)); }
   if(Number.isInteger(cmd.song) && songs[cmd.song]){ play(cmd.song); did.push(songs[cmd.song].name); }
   const bpm = numIn(cmd.tempo ?? (cmd.band && cmd.band.bpm), 40, 240); if(bpm != null) setBpm(bpm);
@@ -3380,10 +3462,25 @@ function perform(cmd){                              // checks every field, does 
     const nm = tuningNames().find(x => x.toLowerCase() === String(tn.name).toLowerCase());
     if(nm){ tunOn = true; choose(nm); const k = keyOf(tn.root); if(k != null){ setRoot(k); preset = nm; tuned(); } did.push(`${nm} on ${NAMES[root]}`); }
   }
-  for(const [f, cc, label] of [["filter", 48, "Filter"], ["resonance", 49, "Resonance"], ["delay", 76, "Delay"]]){
-    const v = numIn(cmd[f], 0, 100); if(v == null) continue;
-    if(cc === 76 && v) send([0xB0 | lastCh, 80, 127]);        // the delay has to be on to be heard
-    send([0xB0 | lastCh, cc, Math.round(v * 1.27)]); sentCtl[f] = v; did.push(`${label} ${v}%`);
+  const fx = Array.isArray(cmd.fx) ? cmd.fx.slice(0, 8) : [];
+  for(const id of ["filter", "resonance", "delay", "distortion", "reverb", "compressor", "organ", "piano", "synth"]) if(typeof cmd[id] === "number") fx.push({id, v:cmd[id]});
+  for(const x of fx){
+    const f = Object.hasOwn(FX, x.id) && FX[x.id]; if(!f) continue;
+    const c = 0xB0 | lastCh, v = numIn(x.v ?? (x.rel != null ? (sentCtl[x.id] ?? f.def) + x.rel : sentCtl[x.id] || f.def || 100), 0, 100);
+    if(SECTIONS.includes(x.src) && f.src) send([c, f.src, SECTIONS.indexOf(x.src) * 64 - (x.src === "synth" ? 1 : 0)]);      // organ 0, piano 64, synth 127
+    if(x.on === true && f.sw){ send([c, f.sw, 127]); delete sentCtl[x.id]; did.push(f.t + " on"); continue; }
+    if(f.sw) send([c, f.sw, v ? 127 : 0]);                     // it has to be on to be heard
+    if(f.cc && (v || !f.sw)) send([c, f.cc, Math.round(v * 1.27)]);
+    if(x.id === "distortion" && instOf(curProg)[0] === "organ") send([c, 89, Math.round(v * 1.27)]);                         // an organ gets its dirt from the rotary speaker
+    sentCtl[x.id] = v;
+    did.push(`${f.t}${x.src && f.src ? " on " + x.src : ""} ${!v && f.sw ? "off" : f.cc ? v + "%" : "on"}`);
+    if(x.type) did.push(`pick ${x.type} on the Nord`);
+    if((x.id === "filter" || x.id === "resonance") && curProg >= 0 && /^NT [PO] /.test(progName(curProg))) did.push("only a synth sound has it");
+  }
+  if(["fast", "slow", "stop", "off", "on"].includes(cmd.rotor)){
+    const c = 0xB0 | lastCh, r = cmd.rotor; send([c, 92, r === "off" ? 0 : 127]);
+    if(r !== "off") send([c, 91, r === "stop" ? 127 : 0]); if(r === "fast" || r === "slow") send([c, 90, r === "fast" ? 127 : 0]);
+    did.push("Rotor " + r);
   }
   if(Array.isArray(cmd.map)) for(const x of cmd.map.slice(0, 12)){
     const mp = allMaps.find(a => a.moves.some(v => v.t.toLowerCase() === (x && x.move))); if(!mp) continue;
@@ -3427,7 +3524,7 @@ async function talk(text){
 }
 $("tkForm").onsubmit = e => { e.preventDefault(); const v = $("tkIn").value; $("tkIn").value = ""; $("tkIn").blur(); talk(v); };
 // ideas open under the text box while you are in it: what you asked before, then the usual ones; typing narrows them down
-const IDEAS = ["Piano", "Strings", "Organ", "Wurli", "Blues in F", "Faster", "Slower", "Drone on D", "Rast on C", "Stop"];
+const IDEAS = ["Piano", "Strings", "Organ", "Wurli", "Delay", "Distortion", "Split", "Blues in F", "Faster", "Slower", "Drone on D", "Rast on C", "Stop"];
 let asked = store.get("asked", []);
 function drawSug(){
   const q = $("tkIn").value.trim().toLowerCase(), open = document.activeElement === $("tkIn"), box = $("tkSug"); box.innerHTML = "";
@@ -3466,10 +3563,12 @@ const micOn = on => { recOn = on; $("tkMic").classList.toggle("on", on); };
 let waiting = false;                                // listening, and no answer yet
 let soFar = "";                                     // the words shown while you speak
 // Android sometimes shows the words and then ends with "no match" or with nothing: the words it showed are the request
-function heard(text, final){
-  if(!final){ soFar = text || soFar; return say(soFar + " …", "wait"); }
+let endedAt = -1e9;
+function heard(text, final, alts){                  // alts: other readings of the same words, best first
   if(!waiting) return;                               // an answer after the answer
-  const t = text || soFar; soFar = ""; waiting = false; micOn(false); if(t) talk(t); else say("I heard nothing.", "");
+  if(!final){ soFar = text || soFar; return say(soFar + " …", "wait"); }
+  const all = [text || soFar, ...(Array.isArray(alts) ? alts : [])].filter(Boolean), t = all.find(understand) || all[0]; endedAt = performance.now();
+  soFar = ""; waiting = false; micOn(false); if(t) talk(t); else say("I heard nothing.", "");
 }
 window.nordHeard = heard;                           // called by the Android app
 window.nordHeardError = t => { if(!waiting) return; if(soFar) return heard("", true); waiting = false; micOn(false); say(t, "bad"); };
@@ -3486,7 +3585,7 @@ function listen(){
   rec.onend = () => { if(!done) heard(last, true); micOn(false); };
   micOn(true); say("Listening…", "wait"); rec.start();
 }
-$("tkMic").onclick = listen;
+$("tkMic").onclick = () => { if(!recOn && performance.now() - endedAt < 700) return; listen(); };       // he taps to finish just as it finished by itself
 $("vLang").onclick = e => { const v = e.target.dataset.v; if(v){ vLang = v; store.set("vLang", v); drawVLang(); } };
 const drawVLang = () => { for(const b of $("vLang").children) b.classList.toggle("sel", b.dataset.v === vLang); };
 

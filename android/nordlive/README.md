@@ -11,4 +11,4 @@ The spoken requests (1.5) need the app itself: Android WebView has no speech rec
 
 Output: app/build/outputs/apk/release/app-release.apk → copy to ../../demos/nordlive/nordlive.apk and set its version in app-version.json (the app then offers the update). About 10 MB; much less means the hand tracker (mp) was left out.
 
-Since 1.6: with something on the USB port, the app records from the built-in microphone itself and hands the sound to the recognizer (Android 13+), because Android may otherwise listen to the MIDI cable.
+With something on the USB port the app records from the built-in microphone itself (Android 13+), because Android may otherwise listen to the MIDI cable. Since 1.7 it keeps that recording and replays it to a fresh recognizer when one fails (error 7: no match, 11: its service died), up to three times.
