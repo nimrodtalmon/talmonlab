@@ -450,6 +450,7 @@ footer{display:flex}
   <div class="row"><span class="hint">Apps per row</span><div class="seg" id="gridSeg" style="flex:1"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
   <div class="row"><span class="hint">Voice</span><div class="seg" id="vLang" style="flex:1"><button data-v="en-US">English</button><button data-v="he-IL">עברית</button></div></div>
   <button id="labBtn"></button>
+  <button id="histBtn">Copy what I said</button>
   <div class="row"><button id="fsBtn" style="flex:1">⛶ Full screen</button><button id="arrBtn" style="flex:1">▦ All apps</button></div>
   <a id="apkLink" href="nordlive.apk" download="NordLive.apk" style="display:block;text-align:center;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none">📱 Get the Android app</a>
   <div class="row" id="nativeRow" style="display:none"><button id="dndBtn" style="flex:1">🔕 Do not disturb</button><button id="airBtn" style="flex:1">✈ Flight mode</button></div>
@@ -764,7 +765,7 @@ const ch = c => chans[c] || (chans[c] = {held:[], user:0, off:0, sent:null});
 const down = new Set();                       // sounding now: channel*128+note
 let queued = [];                              // notes sent ahead of time: {k, on, off}
 let offs = [], offTimer = null;               // note offs that are still far away: kept here, so they can be cancelled
-function raw(bytes, t){ if(output) try{ t ? output.send(bytes, t) : output.send(bytes); }catch(e){} }
+function raw(bytes, t){ if((bytes[0] & 0xF0) === 0xB0 && typeof noteCC === "function") noteCC(bytes[0] & 15, bytes[1], bytes[2]); if(output) try{ t ? output.send(bytes, t) : output.send(bytes); }catch(e){} }
 const rawOff = (k, t) => raw([0x80 | (k >> 7), k & 127, 0], t);
 const noteKey = b => (b[0] & 15) * 128 + b[1];
 const isOn = b => (b[0] & 0xF0) === 0x90 && b[2] > 0, isOff = b => (b[0] & 0xF0) === 0x80 || ((b[0] & 0xF0) === 0x90 && b[2] === 0);
@@ -842,7 +843,7 @@ function onMidi(e){
   } else if(type === 0xC0){                     // a program chosen on the Nord itself: show it, never send it back
     nowProg(d[1]);
   } else {
-    if(type === 0xB0) heardKnob(d[1], d[2]);
+    if(type === 0xB0){ heardKnob(d[1], d[2]); noteCC(c, d[1], d[2], true); }
     if(type === 0xB0) s.knob = Object.assign(s.knob || {}, {[d[1]]: d[2]});
     if(precise && !(type === 0xB0 && (d[1] === 0 || d[1] === 32))) send(d);
   }
@@ -1286,7 +1287,7 @@ function linkMap(o){
       if(sent[id] == null && !present) continue;                                              // say nothing until something moved
       if(v !== sent[id] && (present || !held(s.cc))){
         if(now - (sentAt[id] || 0) <= 15){ busy = true; continue; }
-        if(sent[id] == null && s.sw) send([0xB0 | ch0, s.sw, 127]);                           // the delay has to be on to be heard
+        if(sent[id] == null && s.sw){ send([0xB0 | ch0, s.sw, 127]); const m = mainPart(); if(m && at(75) != null && !partsOn().includes(PARTS[unsel(at(75), 3)])) send([0xB0 | ch0, 75, sel(PARTS.indexOf(m), 3)]); }                           // the delay has to be on to be heard
         sent[id] = v; sentAt[id] = now; send([0xB0 | ch0, s.cc, v]);
       }
     }
@@ -3207,21 +3208,21 @@ const SOUNDS = {                                    // plain names for programs 
 const ALSO = {                                      // other words for the same sounds
   "grand":"piano", "grand piano":"piano", "acoustic piano":"piano", "ep":"electric piano", "e piano":"electric piano", "rhodes":"electric piano", "fender rhodes":"electric piano", "warm ep":"warm electric piano", "warm rhodes":"warm electric piano",
   "wurlitzer":"wurli", "clavinet":"clav", "hammond":"organ", "b3":"organ", "hammond organ":"organ", "b3 organ":"organ", "funky clav":"funk clav", "synth lead":"lead", "saw lead":"lead", "synth":"lead", "solo synth":"lead", "solo":"lead",
+  "solo lead":"lead", "fat bass":"bass + piano", "reggae bass":"reggae bass + wurli", "oregon":"organ", "epee":"electric piano", "roads":"electric piano", "whirly":"wurli", "early":"wurli", "clave":"clav", "claph":"clav", "path":"pad", "leed":"lead", "e-piano":"electric piano", "e. piano":"electric piano", "farfisa organ":"farfisa", "vox organ":"vox", "church organ":"full organ", "gospel organ":"full organ", "hoodska organ":"hoodska", "string sound":"strings", "string section":"strings", "violins":"strings", "bass":"bass + piano", "synth bass":"bass + piano", "bass piano":"bass + piano",
   "string":"strings", "synth strings":"strings", "warm pad":"pad", "synth pad":"pad", "bells":"bell pad", "piano strings":"piano + strings", "piano pad":"piano + pad", "ep + pad":"electric piano + pad", "rhodes + pad":"electric piano + pad",
-  "פסנתר":"piano", "פסנתר חשמלי":"electric piano", "רודס":"electric piano", "וורלי":"wurli", "אורגן":"organ", "המונד":"organ", "מיתרים":"strings", "כלי קשת":"strings", "פד":"pad", "ליד":"lead", "סינט":"lead", "קלאב":"clav", "קלאבינט":"clav", "פרפיסה":"farfisa", "פסנתר + מיתרים":"piano + strings"
+  "פסנתר":"piano", "פסנתר חשמלי":"electric piano", "רודס":"electric piano", "וורלי":"wurli", "אורגן":"organ", "המונד":"organ", "מיתרים":"strings", "כלי קשת":"strings", "פד":"pad", "ליד":"lead", "סינט":"lead", "קלאב":"clav", "קלאבינט":"clav", "פרפיסה":"farfisa", "וורליצר":"wurli", "ורלי":"wurli", "סטרינגס":"strings", "סטרינגז":"strings", "סינתי":"lead", "סינתיסייזר":"lead", "קלאבינט":"clav", "קלב":"clav", "פאד":"pad", "פעמונים":"bell pad", "גרנד":"piano", "פסנתר כנף":"piano", "הודסקה":"hoodska", "הופה":"hoopa", "בס":"bass + piano", "פסנתר + מיתרים":"piano + strings"
 };
 const FORMS = {"blues":"Blues", "quick blues":"Quick IV", "minor blues":"Minor blues", "ii v i":"ii V I", "2 5 1":"ii V I", "rhythm changes":"Rhythm (A)", "andalusian":"Andalusian"};
 const FEELS = ["boogie", "comp", "stabs", "pad"];
 Object.assign(QUAL, {"sus4":[0,5,7], "sus2":[0,2,7], "aug":[0,4,8], "m9":[0,3,7,10,14], "maj9":[0,4,7,11,14], "13":[0,4,10,14,21], "7b9":[0,4,7,10,13], "7#9":[0,4,7,10,15], "7sus4":[0,5,7,10]});
 
-let curProg = store.get("prog", -1), prevProg = -1, sentCtl = {};      // sentCtl: the amounts set by talking
+let curProg = store.get("prog", -1), prevProg = -1;
 const shortName = p => progName(p).replace(/^NT (?:(?:POS|P|O|S) )?/, "");
-function nowProg(p){ if(p === curProg) return; prevProg = curProg; curProg = p; store.set("prog", p); drawNow(); }
+function nowProg(p){ loadState(p); if(p === curProg) return; prevProg = curProg; curProg = p; store.set("prog", p); drawNow(); }
 function setProgram(p){                             // a note held across a program change may never end: release first, change, then bring the drone back
   const again = drone.on; if(again) droneSet(false);
   for(const k of [...down]){ rawOff(k); down.delete(k); }
-  send([0xC0 | lastCh, p]); nowProg(p);
-  sentCtl = {};
+  send([0xC0 | lastCh, p]); loadedAt = performance.now(); nowProg(p);
   for(const m of allMaps) m.fresh();                // the new program has its own filter and delay; the hand sets them again
   if(again) setTimeout(() => droneSet(true), 300);
   drawNow();
@@ -3234,81 +3235,305 @@ function keyOf(t){                                  // "Bb", "b flat", "F sharp"
   return base == null ? null : (base + (m[2] === "#" ? 1 : m[2] === "b" && t !== "b" ? 11 : 0)) % 12;
 }
 const NOTE = "([a-g](?:[ -]?(?:flat|sharp)|[b#♭♯])?|(?:דו|רה|מי|פה|סול|לה|סי)(?: ?(?:במול|דיאז))?)";
+const SHORT = {strings:"str", string:"str", wurli:"wurl", wurlitzer:"wurl", farfisa:"farf", bass:"bs", hoodska:"hood", rhodes:"ep", bright:"brite", organ:"o", piano:"p", digital:"dig"};
 function findSound(t){                              // a plain name, or words of a program's own name; returns a program or null
   t = t.replace(/\s*(?:\+|&|\band\b|\bwith\b|\bplus\b|\bover\b)\s*/g, " + ").replace(/ ו(?=\S)/g, " + ").trim();
   const nm = ALSO[t] || t; if(Object.hasOwn(SOUNDS, nm)) return SOUNDS[nm];
   const ws = t.replace(/\bnt\b/g, "").split(/[\s+]+/).filter(Boolean); if(ws.length < 2) return null;
-  for(let p = 0; p < BANK.length * 6; p++){ const pw = progName(p).toLowerCase().split(/\s+/); if(ws.every(w => pw.some(x => x.startsWith(w)))) return p; }
+  for(let p = 0; p < BANK.length * 6; p++){ const pw = progName(p).toLowerCase().split(/\s+/); if(ws.every(w => pw.some(x => x.startsWith(w) || SHORT[w] === x))) return p; }
   return null;
 }
-// The Nord's own effects and sections. cc: amount, sw: on/off, src: which section it works on (numbers from the Nord Stage manual).
-const FX = {
-  filter:{t:"Filter", cc:48, def:70}, resonance:{t:"Resonance", cc:49, def:60},
-  delay:{t:"Delay", cc:76, sw:80, src:75, def:50}, feedback:{t:"Delay repeats", cc:78, def:60},
-  distortion:{t:"Distortion", cc:83, sw:87, src:82, def:70}, reverb:{t:"Reverb", cc:95, sw:97, def:50}, compressor:{t:"Compressor", cc:93, sw:94, def:50},
-  effect1:{t:"Effect 1", cc:62, sw:69, src:61, def:60}, effect2:{t:"Effect 2", cc:72, sw:74, src:71, def:60}, percussion:{t:"Percussion", sw:22},
-  organ:{t:"Organ", cc:100, sw:101, def:75}, piano:{t:"Piano", cc:106, sw:107, def:75}, synth:{t:"Synth", cc:112, sw:113, def:75}
-};
-const SECTIONS = ["organ", "piano", "synth"];
-const FX_NAMES = [                                  // how people say them, and how the recognizer mishears them
-  ["feedback", "delay feedback|feedback|repeats"], ["delay", "delays?|the lay|dilay|dealey|relay|echo(?:es)?|דיליי|דילי|אקו"],
-  ["distortion", "distortions?|distorted|distort|this tortion|over ?drive|drive|dirt|dirty|crunch|amp sim|amp|דיסטורשן|עיוות"],
-  ["reverb", "reverbs?|re verb|reverb effect|ריוורב|הד"], ["compressor", "compressor|compression|קומפרסור"], ["resonance", "resonance|reso|רזוננס"], ["filter", "filters?|cut ?off|פילטר"],
-  ["effect1", "(?:effect|fx) (?:1|one)|tremolo|auto ?pan|auto wah|wah(?: wah)?|ring mod(?:ulator)?|טרמולו"], ["effect2", "(?:effect|fx) (?:2|two|to)|phaser|flanger|chorus|פייזר|כורוס"],
-  ["percussion", "percussion"], ["rotor", "rotary speaker|rotor|rotary|leslie|lesley|רוטור|לסלי"], ["all", "effects|fx|אפקטים"],
-  ["organ", "organ|hammond|b3|אורגן"], ["piano", "piano|e piano|ep|rhodes|wurli(?:tzer)?|clav(?:inet)?|פסנתר"], ["synth", "synth|strings?|pad|lead|סינט|מיתרים|פד"]
-].map(([id, w]) => [id, new RegExp(`(^| )(?:ה|את ה)?(?:${w})(?= |$)`, "g")]);
-const FX_WORDS = {}; for(const [k, w] of Object.entries({
-  on:"open on add enable activate engage תפתח תדליק תוסיף פתח תפעיל עם", off:"off no without remove close kill disable mute cut stop סגור תסגור תכבה כבה בלי תוריד",
-  more:"more up higher louder stronger increase raise bigger longer heavier harder עוד יותר חזק", less:"less down lower quieter softer decrease reduce lighter weaker shorter פחות חלש",
-  max:"full max maximum way wide מקסימום", half:"half middle medium חצי", little:"little bit slightly קצת", fast:"fast faster quick מהר מהיר", slow:"slow slower לאט איטי",
-  fill:"the a an to at of my it some put turn switch give me set play use start i want get sound effect level volume percent is in for make את לי של על ה"})) for(const x of w.split(" ")) FX_WORDS[x] = k;
-// "open delay", "more distortion", "reverb 40", "delay on the organ", "piano off", "rotor fast": every word must be known, or this is not such a request
-function fxOf(text){
-  let t = " " + text.replace(/(\d)\s*%/g, "$1") + " ", ids = [];
-  t = t.replace(/ on (?:to )?the /g, " on the ").trim();
-  const type = (t.match(/\b(?:tremolo|auto ?pan|wah|phaser|flanger|chorus)\b/) || [])[0];
-  for(const [id, re] of FX_NAMES) t = t.replace(re, (m, a) => `${a}@${id}`);
-  const has = {}, ws = t.split(/\s+/); let num = null;
-  for(const w of ws){
-    if(w[0] === "@") ids.push(w.slice(1)); else if(/^\d{1,3}$/.test(w) && +w <= 100 && num == null) num = +w;
-    else if(FX_WORDS[w]) has[FX_WORDS[w]] = w; else return null;
+// ---------- what is on the Nord now ----------
+// The settings of every program of the NT bank (both panels) as the values the Nord's own controls send, kept up to date by every control
+// change that goes in or out. This is how "delay" knows which part is played, and whether the delay works on that part at all.
+// (Control numbers: Nord Stage manual. A selector with n positions is sent as n values, evenly spaced from 0 to 127.)
+const CC_ALL = [88,89,90,91,92,93,94,95,96,97], CC_PANEL = [9,14,15,16,17,18,19,20,21,22,25,100,101,102,106,107,108,34,36,37,48,49,54,55,58,59,112,113,114,60,61,62,63,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87];
+const STATE = atob("AChAAABAABBAAAAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAABADERARgAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAQBhEQEx/AChAAABAACJAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAABADERARgAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAQBhEQEx/AChAAABAABBAAAAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAABADERARgAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAQBhEQEx/AChAAABAACJAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAABADERARgAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAQBhEQEx/AChAAABAABBAAAAAAAAAAAAAAAAAPABqbH9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAABADERARgAAAAAAAAAAAAAAADwAanh/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAQBhEQEx/AChAAABAACBAfwAAAAAAAAAAAAAAPABqbH9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAABADERARgAAAAAAAAAAAAAAADwAanh/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAQBhEQEx/AChAAABAABpAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQABmQDcoAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAZkA3KH9AQEBAAAArQCpQRkx/AChAAABAABpAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQDIoAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEAyKH9AQEBAAAArQCpQRkx/AChAAABAABpAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQABmQDcoAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAZkA3KH9AQEBAAAArQCpQRkx/AChAAABAAB5AfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAArQCVYSkR/AChAAABAABhAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQDIoAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEAyKH9AQEBAAAArQCpSRk5/AChAAABAABxAfwAAAAAAAAAAAAAAPABqbn9qAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanp/agAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAArQCVYTER/AChAAABAABJAfwAAAAAAAAAAAAAAPABqaX9qAAAANwoAI0BAPABqZkBaQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanV/agAAADcKACNAQDwAamZAWkB/AEBAQABAQEBAAAArQCpORlB/AChAAABAABJAfwAAAAAAAAAAAAAAPABqaX9qAAAANwoAI0BAPABqZkBaQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanV/agAAADcKACNAQDwAamZAWkB/AEBAQABAQEBAAAArQCpORlB/AChAAABAABJAfwAAAAAAAAAAAAAAPABqaX9qAAAANwoAI0BAPABqZkBaQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanV/agAAADcKACNAQDwAamZAWkB/AEBAQABAQEBAAAArQCpORlB/AChAAABAABJAfwAAAAAAAAAAAAAAPABqaX9qAAAANwoAI0BAPABqZkBaQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanV/agAAADcKACNAQDwAamZAWkB/AEBAQABAQEBAAAArQCpORlB/AChAAABAABJAfwAAAAAAAAAAAAAAPABqaX9qAAAANwoAI0BAPABqZkBaQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanV/agAAADcKACNAQDwAamZAWkB/AEBAQABAQEBAAAArQCpORlB/AChAAABAABJAfwAAAAAAAAAAAAAAPABqaX9qAAAANwoAI0BAPABqZkBaQAAAQEBAAEBAQEAAACtAFEZASAAAAAAAAAAAAAAAADwAanV/agAAADcKACNAQDwAamZAWkB/AEBAQABAQEBAAAArQCpORlB/AChAAH9AAB5Af39/fwAAAAAAAH8AaX9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f38AAAAAAAB/AHV/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/ADJAAH9AAB5Af39/f39/f39/fwAAX39qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAGt/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/ADdAAH9AACJAf39/f38AAAAAAAAAaX9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/AAAAAAAAAHV/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/ABRAAH9AACRAfwAAfwAAAAAAAAB/aX9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAAAAH8AAAAAAAAAf3V/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AAB5Af39/YAAAAAAAAH8AaX9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f2AAAAAAAAB/AHV/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AGRAAH9AABZAf39/fwAAAAAAAAAAZH9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f38AAAAAAAAAAHB/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AAB5Af39/f39/f39/fwAAZH9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAHB/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AACRAf39/f39/f39/fwAAaX9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAHV/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AAB5Af39/f39/f39/fwAAX39qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAGt/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AAB5Af39/f39/f39/fwAAX39qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAGt/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AACJAf39/f39/f39/fwAAaX9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAHV/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAH9AAB5Af39/f39/f39/fwAAZH9qZABqAAAANwoAI0BAPABqAEBAQAAAQEBAAEBAQEAAAAAAD0JARAB/f39/f39/f38AAHB/amQAagAAADcKACNAQDwAagBAQEAAAEBAQABAQEBAAAAAABtCQEp/AChAAAAefxhAfwAAAAAAAAAAAAAAPABqZABqAAAUNxQAGUhQX39qAEBAQAAAQEBAAH8eQCMAAAB/CkJARAAAAAAAAAAAAAAAADwAamQAagAAFEEUABlIWG5/agBAQEAAAEBAQAB/HkAjAH8AfxZCQEp/AChAAABAABhAfwAAAAAAAAAAAAAAPABqZABqAAAUNxQAGUhQX39qAEBAQAAAQEBAAH8eQCMAAAB/CkJARAAAAAAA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QABmfzcof0BAQEAAAABADERARn8AAH9gAAAAAAAAADd/anV/agAAAEYFHi1AQDp/agBAQEAAZn83KH9AI0Amf38AQBhEQEx/AChAAH8ZfyBAfwAAf2AAAAAAAAAAN39qaX9qAABkLQg3KEBAOn9qAEBAQABmfzcof0BAQEAAAABADERARn8AAH9gAAAAAAAAADd/anV/agAAZC0INyhAQDp/agBAQEAAZn83KH9AI0Amf38AQBhEQEx/AChAAH8ZfypAfwAAf38AAAAAAAAAN39qaX9qAABkLQhBKEBAOn9qAEBAQABmfzcof0BAQEAAAABADERARn8AAH9/AAAAAAAAADd/anV/agAAZC0IQShAQDp/agBAQEAAZn83KH9AI0Amf38AQBhEQEx/AChAAH8ZfyBAfwAAf2AAAAAAAAAAN39qaX9qAABkLQhQKEBAOn9qAEBAQABmfzcof0BAQEAAAABADERARn8AAH9gAAAAAAAAADd/anV/agAAZC0IUChAQDp/agBAQEAAZn83KH9AI0Amf38AQBhEQEx/AChAAH8ZfyBAfwAAYGAAAAAAAAAAN39qaX9qAABkMgg3KEBAOn9qAEBAQABmfzcof0BAQEAAAABADERARn8AAGBgAAAAAAAAADd/anV/agAAZDIINyhAQDp/agBAQEAAZn83KH9AI0Amf38AQBhEQEx/AChAAH8ZfyBAfwAAf2AAAAAAAAAAN39qaX9qAAB/LQg3KEBAOn9qAEBAQAB/fzwtf0BAQEAAAABADERARn8AAH9gAAAAAAAAADd/anV/agAAfy0INyhAQDp/agBAQEAAf388LX9AI0Amf38AQBhEQEx/AChAAH8ZfyBAfwAAf38AAAAAAAAAN39qaX9qAABkLQg3KEBAOn9qAEBAQABmfzcof0BAQEAAAABADERARn8AAH9/AAAAAAAAADd/anV/agAAZC0INyhAQDp/agBAQEAAZn83KH9AI0Amf38AQBhEQEx/AChAAH8ZfyBAfwAAf2AAAAAAAAAAN39qaX9qAAA8IwwoLUBAOn9qAEBAQABmfzcof0BAQEAAACtAFEZASH8AAH9gAAAAAAAAADd/anV/agAAPCMMKC1AQDp/agBAQEAAAEBGLX9AQEBAAAArQCNGQE5/AChAAH8ZfyBAfwAAf38AAAAAAAAAN39qaX9qAAA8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QCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAAKBQADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAADJGAAxaSHN/AABAQEAAAEBAQABAKDotf38rQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAAPAUADGBAaX8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAAEZGAAxgSHh/AABAQEAAAEBAQABAKDotf38rQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAARgUADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAAFBGAAxaSHN/AABAQEAAAEBAQABAKDotf38rQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAAMg8ADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAADxGAAxaSHN/AABAQEAAAEBAQABAKDotf38rQCJMQlB/ABRAAH8ofxRAfwAAf38AAAAAAAAARn9AaX9AAAAAPAUADGBAaX8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAH9/AAAAAAAAAEZ/QGl/QAAAAEZGAAxgSHh/AABAQEAAAEBAQABAKDotf38rQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAoJhkADFxAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAKDBGAAxcSHN/AGZAWkB/AEBAQABAQEBAAAArQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAAKBQADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAADJGAAxaSHN/AGZAWkB/AEBAQABAQEBAAAArQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAAPAUADGBAaX8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAAEZGAAxgSHh/AGZAWkB/AEBAQABAQEBAAAArQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAARgUADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAAFBGAAxaSHN/AGZAWkB/AEBAQABAQEBAAAArQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAAMg8ADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAADxGAAxaSHN/AGZAWkB/AEBAQABAQEBAAAArQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAaX9AAAAANw8ADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGl/QAAAAEFGAAxaSHN/AGZAWkB/AEBAQABAQEBAAAArQCJMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAbH9AAAAoJhkADFxAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGx/QAAAKDBGAAxcSHN/AABAQEAAAEBGLX9AQEBAAAArQCNMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAbH9AAAAAKBQADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGx/QAAAADJGAAxaSHN/AABAQEAAAEBGLX9AQEBAAAArQCNMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAbH9AAAAAPAUADGBAaX8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGx/QAAAAEZGAAxgSHh/AABAQEAAAEBGLX9AQEBAAAArQCNMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAbH9AAAAARgUADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGx/QAAAAFBGAAxaSHN/AABAQEAAAEBGLX9AQEBAAAArQCNMQlB/AChAAAAofxRAfwAAAAAAAAAAAAAAPABAbH9AAAAAMg8ADFpAZH8AAEBAQAAAQEBAAEBAQEAAACtAFkxCSn8AAAAAAAAAAAAAADwAQGx/QAAAADxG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");
+const sel = (i, n) => Math.ceil(i * 127 / (n - 1)), unsel = (v, n) => Math.floor(v * (n - 1) / 127);
+const DRAWBARS = [9,14,15,16,17,18,19,20,21], PARTS = ["organ", "piano", "synth"];
+const PART = {organ:{lv:100, sw:101, zone:102}, piano:{lv:106, sw:107, zone:108}, synth:{lv:112, sw:113, zone:114}};
+let nordNow = [{}, {}], focus = null, cameWith = [];               // one for panel A (channel 1), one for panel B; focus: the part he last asked for or touched
+function loadState(p){
+  focus = null; nordNow = [{}, {}]; cameWith = []; const row = CC_ALL.length + 2 * CC_PANEL.length; if(!(p >= 0 && (p + 1) * row <= STATE.length)) return;
+  for(const b of [0, 1]){
+    CC_ALL.forEach((c, i) => nordNow[b][c] = STATE.charCodeAt(p * row + i));
+    CC_PANEL.forEach((c, i) => nordNow[b][c] = STATE.charCodeAt(p * row + CC_ALL.length + b * CC_PANEL.length + i));
   }
-  const secs = ids.filter(x => SECTIONS.includes(x)), fx = ids.filter(x => !SECTIONS.includes(x));
-  if(fx.length > 1 || secs.length > 1 || !ids.length) return null;
-  if(!fx.length && !(has.on || has.off || has.more || has.less || num != null)) return null;            // "piano", "put strings": a sound, not a section
-  if(fx[0] === "rotor") return {rotor: has.off ? (has.off === "stop" ? "stop" : "off") : has.slow ? "slow" : has.fast ? "fast" : "on"};
-  if(has.fast || has.slow) return null;
-  if(fx[0] === "all") return has.off ? {fx:["delay", "distortion", "reverb", "effect1", "effect2"].map(id => ({id, v:0}))} : null;
-  const id = fx[0] || secs[0], x = {id}; if(fx.length && secs.length) x.src = secs[0];
-  if(num != null) x.v = num; else if(has.more || has.less) x.rel = (has.less ? -1 : 1) * (has.little ? 12 : 25);
-  else if(has.max) x.v = 100; else if(has.half) x.v = 50; else if(has.little) x.v = 25;
-  else if(id === "filter" && (has.on || has.off)) x.v = has.off && /close|סג/.test(has.off) ? 15 : 100;                  // a closed filter is almost silent
-  else if(has.off) x.v = 0;
-  else if(SECTIONS.includes(id)) x.on = true;               // back on, as loud as it was
-  if(type && x.v !== 0) x.type = type;                     // which of the effects it is, only the button on the Nord decides
-  return {fx:[x]};
+  cameWith = PARTS.filter(x => nordNow[0][PART[x].sw] > 63);      // the parts that this program is made of
 }
-// A split cannot be switched on over MIDI (the Nord has no message for it), but the bank has split programs: take the one with what he plays now
-const INST = [["wurli", /wurl/i, 10, 78, 102], ["electric piano", /\bEP\b/, 6, 90, 103], ["clav", /clav|funk/i, 12, 84, 104], ["organ", /^NT O |\bB3\b|farf|vox|swell/i, 20, 96, 114], ["piano", /./, 1, 99, 105]];
-const instOf = p => INST.find(x => x[1].test(p >= 0 ? progName(p) : "")) || INST[4];
+function noteCC(c, cc, v, his){                      // his: he moved it on the Nord
+  if(CC_ALL.includes(cc)) nordNow[0][cc] = nordNow[1][cc] = v; else if(CC_PANEL.includes(cc)) nordNow[c === 1 ? 1 : 0][cc] = v; else return;
+  if(his){ const p = PARTS.find(p => cc === PART[p].lv || (cc === PART[p].sw && v > 63)) || (DRAWBARS.includes(cc) || cc === 22 || cc === 25 ? "organ" : (cc >= 34 && cc <= 59) ? "synth" : null); if(p) focus = p; }
+}
+const at = cc => nordNow[lastCh === 1 ? 1 : 0][cc], isOnCC = cc => at(cc) > 63, pct = cc => at(cc) == null ? null : Math.round(at(cc) / 1.27);
+const partsOn = () => PARTS.filter(p => isOnCC(PART[p].sw));
+let loadedAt = -1e9;                                 // a program needs a moment to load; what comes sooner could be lost
+function cc(n, v){ const t = loadedAt + 250; raw([0xB0 | lastCh, n, v], t > performance.now() ? t : undefined); }
+
+// ---------- the bank, by what is in it ----------
 const isSplit = p => p >= 78 && p < 114;
-function splitOf(t){
-  t = t.replace(/ספליט|פיצול/g, "split").replace(/\b(?:splits|spleet|splitted|speed the keyboard|splint)\b/g, "split"); if(!/\bsplit\b/.test(t)) return null;
-  if(/\b(?:off|no|remove|stop|close|without|cancel)\b|בלי|תכבה/.test(t)) return isSplit(curProg) ? {program:instOf(curProg)[2]} : {say:"This sound has no split."};
-  const three = /\b(?:three|3|triple|trio)\b/.test(t), w = t.replace(/\b(?:split|three|3|triple|trio|way|ways|open|put|turn|switch|make|give|me|a|an|the|on|with|and|for|keyboard|keys|it|to|in|two|2|bass|add|start|i|want|do|please|zones?)\b|תן|לי|תפתח|עם/g, " ").replace(/\s+/g, " ").trim();
-  const nm = ALSO[w] || w, i = w ? INST.find(x => x[0] === nm) : instOf(curProg); return i ? {split:three ? i[4] : i[3]} : null;
+// piano sounds: the words, its programs alone / with a bass on the left / organ, keys, lead / bass, keys, organ / layered with pad, strings, bells
+const KEYS = {
+  "wurli":{is:/wurl/i, solo:10, bass:78, lead:102, org:108, pad:66}, "electric piano":{is:/\bEP\b/, solo:6, bass:90, lead:103, org:109, pad:54, bells:60},
+  "clav":{is:/clav|funk/i, solo:12, bass:84, lead:104, org:110, pad:72}, "piano":{is:/./, solo:1, bass:99, lead:105, org:111, pad:42, strings:48}
+};
+const keysOf = p => Object.keys(KEYS).find(k => KEYS[k].is.test(p >= 0 ? progName(p) : "")) || "piano";
+const mainPart = () => {                             // the part he plays: the one he asked for, else the only one, else the loudest that is not the left hand's bass
+  const on = partsOn(); if(focus && on.includes(focus)) return focus; if(on.length < 2) return on[0] || null;
+  const bass = p => isSplit(curProg) && unsel(at(PART[p].zone), 7) === 0;
+  return on.filter(p => !bass(p)).sort((a, b) => at(PART[b].lv) - at(PART[a].lv) || (b === "piano") - (a === "piano"))[0] || on[0];
+};
+const soundNow = () => { const m = mainPart(); return m === "organ" ? "organ" : m === "synth" ? "synth" : keysOf(curProg); };
+
+// ---------- effects and parts ----------
+// cc: amount, sw: on/off, src: which part it works on, rate, type
+const FX = {
+  filter:{t:"Filter", cc:48, def:70, synth:true}, resonance:{t:"Resonance", cc:49, def:60, synth:true},
+  delay:{t:"Delay", cc:76, sw:80, src:75, rate:77, def:50}, feedback:{t:"Delay repeats", cc:78, def:60},
+  distortion:{t:"Distortion", cc:83, sw:87, src:82, def:65}, reverb:{t:"Reverb", cc:95, sw:97, def:45}, compressor:{t:"Compressor", cc:93, sw:94, def:50},
+  effect1:{t:"Effect 1", cc:62, sw:69, src:61, type:60, rate:63, def:65}, effect2:{t:"Effect 2", cc:72, sw:74, src:71, type:70, rate:73, def:60},
+  percussion:{t:"Percussion", sw:22}, orgvib:{t:"Organ vibrato", sw:25},
+  attack:{t:"Attack", cc:54, def:50, synth:true}, release:{t:"Release", cc:55, def:50, synth:true}, glide:{t:"Glide", cc:34, def:40, synth:true}, unison:{t:"Unison", cc:37, def:50, synth:true},
+  organ:{t:"Organ", part:"organ", cc:100, sw:101}, piano:{t:"Piano", part:"piano", cc:106, sw:107}, synth:{t:"Synth", part:"synth", cc:112, sw:113}
+};
+const TYPES = {pan:["effect1", 0, 0], tremolo:["effect1", 1, 1], "ring mod":["effect1", 2, 2], wah:["effect1", 4, 5], phaser:["effect2", 0, 1], flanger:["effect2", 2, 3], chorus:["effect2", 4, 5]};   // which unit, first and last position there
+const cap = w => w[0].toUpperCase() + w.slice(1);
+function applyFx(x, did){
+  const f = Object.hasOwn(FX, x.id) && FX[x.id]; if(!f) return;
+  const now = pct(f.cc), on = f.sw ? isOnCC(f.sw) : true, big = f.part ? 40 : .6 * (f.def || 0);
+  if(f.part){                                        // organ, piano, synth: on, off, louder
+    if(x.v === 0 || (x.rel < 0 && !on)){ cc(f.sw, 0); if(focus === f.part) focus = null; return did.push(`${f.t} off`); }
+    if(f.part === "organ" && !DRAWBARS.some(d => at(d) > 0)) DRAWBARS.forEach((d, i) => cc(d, i < 3 ? 127 : 0));      // no drawbar is out in a program without an organ
+    if(unsel(at(f === FX.organ ? 102 : f === FX.piano ? 108 : 114) ?? 0, 7) === 6) cc(PART[f.part].zone, sel(5, 7));
+    if(!on) cc(f.sw, 127);
+    let v = x.v != null ? x.v : now == null ? 80 : now; if(x.v == null && (!on || x.on) && v < 65) v = 80; if(x.rel) v = on ? v + x.rel : Math.max(v, 80);
+    v = numIn(v, 5, 100); if(v !== now || x.v != null) cc(f.cc, Math.round(v * 1.27)); focus = f.part;
+    return did.push(`${f.t} ${x.v == null && !x.rel ? "on" : v + "%"}`);
+  }
+  if(x.part && f.src && !isOnCC(PART[x.part].sw)) applyFx({id:x.part, on:true}, did);                       // "delay on the organ" while the organ is off
+  if(x.part) focus = x.part;
+  if(x.v === 0 && f.sw){ if(x.id === "distortion" && mainPart() === "organ" && at(89) > 50) cc(89, 40); cc(f.sw, 0); return did.push(`${x.type ? cap(x.type) : f.t} off`); }
+  if(x.rel < 0 && f.sw && !on && !x.type) return did.push(`${f.t} is off`);
+  if((x.id === "percussion" || x.id === "orgvib") && !isOnCC(101)) return did.push(`${f.t}: only the organ has it`);
+  if(f.synth && at(113) != null && !isOnCC(113)) return did.push(`${f.t}: only a synth sound has it`);
+  let part = null;
+  if(f.src){                                         // an effect works on one part only: put it on the one he plays
+    const cur = at(f.src) == null ? null : PARTS[unsel(at(f.src), 3)], ons = partsOn();
+    part = x.part || (focus && ons.includes(focus) ? focus : ons.includes(cur) ? cur : mainPart());
+    if(part && (part !== cur || x.part)) cc(f.src, sel(PARTS.indexOf(part), 3)); part = part || cur;
+  }
+  if(x.type){ const [, a, b] = TYPES[x.type], ty = at(f.type) == null ? -1 : unsel(at(f.type), 6); if(ty < a || ty > b) cc(f.type, sel(a, 6)); }
+  let v = x.v; if(v == null) v = x.rel != null && on ? (now ?? f.def) + x.rel : on && f.sw ? Math.max(now ?? 0, f.def) : now != null && now >= big ? now : f.def;
+  if(f.sw) cc(f.sw, 127);
+  if(f.cc){ v = numIn(v, f.sw ? 5 : 0, 100); cc(f.cc, Math.round(v * 1.27)); }
+  if(x.rate != null && f.rate) cc(f.rate, Math.round(numIn((pct(f.rate) ?? 50) + x.rate, 5, 95) * 1.27));
+  if(x.size != null) cc(96, sel(x.size, 5));
+  if(x.pingpong) cc(79, 127);
+  if(x.id === "delay" && (pct(78) ?? 50) < 25) cc(78, 64);                                                   // one faint repeat is no delay
+  if(x.id === "distortion" && part === "organ" && isOnCC(92)) cc(89, Math.round(v * 1.27));                 // an organ gets its dirt from the rotary speaker too
+  did.push(`${x.type ? cap(x.type) : f.t}${f.cc ? " " + v + "%" : " on"}${part ? ` (${part})` : ""}${x.rate ? x.rate > 0 ? " faster" : " slower" : ""}`);
 }
-const known = store.get("nordSent", {});              // the values the Nord itself sends for its selector buttons, for adding them here
+function applyTone(x, did){                          // bass, mid, treble: the synth's own, or those of the amp
+  const p = mainPart(), n = p === "synth" ? {bass:58, treble:59}[x.band] : {bass:84, mid:85, treble:86}[x.band]; if(!n) return did.push("The synth has only bass and treble");
+  if(p !== "synth"){ if(p && PARTS[unsel(at(82) ?? 64, 3)] !== p) cc(82, sel(PARTS.indexOf(p), 3)); if(!isOnCC(87)) cc(87, 127); }
+  const v = numIn((pct(n) ?? 50) + x.rel, 0, 100); cc(n, Math.round(v * 1.27)); did.push(`${x.band[0].toUpperCase() + x.band.slice(1)} ${v}%${p ? ` (${p})` : ""}`);
+}
+function applyRotor(r, did){
+  if(partsOn().includes("organ") && PARTS[unsel(at(88) ?? 0, 3)] !== "organ") cc(88, 0);
+  if(r === "off"){ cc(92, 0); return did.push("Rotor off"); }
+  cc(92, 127); cc(91, r === "stop" ? 127 : 0); if(r === "fast" || r === "slow") cc(90, r === "fast" ? 127 : 0); did.push("Rotor " + r);
+}
+function applyOnly(list, did, quiet){
+  for(const p of PARTS) if(list.includes(p)) applyFx({id:p, on:true}, quiet ? [] : did); else if(isOnCC(PART[p].sw) || at(PART[p].sw) == null) cc(PART[p].sw, 0);
+  if(list.length > 1) focus = null;
+}
+
+// ---------- splits ----------
+// The Nord has no message for its split button, but the bank has split programs. Take the one with the right piano, then move the parts between
+// its zones and switch off what is not wanted. left, right: bass, lead, organ, or one of KEYS. Returns a plan, or a sentence that says why not.
+const ZONES = {LO:0, "LO+UP":1, UP:2, "UP+HI":3, HI:4};
+function splitPlan(left, right){
+  const k = KEYS[right] ? right : KEYS[left] ? left : null;
+  if(left === right || (KEYS[left] && KEYS[right])) return "The Nord has one piano part, so two pianos cannot share the keyboard";
+  if(["strings", "pad", "bells"].some(x => x === left || x === right)) return "The bank has no split with " + (["strings", "pad", "bells"].includes(left) ? left : right) + ". The synth side can be a bass or a lead";
+  if(right === "bass") return splitPlan(right, left);
+  if(left === "bass") return right === "organ" ? {program:96} : right === "lead" ? {program:105, only:["organ", "synth"], zones:{organ:"LO", synth:"UP+HI"}} : {program:KEYS[k].bass};
+  if(left === "organ") return right === "lead" ? {program:105, only:["organ", "synth"], zones:{organ:"LO+UP", synth:"HI"}, bars:true} : {program:KEYS[k].lead, only:["organ", "piano"], zones:{organ:"LO", piano:"UP+HI"}, bars:true};
+  if(right === "organ") return left === "lead" ? {program:105, only:["organ", "synth"], zones:{synth:"LO", organ:"UP+HI"}, bars:true} : {program:KEYS[k].org, only:["organ", "piano"], zones:{piano:"LO+UP", organ:"HI"}};
+  return right === "lead" ? {program:KEYS[k].lead, only:["piano", "synth"], zones:{piano:"LO+UP", synth:"HI"}} : {program:KEYS[k].lead, only:["piano", "synth"], zones:{synth:"LO", piano:"UP+HI"}};
+}
+function applySplit(s, did){
+  if(s.three){ setProgram(KEYS[s.three].lead); return did.push("Split in three · organ bass, " + s.three + ", lead"); }
+  const pl = splitPlan(s.left, s.right); if(typeof pl === "string") return did.push(pl);
+  setProgram(pl.program);
+  if(pl.only) for(const p of PARTS) cc(PART[p].sw, pl.only.includes(p) ? 127 : 0);
+  if(pl.zones) for(const p in pl.zones) cc(PART[p].zone, sel(ZONES[pl.zones[p]], 7));
+  if(pl.bars) cc(15, 127);                           // the organ there is a bass, with two drawbars
+  did.push(`Split · ${s.left} left, ${s.right} right`);
+}
+// two or three sounds together, on the whole keyboard: "organ and strings"
+function blendPlan(list){
+  const ks = list.filter(x => KEYS[x]), org = list.includes("organ"), syn = list.find(x => ["strings", "pad", "bells"].includes(x)) || (list.includes("synth") ? "pad" : null);
+  if(ks.length > 1 || list.some(x => x === "bass" || x === "lead")) return null;
+  const k = ks[0] || (syn === "bells" ? "electric piano" : "piano"), K = KEYS[k]; if(!syn && !org) return null;
+  return {program:K[syn] || K.pad, only:[org && "organ", ks[0] && "piano", syn && "synth"].filter(Boolean)};
+}
+
+// ---------- understanding ----------
+const HEB = [                                        // what he may say in Hebrew, in the English words that the rules below know; longer ones first
+  ["פסנתר חשמלי|רודס|פנדר רודס", "electric piano"], ["פסנתר(?: כנף)?|גרנד", "piano"], ["אורגן|המונד", "organ"], ["פרפיסה", "farfisa"], ["וורליצר|וורלי|וורליץ|ורלי", "wurli"], ["קלאבינט|קלבינט|קלאב|קלב", "clav"],
+  ["כלי קשת|מיתרים|סטרינגס|סטרינגז|סטרינג", "strings"], ["סינתיסייזר|סינטיסייזר|סינתי|סינט", "synth"], ["פאד|פד", "pad"], ["ליד", "lead"], ["פעמונים", "bells"], ["באס|בס", "bass"],
+  ["דיליי|דילי|דליי|דילאי|השהיה|השהייה|אקו|הד", "delay"], ["דיסטורשיין|דיסטורשן|דיסטורשין|עיוות|אוברדרייב|דרייב", "distortion"], ["ריוורב|רוורב|ריברב|הדהוד", "reverb"], ["קומפרסור", "compressor"],
+  ["קורוס|כורוס", "chorus"], ["פייזר|פאזר|פייסר", "phaser"], ["פלנג'ר|פלנג׳ר|פלנגר", "flanger"], ["טרמולו", "tremolo"], ["וואה וואה|וואה|וואו", "wah"], ["פילטר", "filter"], ["רזוננס", "resonance"], ["רוטור|לסלי", "rotor"], ["אפקטים|האפקטים", "effects"],
+  ["ספליט|פיצול|תפצל|לפצל|פצל", "split"], ["(?:בצד |ביד |מצד |יד |צד )?מ?שמאל(?:ית|י)?", "left"], ["(?:בצד |ביד |מצד |יד |צד )?מ?ימין|ימנית|ימני", "right"],
+  ["יותר מדי|יותר מידי", "too much"], ["(?:חזק|חזקה|חזקים|רם) (?:מדי|מידי)", "too loud"], ["(?:חלש|חלשה|חלשים) (?:מדי|מידי)", "too quiet"], ["לא שומע(?:ת|ים)?(?: מספיק)?", "can't hear"], ["אין מספיק", "not enough"], 
+  ["יותר חזק|חזק יותר|תגביר|להגביר|הגבר|תחזק|חזק", "louder"], ["יותר חלש|חלש יותר|תנמיך|להנמיך|הנמך|תחליש|חלש", "quieter"], ["יותר מהר|מהר יותר|מהיר|מהר", "fast"], ["יותר לאט|לאט יותר|איטי|לאט", "slow"],
+  ["תפתח|לפתוח|פתח|תדליק|להדליק|הדלק|תפעיל|להפעיל|הפעל", "open"], ["תוסיף|להוסיף|הוסף|תכניס|להכניס", "add"], ["תסגור|לסגור|סגור|תכבה|לכבות|כבה|תוריד|להוריד|הורד|תוציא|תעיף|בלי|ללא|תפסיק", "off"],
+  ["תשים|לשים|שים|תעשה|לעשות|תן|תביא|תעבור|עבור|רוצה|אני", "put"], ["בהיר יותר|יותר בהיר", "brighter"], ["כהה יותר|יותר כהה|חם יותר|יותר חם", "darker"], ["חוץ מ(?:ה|ל)?", "except "], ["עוד|יותר", "more"], ["פחות", "less"], ["קצת|טיפה", "a little"], ["חצי", "half"], ["מלא|מקסימום|עד הסוף|הכל", "full"], ["רק", "only"], ["נקי", "clean"], ["יבש", "dry"],
+  ["הסאונד הבא|הבא", "next"], ["עם", "with"], ["על", "on"], ["אחר|אחרת", "another"], ["בטל|תבטל", "undo"], ["מה דולק|מה פתוח|מה יש", "what is on"], ["לי|את|של|בבקשה|סאונד|זה|עכשיו", ""]
+].map(([w, en]) => [new RegExp(`(^| )(ו?)(?:ה|ב|ל|לה|מה)?(?:${w})(?= |$)`, "g"), en]);
+function plain(text){                                // small letters, no punctuation, one word for each thing
+  let t = " " + text.toLowerCase().replace(/(\d)\s*(?:%|percent\b)/g, "$1").replace(/[.,!?;:״"]/g, " ").replace(/’/g, "'").replace(/\s+/g, " ").trim() + " ";
+  if(/[א-ת]/.test(t)) for(const [re, en] of HEB) t = t.replace(re, (m, a, ve) => `${a}${ve ? "and " : ""}${en}`);
+  t = t.replace(/\s+/g, " ").trim();
+  let m; if((m = t.match(/^(?:there(?:'s| is) |it(?:'s| is| has) )?(?:way )?too much (?:of )?(.+)$/)) || (m = t.match(/^(.+?)(?: is| are|'s)? (?:way )?too (?:loud|much|strong|high|big|long)$/))) t = m[1] === "it" || m[1] === "that" ? "quieter" : "less " + m[1];
+  else if(/^(?:way )?too loud$/.test(t)) t = "quieter"; else if(/^(?:way )?too (?:quiet|soft)$/.test(t)) t = "louder";
+  else if((m = t.match(/^(?:i |put )?(?:can(?:'t|not| not)|don't|do not) (?:really )?hear (?:enough )?(?:of )?(.+)$/)) || (m = t.match(/^(?:there(?:'s| is) )?not enough (.+)$/)) || (m = t.match(/^(.+?)(?: is| are|'s)? (?:way )?too (?:quiet|soft|low|weak|small)$/))) t = /^(?:it|myself|me|that)$/.test(m[1]) ? "louder" : "more " + m[1];
+  else if((m = t.match(/^(?:.* )?every ?thing (?:off |out |away )?(?:except|but|apart from|besides) (?:for )?(.+)$/))) t = "only " + m[1];
+  else if((m = t.match(/^(?:make |i want |put )?(?:the |my )?(.+?) (?:is |are |a (?:little|bit) |sound |to be |much |more )*(too )?(brighter|darker|warmer|thinner|bright|dark|warm)$/)) && !/\b(?:make it|it|a|little|bit|much|more)\b/.test(m[1])) t = (m[2] ? {bright:"darker", dark:"brighter", warm:"brighter"}[m[3]] : m[3]) + " on the " + m[1];
+  return t.replace(/^(?:ok|okay|hey|hi|so|now|and|um|uh)\s+(?=\S)/, "").replace(/^nord\s+/, "").replace(/^(?:please|can you|could you|will you|let'?s|i want(?: to)?(?: have| hear)?|i'd like(?: to)?|i need|try(?: to)?|just make it)\s+/, "").replace(/\s+(?:please|now|again|a bit|for me|to it|on it|thanks|thank you)$/, m => m.trim() === "a bit" ? " a little" : "");
+}
+// the names of things, as said and as the recognizer mishears them; longer names first
+const NAMES_OF = [
+  ["electric piano", "electric pianos?|e[ -]?pianos?|e\\.? ?p|rhodes|roads|fender rhodes|warm ep|epee"], ["wurli", "wurlitzers?|wurli(?:e|es|s|zer)?|whirly|whirlitzer|early piano|worley|wurly"], ["clav", "clavinets?|clavs?|cla(?:ve|ff|f)|clavi|clavier"],
+  ["piano", "grand pianos?|acoustic piano|pianos?|grand|keys"], ["organ", "hammonds?|b ?3|hammond organ|organs?|oregon|morgan|farfisa|vox"], ["strings", "strings?|string section|violins?"], ["pad", "synth pad|pads?|path"], ["bells", "bells?|glockenspiel|vibes"],
+  ["lead", "synth lead|leads?|leed|solo synth|solo sound"], ["bass", "synth bass|bass(?:es)?|base|bass guitar|bass line"], ["synth", "synth(?:s|esizer)?|since|sinth"],
+  ["feedback", "delay feedback|feedback|(?:delay )?repeats"], ["pingpong", "ping ?pong(?: delay)?"], ["delay", "delays?|delayed|the lay|dilay|dealey|de lay|dele|relay|daily|delete|dolly|echo(?:es)?|eco|echo effect"],
+  ["distortion", "distortions?|distorted|distort|this ?tortion|extortion|over ?drive|overdriven|drive|dirt|dirty|dirtier|crunch|crunchy|grit|gritty|fuzz|gain|amp(?: sim| simulator)?|amplifier"],
+  ["reverb", "reverbs?|re ?verb|reverberation|river|revert|reverse|reverb effect"], ["compressor", "compressor|compression|compress"], ["resonance", "resonance|reso|residence"], ["filter", "filters?|filtre|philtre|cut ?off"],
+  ["tremolo", "tremolo|tremelo|tremor"], ["pan", "auto ?pan|panning|pan"], ["ring mod", "ring mod(?:ulator|ulation)?"], ["wah", "auto ?wah|wah(?:[ -]?wah)?|wawa|wa|walk ?wah"], ["phaser", "phasers?|phase|faser|phasor|facer"], ["flanger", "flangers?|flange|flinger"], ["chorus", "chorus|korus|course"],
+  ["effect1", "(?:effect|fx) (?:1|one)"], ["effect2", "(?:effect|fx) (?:2|two)"], ["effects", "(?:all )?(?:the )?(?:effects|fx)"], ["percussion", "percussion|perc"], ["orgvib", "organ vibrato|vibrato"],
+  ["rotor", "rotary(?: speaker)?|rotors?|router|motor|leslie|lesley|leslies?|rotating speaker"], ["attack", "attack"], ["release", "release"], ["glide", "glide|portamento"], ["unison", "unison"],
+  ["mid", "mids?|middle freq\\w*|midrange"], ["treble", "treble|trebles|highs|high end|top end|trouble"], ["lows", "lows|low end|bottom end"],
+  ["split", "splits?|spleet|splitted|splint|split screen|split mode|split the keyboard|split (?:the )?keys|sp lit|splitz|slit|split it|speed it up the keyboard"]
+].map(([id, w]) => [id.replace(/ /g, "_"), new RegExp(`(^| )(?:${w})(?= |$)`, "g")]);
+const WORDS = {}; for(const [k, w] of Object.entries({
+  on:"open on add enable activate engage insert include with", off:"off no without remove close kill disable mute cut stop out lose drop kick cancel", more:"more up higher louder stronger increase raise boost bigger longer heavier harder deeper wetter",
+  less:"less down lower quieter softer decrease reduce lighter weaker smaller shorter lesser", max:"full max maximum fully way", half:"half middle medium", little:"little bit slightly touch tad some", much:"much lot lots really very", fast:"fast faster quick quicker", slow:"slow slower slowly",
+  fill:"the a an to at of my it its put turn switch give me set play use start i want get sound effect level volume is in for make this that be do here speed and go bring let have there both tone all keyboard also too", big:"big huge large long", small:"small short tight tiny", hall:"hall church cathedral", room:"room", stage:"stage", left:"left lower bottom", right:"right upper top", hand:"hand side part"
+})) for(const x of w.split(" ")) WORDS[x] = WORDS[x] || k;
+function tokens(t){                                  // "more delay on the organ" -> [more, @delay, on, the, @organ]; null: a word it does not know
+  let s = " " + t + " "; for(const [id, re] of NAMES_OF) s = s.replace(re, (m, a) => `${a}@${id}`);
+  const out = []; for(const w of s.trim().split(/\s+/)){ if(w[0] === "@") out.push({name:w.slice(1).replace(/_/g, " ")}); else if(/^\d{1,3}$/.test(w)) out.push({num:+w}); else if(Object.hasOwn(WORDS, w)) out.push({word:w, is:WORDS[w]}); else return null; }
+  return out;
+}
+const PART_OF = {organ:"organ", piano:"piano", "electric piano":"piano", wurli:"piano", clav:"piano", synth:"synth", strings:"synth", pad:"synth", lead:"synth", bells:"synth"};
+const partOf = n => n === "bass" ? (isSplit(curProg) ? (curProg >= 102 && curProg < 108 ? "organ" : "synth") : null) : PART_OF[n] || null;
+const SOUNDISH = [...Object.keys(PART_OF), "bass"];
+function fxOf(t){                                    // effects, parts, tone: "open delay", "a bit more distortion on the organ", "piano off", "brighter"
+  let m; if((m = t.match(/^(?:make it |a (?:little|bit) |much |more |sound )*(brighter|darker|warmer|thinner|sharper|bright|dark|warm)(?: a (?:little|bit))?(?: on the (.+))?$/))){
+    const on = m[2] ? partOf(((tokens(m[2]) || []).find(x => x.name) || {}).name) : null; if(m[2] && !on) return null; if(on) focus = on;
+    const up = /bright|thin|sharp/.test(m[1]) ? 1 : -1, d = /little|bit/.test(t) ? 8 : 15; return mainPart() === "synth" ? {fx:[{id:"filter", rel:up * d}]} : {tone:[{band:"treble", rel:up * d}]};
+  }
+  const tk = tokens(t); if(!tk) return null;
+  const names = tk.filter(x => x.name).map(x => x.name), has = {}; for(const x of tk) if(x.is) has[x.is] = x.word;
+  const nums = tk.filter(x => x.num != null).map(x => x.num); if(nums.length > 1 || nums[0] > 100) return null;
+  const v = nums[0] ?? null, step = has.little ? 12 : has.much ? 40 : 25, dir = has.less ? -1 : has.more ? 1 : 0;
+  const snd = names.filter(n => SOUNDISH.includes(n)), eff = names.filter(n => !SOUNDISH.includes(n));
+  if(eff.includes("split") || has.left || has.right) return null;
+  // bass, mid, treble
+  const band = eff.length === 1 && {mid:"mid", treble:"treble", lows:"bass"}[eff[0]] || (!eff.length && snd.length === 1 && snd[0] === "bass" && !partOf("bass") ? "bass" : null);
+  if(band && band === "bass" && !dir && /^(?:add|with|include|insert)$/.test(has.on || "")) return null;             // "add bass": in the left hand
+  if(band) return dir || has.off || has.on ? {tone:[{band, rel:(has.off ? -1 : dir || 1) * step}]} : null;
+  if(eff.length === 2 && eff.includes("pingpong")) eff.splice(eff.indexOf("delay"), 1);
+  if(!eff.length){                                   // a part: only with a word that says what to do with it
+    if(!snd.length || has.fast || has.slow || has.hall || has.room) return null;
+    if(has.on && !has.off && !dir && v == null && /^(?:add|with|include|insert)$/.test(has.on)) return null;              // "add strings": see layers
+    if(!(has.on || has.off || dir || v != null || (has.max && /volume|level/.test(t)))) return null;
+    const ps = [...new Set(snd.map(partOf))]; if(ps.includes(null)) return null;
+    if(!has.off && !dir && v == null && !has.max && snd.some(n => !["organ", "piano", "synth"].includes(n))) return null;                 // "open strings": that sound
+    return {fx:ps.map(id => v != null ? {id, v} : has.off && !dir ? {id, v:0} : dir ? {id, rel:dir * (has.little ? 8 : has.much ? 30 : 15)} : has.max ? {id, v:100} : {id, on:true})};
+  }
+  if(eff.length > 2 || snd.length > 1) return eff.length > 1 && !snd.length ? {fx:eff.map(id => fxOne(id, tk, has, v, dir, step)).filter(Boolean)} : null;
+  if(snd.length && !tk.some((x, i) => x.name === snd[0] && tk.slice(0, i).some(y => /^(?:on|to|for|of|in|the)$/.test(y.word || "")) || (x.name === snd[0] && tk[i + 1] && tk[i + 1].name === eff[0]))) return null;       // "piano, delay" is a sound and an effect
+  const part = snd.length ? partOf(snd[0]) : null; if(snd.length && !part) return null;
+  if(eff[0] === "rotor") return {rotor: has.off ? (has.off === "stop" ? "stop" : "off") : has.slow || has.less ? "slow" : has.fast || has.more ? "fast" : "on"};
+  if(eff[0] === "effects") return has.off ? {fx:["delay", "distortion", "reverb", "effect1", "effect2"].map(id => ({id, v:0}))} : null;
+  const l = eff.map(id => fxOne(id, tk, has, v, dir, step)); if(l.includes(null)) return null; if(part) for(const x of l) x.part = part; return {fx:l};
+}
+function fxOne(name, tk, has, v, dir, step){
+  let x = {id:name}; if(TYPES[name]) x = {id:TYPES[name][0], type:name}; else if(name === "pingpong") x = {id:"delay", pingpong:true}; if(!FX[x.id]) return null;
+  const f = FX[x.id], w = tk.map(y => y.word).filter(Boolean);
+  if(name === "orgvib" && !isOnCC(101)) return null;
+  if(has.off && !(dir && /^(?:out)$/.test(has.off))){ if(x.id === "filter") x.v = has.off === "close" ? 15 : 100; else x.v = 0; return x; }      // a closed filter is almost silent
+  if(v != null) x.v = v;
+  if(f.rate && (has.fast || has.slow)) x.rate = has.fast ? 18 : -18;
+  if(x.id === "delay" && (has.big || has.small || w.includes("longer") || w.includes("shorter"))){ x.rate = has.small || w.includes("shorter") ? 18 : -18; dir = 0; }      // to the right is shorter
+  if(x.id === "reverb"){ if(has.hall) x.size = 4; else if(has.room) x.size = 0; else if(has.stage) x.size = 2; else if(has.big){ x.size = 4; x.v = x.v ?? 65; } else if(has.small){ x.size = 0; x.v = x.v ?? 30; } }
+  if(x.v == null){ if(dir) x.rel = dir * step; else if(has.half) x.v = 50; else if(has.max) x.v = 100; else if(has.little && !w.includes("some")) x.v = Math.round((f.def || 50) * .5); else if(has.much) x.v = 80; else if(x.id === "filter" && has.on) x.v = 100; }
+  return x;
+}
+function splitOf(t){                                 // "split", "split organ and piano", "bass on the left", "three way split", "no split"
+  const tk = tokens(t.replace(/\b(?:three|triple|trio)\b/g, "3").replace(/\bways?\b|\bbetween\b|\binto\b|\bzones?\b|\bparts\b|\bsounds?\b|\bon the\b|\bmode\b|\bfrom\b|\bwhere\b|\bshould be\b|\bplease\b|\bprogram\b|\bon top\b|\bwill be\b|\bdo\b/g, " ").replace(/\s+/g, " ").trim()); if(!tk) return null;
+  const said = tk.some(x => x.name === "split"), side = tk.some(x => x.is === "left" || x.is === "right"); if(!said && !side) return null;
+  if(said && tk.some(x => x.is === "off")) return isSplit(curProg) ? {program:(splitMain() === "organ" ? 20 : KEYS[keysOf(curProg)].solo)} : {say:"This sound has no split."};
+  const S = {left:null, right:null}, free = []; let pend = null;
+  const list = tk.filter(x => (x.name && x.name !== "split") || x.is === "left" || x.is === "right"); if(list.some(x => x.name && !SOUNDISH.includes(x.name))) return null;
+  const nm = n => n === "synth" ? "lead" : n;
+  const sideFirst = list.length && !list[0].name;    // "left bass, right piano" or "bass left, piano right"
+  for(let i = 0; i < list.length; i++){
+    const a = list[i], b = list[i + 1]; if(!a.name){ if(sideFirst && b && b.name){ S[a.is] = nm(b.name); i++; } continue; }
+    if(!sideFirst && b && !b.name){ S[b.is] = nm(a.name); i++; } else free.push(nm(a.name));
+  }
+  if(!said && !S.left && !S.right) return null;
+  if(!said && !free.length && !(S.left && S.right) && list.filter(x => x.name).length < 1) return null;
+  if(tk.some(x => x.num === 3)) return {split:{three:free.find(x => KEYS[x]) || keysOf(curProg)}};
+  const mine = (() => { const m = splitMain(); return m === "synth" ? (synthOf(curProg) || "lead") : m === "organ" ? "organ" : keysOf(curProg); })();
+  if(free.length > 2) return null;
+  if(free.length === 2){ const [a, b] = free; if(b === "bass" || a === "lead") { S.left = S.left || b; S.right = S.right || a; } else { S.left = S.left || a; S.right = S.right || b; } }
+  else if(free.length === 1){ const a = free[0]; if(S.left) S.right = a; else if(S.right) S.left = a; else if(a === "bass"){ S.left = "bass"; S.right = mine; } else if(a === "lead"){ S.right = "lead"; S.left = mine === "lead" ? "piano" : mine; } else { S.left = "bass"; S.right = a; } }
+  if(!S.left && !S.right){ S.left = "bass"; S.right = mine; }                                              // just "split": a bass under what he plays
+  if(!S.left) S.left = S.right === "bass" ? mine : S.right === mine || (KEYS[S.right] && KEYS[mine]) || !["organ", "lead"].includes(mine) && !KEYS[mine] ? "bass" : mine;
+  if(!S.right) S.right = S.left === mine || (KEYS[S.left] && KEYS[mine]) ? (S.left === "organ" ? "piano" : S.left === "lead" ? "piano" : "lead") : mine;
+  if(!said && S.left === "lead" && !list.some(x => x.name === "lead" || x.name === "synth")) return null;
+  return {split:S};
+}
+function splitMain(){ return mainPart() || (curProg >= 0 && /^NT O /.test(progName(curProg)) ? "organ" : curProg >= 0 && /^NT S /.test(progName(curProg)) ? "synth" : "piano"); }
+function layerOf(t){                                 // "organ and strings", "add strings", "piano with organ"
+  const add = /^(?:(?:put|now) )?(?:add|also|with|include|bring in|insert|layer|and)\b/.test(t) || /\b(?:too|also|as well|on top)$/.test(t), only = /^(?:only|just|solo)\b|\b(?:only|alone)$/.test(t);
+  const tk = tokens(t.replace(/\b(?:only|just|solo|alone|also|too|as well|layer(?:ed)?|together|on top|bring in|plus|sounds?|over|under)\b|[+&]/g, " ").replace(/\s+/g, " ").trim()); if(!tk || !tk.length) return null;
+  if(tk.some(x => x.num != null || (x.is && !["fill", "on", "little"].includes(x.is)) || (x.name && !SOUNDISH.includes(x.name)))) return null;
+  let l = [...new Set(tk.filter(x => x.name).map(x => x.name))]; if(!l.length) return null;
+  if(only){ const ps = [...new Set(l.map(n => partOf(n)))]; return ps.every(p => p && (isOnCC(PART[p].sw) || cameWith.includes(p))) ? {only:ps} : l.length === 1 ? {program:findSound(l[0]) ?? undefined} : null; }
+  if(add){
+    const on = partsOn(); if(l.every(n => ["organ", "synth"].includes(n) || (n === "piano" && !on.includes("piano") && keysOf(curProg) === "piano") || (partOf(n) === "synth" && !on.includes("synth") && synthOf(curProg) === n))) return {fx:l.map(n => ({id:partOf(n), on:true}))};
+    if(l.length === 1 && l[0] === "bass") return {split:{left:"bass", right:splitMain() === "organ" ? "organ" : keysOf(curProg)}};
+    if(l.length === 1 && l[0] === "lead") return {split:{left:splitMain() === "organ" ? "organ" : keysOf(curProg), right:"lead"}};
+    l = [...new Set([...(on.includes("organ") ? ["organ"] : []), ...(on.includes("piano") && !l.some(n => KEYS[n]) ? [keysOf(curProg)] : []), ...(on.includes("synth") && !l.some(n => partOf(n) === "synth") && synthOf(curProg) ? [synthOf(curProg)] : []), ...l])];
+  }
+  if(l.length === 2 && l.includes("lead")) return {split:{left:l.find(n => n !== "lead"), right:"lead"}};
+  if(l.length === 2 && l.includes("bass")) return {split:{left:"bass", right:l.find(n => n !== "bass")}};
+  if(l.length < 2) return null; const b = blendPlan(l); return b && {blend:b};
+}
+const synthOf = p => { const n = p >= 0 ? progName(p) : ""; return /str/i.test(n) ? "strings" : /bell|glass|chime|spark|mallet|shine/i.test(n) ? "bells" : /pad|air|sky|fog|sun|ice|glow|wurl|funk|hoopa/i.test(n) ? "pad" : null; };
+const known = store.get("nordSent", {});              // the values the Nord itself sends for its selector buttons
 function heardKnob(cc, v){ if(![60, 61, 70, 71, 75, 81, 82, 88, 96, 102, 108, 114].includes(cc)) return; const l = known[cc] || (known[cc] = []); if(!l.includes(v)){ l.push(v); store.set("nordSent", known); } }
+function describe(){
+  const ps = partsOn().map(p => `${FX[p].t} ${pct(PART[p].lv)}%`), fx = Object.entries(FX).filter(([, f]) => f.sw && !f.part && isOnCC(f.sw)).map(([id, f]) => { const ty = f.type && Object.keys(TYPES).find(k => TYPES[k][0] === id && unsel(at(f.type), 6) >= TYPES[k][1] && unsel(at(f.type), 6) <= TYPES[k][2]); return `${ty || f.t.toLowerCase()}${f.src ? ` on ${PARTS[unsel(at(f.src), 3)]}` : ""}`; });
+  return [curProg >= 0 ? shortName(curProg) : "", ...ps, ...fx, isOnCC(92) ? "rotor" : ""].filter(Boolean).join(" · ");
+}
+
 // the requests understood on the phone: returns a command, or null when unsure (then the lab model is asked)
 function understand(text){
   const one = understandOne(text); if(one) return one;
-  const parts = text.split(/\s*,\s*|\s+(?:and|with|plus|then)\s+/i).filter(Boolean); if(parts.length < 2 || parts.length > 4) return null;       // "strings with delay"
-  const out = {}; for(const p of parts){
-    const c = understandOne(p) || (parts.length > 1 && fxOf("on " + p.toLowerCase())); if(!c || c.say) return null;
-    for(const k in c){ if(k === "fx" && out.fx) out.fx.push(...c.fx); else if(k in out) return null; else out[k] = c[k]; }
+  const parts = plain(text.replace(/,/g, " and ").replace(/;/g, " and ")).split(/\s+(?:and then|and also|and|with|plus|then|but)\s+/).filter(Boolean); if(parts.length < 2 || parts.length > 5) return null;       // "strings with delay"
+  const out = {}; let rest = false;
+  for(let i = 0; i < parts.length; i++){
+    const p = parts[i], c = understandOne(p) || (i ? fxOf("on " + p) || (/ off$/.test(parts[i - 1]) || rest ? fxOf(p + " off") : null) : null); if(!c || c.say) return null;
+    if(/^(?:no|without)\b/.test(p)) rest = true;
+    for(const k in c){ if((k === "fx" || k === "tone") && out[k]) out[k].push(...c[k]); else if(k in out) return null; else out[k] = c[k]; }
   }
+  if([out.program, out.split, out.blend, out.only].filter(x => x != null).length > 1) return null;
   return out;
 }
 function understandOne(text){
@@ -3316,9 +3541,11 @@ function understandOne(text){
   t = t.replace(/^(?:ok|okay|hey|hi)? ?(?:nord )?(?:please |can you |could you )?/, "").replace(/ (?:please|now|בבקשה|עכשיו)$/, "").trim();
   if(!t) return null;
   if(/^(?:stop|stop it|stop (?:all|everything|the (?:music|band|blues))|quiet|silence|off|עצור|תעצור|סטופ|די|שקט)$/.test(t)) return {stop:true};
-  if(/^(?:undo|back|go back|previous|previous sound)$/.test(t)) return prevProg >= 0 ? {program:prevProg} : null;
-  if(/^(?:a (?:bit|little) )?(?:faster|quicker|מהר יותר|יותר מהר)$/.test(t)) return {tempo:arp.bpm + 12};
-  if(/^(?:a (?:bit|little) )?(?:slower|לאט יותר|יותר לאט)$/.test(t)) return {tempo:arp.bpm - 12};
+  const q = plain(text); if(!q) return null;
+  if(/^(?:undo(?: that| it)?|back|go back|revert|never ?mind|cancel(?: that)?|take (?:it|that) back|not that|בטל|תבטל|תחזור|חזור)$/.test(t) || q === "undo") return {undo:true};
+  if(/^(?:the )?(?:previous|last)(?: (?:sound|program|one))?$|^הקודם$|^הסאונד הקודם$/.test(t)) return prevProg >= 0 ? {program:prevProg} : null;
+  if(/^(?:(?:make it |go |play )?(?:a (?:bit|little) |much )?(?:faster|quicker)|speed (?:it )?up|מהר יותר|יותר מהר)$/.test(t)) return {tempo:arp.bpm + (/little|bit/.test(t) ? 6 : /much/.test(t) ? 24 : 12)};
+  if(/^(?:(?:make it |go |play )?(?:a (?:bit|little) |much )?slower|slow (?:it )?down|לאט יותר|יותר לאט)$/.test(t)) return {tempo:arp.bpm - (/little|bit/.test(t) ? 6 : /much/.test(t) ? 24 : 12)};
   if((m = t.match(/^(?:tempo |set (?:the )?tempo (?:to )?|טמפו )?(\d{2,3})(?: ?bpm)?$/)) && +m[1] >= 40 && +m[1] <= 240) return {tempo:+m[1]};
   if(/^drone(?: off| stop)$|^(?:stop|no) (?:the )?drone$/.test(t)) return {drone:{on:false}};
   if((m = t.match(new RegExp(`^(?:start |put |give me )?(?:a |the )?drone(?: on)?(?: (?:in|on|to))?(?: ${NOTE})?$`)))) return {drone:{on:true, note:m[1]}};
@@ -3331,55 +3558,104 @@ function understandOne(text){
   if(/^(?:open )?(?:the )?xy(?: ?pad)?$/.test(t)) return {open:"xy"};
   if((m = t.match(new RegExp(`^(?:tune to |tuning )?(rast|bayati|saba|sikah|huzam)(?: (?:in|on))?(?: ${NOTE})?$`)))) return {tuning:{name:m[1], root:m[2]}};
   if(/^(?:normal|plain|regular|equal|standard) tuning$|^tuning off$/.test(t)) return {tuning:{name:"off"}};
-  if((m = t.match(new RegExp(`^(?:play |put |give me |let'?s play |start )?(?:an? |the |some )?(minor blues|quick blues|blues|ii v i|2 5 1|rhythm changes|andalusian)(?: (?:in|on))?(?: ${NOTE}( ?m(?:inor)?)?)?(?: (?:at |tempo )?(\\d{2,3})(?: ?bpm)?)?$`))))
-    return {band:{form: m[1] === "blues" && m[3] ? "minor blues" : m[1], key:m[2], bpm:m[4] && +m[4]}};
+  if((m = t.match(new RegExp(`^(?:play |put |give me |let'?s play |start )?(?:an? |the |some )?(?:(slow|fast) )?(minor blues|quick blues|blues|ii v i|2 5 1|rhythm changes|andalusian)(?: (?:in|on))?(?: ${NOTE}( ?m(?:inor)?)?)?(?: (?:at |tempo )?(\\d{2,3})(?: ?bpm)?)?$`))))
+    return {band:{form: m[2] === "blues" && m[4] ? "minor blues" : m[2], key:m[3], bpm:m[5] ? +m[5] : m[1] ? (m[1] === "slow" ? 65 : 150) : undefined}};
   if((m = t.match(new RegExp(`^(?:תן |תנגן |נגן )?בלוז(?: ב ?${NOTE})?( מינור)?$`)))) return {band:{form:m[2] ? "minor blues" : "blues", key:m[1]}};
   if(bk.on && (m = t.match(new RegExp(`^(?:in|key|key of|to|change to|move to|take it to) ${NOTE}$`)))) return {band:{key:m[1]}};
   const song = songs.findIndex(s => s.name.toLowerCase() === t); if(song >= 0) return {song};
   if(/^what did (?:the )?nord (?:send|say)$/.test(t)) return {say:Object.entries(known).map(([c, l]) => `${c}: ${l.join(" ")}`).join(" · ") || "Nothing yet."};
-  if((m = t.match(/^(?:clean|dry)(?: sound)?$/))) return fxOf(m[0].startsWith("clean") ? "distortion off" : "effects off");
-  if((m = t.match(/^(louder|quieter|softer)$/))) return {fx:[{id:instOf(curProg)[0] === "organ" ? "organ" : /^NT S |hoopa/i.test(curProg >= 0 ? progName(curProg) : "") ? "synth" : "piano", rel:m[1] === "louder" ? 25 : -25}]};
-  const sp = splitOf(t); if(sp) return sp;
-  if((m = t.match(/^(?:add|with|תוסיף) (?:some |the |a )?(.+)$/)) && curProg >= 0){ const c = findSound(instOf(curProg)[0] + " + " + (ALSO[m[1]] || m[1])); if(c != null) return {program:c}; }
-  const w = t.replace(/^(?:put|play|give me|switch to|change to|go to|set|use|i want|load|שים|תשים|תן|תעבור ל|עבור ל)\s*/, "").replace(/^(?:on )?(?:an? |the |some |my |לי )*/, "").replace(/ (?:sounds?|programs?|patch)$/, "").trim();
-  const p = findSound(w); return p == null ? fxOf(t) : {program:p};
+  if(/^(?:what(?:'s| is| am i)(?: (?:on|this|it|playing|the sound))+|status|which sound(?: is (?:this|it|on))?)$/.test(q)) return {say:describe() || "No program yet."};
+  if(/^(?:help|what can (?:i|you) (?:say|do)|commands|עזרה|מה אפשר להגיד)$/.test(t)) return {say:"Organ · open delay · more reverb · split · organ and strings · piano off · rotor fast · blues in F · drone on D · undo"};
+  if(/^(?:switch to |change to |go to |other |the other )?panel(?: (?:a|b|be|bee))?$|^(?:switch|change|other)(?: the)? panels?$/.test(q)) return {say:"The Nord has no message for its panels. Press PANEL A or B on it."};
+  if(/^(?:save|store)(?: (?:this|it|the|sound|program|that))*$/.test(q)) return {say:"Only the STORE button on the Nord can save."};
+  if(/^(?:.* )?octaves?(?: .*)?$/.test(q)) return {say:"Use the OCT SHIFT buttons on the Nord."};
+  if(/^(?:reset|restart|start over|reload|original|(?:reset|reload|restore) (?:the |this )?(?:sound|program|everything|all)|(?:the )?original sound|back to normal|תאפס|איפוס)$/.test(t) && curProg >= 0) return {program:curProg};
+  if(/^(?:the )?next(?: (?:one|sound|program))?$/.test(q) && curProg >= 0) return {program:(curProg + 1) % (BANK.length * 6)};
+  if((m = t.match(/^(?:go to |load )?(?:page )?(\d{1,2})(?: (?:program|sound|number|dot|point))? (\d)$/)) && +m[1] >= 1 && +m[1] <= BANK.length && +m[2] >= 1 && +m[2] <= 6) return {program:(m[1] - 1) * 6 + (m[2] - 1)};
+  if((m = q.match(/^(?:give me |put |try )?(?:another|a different|different|other|some other)(?: (?:one|sound|kind of|the|type of))*(?: (.+))?$/)) && curProg >= 0){
+    const w = m[1] ? findSound(m[1].replace(/ (?:sound|one)$/, "")) : curProg; if(w != null){ const g = Math.floor(w / 6), c = Math.floor(curProg / 6); return {program: g === c || !m[1] ? c * 6 + (curProg + 1) % 6 : w}; } }
+  if((m = q.match(/^(?:make it |play |a (?:little|bit) |much |everything )*(louder|quieter|softer)(?: a little)?$/))) return partsOn().length ? {fx:partsOn().map(id => ({id, rel:(m[1] === "louder" ? 1 : -1) * (/little|bit/.test(q) ? 7 : 14)}))} : null;
+  if(/^(?:clean|dry)(?: (?:sound|it|up))*$/.test(q)) return q.startsWith("clean") ? {fx:[{id:"distortion", v:0}]} : fxOf("effects off");
+  const sp = splitOf(q); if(sp) return sp;
+  if((m = q.match(/^(?:only|just|solo) (?:the )?(.+)$|^(.+) (?:only|alone)$/)) && !/^solo (?:synth|sound)$/.test(q)){ const l = layerOf(q); if(l) return l; }
+  const w = t.replace(/^(?:put|play|give me|switch to|change to|go to|set|use|i want|i need|let me hear|let's try|try|load|open|get|bring|שים|תשים|תן|תעבור ל|עבור ל|תפתח|פתח|תביא)\s*/, "").replace(/^(?:me |on |to |up )?(?:an? |the |some |my |לי |את ה|ה)*/, "").replace(/ (?:sounds?|programs?|patch)$/, "").trim();
+  const bare = q.replace(/^(?:(?:put|play|give|me|switch|change|go|to|set|use|i|want|need|let|hear|try|load|open|get|bring|on|up|an?|the|some|my|sound of|turn) )+/, "").replace(/ (?:sounds?|programs?|patch)$/, "").trim(), adds = /^(?:add|also|include|bring in|layer|with|put (?:some|on) )/.test(q);
+  const p = adds ? null : findSound(w) ?? findSound(bare); if(p != null) return {program:p};
+  return fxOf(q) || layerOf(q);
 }
 
+const LAYERS = ["organ","piano","electric piano","wurli","clav","strings","pad","bells"];
 const LAB_SCHEMA = {type:"object", additionalProperties:false, properties:{
   sound:{type:"string", enum:Object.keys(SOUNDS)},
+  layers:{type:"array", items:{type:"string", enum:LAYERS}},
+  split:{type:"object", additionalProperties:false, properties:{left:{type:"string", enum:["bass","same","organ","piano","electric piano","wurli","clav","lead"]}, right:{type:"string", enum:["same","organ","piano","electric piano","wurli","clav","lead"]}}, required:["left","right"]},
+  organ:{type:"integer"}, piano:{type:"integer"}, synth:{type:"integer"},
+  delay:{type:"integer"}, distortion:{type:"integer"}, reverb:{type:"integer"}, compressor:{type:"integer"}, filter:{type:"integer"}, resonance:{type:"integer"},
+  tremolo:{type:"integer"}, pan:{type:"integer"}, wah:{type:"integer"}, phaser:{type:"integer"}, flanger:{type:"integer"}, chorus:{type:"integer"},
+  effects_on:{type:"string", enum:["organ","piano","synth"]},
+  bass:{type:"string", enum:["more","less"]}, treble:{type:"string", enum:["more","less"]},
+  rotor:{type:"string", enum:["fast","slow","stop","off"]},
   band:{type:"object", additionalProperties:false, properties:{form:{type:"string", enum:["blues","quick blues","minor blues","ii v i","rhythm changes","andalusian","own bars"]}, key:{type:"string"}, bars:{type:"string"}, feel:{type:"string", enum:FEELS}, swing:{type:"boolean"}, on:{type:"boolean"}}},
   tempo:{type:"integer"},
   drone:{type:"object", additionalProperties:false, properties:{on:{type:"boolean"}, note:{type:"string"}}, required:["on"]},
   tuning:{type:"object", additionalProperties:false, properties:{name:{type:"string", enum:["off","rast","bayati","saba","sikah","huzam"]}, root:{type:"string"}}, required:["name"]},
-  filter:{type:"integer"}, resonance:{type:"integer"}, delay:{type:"integer"}, distortion:{type:"integer"}, reverb:{type:"integer"}, compressor:{type:"integer"},
-  organ:{type:"integer"}, piano:{type:"integer"}, synth:{type:"integer"}, rotor:{type:"string", enum:["fast","slow","stop","off"]}, split:{type:"boolean"},
   gestures:{type:"boolean"},
   map:{type:"array", items:{type:"object", additionalProperties:false, properties:{move:{type:"string", enum:["closer","fist","pinch","wave","tip sideways","higher","up","sideways"]}, sound:{type:"string", enum:["filter","resonance","delay","vibrato","bend","mod wheel"]}, on:{type:"boolean"}}, required:["move","sound","on"]}},
   stop:{type:"boolean"}, say:{type:"string"}
 }};
-const LAB_PROMPT = `You turn a musician's message into JSON that controls his Nord Stage keyboard. The message may be in English or Hebrew, and may come from speech recognition. Include only the fields that must change; leave out all the others. Never repeat what is already set.
-sound: the sound to load, exactly one of: ${Object.keys(SOUNDS).join(", ")}. Pick the closest one.
-band: the keyboard accompanies him, looping. form: a known form, or "own bars" with bars: 4 to 16 chords separated by spaces, one per bar, such as "Dm7 G7 Cmaj7 Cmaj7". key: C to B with b or #. feel: boogie (walking bass), comp (jazz, latin, pop), stabs (reggae, ska), pad (slow, long chords). swing: true or false. on: false stops it.
+const LAB_PROMPT = `You turn a musician's message into JSON that controls his Nord Stage keyboard. The message may be in English or Hebrew. It often comes from speech recognition, so a word may be a mishearing: think which musical word sounds like it (base = bass, relay = delay). Include only the fields that must change; leave out all the others.
+sound: load one new sound, exactly one of: ${Object.keys(SOUNDS).join(", ")}. Pick the closest one; for a band or an artist, the keyboard they are known for (Supertramp, Ray Charles: wurli; Stevie Wonder: clav; Deep Purple: rock organ with distortion; The Doors: vox; Pink Floyd: electric piano + pad). Do not use it when he only wants an effect or a change to the sound he has.
+layers: two or three sounds together on the whole keyboard, instead of sound.
+split: one sound for the left hand and another for the right, instead of sound. Write only sounds he names; for a side he does not name, "same" keeps what he plays now. When only "split" is asked, left is bass and right is same. A lead or a solo over the sound he has: left same, right lead.
+organ, piano, synth: how loud that part of the current sound is, 0 to 100, 0 = off.
+delay, distortion, reverb, compressor, tremolo, pan, wah, phaser, flanger, chorus: 0 to 100, 0 = off, 50 = normal. Echo = delay; dirt, crunch, overdrive = distortion; room, space, hall = reverb; movement, width, swirl = chorus or phaser.
+effects_on: only when he names the part that the effect is for.
+filter, resonance: 0 to 100, only for a synth sound; brighter = higher filter; darker, warmer = lower filter. bass, treble: more or less of it, for any sound.
+rotor: the organ's rotating speaker.
+band: the keyboard accompanies him, looping. form: for any blues, use blues (or minor blues); for other styles, "own bars" with bars: 4 to 16 chords separated by spaces, one per bar, all in the key he asks for, starting from its own chord. For a song he names, its real chords. key: C to B with b or #, no m. Hebrew keys: דו C, רה D, מי E, פה F, סול G, לה A, סי B. feel: boogie (walking bass), comp (jazz, latin, pop), stabs (reggae, ska), pad (slow, long chords). swing: true or false. on: false stops it. Only when he asks for accompaniment, chords, a groove or a song style.
 tempo: beats per minute, 40 to 240.
 drone: one long low note. on, note.
 tuning: a maqam, with root. off = normal tuning.
-filter, resonance, delay, distortion, reverb, compressor: 0 to 100, 0 = off. Brighter = higher filter, darker = lower; more echo = higher delay; dirtier, crunchy = distortion.
-organ, piano, synth: how loud that part of the sound is, 0 to 100, 0 = off. rotor: the organ's rotating speaker.
-split: true puts a bass on the left side of the keyboard, under the current sound.
 gestures: true or false, the Ether pad (hand moves in front of the camera). map: which move controls which sound; up and sideways are the finger on the XY pad (y and x, it alone has the mod wheel), the others are hand moves; on: false removes that line.
-stop: true stops all the music.
-say: only when he asks a question or nothing here fits: one short plain sentence, in his language.
-A mood or a style ("something sad", "bossa in D minor") means: choose a sound, a band with own bars in that style, and a tempo.
+stop: true stops all the music, only when he asks to stop.
+say: only when he asks a question or nothing here fits: one short plain sentence, in his language. The Nord cannot be told to save, change panel, or shift octaves.
+The line after the message says what is set now: use it for "more", "less", "a bit", and do not repeat it.
 Examples:
-"something dreamy" {"sound":"electric piano + pad","band":{"form":"own bars","key":"Eb","bars":"Ebmaj7 Cm7 Abmaj7 Bb7","feel":"pad"},"tempo":70}
+"something dreamy" {"sound":"electric piano + pad","reverb":60}
+"like in a church" {"sound":"full organ","reverb":80}
+"a slow sad ballad to improvise on" {"sound":"soft piano","band":{"form":"own bars","key":"A","bars":"Am7 Dm7 Bm7b5 E7","feel":"pad"},"tempo":65}
+"bossa in G minor" {"band":{"form":"own bars","key":"G","bars":"Gm7 Cm7 Am7b5 D7","feel":"comp"},"tempo":125}
 "organ, and take the blues down to E" {"sound":"organ","band":{"key":"E"}}
-"a bit darker" {"filter":40}
+"בלוז מהיר בסול" {"band":{"form":"blues","key":"G"},"tempo":150}
+"I want a bass in my left hand" {"split":{"left":"bass","right":"same"}}
+"organ with my left hand and Rhodes with my right" {"split":{"left":"organ","right":"electric piano"}}
 "make it dirty and spacious" {"distortion":70,"reverb":60}
+"a little echo on the organ" {"delay":30,"effects_on":"organ"}
+"take away the strings" {"synth":0}
+"אני לא שומע את האורגן" {"organ":95}
 "I want my fist to add echo" {"map":[{"move":"fist","sound":"delay","on":true}]}
-"אפשר קצת יותר איטי" {"tempo":90}`;
+"תעשה את האורגן יותר מלוכלך" {"distortion":70,"effects_on":"organ"}`;
+function fromLab(c){                                 // the model's plain fields -> the commands used here; every value is checked again when it is done
+  const out = {...c}, fx = []; for(const k of ["layers", "effects_on", "bass", "treble"]) delete out[k];
+  const part = PARTS.includes(c.effects_on) ? c.effects_on : null, n = v => typeof v === "number" ? v : null;
+  for(const id of ["organ", "piano", "synth", "filter", "resonance", "delay", "distortion", "reverb", "compressor"]){ delete out[id]; if(n(c[id]) != null) fx.push({id, v:c[id], ...(part && FX[id].src ? {part} : {})}); }
+  for(const ty in TYPES){ delete out[ty]; if(n(c[ty]) != null) fx.push({id:TYPES[ty][0], type:ty, v:c[ty], ...(part ? {part} : {})}); }
+  const dull = !c.sound && !c.layers && at(113) != null && !isOnCC(113) ? fx.find(x => x.id === "filter") : null;      // only a synth has a filter: for the others, the treble
+  if(dull){ fx.splice(0, fx.length, ...fx.filter(x => x.id !== "filter" && x.id !== "resonance")); if(!c.treble) c.treble = dull.v < 50 ? "less" : "more"; }
+  if(fx.length) out.fx = fx;
+  const tone = ["bass", "treble"].filter(b => c[b] === "more" || c[b] === "less").map(b => ({band:b, rel:c[b] === "more" ? 25 : -25})); if(tone.length) out.tone = tone;
+  if(c.split && typeof c.split === "object"){ const me = splitMain(), mine = me === "synth" ? synthOf(curProg) || "lead" : me === "organ" ? "organ" : keysOf(curProg); c.split = out.split = {left:c.split.left === "same" ? mine : c.split.left, right:c.split.right === "same" ? mine : c.split.right}; if(c.split.left === c.split.right) c.split.left = c.split.right === "bass" ? mine : "bass";
+    const ok = x => ["bass", "organ", "lead", "strings", "pad", "bells"].includes(x) || Object.hasOwn(KEYS, x); if(ok(c.split.left) && ok(c.split.right)) delete out.sound; else delete out.split; }
+  else delete out.split;
+  if(Array.isArray(c.layers) && !out.split){ const l = [...new Set(c.layers.filter(x => LAYERS.includes(x)))], b = l.length > 1 ? blendPlan(l) : null; if(b){ out.blend = b; delete out.sound; } else if(l.length === 1 && !out.sound) out.sound = l[0] === "bells" ? "bell pad" : l[0]; }
+  // nothing to switch off when it is not on
+  if(out.tuning && String(out.tuning.name).toLowerCase() === "off" && !tunOn) delete out.tuning; if(out.drone && out.drone.on === false && !drone.on) delete out.drone; if(out.band && out.band.on === false && !bk.on) delete out.band;
+  if(out.band && !bk.on && !out.band.form && !out.band.bars && !out.band.key) delete out.band; if(out.band && typeof out.band.key === "string") out.band = {...out.band, key:out.band.key.replace(/^([A-G][b#]?)m(?:in(?:or)?)?$/, "$1")};
+  return out;
+}
 let talkLog = store.get("talkLog", []).slice(-3);
 const labKey = () => { try{ return localStorage.getItem("talmonlab-llm-key") || ""; }catch(e){ return ""; } };
-const stateLine = () => "(Already set, do not repeat: " + [curProg >= 0 ? "sound " + (Object.keys(SOUNDS).find(k => SOUNDS[k] === curProg) || shortName(curProg)) : "", bk.on ? `band ${bk.prog === "Talk" ? `own bars ${bkBars().map(chordName).join(" ")} in ${NAMES[bk.key]}` : progTitle()}, ${bk.pat}` : "band off", `tempo ${arp.bpm}`, drone.on ? `drone ${NAMES[droneNote()]}` : "", tunOn ? `tuning ${preset || "custom"} on ${NAMES[root]}` : "", ...Object.entries(sentCtl).map(([k, v]) => `${k} ${v}`)].filter(Boolean).join("; ") + ")";
+const stateLine = () => "(Now: " + (splitMain() ? `he plays the ${{organ:"organ", piano:keysOf(curProg), synth:synthOf(curProg) || "lead"}[splitMain()]}; ` : "") + [curProg >= 0 ? "sound " + (Object.keys(SOUNDS).find(k => SOUNDS[k] === curProg) || shortName(curProg)) : "", bk.on ? `band ${bk.prog === "Talk" ? `own bars ${bkBars().map(chordName).join(" ")} in ${NAMES[bk.key]}` : progTitle()}, ${bk.pat}` : "band off", `tempo ${arp.bpm}`, drone.on ? `drone ${NAMES[droneNote()]}` : "", tunOn ? `tuning ${preset || "custom"} on ${NAMES[root]}` : "", "on the Nord: " + describe()].filter(Boolean).join("; ") + ")";
 async function askLab(text, warm){
   const msgs = [{role:"system", content:LAB_PROMPT}];
   if(!warm) for(const h of talkLog) msgs.push({role:"user", content:h.q}, {role:"assistant", content:h.a});
@@ -3419,13 +3695,23 @@ function cleanBar(tok){
   return q == null ? null : m[1] + q;
 }
 const numIn = (v, lo, hi) => typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : null;
+let before = null;                                  // how things were before the last request
+function undoLast(){
+  const b = before; if(!b) return ""; before = null; const was = curProg;
+  if(b.prog >= 0 && b.prog !== curProg) setProgram(b.prog);
+  let n = 0; for(const c of [...CC_ALL, ...CC_PANEL]){ const v = b.now[lastCh === 1 ? 1 : 0][c]; if(v != null && v !== at(c)){ cc(c, v); n++; } }
+  return was !== curProg || n ? "Back to " + (curProg >= 0 ? shortName(curProg) : "before") : "Nothing to undo";
+}
 function perform(cmd){                              // checks every field, does it, and returns what was done, in words
   const did = [];
+  if(cmd.undo) return undoLast();
+  before = {prog:curProg, now:nordNow.map(x => ({...x}))};
   if(cmd.stop){ stopApps(); did.push("Stopped"); }
   let p = numIn(cmd.program, 0, BANK.length * 6 - 1); if(p == null && typeof cmd.sound === "string" && Object.hasOwn(SOUNDS, cmd.sound)) p = SOUNDS[cmd.sound];
-  if(cmd.split === true) cmd.split = instOf(curProg)[3];
-  if(p == null && (isSplit(cmd.split) || cmd.split === 114)){ p = cmd.split; did.push("Split"); }
+  if(cmd.split && typeof cmd.split === "object"){ applySplit(cmd.split, did); p = null; }
+  else if(cmd.blend){ setProgram(cmd.blend.program); applyOnly(cmd.blend.only, did, true); did.push(cmd.blend.only.map(x => x === "piano" ? keysOf(curProg) : x === "synth" ? synthOf(curProg) || "synth" : x).join(" + ").replace(/^./, c => c.toUpperCase())); p = null; }
   if(p != null){ setProgram(p); did.push(shortName(p)); }
+  if(Array.isArray(cmd.only)){ applyOnly(cmd.only, did, true); did.push("Only " + cmd.only.join(" + ")); }
   if(Number.isInteger(cmd.song) && songs[cmd.song]){ play(cmd.song); did.push(songs[cmd.song].name); }
   const bpm = numIn(cmd.tempo ?? (cmd.band && cmd.band.bpm), 40, 240); if(bpm != null) setBpm(bpm);
   const b = cmd.band;
@@ -3462,26 +3748,9 @@ function perform(cmd){                              // checks every field, does 
     const nm = tuningNames().find(x => x.toLowerCase() === String(tn.name).toLowerCase());
     if(nm){ tunOn = true; choose(nm); const k = keyOf(tn.root); if(k != null){ setRoot(k); preset = nm; tuned(); } did.push(`${nm} on ${NAMES[root]}`); }
   }
-  const fx = Array.isArray(cmd.fx) ? cmd.fx.slice(0, 8) : [];
-  for(const id of ["filter", "resonance", "delay", "distortion", "reverb", "compressor", "organ", "piano", "synth"]) if(typeof cmd[id] === "number") fx.push({id, v:cmd[id]});
-  for(const x of fx){
-    const f = Object.hasOwn(FX, x.id) && FX[x.id]; if(!f) continue;
-    const c = 0xB0 | lastCh, v = numIn(x.v ?? (x.rel != null ? (sentCtl[x.id] ?? f.def) + x.rel : sentCtl[x.id] || f.def || 100), 0, 100);
-    if(SECTIONS.includes(x.src) && f.src) send([c, f.src, SECTIONS.indexOf(x.src) * 64 - (x.src === "synth" ? 1 : 0)]);      // organ 0, piano 64, synth 127
-    if(x.on === true && f.sw){ send([c, f.sw, 127]); delete sentCtl[x.id]; did.push(f.t + " on"); continue; }
-    if(f.sw) send([c, f.sw, v ? 127 : 0]);                     // it has to be on to be heard
-    if(f.cc && (v || !f.sw)) send([c, f.cc, Math.round(v * 1.27)]);
-    if(x.id === "distortion" && instOf(curProg)[0] === "organ") send([c, 89, Math.round(v * 1.27)]);                         // an organ gets its dirt from the rotary speaker
-    sentCtl[x.id] = v;
-    did.push(`${f.t}${x.src && f.src ? " on " + x.src : ""} ${!v && f.sw ? "off" : f.cc ? v + "%" : "on"}`);
-    if(x.type) did.push(`pick ${x.type} on the Nord`);
-    if((x.id === "filter" || x.id === "resonance") && curProg >= 0 && /^NT [PO] /.test(progName(curProg))) did.push("only a synth sound has it");
-  }
-  if(["fast", "slow", "stop", "off", "on"].includes(cmd.rotor)){
-    const c = 0xB0 | lastCh, r = cmd.rotor; send([c, 92, r === "off" ? 0 : 127]);
-    if(r !== "off") send([c, 91, r === "stop" ? 127 : 0]); if(r === "fast" || r === "slow") send([c, 90, r === "fast" ? 127 : 0]);
-    did.push("Rotor " + r);
-  }
+  for(const x of Array.isArray(cmd.fx) ? cmd.fx.slice(0, 8) : []) if(x) applyFx(x, did);
+  for(const x of Array.isArray(cmd.tone) ? cmd.tone.slice(0, 3) : []) applyTone(x, did);
+  if(["fast", "slow", "stop", "off", "on"].includes(cmd.rotor)) applyRotor(cmd.rotor, did);
   if(Array.isArray(cmd.map)) for(const x of cmd.map.slice(0, 12)){
     const mp = allMaps.find(a => a.moves.some(v => v.t.toLowerCase() === (x && x.move))); if(!mp) continue;
     const mv = mp.moves.find(a => a.t.toLowerCase() === x.move), sn = mp.sounds.find(a => a.t.toLowerCase() === x.sound); if(!sn) continue;
@@ -3495,8 +3764,9 @@ function perform(cmd){                              // checks every field, does 
   return did.join(" · ");
 }
 
+loadState(curProg);
 // ---------- the home display ----------
-let tkBusy = 0;
+let tkBusy = 0, talkHist = store.get("talkHist", []);
 function say(t, cls = ""){ const e = $("tkSay"); e.textContent = t; e.className = cls; }
 function drawNow(){
   if(!$("nowSound")) return;
@@ -3511,20 +3781,21 @@ async function talk(text){
   text = String(text || "").trim(); if(!text) return;
   remember(text);
   const id = ++tkBusy;
-  let cmd = understand(text);
+  let cmd = understand(text), by = cmd ? "phone" : "lab";
   if(!cmd){
     if(!labKey()) return askSignIn(text);
     say(text + " …", "wait");
-    try{ cmd = await askLab(text); }
+    try{ cmd = fromLab(await askLab(text)); }
     catch(e){ if(id !== tkBusy) return; if(e.message === "signin") return askSignIn(text); return say(e.message, "bad"); }
     if(id !== tkBusy) return;                       // a newer request came in meanwhile
   }
   const did = perform(cmd);
+  talkHist = [...talkHist, {at:new Date().toLocaleString("en-GB"), said:text, by, did:did || cmd.say || "", on:describe()}].slice(-40); store.set("talkHist", talkHist);
   say(did || (typeof cmd.say === "string" && cmd.say.slice(0, 160)) || "I did not get that. Say it another way.", did ? "ok" : "");
 }
 $("tkForm").onsubmit = e => { e.preventDefault(); const v = $("tkIn").value; $("tkIn").value = ""; $("tkIn").blur(); talk(v); };
 // ideas open under the text box while you are in it: what you asked before, then the usual ones; typing narrows them down
-const IDEAS = ["Piano", "Strings", "Organ", "Wurli", "Delay", "Distortion", "Split", "Blues in F", "Faster", "Slower", "Drone on D", "Rast on C", "Stop"];
+const IDEAS = ["Piano", "Strings", "Organ", "Wurli", "Open delay", "Distortion", "Split", "Organ and strings", "What is on", "Blues in F", "Faster", "Slower", "Drone on D", "Rast on C", "Stop"];
 let asked = store.get("asked", []);
 function drawSug(){
   const q = $("tkIn").value.trim().toLowerCase(), open = document.activeElement === $("tkIn"), box = $("tkSug"); box.innerHTML = "";
@@ -3555,6 +3826,7 @@ $("labForm").onsubmit = async e => {
     const t = pending; pending = ""; if(t) talk(t);
   } catch(err){ $("labErr").textContent = "No connection to talmonlab."; }
 };
+$("histBtn").onclick = async () => { const t = talkHist.map(h => `${h.at} | ${h.said} | ${h.by} | ${h.did} | now: ${h.on}`).join("\n") || "Nothing yet."; let ok = false; try{ await navigator.clipboard.writeText(t); ok = true; }catch(e){ const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand("copy"); a.remove(); } $("histBtn").textContent = ok ? "Copied" : "Could not copy"; setTimeout(() => $("histBtn").textContent = "Copy what I said", 1500); };
 $("labBtn").onclick = () => { if(labKey()){ if(confirm("Sign out of the lab model?")){ localStorage.removeItem("talmonlab-llm-key"); drawLab(); } } else { $("sheet").classList.remove("show"); askSignIn(""); } };
 
 // ---------- voice ----------
