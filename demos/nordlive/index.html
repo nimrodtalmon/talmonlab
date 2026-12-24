@@ -3463,18 +3463,26 @@ $("labBtn").onclick = () => { if(labKey()){ if(confirm("Sign out of the lab mode
 // ---------- voice ----------
 let vLang = store.get("vLang", "en-US"), rec = null, recOn = false;
 const micOn = on => { recOn = on; $("tkMic").classList.toggle("on", on); };
-function heard(text, final){ if(final){ micOn(false); if(text) talk(text); else say("I heard nothing.", ""); } else say(text + " …", "wait"); }
+let waiting = false;                                // listening, and no answer yet
+let soFar = "";                                     // the words shown while you speak
+// Android sometimes shows the words and then ends with "no match" or with nothing: the words it showed are the request
+function heard(text, final){
+  if(!final){ soFar = text || soFar; return say(soFar + " …", "wait"); }
+  if(!waiting) return;                               // an answer after the answer
+  const t = text || soFar; soFar = ""; waiting = false; micOn(false); if(t) talk(t); else say("I heard nothing.", "");
+}
 window.nordHeard = heard;                           // called by the Android app
-window.nordHeardError = t => { micOn(false); say(t, "bad"); };
+window.nordHeardError = t => { if(!waiting) return; if(soFar) return heard("", true); waiting = false; micOn(false); say(t, "bad"); };
 function listen(){
   const app = window.NordLiveApp, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!recOn){ soFar = ""; waiting = true; }
   if(app && app.listen){ if(recOn){ app.stopListening(); return micOn(false); } micOn(true); say("Listening…", "wait"); return app.listen(vLang); }
   if(app || !SR){ $("tkIn").focus(); return say("Tap the microphone on your keyboard and speak.", ""); }
   if(recOn){ rec.stop(); return; }
   rec = new SR(); rec.lang = vLang; rec.interimResults = true; rec.maxAlternatives = 1;
   let last = "", done = false;
   rec.onresult = e => { last = [...e.results].map(r => r[0].transcript).join(" "); if(e.results[e.results.length - 1].isFinal){ done = true; heard(last, true); } else heard(last, false); };
-  rec.onerror = e => { done = true; micOn(false); say(e.error === "not-allowed" ? "The microphone was not allowed. Allow it for this site." : e.error === "no-speech" ? "I heard nothing." : "Voice did not work (" + e.error + "). You can type.", "bad"); };
+  rec.onerror = e => { done = true; if(soFar) return heard("", true); micOn(false); say(e.error === "not-allowed" ? "The microphone was not allowed. Allow it for this site." : e.error === "no-speech" ? "I heard nothing." : "Voice did not work (" + e.error + "). You can type.", "bad"); };
   rec.onend = () => { if(!done) heard(last, true); micOn(false); };
   micOn(true); say("Listening…", "wait"); rec.start();
 }
