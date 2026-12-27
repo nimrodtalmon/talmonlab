@@ -36,7 +36,7 @@ PRESETS = {
                           dispute="strongest"),
     # Every piece is done three times and the majority decides.
     "vote": Constitution(name="vote", assign="deal", copies=3, check="majority",
-                         dispute="drop", merge="majority"),
+                         dispute="strongest", merge="majority"),
     # Every piece is done twice and the owner settles disagreements.
     "careful": Constitution(name="careful", assign="claim", copies=2, check="majority",
                             dispute="ask_owner"),

@@ -46,7 +46,7 @@ class ConstitutionTest(unittest.TestCase):
         self.assertEqual((p["pairs"].assign, p["pairs"].copies, p["pairs"].check,
                           p["pairs"].dispute), ("deal", 2, "majority", "strongest"))
         self.assertEqual((p["vote"].assign, p["vote"].copies, p["vote"].check, p["vote"].dispute,
-                          p["vote"].merge), ("deal", 3, "majority", "drop", "majority"))
+                          p["vote"].merge), ("deal", 3, "majority", "strongest", "majority"))
         self.assertEqual((p["careful"].assign, p["careful"].copies, p["careful"].check,
                           p["careful"].dispute), ("claim", 2, "majority", "ask_owner"))
 
