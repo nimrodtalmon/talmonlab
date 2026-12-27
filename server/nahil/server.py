@@ -1,0 +1,1099 @@
+"""Nahil, stage 0: the swarm in a box. See DESIGN.md.
+
+Python standard library only. Run:  python server.py 6201
+Environment: DATA (folder for jobs, results, model files, cache; default ./data),
+             NAHIL_FAKE=1 (no llama-server: the core's FakeModel answers, any key signs in),
+             NAHIL_LLM_APP (where the accounts app listens; default http://127.0.0.1:5901).
+
+Ports, all on 127.0.0.1:
+  <port>      this script, at /nahil/ (the proxy strips the prefix):
+      /                       the page (index.html)
+      /status                 plain-text status
+      /api/state              phones, models' phases, presets, queue (no key needed)
+      /api/tournament         the tournament's progress and saved results (no key needed;
+                              ?full=1 adds the record of every single job)
+      /api/me, /api/jobs, /api/job/<id>, /api/ask, /api/job/<id>/stop, /api/warm
+                              need a member's key (header X-Key: an account of the llm app)
+      /api/tournament/start, /api/tournament/stop    the owner only
+  <port>+1..3  one llama-server per phone-size model. Nothing is downloaded or started at
+               boot: the first job, tournament or api/warm does it, and all are stopped
+               after IDLE_S without a model call.
+
+One job runs at a time. The next one is the oldest waiting job of the member who has
+received the least work so far (equal shares). A tournament runs in the background and
+lets members' jobs go first between its own jobs.
+"""
+import dataclasses
+import datetime
+import importlib
+import json
+import os
+import re
+import secrets
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)  # the package "nahil" sits beside this file
+DATA = os.environ.get("DATA") or os.path.join(HERE, "data")
+FAKE = os.environ.get("NAHIL_FAKE") == "1"
+JOBS_DIR = os.path.join(DATA, "jobs")
+MEMBERS_PATH = os.path.join(DATA, "members.json")
+TOUR_PATH = os.path.join(DATA, "tournament.json")
+CACHE_PATH = os.path.join(DATA, "cache.db")
+
+# The lab's accounts live in the llm app on this machine (NAHIL_LLM_APP: another address, for tests).
+LLM_APP = os.environ.get("NAHIL_LLM_APP") or "http://127.0.0.1:5901"
+OWNER = "Nimrod"                    # the llm app gives this name only to its owner's key
+AUTH_CACHE_S = 300
+IDLE_S = 1800                       # stop the model servers after this long without a call
+EXE = "llama-server.exe" if os.name == "nt" else "llama-server"
+# Where llama-server may be: the llm app's copy first, then ours.
+LLAMA_DIRS = ["D:\\bench-data\\llama", "C:\\sites\\llm-data\\llama", os.path.join(DATA, "llama")]
+LLAMA_ARGS = ["-t", "6", "-np", "4", "-c", "32768", "--host", "127.0.0.1"]
+AGENT = "model-downloader"          # sent to GitHub and Hugging Face; says nothing about us
+
+MAX_QUESTION = 2000
+MAX_DOCS = 40
+MAX_DOC_CHARS = 60000
+MAX_WAITING = 20                    # waiting jobs per member
+MAX_BODY = 2 * 2**20
+MAX_READ, MAX_OPINION = 60, 80      # tasks in one tournament
+KEEP_JOBS = 200                     # finished jobs kept in memory (all stay on disk)
+JOB_ID = re.compile(r"^[a-f0-9]{12}$")
+FINAL = ("done", "stopped", "deadline", "failed")
+
+# A copy of DESIGN.md's table, used only while nahil/phones.py is missing.
+LOCAL_MODELS = {
+    "qwen3.5-0.8b": {"repo": "ggml-org/Qwen3.5-0.8B-GGUF", "quant": "Q4_0", "class": "weak",
+                     "decode_tps": 20.0, "prefill_tps": 150.0},
+    "gemma-4-e2b": {"repo": "ggml-org/gemma-4-E2B-it-GGUF", "quant": "Q4_0", "class": "mid",
+                    "decode_tps": 30.0, "prefill_tps": 250.0},
+    "qwen3.5-4b": {"repo": "ggml-org/Qwen3.5-4B-GGUF", "quant": "Q4_K_M", "class": "strong",
+                   "decode_tps": 12.0, "prefill_tps": 100.0},
+}
+
+lock = threading.RLock()            # guards everything below
+wake = threading.Event()            # set when the runner should look at the queue
+state = {"port": 0, "hold": False, "last_error": None, "notes": [], "seq": 0, "run_no": 0,
+         "last_call": 0.0, "warm_thread": None, "warm_at": 0.0, "running": None}
+servers = {}                        # model id -> {port, repo, quant, class, phase, child, file}
+jobs = {}                           # job id -> job record (see new_job), in order of arrival
+work = {}                           # member -> work_s of their finished jobs
+auth = {}                           # key -> (name or None, time checked)
+tour = {"running": False, "stop": False, "done": 0, "total": 0, "row": None, "error": None,
+        "started": None, "ended": None}
+gate = threading.Condition()        # members' jobs and tournament jobs never run together
+gate_state = {"member": False, "tour": 0}
+LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # this machine: no proxy
+
+
+class Refuse(Exception):
+    """A request we answer with an error code and a short message."""
+    def __init__(self, code, msg):
+        Exception.__init__(self, msg)
+        self.code, self.msg = code, msg
+
+
+# ---------------------------------------------------------------- small helpers
+def now():
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def note(msg):
+    with lock:
+        state["notes"].append("%s  %s" % (now(), msg))
+        state["notes"] = state["notes"][-40:]
+    # ASCII only: the server's log may not take other letters
+    print(("%s %s" % (now(), msg)).encode("ascii", "backslashreplace").decode("ascii"), flush=True)
+
+
+def error(msg):
+    with lock:
+        state["last_error"] = "%s  %s" % (now(), msg)
+    note("error: " + msg)
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def get_json(url, headers=None, timeout=60, local=False):
+    req = urllib.request.Request(url, headers=dict({"User-Agent": AGENT}, **(headers or {})))
+    with (LOCAL.open if local else urllib.request.urlopen)(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def core(name):
+    """A module of the nahil package, or None while it is missing or broken."""
+    try:
+        return importlib.import_module("nahil." + name)
+    except Exception as e:
+        with lock:
+            state["last_error"] = "%s  nahil.%s: %r" % (now(), name, e)
+        return None
+
+
+def plain(obj):
+    """A dataclass or anything else, as JSON-ready data."""
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        return dataclasses.asdict(obj)
+    return obj
+
+
+# ---------------------------------------------------------------- the core's tables
+def model_table():
+    """model id -> {repo, quant, class, decode_tps, prefill_tps}, from nahil.phones.MODELS."""
+    m = core("phones")
+    table = getattr(m, "MODELS", None) if m else None
+    if not isinstance(table, dict) or not table:
+        return {k: dict(v) for k, v in LOCAL_MODELS.items()}
+    out = {}
+    for mid, v in table.items():
+        v = plain(v)
+        if not isinstance(v, dict):  # a tuple: repo, quant, class, decode, prefill
+            v = dict(zip(("repo", "quant", "class", "decode_tps", "prefill_tps"), v))
+        out[mid] = {"repo": v.get("repo"), "quant": v.get("quant"),
+                    "class": v.get("class") or v.get("cls") or v.get("klass") or "mid",
+                    "decode_tps": v.get("decode_tps", v.get("decode")),
+                    "prefill_tps": v.get("prefill_tps", v.get("prefill"))}
+    return out
+
+
+def population():
+    """The six simulated phones of stage 0."""
+    m = core("phones")
+    if m and hasattr(m, "default_population"):
+        return list(m.default_population())
+    from nahil.types import Phone  # the core is missing: the same population from our copy
+    out = []
+    for i, mid in enumerate(["qwen3.5-0.8b"] * 2 + ["gemma-4-e2b"] * 3 + ["qwen3.5-4b"]):
+        v = LOCAL_MODELS[mid]
+        out.append(Phone(id="p%d" % (i + 1), owner="m%d" % (i + 1), model=mid,
+                         decode_tps=v["decode_tps"], prefill_tps=v["prefill_tps"],
+                         strength={"weak": 1, "mid": 2, "strong": 3}[v["class"]]))
+    return out
+
+
+def phone_view(p, table=None):
+    table = table or model_table()
+    on = p.online is None or any(a <= 0 < b for a, b in p.online)
+    return {"id": p.id, "owner": p.owner, "model": p.model,
+            "class": (table.get(p.model) or {}).get("class", "mid"),
+            "decode_tps": p.decode_tps, "prefill_tps": p.prefill_tps,
+            "strength": p.strength, "online": on}
+
+
+def presets():
+    """name -> Constitution, in the core's order ({} while the core is missing)."""
+    m = core("constitution")
+    p = getattr(m, "PRESETS", None) if m else None
+    if isinstance(p, dict):
+        p = list(p.values())
+    out = {}
+    for c in p or []:
+        if isinstance(c, dict):
+            c = m.from_dict(c)
+        out[c.name] = c
+    return out
+
+
+def preset_views():
+    m = core("constitution")
+    out = []
+    for name, c in presets().items():
+        try:
+            text = m.describe(c)
+        except Exception:
+            text = None
+        try:
+            fields = m.to_dict(c)
+        except Exception:
+            fields = plain(c)
+        out.append({"name": name, "describe": text, "fields": fields})
+    return out
+
+
+# ---------------------------------------------------------------- phone-size model servers
+def init_servers(port):
+    """One entry per model; ports follow the order of the models' table."""
+    for i, (mid, v) in enumerate(model_table().items()):
+        done = os.path.exists(os.path.join(DATA, "models", mid, "complete.txt"))
+        servers[mid] = {"port": port + 1 + i, "repo": v["repo"], "quant": v["quant"],
+                        "class": v["class"], "child": None, "file": None,
+                        "phase": "ready" if FAKE else "asleep" if done else "not downloaded"}
+
+
+def set_phase(mid, p):
+    with lock:
+        old = servers[mid]["phase"]
+        servers[mid]["phase"] = p
+    if old.split("%")[0].rsplit(" ", 1)[0] != p.split("%")[0].rsplit(" ", 1)[0]:
+        note("%s: %s" % (mid, p))  # not for every per cent of a download
+
+
+def healthy(port):
+    try:
+        return get_json("http://127.0.0.1:%d/health" % port, timeout=5, local=True).get("status") == "ok"
+    except Exception:
+        return False
+
+
+def download(url, path, progress=None):
+    """Fetch url into path, going on from a partial file. progress gets whole per cents."""
+    have = os.path.getsize(path) if os.path.exists(path) else 0
+    req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    if have:
+        req.add_header("Range", "bytes=%d-" % have)
+    try:
+        r = urllib.request.urlopen(req, timeout=120)
+    except urllib.error.HTTPError as e:
+        if e.code == 416 and have:  # nothing left to fetch: the file is complete
+            return
+        raise
+    with r:
+        if have and r.status != 206:
+            have = 0
+        total = have + int(r.headers.get("Content-Length") or 0)
+        got, last = have, -1
+        with open(path, "ab" if have else "wb") as f:
+            while True:
+                buf = r.read(4 * 2**20)
+                if not buf:
+                    break
+                f.write(buf)
+                got += len(buf)
+                pc = 100 * got // total if total else 0
+                if progress and pc != last:
+                    progress(pc)
+                    last = pc
+
+
+def find(dirname, filename):
+    for root, _, files in os.walk(dirname):
+        if filename in files:
+            return os.path.join(root, filename)
+    return None
+
+
+def ensure_binary():
+    """The path of llama-server: the llm app's copy, ours, or a fresh download (Windows)."""
+    for d in LLAMA_DIRS:
+        exe = find(d, EXE)
+        if exe:
+            return exe
+    if os.name != "nt":
+        raise RuntimeError("no %s under %s; put one there" % (EXE, LLAMA_DIRS[-1]))
+    bindir = LLAMA_DIRS[-1]
+    os.makedirs(bindir, exist_ok=True)
+    for r in get_json("https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30"):
+        for a in r.get("assets", []):
+            n = a["name"].lower()
+            if "win" in n and "cpu" in n and "x64" in n and n.endswith(".zip"):
+                z = os.path.join(DATA, a["name"])
+                download(a["browser_download_url"], z)
+                zipfile.ZipFile(z).extractall(bindir)
+                note("llama.cpp " + r["tag_name"])
+                return find(bindir, EXE)
+    raise RuntimeError("no Windows CPU x64 build in the last 30 llama.cpp releases")
+
+
+def model_files(names, quant):
+    """The GGUF files of the model itself among a repository's files, the one to load first.
+    A repository also holds helper files with the same quant in their names (mmproj-...,
+    mtp-...): the model is the file with the shortest name, or all the parts of a split one."""
+    hits = sorted(n for n in names if quant.lower() in n.lower() and n.endswith(".gguf")
+                  and "mmproj" not in n.lower())
+    whole = [n for n in hits if not re.search(r"-\d{5}-of-\d{5}\.gguf$", n)]
+    return [min(whole, key=len)] if whole else hits
+
+
+def ensure_model(mid):
+    """The model's GGUF file in DATA/models/<id>/; complete.txt marks a finished download."""
+    s = servers[mid]
+    mdir = os.path.join(DATA, "models", mid)
+    os.makedirs(mdir, exist_ok=True)
+    done = os.path.join(mdir, "complete.txt")
+    have = model_files(os.listdir(mdir), s["quant"])
+    if have and os.path.exists(done):
+        return os.path.join(mdir, have[0])
+    info = get_json("https://huggingface.co/api/models/" + s["repo"])
+    files = model_files([x["rfilename"] for x in info["siblings"]], s["quant"])
+    if not files:
+        raise RuntimeError("no %s GGUF in %s" % (s["quant"], s["repo"]))
+    for fn in files:
+        base = os.path.basename(fn)
+        set_phase(mid, "downloading %s 0%%" % base)
+        download("https://huggingface.co/%s/resolve/main/%s" % (s["repo"], fn),
+                 os.path.join(mdir, base),
+                 lambda pc, base=base: set_phase(mid, "downloading %s %d%%" % (base, pc)))
+    with open(done, "w", encoding="utf-8") as f:
+        f.write(now() + "\n")
+    return os.path.join(mdir, os.path.basename(files[0]))
+
+
+def pid_path(mid):
+    return os.path.join(DATA, "llama-%s.pid" % mid)
+
+
+def start_server(mid, exe):
+    s = servers[mid]
+    flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    log = open(os.path.join(DATA, "llama-%s.log" % mid), "ab")
+    child = subprocess.Popen([exe, "-m", s["file"]] + LLAMA_ARGS + ["--port", str(s["port"])],
+                             stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
+    with lock:
+        s["child"] = child
+    with open(pid_path(mid), "w", encoding="utf-8") as f:
+        f.write(str(child.pid))
+
+
+def kill_leftover(mid):
+    """Stop a llama-server that an earlier run of this script left on our port. Only the
+    process named in our own pid file, and only if it is a llama-server."""
+    path = pid_path(mid)
+    try:
+        with open(path, encoding="utf-8") as f:
+            pid = int(f.read().strip())
+    except (OSError, ValueError):
+        return
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/FI", "PID eq %d" % pid,
+                            "/FI", "IMAGENAME eq " + EXE], capture_output=True)
+        else:
+            with open("/proc/%d/cmdline" % pid, "rb") as f:
+                if b"llama-server" in f.read():
+                    os.kill(pid, signal.SIGTERM)
+    except OSError:
+        pass
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def warm():
+    """Download and start the model servers in the background, unless that is under way.
+    After a try, the next one starts no sooner than a minute later."""
+    if FAKE:
+        return
+    with lock:
+        t = state["warm_thread"]
+        if (t and t.is_alive()) or time.time() - state["warm_at"] < 60:
+            return
+        state["warm_at"] = time.time()
+        t = state["warm_thread"] = threading.Thread(target=warm_run, daemon=True)
+    t.start()
+
+
+def warm_run():
+    state["last_call"] = time.time()
+    try:
+        exe = ensure_binary()
+    except Exception as e:
+        for mid in servers:
+            set_phase(mid, "failed: llama-server: %s" % str(e)[:200])
+        return error("llama-server: %r" % (e,))
+    for mid, s in servers.items():
+        try:
+            c = s["child"]
+            if c is not None and c.poll() is None and healthy(s["port"]):
+                set_phase(mid, "ready")
+                continue
+            s["file"] = ensure_model(mid)
+            set_phase(mid, "starting")
+            if healthy(s["port"]):  # something of ours from an earlier run holds the port
+                kill_leftover(mid)
+                for _ in range(40):
+                    if not healthy(s["port"]):
+                        break
+                    time.sleep(0.25)
+                else:
+                    raise RuntimeError("port %d is held by another program" % s["port"])
+            start_server(mid, exe)
+            for i in range(320):  # about ten minutes
+                if healthy(s["port"]):
+                    break
+                if s["child"].poll() is not None:
+                    raise RuntimeError("llama-server stopped; see llama-%s.log" % mid)
+                time.sleep(0.5 if i < 20 else 2)
+            else:
+                raise RuntimeError("llama-server did not become healthy")
+            set_phase(mid, "ready")
+        except Exception as e:
+            set_phase(mid, "failed: %s" % str(e)[:200])
+            error("%s: %r" % (mid, e))
+    state["last_call"] = time.time()
+
+
+def models_ready():
+    """True when all model servers are up. A server that died is marked asleep."""
+    if FAKE:
+        return True
+    ok = True
+    with lock:
+        for s in servers.values():
+            c = s["child"]
+            if s["phase"] == "ready" and (c is None or c.poll() is not None):
+                s["phase"], s["child"] = "asleep", None
+            ok = ok and s["phase"] == "ready"
+    return ok
+
+
+def stop_models():
+    for mid, s in servers.items():
+        with lock:
+            c, s["child"] = s["child"], None
+        if c is not None:
+            try:
+                c.terminate()
+                c.wait(30)
+            except Exception:
+                pass
+            try:
+                os.remove(pid_path(mid))
+            except OSError:
+                pass
+            set_phase(mid, "asleep")
+
+
+def idle_check():
+    """Stop the model servers after IDLE_S with no model call and nothing to do."""
+    with lock:
+        t = state["warm_thread"]
+        busy = state["running"] or tour["running"] or (t and t.is_alive()) \
+            or any(j["status"] == "waiting" for j in jobs.values())
+        up = any(s["child"] is not None for s in servers.values())
+    if up and not busy and time.time() - state["last_call"] > IDLE_S:
+        stop_models()
+
+
+def keeper():
+    while True:
+        time.sleep(30)
+        try:
+            idle_check()
+        except Exception as e:
+            error("keeper: %r" % (e,))
+
+
+class Counted:
+    """Passes each call to the real model and notes the time, for the idle check."""
+    def __init__(self, inner):
+        self.inner = inner
+
+    def chat(self, model, messages, max_tokens=256, seed=0, temperature=0.0):
+        state["last_call"] = time.time()
+        try:
+            return self.inner.chat(model, messages, max_tokens=max_tokens, seed=seed,
+                                   temperature=temperature)
+        finally:
+            state["last_call"] = time.time()
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+
+def make_model(cached=False):
+    m = core("model")
+    if m is None:
+        raise RuntimeError("the swarm's core is not installed yet (nahil/model.py)")
+    if FAKE:
+        inner = m.FakeModel()
+    else:
+        inner = Counted(m.HttpModel({mid: "http://127.0.0.1:%d" % s["port"]
+                                     for mid, s in servers.items()}))
+    return m.CachedModel(inner, CACHE_PATH) if cached else inner
+
+
+# ---------------------------------------------------------------- members
+def member_of(key):
+    """The account name behind a key, or None. Asks the llm app; remembers for 5 minutes."""
+    key = (key or "").strip()
+    if not key:
+        return None
+    if FAKE:
+        return key[:40]
+    with lock:
+        hit = auth.get(key)
+    if hit and time.time() - hit[1] < AUTH_CACHE_S:
+        return hit[0]
+    try:
+        name = get_json(LLM_APP + "/api/me", headers={"X-Key": key}, timeout=10, local=True).get("name")
+    except urllib.error.HTTPError as e:
+        if e.code not in (401, 403):
+            raise Refuse(503, "the accounts service does not answer; try again soon")
+        name = None
+    except Exception:
+        raise Refuse(503, "the accounts service does not answer; try again soon")
+    with lock:
+        if len(auth) > 2000:
+            auth.clear()
+        auth[key] = (name if isinstance(name, str) and name else None, time.time())
+        return auth[key][0]
+
+
+def sim_of(name):
+    """The simulated phone of a member: the six phones in rotation, by first appearance."""
+    pop = population()
+    with lock:
+        names = read_json(MEMBERS_PATH, {}).get("names", [])
+        if name not in names:
+            names.append(name)
+            write_json(MEMBERS_PATH, {"names": names})
+    return pop[names.index(name) % len(pop)]
+
+
+# ---------------------------------------------------------------- jobs
+def new_job(member, kind, question, docs, constitution):
+    phone = sim_of(member)
+    with lock:
+        state["seq"] += 1
+        job = {"id": secrets.token_hex(6), "seq": state["seq"], "created": time.time(),
+               "member": member, "sim": phone.owner, "phone": phone.id, "kind": kind,
+               "question": question, "docs": docs, "constitution": constitution,
+               "status": "waiting", "entries": [], "outcome": None, "error": None,
+               "stop": False, "run_no": None}
+        jobs[job["id"]] = job
+    wake.set()
+    return job
+
+
+def queue_order():
+    """The waiting jobs, the next to run first: the member with the least work so far,
+    then arrival. Call with the lock held."""
+    waiting = [j for j in jobs.values() if j["status"] == "waiting"]
+    return sorted(waiting, key=lambda j: (work.get(j["member"], 0.0), j["seq"]))
+
+
+def finish(job, status, outcome=None, err=None):
+    """Close a job: keep its outcome, add its work to its member's count, save it."""
+    out = {"answer": None, "full_answer": "", "wait_s": 0.0, "work_s": 0.0, "wasted_s": 0.0,
+           "human_questions": 0, "calls": 0}
+    out.update(outcome or {})
+    with lock:
+        job["status"], job["outcome"], job["error"] = status, out, err
+        job["ended"] = time.time()
+        work[job["member"]] = work.get(job["member"], 0.0) + float(out["work_s"] or 0)
+        saved = {k: v for k, v in job.items() if k != "stop"}
+        done = [j for j in jobs.values() if j["status"] in FINAL]
+        for old in done[:max(0, len(done) - KEEP_JOBS)]:
+            del jobs[old["id"]]
+    try:
+        write_json(os.path.join(JOBS_DIR, job["id"] + ".json"), saved)
+    except Exception as e:
+        error("saving job %s: %r" % (job["id"], e))
+
+
+def run(job):
+    """Run one job with the engine, keeping its board as it grows."""
+    try:
+        eng, types = core("engine"), core("types")
+        cons = presets().get(job["constitution"])
+        if eng is None or cons is None:
+            raise RuntimeError("the swarm's core is not installed yet (nahil/engine.py)")
+        j = types.Job(id=job["id"], owner=job["sim"], kind=job["kind"], question=job["question"],
+                      docs=[types.Doc(id="d%d" % (i + 1), title=d["title"], text=d["text"])
+                            for i, d in enumerate(job["docs"])])
+
+        def on_entry(e):
+            with lock:
+                job["entries"].append(plain(e))
+        out = eng.run_job(j, cons, population(), make_model(), seed=0, on_entry=on_entry,
+                          should_stop=lambda: job["stop"], ask_owner=None)
+        d = plain(out)
+        with lock:  # the outcome's board is the full one; ours may lack a tail
+            full = [plain(e) for e in d.pop("entries", None) or []]
+            job["entries"].extend(full[len(job["entries"]):])
+        status = d.pop("status", "done")
+        d.pop("job_id", None)
+        err = None
+        if status == "failed" and job["entries"]:  # the engine says why on the last line
+            err = str((job["entries"][-1].get("body") or {}).get("error") or "")[:300] or None
+        finish(job, status if status in FINAL else "failed", d, err)
+    except Exception as e:
+        error("job %s: %r" % (job["id"], e))
+        finish(job, "failed", None, str(e)[:300] or repr(e))
+
+
+def runner():
+    """Forever: when the models are up, run the next waiting job."""
+    while True:
+        wake.wait(1)
+        wake.clear()
+        try:
+            with lock:
+                waiting = queue_order()
+            if not waiting or state["hold"]:
+                continue
+            if not models_ready():
+                warm()
+                continue
+            with gate:  # tell the tournament to wait, then wait for its running jobs
+                gate_state["member"] = True
+                while gate_state["tour"] > 0:
+                    gate.wait(1)
+            try:
+                with lock:
+                    waiting = queue_order()
+                    job = waiting[0] if waiting else None
+                    if job:
+                        state["run_no"] += 1
+                        job["status"], job["run_no"] = "running", state["run_no"]
+                        job["started"] = time.time()
+                        state["running"] = job["id"]
+                if job:
+                    run(job)
+            finally:
+                with lock:
+                    state["running"] = None
+                    more = bool(queue_order())
+                with gate:
+                    gate_state["member"] = False
+                    gate.notify_all()
+                if more:
+                    wake.set()
+        except Exception as e:
+            error("runner: %r" % (e,))
+
+
+def load_jobs():
+    """At start: every member's work so far, and the newest saved jobs for the page."""
+    old = []
+    for fn in os.listdir(JOBS_DIR):
+        j = read_json(os.path.join(JOBS_DIR, fn), None) if fn.endswith(".json") else None
+        if isinstance(j, dict) and JOB_ID.match(str(j.get("id", ""))) and j.get("member"):
+            work[j["member"]] = work.get(j["member"], 0.0) + float((j.get("outcome") or {}).get("work_s") or 0)
+            old.append(j)
+    old.sort(key=lambda j: j.get("created", 0))
+    for j in old[-30:]:
+        j["stop"] = False
+        j["seq"] = 0
+        jobs[j["id"]] = j
+
+
+def find_job(jid):
+    """A job from memory or from its saved file, or None."""
+    if not JOB_ID.match(jid):
+        return None
+    with lock:
+        j = jobs.get(jid)
+    return j or read_json(os.path.join(JOBS_DIR, jid + ".json"), None)
+
+
+def may_stop(name, job):
+    if name == OWNER or name == job["member"]:
+        return True
+    c = presets().get(job["constitution"])
+    return bool(c) and c.stop == "any_member"
+
+
+def job_view(job, since, name):
+    with lock:
+        pos = None
+        if job["status"] == "running":
+            pos = 0
+        elif job["status"] == "waiting":
+            ahead = queue_order()
+            busy = any(j["status"] == "running" for j in jobs.values())
+            pos = ahead.index(job) + 1 + (1 if busy else 0) if job in ahead else None
+        entries = job["entries"][since:]
+        return {"id": job["id"], "member": job["member"], "sim": job["sim"], "phone": job["phone"],
+                "kind": job["kind"], "question": job["question"], "constitution": job["constitution"],
+                "status": job["status"], "position": pos, "entries": entries,
+                "next": since + len(entries), "outcome": job["outcome"], "error": job["error"],
+                "run_no": job.get("run_no"), "may_stop": job["status"] not in FINAL and may_stop(name, job),
+                "models_ready": models_ready()}
+
+
+def recent_jobs():
+    with lock:
+        last = sorted(jobs.values(), key=lambda j: j.get("created", 0), reverse=True)[:30]
+        return [{"id": j["id"], "member": j["member"], "kind": j["kind"],
+                 "question": j["question"][:300], "constitution": j["constitution"],
+                 "status": j["status"], "answer": (j["outcome"] or {}).get("answer")} for j in last]
+
+
+def check_ask(req):
+    """The cleaned fields of an api/ask request, or Refuse."""
+    kind = req.get("kind")
+    if kind not in ("read", "opinion"):
+        raise Refuse(400, 'kind must be "read" or "opinion"')
+    q = req.get("question")
+    if not isinstance(q, str) or not q.strip():
+        raise Refuse(400, "write a question")
+    q = q.strip()
+    if len(q) > MAX_QUESTION:
+        raise Refuse(400, "the question is too long: %d characters, up to %d" % (len(q), MAX_QUESTION))
+    docs = []
+    if kind == "read":
+        raw = req.get("docs")
+        if not isinstance(raw, list) or not raw:
+            raise Refuse(400, "a reading job needs at least one document")
+        if len(raw) > MAX_DOCS:
+            raise Refuse(400, "too many documents: %d, up to %d" % (len(raw), MAX_DOCS))
+        for i, d in enumerate(raw):
+            if not isinstance(d, dict) or not isinstance(d.get("text"), str) or not d["text"].strip():
+                raise Refuse(400, "document %d has no text" % (i + 1))
+            title = d.get("title") if isinstance(d.get("title"), str) else ""
+            docs.append({"title": title.strip()[:200] or "document %d" % (i + 1), "text": d["text"]})
+        total = sum(len(d["title"]) + len(d["text"]) for d in docs)
+        if total > MAX_DOC_CHARS:
+            raise Refuse(400, "the documents are too long: %d characters in total, up to %d"
+                         % (total, MAX_DOC_CHARS))
+    known = presets()
+    if not known:
+        raise Refuse(503, "the swarm's core is not installed yet")
+    cons = req.get("constitution") or next(iter(known))
+    if cons not in known:
+        raise Refuse(400, "unknown constitution; one of: %s" % ", ".join(known))
+    return kind, q, docs, cons
+
+
+# ---------------------------------------------------------------- tournament
+def gated_run_job(*args, **kw):
+    """engine.run_job for the tournament: it waits while a member's job waits or runs."""
+    eng = core("engine")
+    with gate:
+        while not tour["stop"]:
+            with lock:
+                waiting = any(j["status"] == "waiting" for j in jobs.values()) and not state["hold"]
+            if not (gate_state["member"] or waiting):
+                break
+            gate.wait(0.5)
+        gate_state["tour"] += 1
+    try:
+        return eng.run_job(*args, **kw)
+    finally:
+        with gate:
+            gate_state["tour"] -= 1
+            gate.notify_all()
+
+
+def tour_progress(*args, **kw):
+    """Keep what the tournament tells us: done, total and the current row, in any form."""
+    d = dict(kw)
+    if len(args) == 1 and isinstance(args[0], dict):
+        d.update(args[0])
+    else:
+        d.update(zip(("done", "total", "row"), args))
+    with lock:
+        for k in ("done", "total"):
+            if isinstance(d.get(k), (int, float)):
+                tour[k] = int(d[k])
+        row = d.get("row", d.get("current"))
+        if row is not None:
+            tour["row"] = plain(row)
+
+
+def tour_run(n_read, n_opinion, seed, names):
+    model = None
+    try:
+        t, ev = core("tournament"), core("evalset")
+        tasks = list(ev.generate_read(n_read, seed)) + list(ev.generate_opinion(n_opinion, seed))
+        known = presets()
+        cons = [known[n] for n in names]
+        while not models_ready():
+            if tour["stop"]:
+                return
+            warm()
+            time.sleep(1)
+        model = make_model(cached=True)
+        res = t.run(cons, tasks, population(), model, gated_run_job, seed=seed,
+                    out_path=TOUR_PATH, progress=tour_progress, should_stop=lambda: tour["stop"],
+                    alone=known.get("alone"))
+        try:
+            fresh = os.path.getmtime(TOUR_PATH) >= tour["started"] - 1
+        except OSError:
+            fresh = False
+        if isinstance(res, dict) and not fresh:  # the tournament did not save it itself
+            write_json(TOUR_PATH, res)
+    except Exception as e:
+        with lock:
+            tour["error"] = str(e)[:300] or repr(e)
+        error("tournament: %r" % (e,))
+    finally:
+        if hasattr(model, "close"):
+            model.close()  # the cache's file
+        with lock:
+            tour["running"], tour["ended"] = False, time.time()
+        note("tournament ended")
+
+
+def tour_start(req):
+    if core("tournament") is None or core("evalset") is None or core("engine") is None:
+        raise Refuse(503, "the tournament is not installed yet (nahil/tournament.py)")
+    try:
+        n_read, n_op = int(req.get("read") or 0), int(req.get("opinion") or 0)
+        seed = int(req.get("seed") or 0)
+    except (TypeError, ValueError):
+        raise Refuse(400, "read, opinion and seed must be whole numbers")
+    if not (0 <= n_read <= MAX_READ and 0 <= n_op <= MAX_OPINION) or n_read + n_op == 0:
+        raise Refuse(400, "up to %d reading tasks and %d opinion tasks, and at least one task"
+                     % (MAX_READ, MAX_OPINION))
+    known = presets()
+    names = req.get("constitutions")
+    if names is None:
+        names = list(known)
+    if not isinstance(names, list) or not names or any(n not in known for n in names):
+        raise Refuse(400, "constitutions must be null or a list of: %s" % ", ".join(known))
+    # The tournament keeps the name "alone" for its own baselines (one phone alone).
+    names = [n for n in names if n != "alone" and not n.startswith("alone@")]
+    if not names:
+        raise Refuse(400, '"alone" is always run as the baseline; name another constitution too')
+    with lock:
+        if tour["running"]:
+            raise Refuse(409, "a tournament is already running")
+        tour.update({"running": True, "stop": False, "done": 0, "total": 0, "row": None,
+                     "error": None, "started": time.time(), "ended": None})
+    note("tournament started: %d reading, %d opinion, seed %d" % (n_read, n_op, seed))
+    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names), daemon=True).start()
+
+
+tour_file = {"stamp": None, "short": None}  # the saved results without the long lists
+
+
+def tour_view(full=False):
+    """The tournament's progress and its saved results. The file also lists every single
+    job; the page does not need that, so it is left out unless full is asked for."""
+    with lock:
+        out = {k: tour[k] for k in ("running", "done", "total", "row", "error", "started", "ended")}
+    out["available"] = core("tournament") is not None
+    if full:
+        out["results"] = read_json(TOUR_PATH, None)
+        return out
+    try:
+        st = os.stat(TOUR_PATH)
+        stamp = (st.st_mtime, st.st_size)
+    except OSError:
+        stamp = None
+    with lock:
+        if stamp != tour_file["stamp"]:
+            res = read_json(TOUR_PATH, None) if stamp else None
+            if isinstance(res, dict):
+                res = {k: v for k, v in res.items() if k != "tasks"}
+                if isinstance(res.get("meta"), dict):
+                    res["meta"] = {k: v for k, v in res["meta"].items() if k != "task_ids"}
+            tour_file.update(stamp=stamp, short=res)
+        out["results"] = tour_file["short"]
+    return out
+
+
+# ---------------------------------------------------------------- state and status
+def state_view():
+    table = model_table()
+    with lock:
+        models = [{"id": mid, "repo": s["repo"], "quant": s["quant"], "class": s["class"],
+                   "phase": s["phase"]} for mid, s in servers.items()]
+        queue = sum(1 for j in jobs.values() if j["status"] == "waiting")
+        out = {"models": models, "queue": queue,
+               "busy": any(j["status"] == "running" for j in jobs.values()),
+               "tournament": {"running": tour["running"]}, "fake": FAKE,
+               "limits": {"question": MAX_QUESTION, "docs": MAX_DOCS, "doc_chars": MAX_DOC_CHARS,
+                          "read": MAX_READ, "opinion": MAX_OPINION}}
+    out["phones"] = [phone_view(p, table) for p in population()]
+    out["presets"] = preset_views()
+    return out
+
+
+def status_text():
+    with lock:
+        lines = ["nahil on 127.0.0.1:%d  (%s)%s" % (state["port"], now(), "  FAKE models" if FAKE else ""),
+                 "data: " + DATA, ""]
+        for mid, s in servers.items():
+            lines.append("%-16s port %d  %s" % (mid, s["port"], s["phase"]))
+        lines += ["", "queue: %d waiting, %s" % (
+            sum(1 for j in jobs.values() if j["status"] == "waiting"),
+            "one running" if state["running"] else "none running"),
+            "tournament: %s, %d of %d" % ("running" if tour["running"] else "not running",
+                                          tour["done"], tour["total"]),
+            "work so far: %.0f phone-seconds for %d members" % (sum(work.values()), len(work)),
+            "last error: %s" % (state["last_error"] or "none"), "", "== notes"] + state["notes"]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- http
+class Handler(BaseHTTPRequestHandler):
+    def send(self, code, body, ctype):
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def jsend(self, code, obj):
+        self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
+
+    def member(self):
+        name = member_of(self.headers.get("X-Key", ""))
+        if not name:
+            raise Refuse(403, "sign in needed")
+        return name
+
+    def body_json(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise Refuse(400, "bad request")
+        if n > MAX_BODY:
+            raise Refuse(413, "the request is too large")
+        try:
+            req = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        except ValueError:
+            raise Refuse(400, "the body is not valid JSON")
+        if not isinstance(req, dict):
+            raise Refuse(400, "the body must be a JSON object")
+        return req
+
+    def answer(self, method):
+        """Every request passes here, so a bad one never stops the server."""
+        try:
+            u = urllib.parse.urlparse(self.path)
+            path = u.path.rstrip("/") or "/"
+            query = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+            if method == "GET":
+                self.get(path, query)
+            else:
+                self.post(path)
+        except Refuse as e:
+            self.jsend(e.code, {"error": e.msg})
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:
+            error("request %s %s: %r" % (method, self.path[:80], e))
+            try:
+                self.jsend(500, {"error": "server error: %s" % (str(e)[:200] or repr(e))})
+            except Exception:
+                pass
+
+    def do_GET(self):
+        self.answer("GET")
+
+    def do_POST(self):
+        self.answer("POST")
+
+    def get(self, path, query):
+        if path in ("/", "/index.html"):
+            with open(os.path.join(HERE, "index.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path == "/status":
+            return self.send(200, status_text(), "text/plain; charset=utf-8")
+        if path == "/api/state":
+            return self.jsend(200, state_view())
+        if path == "/api/tournament":
+            return self.jsend(200, tour_view(full=query.get("full") == "1"))
+        if not path.startswith("/api/"):
+            return self.send(404, "not found\n", "text/plain; charset=utf-8")
+        name = self.member()
+        if path == "/api/me":
+            p = sim_of(name)
+            return self.jsend(200, {"name": name, "owner": name == OWNER, "member": p.owner,
+                                    "phone": phone_view(p)})
+        if path == "/api/jobs":
+            return self.jsend(200, {"jobs": recent_jobs()})
+        if path.startswith("/api/job/"):
+            job = find_job(path[len("/api/job/"):])
+            if not job:
+                raise Refuse(404, "no such job")
+            try:
+                since = max(0, int(query.get("since", 0)))
+            except ValueError:
+                raise Refuse(400, "since must be a whole number")
+            return self.jsend(200, job_view(job, since, name))
+        raise Refuse(404, "not found")
+
+    def post(self, path):
+        if not path.startswith("/api/"):
+            return self.send(404, "not found\n", "text/plain; charset=utf-8")
+        name = self.member()
+        req = self.body_json()
+        if path == "/api/ask":
+            kind, q, docs, cons = check_ask(req)
+            with lock:
+                mine = sum(1 for j in jobs.values() if j["member"] == name and j["status"] == "waiting")
+            if mine >= MAX_WAITING:
+                raise Refuse(429, "you already have %d jobs waiting" % mine)
+            job = new_job(name, kind, q, docs, cons)
+            if not models_ready():
+                warm()
+            return self.jsend(200, {"id": job["id"]})
+        if path == "/api/warm":
+            warm()
+            with lock:
+                return self.jsend(200, {"models": {mid: s["phase"] for mid, s in servers.items()}})
+        m = re.match(r"^/api/job/([a-f0-9]{12})/stop$", path)
+        if m:
+            with lock:
+                job = jobs.get(m.group(1))
+            if not job:
+                raise Refuse(404, "no such job, or it ended long ago")
+            if not may_stop(name, job):
+                raise Refuse(403, "only %s may stop this job" % job["member"])
+            with lock:
+                job["stop"] = True
+                waiting = job["status"] == "waiting"
+                if waiting:
+                    job["status"] = "stopped"  # out of the queue at once
+            if waiting:
+                finish(job, "stopped")
+            return self.jsend(200, {"ok": True, "status": job["status"]})
+        if path in ("/api/tournament/start", "/api/tournament/stop"):
+            if name != OWNER:
+                raise Refuse(403, "only %s can do this" % OWNER)
+            if path.endswith("start"):
+                tour_start(req)
+            else:
+                with lock:
+                    tour["stop"] = True
+                with gate:
+                    gate.notify_all()
+            return self.jsend(200, {"ok": True, "running": tour["running"]})
+        raise Refuse(404, "not found")
+
+    def log_message(self, fmt, *args):
+        pass
+
+
+def make_server(port):
+    """Set everything up and return the HTTP server (not yet serving). Port 0: any free port."""
+    os.makedirs(JOBS_DIR, exist_ok=True)
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    httpd.daemon_threads = True
+    state["port"] = httpd.server_address[1]
+    init_servers(state["port"])
+    load_jobs()
+    threading.Thread(target=runner, daemon=True).start()
+    if not FAKE:
+        threading.Thread(target=keeper, daemon=True).start()
+    return httpd
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 6201
+    httpd = make_server(port)
+    print("nahil on 127.0.0.1:%d, data in %s%s" % (port, DATA, ", fake models" if FAKE else ""), flush=True)
+    httpd.serve_forever()

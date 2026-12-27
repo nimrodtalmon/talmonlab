@@ -133,5 +133,15 @@
       "DATA": "C:\\sites\\crowd-data"
     },
     "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 6101"
+  },
+  {
+    "name": "nahil",
+    "repo": "https://github.com/nimrodtalmon/talmonlab.git",
+    "port": 6201,
+    "workdir": "C:\\sites\\nahil\\server\\nahil",
+    "env": {
+      "DATA": "C:\\sites\\nahil-data"
+    },
+    "start": "& (Get-Content 'C:\\sites\\python.txt' -TotalCount 1) server.py 6201"
   }
 ]

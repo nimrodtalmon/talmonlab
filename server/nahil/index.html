@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נחיל</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#f6f5f1; --card:#fff; --text:#1f2328; --muted:#6b6f76; --line:#e4e2dc; --soft:#eeece6;
+  --honey:#d99a00; --weak:#e0a100; --mid:#2a9d8f; --strong:#6a4fc4; --bad:#c0392b; --ok:#2e8b57; --btn:#1f2328; --btnText:#fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181b; --card:#1f2226; --text:#e8e6e1; --muted:#9a9ea5; --line:#2e3237; --soft:#262a2f;
+    --btn:#e8e6e1; --btnText:#16181b; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text);
+  font-size: 16px; line-height: 1.45; overflow-x: hidden; }
+[hidden] { display: none !important; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; gap: 8px; padding-top: 10px; }
+.top svg { width: 30px; height: 30px; flex: none; }
+h1 { font-size: 1.45rem; margin: 0; flex: 1; min-width: 0; }
+.who { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.who .chip { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { margin: 2px 0 8px; color: var(--muted); font-size: .9rem; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs button { font: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 4px;
+  color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--honey); font-weight: 650; }
+main.wrap { padding-top: 14px; padding-bottom: 70px; }
+h2 { font-size: 1rem; margin: 18px 0 6px; }
+p { margin: 6px 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: .8em; max-width: 100%; overflow-wrap: anywhere; }
+.chip { background: var(--soft); border-radius: 999px; padding: 1px 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+label { display: block; font-size: .9rem; color: var(--muted); margin: 12px 0 4px; }
+input, textarea { font: inherit; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--text); }
+textarea { resize: none; display: block; }
+textarea:disabled { background: var(--soft); }
+#question { height: 84px; }
+#docs { height: 150px; }
+.btn { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px;
+  padding: 10px 16px; cursor: pointer; }
+.btn.primary { background: var(--btn); color: var(--btnText); border-color: var(--btn); font-weight: 650; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.small { padding: 4px 10px; font-size: .85rem; }
+.btn.wide { width: 100%; margin-top: 14px; padding: 13px; font-size: 1.05rem; }
+.linkbtn { font: inherit; font-size: .85rem; background: none; border: 0; color: var(--muted); text-decoration: underline;
+  cursor: pointer; padding: 4px; }
+.line { min-height: 1.5em; font-size: .9rem; color: var(--muted); margin: 6px 0; }
+.line.bad, .bad { color: var(--bad); }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kinds button { font: inherit; text-align: start; background: var(--card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px; cursor: pointer; min-width: 0; }
+.kinds button b { display: block; font-size: 1.05rem; }
+.kinds button span { display: block; font-size: .82rem; color: var(--muted); }
+.kinds button[aria-checked="true"], .chips button[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--honey); border-color: var(--honey); }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; }
+.chips button { flex: none; font: inherit; background: var(--card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.cons { height: 272px; overflow-y: auto; padding: 4px 12px; }
+.cons div { display: grid; grid-template-columns: 7em 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line);
+  font-size: .9rem; }
+.cons div:last-child { border-bottom: 0; }
+.cons b { font-weight: 600; color: var(--muted); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.weak { --c: var(--weak); } .mid { --c: var(--mid); } .strong { --c: var(--strong); }
+.dot.weak, .dot.mid, .dot.strong { background: var(--c); }
+.mine { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); margin: 0 0 12px; }
+/* a job: its question, its answer, its board */
+.jq { font-weight: 600; max-height: 3em; overflow: hidden; overflow-wrap: anywhere; margin: 0 0 8px; }
+.answer { height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
+.answer .big { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.answer .wait { margin: auto; color: var(--muted); text-align: center; }
+.answer .full { font-size: .9rem; color: var(--muted); white-space: pre-wrap; }
+.board { height: 44vh; min-height: 220px; max-height: 420px; overflow-y: auto; padding: 0; }
+.row { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; padding: 8px 10px; border-bottom: 1px solid var(--line);
+  align-items: center; }
+.row svg { width: 20px; height: 20px; color: var(--muted); }
+.row.k-answer svg { color: var(--honey); } .row.k-dispute svg, .row.k-stop svg, .row.k-vanish svg { color: var(--bad); }
+.row.k-check svg { color: var(--ok); }
+.row .head { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; font-size: .9rem; }
+.row .t { color: var(--muted); }
+.row .body { grid-column: 2 / 4; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; max-height: 4.4em; overflow: hidden; }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: .9rem; }
+.acts { display: flex; gap: 8px; margin-top: 10px; }
+.acts .btn { flex: 1; }
+.hide { visibility: hidden; }
+/* the swarm */
+.phones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 560px) { .phones { grid-template-columns: repeat(3, 1fr); } }
+.phone { display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; align-items: center; min-width: 0; padding: 10px; }
+.phone svg { width: 34px; height: 44px; grid-row: 1 / 4; color: var(--c); }
+.phone .cl { font-weight: 650; display: flex; align-items: center; gap: 6px; }
+.phone .ltr { color: var(--muted); }
+.phone .on { font-size: .8rem; color: var(--ok); } .phone .off { font-size: .8rem; color: var(--muted); }
+.phone.me { box-shadow: inset 0 0 0 2px var(--honey); border-color: var(--honey); }
+.phone .tag { grid-column: 1 / 3; font-size: .78rem; color: var(--honey); font-weight: 650; min-height: 1.2em; }
+.models > div { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.models > div:last-child { border-bottom: 0; }
+.models .ph { margin-inline-start: auto; font-size: .9rem; }
+.models .detail { flex-basis: 100%; color: var(--bad); }
+.jobs { height: 232px; overflow-y: auto; padding: 0; }
+.jobs button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; font: inherit; text-align: start;
+  background: none; color: var(--text); border: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; cursor: pointer; }
+.jobs button.sel { background: var(--soft); }
+.jobs .q, .jobs .a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.jobs .a { grid-column: 1 / 3; font-size: .85rem; color: var(--muted); }
+/* the tournament */
+.results { max-height: 62vh; overflow-y: auto; padding: 0; }
+.trow { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.trow.best { box-shadow: inset 4px 0 0 var(--honey), inset -4px 0 0 var(--honey); }
+.trow .h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.trow .acc { margin-inline-start: auto; font-size: 1.25rem; font-weight: 700; }
+.trow .tagbest { font-size: .78rem; color: var(--honey); font-weight: 650; }
+.bar { height: 6px; background: var(--soft); border-radius: 3px; margin: 6px 0; position: relative; overflow: hidden; }
+.bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--honey); border-radius: 3px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stats div { min-width: 0; font-size: .8rem; color: var(--muted); }
+.stats b { display: block; color: var(--text); font-size: .9rem; font-weight: 600; }
+.stats b.ltr, .trow .acc .ltr { font-family: inherit; text-align: right; }
+.trow .acc .ltr { font-size: 1em; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#toast { position: fixed; inset-inline: 14px; bottom: 14px; margin: 0 auto; max-width: 420px; background: var(--btn);
+  color: var(--btnText); border-radius: 10px; padding: 10px 14px; text-align: center; z-index: 9; font-size: .9rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-job" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.2"/></g></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6M10 12l9-6M10 12h9M10 12l9 6"/></g></symbol>
+    <symbol id="i-piece" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></g></symbol>
+    <symbol id="i-claim" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M8.5 8.5 12 12l3.5-3.5M6 15h12v5H6z"/></g></symbol>
+    <symbol id="i-result" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16H7zM10 8h4M10 12h4M10 16h2"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></g></symbol>
+    <symbol id="i-dispute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 6 13h5l-1 8 8-11h-5z"/></g></symbol>
+    <symbol id="i-human" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></g></symbol>
+    <symbol id="i-vanish" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3.5"/></g></symbol>
+    <symbol id="i-retake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></g></symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 7M18 5l-6 7M12 12v8"/></g></symbol>
+    <symbol id="i-answer" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></g></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 31"><rect x="3" y="1.5" width="18" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.5 25h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#d99a00" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M16 3l5 2.9v5.8L16 14.6l-5-2.9V5.9z"/><path d="M9.5 14.3l5 2.9V23l-5 2.9-5-2.9v-5.8z"/><path d="M22.5 14.3l5 2.9V23l-5 2.9-5-2.9v-5.8z"/></g></svg>
+      <h1>נחיל</h1>
+      <div class="who" id="who" hidden><span class="ltr chip" id="meName"></span><button class="linkbtn" id="outBtn" type="button">יציאה</button></div>
+    </div>
+    <p class="sub">הטלפונים של כולנו עונים יחד על שאלה אחת.</p>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="ask" aria-selected="true">לשאול</button>
+      <button type="button" role="tab" data-tab="swarm" aria-selected="false">הנחיל</button>
+      <button type="button" role="tab" data-tab="tour" aria-selected="false">טורניר</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1: ask -->
+  <section id="tab-ask">
+    <div class="empty" id="loading">טוען…</div>
+    <form id="signin" class="card" hidden>
+      <p>שואלים שאלה, ושישה טלפונים קטנים מחלקים ביניהם את העבודה, בודקים זה את זה ומחזירים תשובה אחת. הכל גלוי על הלוח.</p>
+      <p>כדי לשאול נכנסים עם חשבון המעבדה.</p>
+      <p class="muted" id="signHint">אין חשבון? בוחרים שם ונכנסים עם הסיסמה של המעבדה.</p>
+      <label for="uname">שם</label>
+      <input id="uname" type="text" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <div id="passBox">
+        <label for="upass">סיסמה</label>
+        <input id="upass" type="password" dir="ltr" autocomplete="current-password">
+      </div>
+      <button class="btn primary wide" type="submit">כניסה</button>
+      <div class="line bad" id="signErr" role="alert"></div>
+    </form>
+
+    <form id="compose" hidden>
+      <div class="mine" id="mineAsk"></div>
+      <div class="kinds" role="radiogroup" aria-label="סוג העבודה">
+        <button type="button" role="radio" data-kind="read" aria-checked="true"><b>לקרוא הרבה</b><span>שאלה על מסמכים שמדביקים כאן</span></button>
+        <button type="button" role="radio" data-kind="opinion" aria-checked="false"><b>דעה שנייה</b><span>שאלה בלי מסמכים</span></button>
+      </div>
+      <label for="question">השאלה</label>
+      <textarea id="question" dir="auto" maxlength="2000"></textarea>
+      <label for="docs">המסמכים. בין מסמך למסמך שורה של שלושה מקפים. השורה הראשונה של כל מסמך היא הכותרת שלו.</label>
+      <textarea id="docs" dir="auto"></textarea>
+      <div class="line" id="docCount"></div>
+      <h2>חוקת העבודה: איך הנחיל מתחלק בעבודה</h2>
+      <div class="chips" id="consChips" role="radiogroup" aria-label="חוקת העבודה"></div>
+      <div class="card cons" id="consBox"></div>
+      <button class="btn primary wide" type="submit" id="sendBtn">לשלוח לנחיל</button>
+      <div class="line bad" id="askErr" role="alert"></div>
+    </form>
+
+    <div id="jobView" hidden>
+      <div id="askBoard"></div>
+    </div>
+  </section>
+
+  <!-- 2: the swarm -->
+  <section id="tab-swarm" hidden>
+    <p class="muted">בשלב הזה הטלפונים מדומים: שישה טלפונים שרצים על השרת של המעבדה, ובכל אחד מודל קטן.</p>
+    <div class="phones" id="phones"></div>
+    <h2>המודלים</h2>
+    <div class="card models" id="models"></div>
+    <div class="line"><button class="btn small" type="button" id="warmBtn" hidden>להעיר את המודלים</button></div>
+    <h2>עבודות אחרונות של כולם</h2>
+    <div class="card jobs" id="jobs"></div>
+    <h2>הלוח של העבודה</h2>
+    <div id="swarmBoard"></div>
+  </section>
+
+  <!-- 3: the tournament -->
+  <section id="tab-tour" hidden>
+    <p class="muted">כל שורה היא חוקת עבודה אחרת, או טלפון אחד לבד, וכולן קיבלו בדיוק את אותן משימות. הדיוק הוא החלק מהן שנענה נכון. השיפור הוא ההפרש בדיוק מול הטלפון של השואל כשהוא עובד לבד ומקבל אותו זמן המתנה.</p>
+    <div class="line" id="tourLine"></div>
+    <div class="card results" id="results"></div>
+    <form id="tourForm" hidden>
+      <h2>טורניר חדש</h2>
+      <div class="two">
+        <div><label for="nRead">משימות קריאה</label><input id="nRead" type="number" inputmode="numeric" min="0" max="60" value="20" dir="ltr"></div>
+        <div><label for="nOpinion">משימות דעה</label><input id="nOpinion" type="number" inputmode="numeric" min="0" max="80" value="20" dir="ltr"></div>
+      </div>
+      <div class="acts">
+        <button class="btn primary" type="submit" id="tourStart">להתחיל</button>
+        <button class="btn" type="button" id="tourStop">לעצור</button>
+      </div>
+    </form>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'talmonlab-llm-key';       // the same sign-in as the lab's model page
+  var TEST_KEY = 'nahil-test-key';     // only when the server runs with fake models
+  var LIMIT = { question: 2000, docs: 40, doc_chars: 60000 };
+  var S = { state: null, me: null, key: null, ready: false, tab: 'ask', kind: 'read', cons: null, tour: null, ticks: 0 };
+
+  // ---- Hebrew for the server's words
+  var HE = {
+    cls: { weak: 'חלש', mid: 'בינוני', strong: 'חזק' },
+    kind: { job: 'שאלה', split: 'חלוקה', piece: 'חלק חדש', claim: 'לקח חלק', result: 'תוצאה', check: 'בדיקה',
+            dispute: 'מחלוקת', human: 'שאלה לאדם', vanish: 'טלפון נעלם', retake: 'חלק נפתח מחדש', merge: 'איחוד',
+            answer: 'תשובה', stop: 'עצירה' },
+    field: ['חלוקה וסיכום', 'מי מקבל חלק', 'כמה לכל חלק', 'בדיקה', 'טלפון שנעלם', 'מחלוקת', 'מי עוצר'],
+    split: { code: 'התוכנה מחלקת', phone: 'הטלפון המוביל מחלק' },
+    lead: { asker: 'הטלפון של השואל מוביל ומסכם', strongest: 'הטלפון החזק ביותר מוביל ומסכם' },
+    merge: { lead: '', majority: 'בדעה שנייה התשובה הנפוצה מנצחת' },
+    assign: { deal: 'לפי תור', deal_strength: 'לפי מהירות הטלפון', claim: 'טלפון פנוי לוקח את החלק הבא' },
+    check: { none: 'בלי בדיקה', peer: 'טלפון אחר בודק מול המקור', majority: 'העותקים צריכים להסכים' },
+    dispute: { drop: 'התוצאה נשארת בחוץ', redo: 'טלפון אחר עושה שוב', strongest: 'הטלפון החזק ביותר מכריע',
+               ask_owner: 'שואלים את מי ששאל' },
+    stop: { owner: 'רק מי ששאל', any_member: 'כל חבר' },
+    preset: { alone: 'לבד', fast: 'מהיר', board: 'לוח', foreman: 'מנהל עבודה', pairs: 'זוגות', vote: 'הצבעה',
+              careful: 'זהיר' },
+    verdict: { supported: 'המקור תומך בתוצאה', unsupported: 'המקור לא תומך בתוצאה',
+               skipped: 'אין טלפון אחר שיבדוק, התוצאה מתקבלת', split: 'העותקים לא מסכימים',
+               accepted: 'העותקים מסכימים', rejected: 'העותקים מסכימים שאין כאן תשובה' }
+  };
+  // A constitution's name: in Hebrew when we know it, otherwise as it is, left to right.
+  // "alone@x" is the tournament's baseline: one phone alone, given the waiting time of x.
+  function presetName(name, cls) {
+    var at = String(name).indexOf('alone@') === 0, base = at ? name.slice(6) : name, he = HE.preset[base];
+    if (!at) return el('span', (cls || '') + (he ? '' : ' ltr'), he || name);
+    var w = el('span', cls || '');
+    w.appendChild(el('span', null, 'לבד, בזמן ההמתנה של '));
+    w.appendChild(el('span', he ? null : 'ltr', he || base));
+    return w;
+  }
+
+  // ---- small tools
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function icon(name) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#i-' + name);
+    s.setAttribute('aria-hidden', 'true');
+    s.appendChild(u);
+    return s;
+  }
+  function store(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) {}
+    return null;
+  }
+  var toastTimer = null;
+  function toast(text) {
+    $('toast').textContent = text; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').hidden = true; }, 4000);
+  }
+  // One call to this app. Never throws: {status: 0} means the server was not reached.
+  async function api(path, body) {
+    try {
+      var opt = { headers: { 'X-Key': S.key || '', 'Content-Type': 'application/json' } };
+      if (body !== undefined) { opt.method = 'POST'; opt.body = JSON.stringify(body); }
+      var r = await fetch(path, opt);
+      var data = await r.json().catch(function () { return {}; });
+      return { status: r.status, data: data };
+    } catch (e) {
+      return { status: 0, data: {} };
+    }
+  }
+  function sayError(status) {
+    if (status === 0) return 'אין חיבור לשרת. נסו שוב בעוד רגע.';
+    if (status === 403) return 'צריך להיכנס מחדש.';
+    if (status === 429) return 'יש כבר הרבה עבודות שלך בתור.';
+    if (status === 503) return 'השרת עוד לא מוכן. נסו שוב בעוד רגע.';
+    if (status === 400) return 'הבקשה לא התקבלה. כדאי לבדוק את השאלה ואת המסמכים.';
+    return 'משהו השתבש. נסו שוב.';
+  }
+  // Simulated seconds in words.
+  function dur(s) {
+    s = Math.round(s || 0);
+    if (s < 1) return 'פחות משנייה';
+    if (s === 1) return 'שנייה אחת';
+    if (s < 120) return s + ' שניות';
+    var m = Math.round(s / 60);
+    if (m < 120) return m + ' דקות';
+    return (Math.round(s / 360) / 10) + ' שעות';
+  }
+  function clock(t) {
+    t = Math.max(0, Math.round(t || 0));
+    return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2);
+  }
+  function phoneOf(id) {
+    var ps = (S.state && S.state.phones) || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
+    return null;
+  }
+  function phoneChip(id) {
+    var p = phoneOf(id), w = el('span', 'chip');
+    w.style.display = 'inline-flex'; w.style.alignItems = 'center'; w.style.gap = '5px';
+    w.appendChild(el('i', 'dot ' + (p ? p['class'] : '')));
+    w.appendChild(el('span', 'ltr', id));
+    if (p) w.title = HE.cls[p['class']] || '';
+    return w;
+  }
+  // One board entry in words: he is our Hebrew, raw is text of the member or of a model.
+  function entryWords(e) {
+    var b = e.body && typeof e.body === 'object' ? e.body : {}, he = '', raw = '';
+    switch (e.kind) {
+      case 'job': raw = b.question || ''; break;
+      case 'split':
+        he = (b.how === 'phone' ? 'הטלפון המוביל חילק את העבודה' : 'התוכנה חילקה את העבודה') +
+          (b.pieces === 1 ? ' לחלק אחד' : ' ל-' + (b.pieces || 0) + ' חלקים');
+        raw = (b.hints || []).join(' | '); break;
+      case 'piece':
+        he = b.why ? 'אין טלפון אחר שיעשה עותק נוסף' : (b.words ? b.words + ' מילים' : '');
+        raw = b.title || ''; break;
+      case 'claim': he = b.how === 'restart' ? 'מתחיל את החלק מחדש' : ''; break;
+      case 'result':
+        if ('found' in b) { he = b.found ? '' : 'לא נמצא כאן דבר'; raw = b.text || ''; }
+        else { raw = b.answer || b.text || ''; }
+        if (b.redo) he = (he ? he + '. ' : '') + 'ניסיון חוזר';
+        break;
+      case 'check':
+        he = HE.verdict[b.verdict] || '';
+        if (b.how === 'majority' && b.copies) he += ': ' + (b.agree || 0) + ' מתוך ' + b.copies;
+        break;
+      case 'dispute':
+        he = b.then === 'redo' ? (b.how === 'strongest' ? 'הטלפון החזק ביותר יעשה את החלק שוב' : 'טלפון אחר יעשה את החלק שוב') :
+          b.how === 'strongest' ? 'התוצאה של הטלפון החזק ביותר קובעת' :
+          b.how === 'ask_owner' ? (/nobody/.test(b.then || '') ? 'אין את מי לשאול עכשיו, התוצאה נשארת בחוץ' : 'שואלים את מי ששאל') :
+          'התוצאה נשארת בחוץ';
+        break;
+      case 'human': raw = b.question || ''; break;
+      case 'vanish': he = b.then === 'wait' ? 'החלק מחכה שהטלפון יחזור' : 'החלק ייפתח מחדש אם הטלפון לא יחזור'; break;
+      case 'retake': he = b.to && b.to !== 'open' ? 'החלק עבר לטלפון אחר' : 'החלק פתוח שוב לכל טלפון'; break;
+      case 'merge':
+        he = b.findings === 0 ? 'לא נמצא דבר במסמכים' : b.answers === 0 ? 'לא נשארה אף תשובה' :
+          b.how === 'majority' ? 'התשובה הנפוצה: ' + (b.agree || 0) + ' מתוך ' + b.answers :
+          b.how === 'single' ? 'נשארה תשובה אחת' :
+          b.findings ? 'התשובה נכתבת מתוך ' + b.findings + ' ממצאים' :
+          b.answers ? 'התשובה נכתבת מתוך ' + b.answers + ' תשובות' : '';
+        raw = b.text || ''; break;
+      case 'answer':
+        if (b.error) { he = 'העבודה נכשלה'; raw = b.error; }
+        else if (b.answer && /^not found\.?$/i.test(b.answer)) he = 'התשובה לא נמצאה במסמכים';
+        else raw = b.answer || '';
+        break;
+      case 'stop': he = b.why === 'deadline' ? 'נגמר הזמן' : 'העבודה נעצרה'; break;
+    }
+    return { he: he, raw: String(raw) };
+  }
+
+  // ---- a job's question, answer and live board (used on two tabs)
+  function Board(root, emptyText, more) {
+    this.id = null; this.n = 0; this.timer = null; this.emptyText = emptyText;
+    this.q = el('p', 'jq'); this.q.dir = 'auto';
+    this.ans = el('div', 'card answer');
+    this.meta = el('div', 'line');
+    this.list = el('div', 'card board');
+    this.stop = el('button', 'btn hide', 'לעצור את העבודה'); this.stop.type = 'button';
+    var acts = el('div', 'acts'); acts.appendChild(this.stop);
+    if (more) acts.appendChild(more);
+    [this.q, this.ans, this.meta, this.list, acts].forEach(function (x) { root.appendChild(x); });
+    var me = this;
+    this.stop.onclick = async function () {
+      me.stop.disabled = true;
+      var r = await api('api/job/' + me.id + '/stop', {});
+      me.stop.disabled = false;
+      if (r.status !== 200) toast(r.status === 403 ? 'רק מי ששאל יכול לעצור את העבודה הזאת.' : sayError(r.status));
+    };
+    this.clear();
+  }
+  Board.prototype.clear = function () {
+    clearTimeout(this.timer);
+    this.id = null; this.n = 0;
+    this.q.textContent = ''; this.meta.textContent = '';
+    this.ans.textContent = ''; this.ans.appendChild(el('div', 'wait', this.emptyText));
+    this.list.textContent = ''; this.list.appendChild(el('div', 'empty', 'הלוח ריק.'));
+    this.stop.classList.add('hide');
+  };
+  Board.prototype.show = function (id) {
+    this.clear();
+    this.id = id;
+    this.ans.firstChild.textContent = 'טוען…';
+    this.tick();
+  };
+  Board.prototype.tick = async function () {
+    var id = this.id, me = this;
+    if (!id) return;
+    var r = await api('api/job/' + id + '?since=' + this.n);
+    if (this.id !== id) return;                  // another job was chosen meanwhile
+    var again = 2000;
+    if (r.status === 200) {
+      this.render(r.data);
+      again = ['done', 'stopped', 'deadline', 'failed'].indexOf(r.data.status) >= 0 ? 0 : 1000;
+    } else if (r.status === 404) {
+      this.ans.textContent = ''; this.ans.appendChild(el('div', 'wait', 'העבודה לא נמצאה.')); again = 0;
+    } else if (r.status === 403) {
+      again = 0; signedOut();
+    } else {
+      toast(sayError(r.status));
+    }
+    if (again) this.timer = setTimeout(function () { me.tick(); }, again);
+  };
+  Board.prototype.render = function (j) {
+    this.q.textContent = j.question;
+    var list = this.list, stick = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+    if (this.n === 0 && j.entries.length) list.textContent = '';
+    for (var i = 0; i < j.entries.length; i++) list.appendChild(this.row(j.entries[i]));
+    this.n = j.next;
+    if (stick) list.scrollTop = list.scrollHeight;  // follow the newest entry
+    this.stop.classList.toggle('hide', !j.may_stop);
+    var a = this.ans, out = j.outcome || {}, words = '';
+    a.textContent = '';
+    if (j.status === 'waiting') {
+      words = j.models_ready === false ? 'המודלים מתעוררים. העבודה מחכה בתור.' :
+        (j.position > 1 ? 'העבודה מחכה בתור, במקום ' + j.position + '.' : 'העבודה הבאה בתור.');
+    } else if (j.status === 'running') {
+      words = 'הנחיל עובד…';
+    } else if (j.status === 'failed') {
+      words = 'העבודה נכשלה.';
+    } else if (j.status === 'stopped') {
+      words = 'העבודה נעצרה.';
+    }
+    if (words) {
+      a.appendChild(el('div', 'wait', words));
+      if (j.status === 'failed' && j.error) { var er = el('div', 'ltr', j.error); er.style.margin = '0 auto'; a.appendChild(er); }
+    } else {
+      var short = out.answer;
+      if (short && /^not found\.?$/i.test(short)) short = 'התשובה לא נמצאה במסמכים.';
+      var big = el('div', 'big', short || (out.full_answer ? '' : 'אין תשובה.')); big.dir = 'auto';
+      if (big.textContent) a.appendChild(big);
+      var rest = String(out.full_answer || '').replace(/\n?[^\n]*ANSWER:[^\n]*\s*$/, '').trim();
+      if (rest && rest !== out.answer) { var f = el('div', 'full', rest); f.dir = 'auto'; a.appendChild(f); }
+    }
+    if (j.outcome && (out.wait_s || out.work_s)) {
+      this.meta.textContent = (j.status === 'deadline' ? 'נגמר הזמן, זו התשובה עד כאן. ' : '') +
+        'המתנה: ' + dur(out.wait_s) + ' של טלפון. עבודה: ' + dur(out.work_s) + ' טלפון.';
+    } else {
+      this.meta.textContent = '';
+    }
+  };
+  Board.prototype.row = function (e) {
+    var r = el('div', 'row k-' + e.kind), head = el('div', 'head');
+    r.appendChild(icon(HE.kind[e.kind] ? e.kind : 'piece'));
+    if (e.phone) head.appendChild(phoneChip(e.phone));
+    head.appendChild(el('span', null, HE.kind[e.kind] || 'רישום'));
+    if (e.ref && e.ref !== this.id) head.appendChild(el('span', 'ltr t', e.ref));
+    r.appendChild(head);
+    r.appendChild(el('span', 'ltr t', clock(e.t)));
+    var w = entryWords(e);
+    if (w.he) r.appendChild(el('div', 'body', w.he));
+    if (w.raw) { var b = el('div', 'body', w.raw.length > 400 ? w.raw.slice(0, 400) + '…' : w.raw); b.dir = 'auto'; r.appendChild(b); }
+    return r;
+  };
+
+  var newBtn = el('button', 'btn', 'שאלה חדשה'); newBtn.type = 'button';
+  var askBoard = new Board($('askBoard'), '', newBtn);
+  var swarmBoard = new Board($('swarmBoard'), 'בוחרים עבודה מהרשימה כדי לראות את הלוח שלה.');
+
+  // ---- tabs
+  function showTab(name) {
+    S.tab = name;
+    ['ask', 'swarm', 'tour'].forEach(function (t) { $('tab-' + t).hidden = t !== name; });
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
+    });
+    window.scrollTo(0, 0);
+    if (name === 'swarm') loadJobs();
+    if (name === 'tour') loadTour();
+  }
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.onclick = function () { showTab(b.dataset.tab); };
+  });
+
+  // ---- sign-in
+  function keyName() { return S.state && S.state.fake ? TEST_KEY : KEY; }
+  function signedOut() {
+    S.me = null; S.key = null; S.ready = true;
+    $('who').hidden = true;
+    renderAsk(); renderPhones(); renderModels(); renderTourForm();
+  }
+  async function loadMe() {
+    S.key = store(keyName());
+    if (!S.key) return signedOut();
+    var r = await api('api/me');
+    if (r.status === 403) { store(keyName(), null); return signedOut(); }
+    S.ready = true;
+    if (r.status !== 200) { toast(sayError(r.status)); renderAsk(); return; }
+    S.me = r.data;
+    $('meName').textContent = S.me.name; $('who').hidden = false;
+    renderAsk(); renderPhones(); renderModels(); renderTourForm();
+    var last = store('nahil-job');
+    if (last && !askBoard.id) { openJob(last); }
+  }
+  $('signin').onsubmit = async function (ev) {
+    ev.preventDefault();
+    $('signErr').textContent = '';
+    var name = $('uname').value.trim();
+    if (!name) { $('signErr').textContent = 'צריך לכתוב שם.'; return; }
+    if (S.state && S.state.fake) {          // fake models: the name is the key, there is no password
+      store(TEST_KEY, name); return loadMe();
+    }
+    var r = null, j = {};
+    try {                                    // the password goes to the lab's accounts app only
+      r = await fetch('../llm/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, password: $('upass').value }) });
+      j = await r.json().catch(function () { return {}; });
+    } catch (e) { r = null; }
+    $('upass').value = '';
+    if (r && r.ok && j.key) { store(KEY, j.key); return loadMe(); }
+    $('signErr').textContent = !r ? 'אין חיבור לשרת. נסו שוב בעוד רגע.' :
+      r.status === 403 ? 'השם או הסיסמה לא נכונים.' :
+      r.status === 429 ? 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד עשר דקות.' :
+      r.status === 400 ? 'שם הוא 2 עד 30 אותיות לטיניות קטנות, ספרות, מקף או קו תחתון.' : 'הכניסה לא הצליחה. נסו שוב.';
+  };
+  $('outBtn').onclick = function () {
+    store(keyName(), null); store('nahil-job', null);
+    askBoard.clear(); swarmBoard.clear(); $('jobView').hidden = true;
+    signedOut();
+  };
+
+  // ---- tab 1: ask
+  function renderAsk() {
+    var inJob = !!askBoard.id;
+    $('loading').hidden = S.ready;
+    $('signin').hidden = !S.ready || !!S.me;
+    $('compose').hidden = !S.me || inJob;
+    $('jobView').hidden = !S.me || !inJob;
+    $('passBox').hidden = $('signHint').hidden = !!(S.state && S.state.fake);
+    var m = $('mineAsk'); m.textContent = '';
+    if (S.me && S.me.phone) {
+      m.appendChild(el('span', null, 'הטלפון שלך בסימולציה:'));
+      m.appendChild(phoneChip(S.me.phone.id));
+      m.appendChild(el('span', null, HE.cls[S.me.phone['class']] || ''));
+    }
+  }
+  function setKind(k) {
+    S.kind = k;
+    document.querySelectorAll('.kinds button').forEach(function (b) {
+      b.setAttribute('aria-checked', b.dataset.kind === k ? 'true' : 'false');
+    });
+    $('docs').disabled = k !== 'read';
+    $('docs').placeholder = k === 'read' ? '' : 'לדעה שנייה לא צריך מסמכים.';
+    countDocs();
+  }
+  document.querySelectorAll('.kinds button').forEach(function (b) {
+    b.onclick = function () { setKind(b.dataset.kind); };
+  });
+  // The pasted text as documents: a line of three dashes separates them; the first line is the title.
+  function parseDocs() {
+    var parts = $('docs').value.split(/^[ \t]*-{3,}[ \t]*$/m), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var t = parts[i].trim();
+      if (!t) continue;
+      var nl = t.indexOf('\n'), title = nl < 0 ? '' : t.slice(0, nl).trim(), text = nl < 0 ? t : t.slice(nl + 1).trim();
+      if (!text) { text = t; title = ''; }
+      out.push({ title: (title || 'מסמך ' + (out.length + 1)).slice(0, 200), text: text });
+    }
+    return out;
+  }
+  function countDocs() {
+    var c = $('docCount');
+    if (S.kind !== 'read') { c.textContent = ''; c.classList.remove('bad'); return true; }
+    var d = parseDocs(), chars = d.reduce(function (s, x) { return s + x.title.length + x.text.length; }, 0);
+    var ok = d.length <= LIMIT.docs && chars <= LIMIT.doc_chars;
+    c.textContent = (d.length === 1 ? 'מסמך אחד' : d.length + ' מסמכים') + ', ' + chars.toLocaleString('en-US') + ' תווים. אפשר עד ' + LIMIT.docs +
+      ' מסמכים ו-' + LIMIT.doc_chars.toLocaleString('en-US') + ' תווים.';
+    c.classList.toggle('bad', !ok);
+    return ok;
+  }
+  $('docs').oninput = countDocs;
+
+  function consLines(f) {
+    var redo = f.dispute === 'redo' ? (f.redo_max === 1 ? ', פעם אחת' : ', עד ' + f.redo_max + ' פעמים') : '';
+    return [
+      [HE.split[f.split], HE.lead[f.lead], HE.merge[f.merge]].filter(Boolean).join('. '),
+      HE.assign[f.assign],
+      f.copies === 1 ? 'טלפון אחד' : f.copies + ' טלפונים',
+      HE.check[f.check],
+      f.vanish === 'wait' ? 'מחכים לו' : 'אחרי ' + dur(f.vanish_timeout_s) + ' החלק נפתח מחדש',
+      (HE.dispute[f.dispute] || '') + redo,
+      HE.stop[f.stop]
+    ];
+  }
+  function renderCons() {
+    var ps = (S.state && S.state.presets) || [], chips = $('consChips'), box = $('consBox');
+    if (!S.cons || !ps.some(function (p) { return p.name === S.cons; })) S.cons = ps.some(function (p) { return p.name === 'board'; }) ? 'board' : (ps.length ? ps[0].name : null);
+    chips.textContent = ''; box.textContent = '';
+    if (!ps.length) { box.appendChild(el('div', 'empty', 'עוד אין חוקות עבודה.')); return; }
+    ps.forEach(function (p) {
+      var b = el('button');
+      b.appendChild(presetName(p.name));
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p.name === S.cons ? 'true' : 'false');
+      b.onclick = function () { S.cons = p.name; renderCons(); };
+      chips.appendChild(b);
+      if (p.name !== S.cons) return;
+      var lines = consLines(p.fields || {});
+      for (var i = 0; i < 7; i++) {
+        var d = el('div');
+        d.appendChild(el('b', null, HE.field[i]));
+        d.appendChild(el('span', null, lines[i] || 'לא ידוע'));
+        box.appendChild(d);
+      }
+    });
+  }
+  function openJob(id) {
+    store('nahil-job', id);
+    askBoard.show(id);
+    renderAsk();
+  }
+  $('compose').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var err = $('askErr'), q = $('question').value.trim();
+    err.textContent = '';
+    if (!q) { err.textContent = 'צריך לכתוב שאלה.'; return; }
+    var body = { kind: S.kind, question: q, constitution: S.cons };
+    if (S.kind === 'read') {
+      body.docs = parseDocs();
+      if (!body.docs.length) { err.textContent = 'צריך להדביק לפחות מסמך אחד.'; return; }
+      if (!countDocs()) { err.textContent = 'יש יותר מדי מסמכים או יותר מדי טקסט.'; return; }
+    }
+    $('sendBtn').disabled = true;
+    var r = await api('api/ask', body);
+    $('sendBtn').disabled = false;
+    if (r.status === 403) return signedOut();
+    if (r.status !== 200 || !r.data.id) { err.textContent = sayError(r.status); return; }
+    openJob(r.data.id);
+    window.scrollTo(0, 0);
+  };
+  newBtn.onclick = function () {
+    store('nahil-job', null);
+    askBoard.clear();
+    renderAsk();
+  };
+
+  // ---- tab 2: the swarm
+  function renderPhones() {
+    var box = $('phones'), ps = (S.state && S.state.phones) || [];
+    box.textContent = '';
+    if (!ps.length) { box.appendChild(el('div', 'empty', 'אין טלפונים.')); }
+    ps.forEach(function (p) {
+      var mine = S.me && S.me.phone && S.me.phone.id === p.id;
+      var c = el('div', 'card phone ' + p['class'] + (mine ? ' me' : ''));
+      var s = icon('phone'); c.appendChild(s);
+      var cl = el('div', 'cl'); cl.appendChild(el('span', null, HE.cls[p['class']] || '')); cl.appendChild(el('span', 'ltr chip', p.id));
+      c.appendChild(cl);
+      c.appendChild(el('div', 'ltr', p.model));
+      var o = el('div', p.online ? 'on' : 'off');
+      o.appendChild(el('span', null, p.online ? 'מחובר, של ' : 'מנותק, של '));
+      o.appendChild(el('span', 'ltr', p.owner));
+      c.appendChild(o);
+      c.appendChild(el('div', 'tag', mine ? 'הטלפון שלך בסימולציה' : ''));
+      box.appendChild(c);
+    });
+  }
+  function phaseWords(p) {
+    p = p || '';
+    if (p === 'ready') return { t: 'מוכן' };
+    if (p === 'asleep') return { t: 'ישן' };
+    if (p === 'not downloaded') return { t: 'עוד לא הורד' };
+    if (p === 'starting') return { t: 'מתעורר' };
+    if (p.indexOf('downloading') === 0) { var m = p.match(/(\d+)%/); return { t: 'בהורדה', n: m ? m[1] + '%' : '' }; }
+    if (p.indexOf('failed') === 0) return { t: 'נכשל', detail: p.replace(/^failed:?\s*/, '') };
+    return { t: 'לא ידוע' };
+  }
+  function renderModels() {
+    var box = $('models'), ms = (S.state && S.state.models) || [], sleepy = false;
+    box.textContent = '';
+    if (!ms.length) box.appendChild(el('div', 'empty', 'אין מודלים.'));
+    ms.forEach(function (m) {
+      var d = el('div'), w = phaseWords(m.phase);
+      d.appendChild(el('i', 'dot ' + m['class']));
+      d.appendChild(el('span', 'ltr', m.id));
+      var ph = el('span', 'ph', w.t); d.appendChild(ph);
+      if (w.n) d.appendChild(el('span', 'ltr', w.n));
+      if (w.detail) d.appendChild(el('span', 'ltr detail', w.detail));
+      if (m.phase === 'asleep' || m.phase === 'not downloaded' || w.detail) sleepy = true;
+      box.appendChild(d);
+    });
+    $('warmBtn').hidden = !(sleepy && S.me);
+  }
+  $('warmBtn').onclick = async function () {
+    $('warmBtn').disabled = true;
+    var r = await api('api/warm', {});
+    $('warmBtn').disabled = false;
+    if (r.status !== 200) toast(sayError(r.status)); else loadState();
+  };
+  var jobsSeen = '';
+  async function loadJobs() {
+    var box = $('jobs');
+    if (!S.me) { box.textContent = ''; box.appendChild(el('div', 'empty', 'כדי לראות עבודות צריך להיכנס, בלשונית הראשונה.')); jobsSeen = ''; return; }
+    var r = await api('api/jobs');
+    if (r.status !== 200) { if (r.status !== 403) toast(sayError(r.status)); return; }
+    var js = r.data.jobs || [], sig = JSON.stringify(js) + '|' + swarmBoard.id;
+    if (sig === jobsSeen) return;             // nothing new: leave the list (and its scroll) alone
+    jobsSeen = sig;
+    box.textContent = '';
+    if (!js.length) box.appendChild(el('div', 'empty', 'עוד אין עבודות. השאלה הראשונה יכולה להיות שלך.'));
+    var words = { waiting: 'בתור', running: 'בעבודה', stopped: 'נעצרה', failed: 'נכשלה', deadline: 'נגמר הזמן' };
+    js.forEach(function (j) {
+      var b = el('button', j.id === swarmBoard.id ? 'sel' : ''); b.type = 'button';
+      var q = el('span', 'q', j.question); q.dir = 'auto'; b.appendChild(q);
+      b.appendChild(el('span', 'ltr chip', j.member));
+      var ans = j.answer && /^not found\.?$/i.test(j.answer) ? 'התשובה לא נמצאה במסמכים' : j.answer;
+      var a = el('span', 'a', j.status === 'done' ? (ans || 'אין תשובה קצרה') : (words[j.status] || '')); a.dir = 'auto';
+      b.appendChild(a);
+      b.onclick = function () { swarmBoard.show(j.id); jobsSeen = ''; loadJobs(); };
+      box.appendChild(b);
+    });
+  }
+
+  // ---- tab 3: the tournament
+  function num(row, names) {
+    for (var i = 0; i < names.length; i++) if (typeof row[names[i]] === 'number') return row[names[i]];
+    return null;
+  }
+  function pct(x) { return x == null ? '' : Math.round(x * 100) + '%'; }
+  function renderTour() {
+    var t = S.tour || {}, box = $('results'), line = $('tourLine');
+    var meta = (t.results && t.results.meta) || {};
+    line.textContent = t.running ? 'טורניר רץ עכשיו: ' + (t.done || 0) + ' מתוך ' + (t.total || 0) + ' עבודות.' :
+      t.error ? 'הטורניר האחרון נעצר בגלל תקלה.' :
+      meta.tasks ? 'בטורניר האחרון: ' + meta.tasks + ' משימות.' + (meta.stopped ? ' הוא נעצר לפני הסוף.' : '') : '';
+    var rows = (t.results && t.results.rows) || [];
+    rows = rows.map(function (r) {
+      var acc = num(r, ['accuracy', 'acc']), ci = r.ci || r.interval || r.accuracy_ci || null;
+      var lo = Array.isArray(ci) ? ci[0] : num(r, ['wilson_low', 'ci_low']);
+      var hi = Array.isArray(ci) ? ci[1] : num(r, ['wilson_high', 'ci_high']);
+      return { name: r.name || '', acc: acc, lo: lo, hi: hi, gain: num(r, ['gain']),
+               wait: num(r, ['mean_wait_s', 'wait_s']), work: num(r, ['mean_work_s', 'work_s']),
+               wasted: num(r, ['wasted_fraction', 'wasted_share']) };
+    }).sort(function (a, b) { return (b.acc == null ? -1 : b.acc) - (a.acc == null ? -1 : a.acc); });
+    var sig = JSON.stringify(rows);
+    if (sig === box.dataset.sig) return;
+    box.dataset.sig = sig;
+    box.textContent = '';
+    if (!rows.length) { box.appendChild(el('div', 'empty', 'עוד אין תוצאות.')); return; }
+    rows.forEach(function (r, i) {
+      var d = el('div', 'trow' + (i === 0 ? ' best' : '')), h = el('div', 'h');
+      h.appendChild(presetName(r.name, 'chip'));
+      if (i === 0) h.appendChild(el('span', 'tagbest', 'הכי מדויק'));
+      var acc = el('span', 'acc'); acc.appendChild(el('span', 'ltr', pct(r.acc)));
+      h.appendChild(acc);
+      d.appendChild(h);
+      var bar = el('div', 'bar'), fill = el('i'); fill.style.width = Math.round((r.acc || 0) * 100) + '%'; bar.appendChild(fill);
+      d.appendChild(bar);
+      var st = el('div', 'stats');
+      function cell(label, value, ltr) {
+        var c = el('div'); c.appendChild(el('span', null, label)); c.appendChild(el('b', ltr ? 'ltr' : null, value || '-')); st.appendChild(c);
+      }
+      cell('טווח הדיוק', r.lo != null && r.hi != null ? Math.round(r.lo * 100) + '-' + Math.round(r.hi * 100) + '%' : '', true);
+      cell('שיפור', r.gain == null ? '' : (r.gain > 0 ? '+' : '') + Math.round(r.gain * 100) + '%', true);
+      cell('המתנה', r.wait == null ? '' : dur(r.wait));
+      cell('עבודה', r.work == null ? '' : dur(r.work));
+      d.appendChild(st);
+      var w = el('div', 'muted'); w.style.marginTop = '4px';
+      w.appendChild(el('span', null, 'עבודה שלא נוצלה: '));
+      w.appendChild(el('span', 'ltr', r.wasted == null ? '-' : pct(r.wasted)));
+      d.appendChild(w);
+      box.appendChild(d);
+    });
+  }
+  function renderTourForm() {
+    var t = S.tour || {};
+    $('tourForm').hidden = !(S.me && S.me.owner);
+    $('tourStart').disabled = !!t.running;
+    $('tourStop').disabled = !t.running;
+  }
+  async function loadTour() {
+    var r = await api('api/tournament');
+    if (r.status !== 200) { toast(sayError(r.status)); return; }
+    S.tour = r.data;
+    renderTour(); renderTourForm();
+  }
+  $('tourForm').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var r = await api('api/tournament/start', { read: parseInt($('nRead').value, 10) || 0,
+      opinion: parseInt($('nOpinion').value, 10) || 0, seed: 1, constitutions: null });
+    if (r.status !== 200) toast(r.status === 400 ? 'אפשר עד 60 משימות קריאה ועד 80 משימות דעה, ולפחות משימה אחת.' :
+      r.status === 409 ? 'טורניר כבר רץ.' : sayError(r.status));
+    loadTour();
+  };
+  $('tourStop').onclick = async function () {
+    var r = await api('api/tournament/stop', {});
+    if (r.status !== 200) toast(sayError(r.status));
+    loadTour();
+  };
+
+  // ---- the server's state, and the clock
+  var stateSeen = '';
+  async function loadState() {
+    var r = await api('api/state');
+    if (r.status !== 200) { toast(sayError(r.status)); return false; }
+    var first = !S.state;
+    S.state = r.data;
+    if (r.data.limits) LIMIT = r.data.limits;
+    var sig = JSON.stringify([r.data.phones, r.data.models, r.data.presets]);
+    if (sig !== stateSeen) { stateSeen = sig; renderPhones(); renderModels(); renderCons(); }
+    if (first) { setKind(S.kind); await loadMe(); }
+    return true;
+  }
+  setInterval(function () {
+    S.ticks++;
+    if (S.ticks % 4 === 0) loadState().then(function (ok) { if (ok && S.key && !S.me) loadMe(); });
+    if (S.tab === 'swarm' && S.ticks % 4 === 2) loadJobs();
+    if (S.tab === 'tour' && S.ticks % 3 === 1) loadTour();
+  }, 1000);
+
+  renderAsk(); renderPhones(); renderModels(); renderCons(); renderTour();
+  loadState();
+})();
+</script>
+</body>
+</html>
