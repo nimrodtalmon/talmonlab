@@ -81,6 +81,13 @@ Each item is checked on a phone-size screen before it is called done.
    one phone alone, feedback); (c) the rest. If (a) is blocked (tools, Dart, the checker),
    record exactly where, keep the contract text and schemas ready, and go on with (b).
 
+## Third update, 27 December, 23:24 (Nimrod)
+
+Confirmed: nothing is opened on Udi's repositories while he is away. And: "feel free to
+change and do things as you see fit; you are the boss meanwhile." So this plan may be
+changed when the findings call for it; every change is recorded in LOG.md with its reason.
+The rules below still hold (no contact, no spending, only solid claims).
+
 ## Phases (move on when a phase's question is answered, not by the calendar)
 
 1. Ground truth. Analyse the first tournament (20 + 20 tasks, seed 1). Read wrong answers
