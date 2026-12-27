@@ -57,6 +57,30 @@ Each item is checked on a phone-size screen before it is called done.
    not written.
 4. A PDF is sent in the chat at the closing session; it moves to Overleaf when he is back.
 
+## Second update, 27 December, 23:22 (Nimrod)
+
+1. Deadline: Saturday night, 2 January. The closing session that evening hands over.
+2. Scale. With a hundred members it may already be useful, and phones will get stronger.
+   So the research also asks how the gain grows with the number of phones (6, 12, 25, 50,
+   100) and with the strength of the phone models (today's weak, mid, strong; tomorrow's
+   larger ones), on jobs sized to match (piles far too large for one phone in a reasonable
+   wait). Reference points: one phone alone, and the lab's large model as an upper mark.
+3. "Works" means: easy to install and use as a grassroots contract. The web page at /nahil
+   is the laboratory; the product is a Nahil contract in GLP (clauses and speech acts for
+   asking, taking a piece, results, checks, disputes, the answer, stopping; the work
+   constitution as part of the contract's state), which passes the cascade's check and runs
+   in the Grassroots app store on talmonlab, with the members' agents as bot persons that
+   run phone-size models. Follow the glp skill strictly: read the repo and papers fresh,
+   the paper is the specification, every screen comes from the contract through the general
+   renderer, no hand-written screens. Work on the fork (nimrodtalmon/GLP-nimrod) and deploy
+   to his own app store; do NOT open issues or pull requests on Udi's repositories while
+   Nimrod is away: prepare them and list them under "For Nimrod".
+4. Order of the product track therefore: (a) the Nahil contract checked and running in the
+   app store with bot agents, a first version by 30 December; (b) the /nahil page fixes that
+   serve the experiments and the lab's play (full answers in the asker's language, against
+   one phone alone, feedback); (c) the rest. If (a) is blocked (tools, Dart, the checker),
+   record exactly where, keep the contract text and schemas ready, and go on with (b).
+
 ## Phases (move on when a phase's question is answered, not by the calendar)
 
 1. Ground truth. Analyse the first tournament (20 + 20 tasks, seed 1). Read wrong answers
