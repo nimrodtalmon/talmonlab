@@ -412,6 +412,26 @@ class ServerTest(unittest.TestCase):
         self.assertNotIn("docs", j)
 
     # ---- the tournament
+    def test_agent_key(self):
+        import hashlib
+        key = "agent-test-key"
+        digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+        server.AGENTS[digest] = {"name": "Robo", "tournament": True}
+        server.AGENTS[hashlib.sha256(b"plain-agent").hexdigest()] = {"name": "Plain", "tournament": False}
+        try:
+            code, me = self.call("api/me", key)
+            self.assertEqual((code, me["name"], me["agent"], me["owner"]), (200, "Robo", True, False))
+            self.assertEqual(self.call("api/me", "frank")[1]["agent"], False)
+            # an agent with the right may start and stop a tournament; one without may not
+            bad = {"read": 0, "opinion": 0, "seed": 1, "constitutions": None}
+            self.assertIn(self.call("api/tournament/start", key, bad)[0], (400, 503))
+            self.assertEqual(self.call("api/tournament/start", "plain-agent", bad)[0], 403)
+            # a lab account that happens to carry the agent's name gets no such right
+            self.assertEqual(self.call("api/tournament/start", "Robo", bad)[0], 403)
+        finally:
+            server.AGENTS.pop(digest, None)
+            server.AGENTS.pop(hashlib.sha256(b"plain-agent").hexdigest(), None)
+
     def test_tournament(self):
         body = {"read": 2, "opinion": 2, "seed": 1, "constitutions": None}
         self.assertEqual(self.call("api/tournament/start", "frank", body)[0], 403)

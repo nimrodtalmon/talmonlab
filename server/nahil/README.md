@@ -35,6 +35,12 @@ Local try: `NAHIL_FAKE=1 DATA=/tmp/nahil python server.py 6201`, then open
   Nothing is downloaded or started at boot. The first job, tournament or `api/warm` does
   it in the background; all three are stopped after 30 minutes with no model call.
 
+## Agent keys
+
+`agents.json` lists agents that may use this app without a lab account: a name, the SHA-256 of the
+agent's key, and whether it may start and stop tournaments. The key itself is never in the repo and
+works only here (not in the llm app). To revoke an agent, delete its entry and push.
+
 ## Endpoints
 
 All replies are JSON in UTF-8 unless noted. A member's key goes in the header `X-Key`; it is

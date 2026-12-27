@@ -24,6 +24,7 @@ received the least work so far (equal shares). A tournament runs in the backgrou
 lets members' jobs go first between its own jobs.
 """
 import dataclasses
+import hashlib
 import datetime
 import importlib
 import json
@@ -528,11 +529,40 @@ def make_model(cached=False):
 
 
 # ---------------------------------------------------------------- members
+def load_agents():
+    """Agent keys: agents.json lists, per agent, a name, the SHA-256 of its key, and whether
+    it may start and stop tournaments. The keys themselves are never in the repo. An agent key
+    works only in this app. To revoke one, delete its entry."""
+    out = {}
+    try:
+        with open(os.path.join(HERE, "agents.json"), encoding="utf-8") as f:
+            for a in json.load(f).get("agents", []):
+                if a.get("name") and re.match(r"^[0-9a-f]{64}$", str(a.get("sha256", ""))):
+                    out[a["sha256"]] = {"name": str(a["name"])[:40], "tournament": bool(a.get("tournament"))}
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+AGENTS = load_agents()
+
+
+def agent_of(key):
+    """The agent record behind a key, or None."""
+    key = (key or "").strip()
+    if not key:
+        return None
+    return AGENTS.get(hashlib.sha256(key.encode("utf-8")).hexdigest())
+
+
 def member_of(key):
     """The account name behind a key, or None. Asks the llm app; remembers for 5 minutes."""
     key = (key or "").strip()
     if not key:
         return None
+    agent = agent_of(key)
+    if agent:
+        return agent["name"]
     if FAKE:
         return key[:40]
     with lock:
@@ -1011,7 +1041,9 @@ class Handler(BaseHTTPRequestHandler):
         name = self.member()
         if path == "/api/me":
             p = sim_of(name)
-            return self.jsend(200, {"name": name, "owner": name == OWNER, "member": p.owner,
+            return self.jsend(200, {"name": name, "owner": name == OWNER,
+                                    "agent": bool(agent_of(self.headers.get("X-Key", ""))),
+                                    "member": p.owner,
                                     "phone": phone_view(p)})
         if path == "/api/jobs":
             return self.jsend(200, {"jobs": recent_jobs()})
@@ -1062,7 +1094,8 @@ class Handler(BaseHTTPRequestHandler):
                 finish(job, "stopped")
             return self.jsend(200, {"ok": True, "status": job["status"]})
         if path in ("/api/tournament/start", "/api/tournament/stop"):
-            if name != OWNER:
+            agent = agent_of(self.headers.get("X-Key", ""))
+            if name != OWNER and not (agent and agent["tournament"]):
                 raise Refuse(403, "only %s can do this" % OWNER)
             if path.endswith("start"):
                 tour_start(req)

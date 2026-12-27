@@ -1,0 +1,9 @@
+{
+  "agents": [
+    {
+      "name": "Claude",
+      "sha256": "ceca52807f6640cc77a9e2998f6b071e7c7c98af45de66e0c746bf56975dfb1e",
+      "tournament": true
+    }
+  ]
+}
