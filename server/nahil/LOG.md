@@ -107,3 +107,28 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: read the search and test its winner on seed 5; scale study with the new options
   (communities 1, 2, 4, 8 by phones 6, 24, 96; roles against one phone alone); the live world of
   the Swarm contract; related work for the paper.
+
+## 28 Dec, 19:30
+
+- Amendment search read (raw: `results/2026-12-28-search-from-roles-seed1.json`): from roles (30 of
+  40 on the development tasks) the search moved to roles with two copies (33 of 40) and stopped.
+  Single changes that hurt most: the asker merges instead of the strongest (24), weak phones read
+  (27). A surprise to check: roles WITHOUT a plan scored 31 of 40 on the development tasks.
+- So the run now on the server (started 19:38, about two hours): seeds 2, 3, 4, 40 reading tasks
+  each, rules fast, plan, roles, and three written out in the request: "lead" (fast, the strongest
+  merges), "noplan" (roles without a plan), "rolesc2" (the search's winner). It separates the two
+  ingredients (plan; weak phones off reading) and tests the search's winner on fresh tasks.
+- Code (pushed, 2e533ca): a tournament takes rules written out in full, several seeds in one run,
+  its own list of phones, and piles shared by several communities. 183 tests.
+- Page: a builder agent is adding, in a separate working copy (/home/claude/talmonlab-build, branch
+  page-play): files as documents, "my phone alone" comparison, one-tap feedback, the recommended
+  rule first, a how-to-play panel. To merge after review; push with the next code push.
+- Paper (workspace, /home/claude/nahil-paper): the motivating incident and four related works are
+  in, each read in the primary source, evidence in notes-lit.md (ledger). Still to read: the
+  cost-accuracy study of small-model workflows (arXiv:2612.15580), the equal-budget study
+  (arXiv:2604.02460), and the classics. The fresh check of every claim is still to run.
+- Contract: two routes into the app store noted in CONTRACT-NOTES.md.
+- Rule added to PLAN.md: at most three or four pushes a day (each one restarts every app of the
+  repository, the lab's model included).
+- Next (22:30): read the run; write the ingredients result; merge and check the page work; push
+  once; start the scale study (communities 1, 2, 4 by phones 6, 24; roles against one phone alone).
