@@ -41,6 +41,12 @@ What the numbers support so far:
    copy the fact is then lost; and a single passage holding half of the answer is often
    judged "nothing".
 
+**Correction, 28 December.** Findings 2 and 4 are withdrawn. They rest on the opinion tasks,
+and Experiment 2 below shows that the reply limit of 256 tokens cut most replies of the mid
+model before their final line. The "Correct of 40" column mixes in the same flaw; the reading
+half is not affected. Findings 1, 3, and 5 are about reading and are taken up again in
+tournament 2.
+
 ## Experiment 1 (28 December 2026): how a passage is asked
 
 One reading call per passage, three wordings, three models. The passages are those of the 20
@@ -65,6 +71,69 @@ What it supports:
    of the facts missed) and careless under B and C (every fact found, a third or more of the
    empty passages flagged). The mid model is the best reader of the three.
 
+## Tournament 2 (28 December 2026): 40 reading tasks, seed 2
+
+Fresh tasks, the reading prompts of Experiment 1 (wording C), and three new work
+constitutions: plan (the strongest phone first lists the facts needed), roles (plan, and weak
+phones do not read), roles2 (roles, two copies of every piece, majority). 1,200 jobs with 40
+opinion tasks as well; the opinion half is not reported, see Experiment 2. Status: every wrong
+reading answer of roles2 was read; to be confirmed on seed 3.
+
+| Row | Correct of 40 | One fact (16) | Two documents (16) | Not there (8) | Wait (s) | Work (phone-s) | One phone alone in the same wait |
+|---|---|---|---|---|---|---|---|
+| one phone alone, no time limit | 21 | 15 | 4 | 2 | 54 | 54 | |
+| fast (no plan, no check) | 22 | 14 | 5 | 3 | 13 | 49 | 5 |
+| board (no plan, peer check) | 21 | 13 | 5 | 3 | 16 | 60 | 6 |
+| vote (no plan, 3 copies) | 22 | 14 | 5 | 3 | 42 | 153 | 17 |
+| plan | 28 | 11 | 10 | 7 | 21 | 57 | 9 |
+| foreman (plan, peer check) | 29 | 12 | 11 | 6 | 23 | 66 | 11 |
+| roles | 29 | 14 | 9 | 6 | 20 | 48 | 7 |
+| roles2 | 32 | 15 | 9 | 8 | 30 | 89 | 14 |
+
+What it supports:
+
+1. With a plan the swarm is more accurate than one phone alone, not only faster. roles2 against
+   one phone alone, task by task: right where the lone phone is wrong on 12 tasks, the reverse
+   on 1 (exact sign test, p = 0.003). The other three rules with a plan point the same way
+   (13 against 6, 12 against 4, 11 against 3) but are not significant alone at this size.
+2. The gain comes from the plan, not from copies or checks. Without a plan no rule beats the
+   lone phone (21 or 22 of 40 against 21), whatever it spends: "vote" pays three times the
+   work for nothing in reading.
+3. Where the gain is: questions that need facts from two documents (4 of 16 alone, 9 to 11
+   with a plan) and questions whose answer is not in the documents (2 of 8 alone, 6 to 8).
+4. A caution on point 3: rules with a plan answer "not found" more often (13 to 17 of 40
+   answers against 7 for the lone phone). That is right by construction on the 8 "not there"
+   tasks, and it is the form of all 8 wrong reading answers of roles2 (7 on two-document
+   questions, 1 on a one-fact question). So the remaining failures are missed facts, not
+   wrong facts, and part of the "not there" gain is caution. "plan" also lost four one-fact
+   questions (11 of 16 against 15).
+5. Who asks: askers with a weak phone go from 4 of 13 alone to 11 or 12 of 13 under the four
+   rules with a plan, where the strongest phone writes the final answer. Askers with a mid
+   phone: 11 of 20 to 15 of 20 under roles2. Askers with the strong phone: 6 of 7 both ways.
+6. Time: under roles2 the asker waits 30 s against 54 s alone, and the swarm works 89
+   phone-seconds against 54. One phone alone, stopped after roles2's waiting time, gets 14
+   of 40.
+
+## Experiment 2 (28 December 2026): the reply limit on opinion tasks
+
+Found while reading the answers of tournament 2: one phone alone returned no final answer on
+15 of 40 opinion tasks, 12 of them from the mid model. One answer call per task on the 40
+opinion tasks of seed 2, scored by the tournament's scorer:
+
+| Model | Limit 256 tokens (both tournaments) | Limit 1024 tokens |
+|---|---|---|
+| Mid (E2B) | 17 right; 23 replies cut before the final line | 36 right; 4 cut |
+| Strong (4B) | 30 right; 9 cut | 35 right; 3 cut |
+| Weak (0.8B) | 17 right; 4 cut | 17 right; 4 cut |
+
+What it supports: the opinion results of tournaments 1 and 2 mostly measured which phone
+finished inside 256 tokens, not which rule reasons better. They are withdrawn. The limit is
+now 1024 tokens (the phone's time is counted per token, so the longer reply is paid for in
+waiting time), and the opinion tasks are rerun from scratch. A second point for the rerun:
+with room to finish, the mid and the strong model alone are right on 36 and 35 of 40 and the
+weak model on 17, so on these opinion tasks a swarm can add much for the owner of a weak
+phone and little for anyone else. Harder opinion tasks are needed to say more.
+
 ## For Nimrod
 
-Nothing yet.
+1. Nothing to decide yet.

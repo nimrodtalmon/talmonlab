@@ -20,7 +20,11 @@ from .phones import is_online, next_online, offline_since, online_until, stronge
 from .types import Entry, Outcome
 
 # The longest reply allowed for each kind of call, in tokens.
-MAX_TOKENS = {"plan": 64, "extract": 96, "answer": 256, "check": 12, "merge": 256}
+# The reply limit of each kind of call. An answer gets 1024: measured on 28 December 2026 on the
+# 40 opinion tasks of seed 2, the mid model was cut before its "ANSWER:" line in 23 of 40
+# replies at 256 tokens (17 right) and in 4 of 40 at 1024 (36 right). The phone's time is
+# counted per token, so a long reply is paid for in waiting time, not hidden.
+MAX_TOKENS = {"plan": 64, "extract": 96, "answer": 1024, "check": 12, "merge": 512}
 
 # At most this many findings go into the merge prompt, so it fits a small model.
 MAX_FINDINGS = 40

@@ -44,3 +44,20 @@ and 3 untouched for confirmation.
    fast, plan, board, foreman, vote, roles, roles2 (pairs and careful left out).
 Next (13:30): read tournament 2; contract: interface pragmas, the Dart check on the server or the
 studio desktop, and how a bot person joins a group in the app store.
+
+## 28 Dec, 11:35 to 12:30 (Nimrod asked what is running, and why I do not work all the time)
+
+- Tournament 2 (seed 2, 40+40, 1200 jobs) ended 10:46, no errors. Raw: `results/2026-12-28-seed2-40x40.json`.
+- Read it. Reading half is solid and in RESULTS.md: rules with a plan beat one phone alone on
+  accuracy (roles2 32 of 40 against 21; 12 against 1 task by task).
+- Found a flaw in the opinion half of both tournaments: the 256-token reply limit cut the mid
+  model before its final line in 23 of 40 answers. Experiment 2 in RESULTS.md. Opinion findings
+  of tournament 1 withdrawn. Fix: answer limit 1024, merge limit 512 (engine.py).
+- Tournament 3 (seed 3) was started at 11:37 before the flaw was found, and stopped by me at
+  110 of 1200. It is restarted after the fix is deployed.
+- Work sessions are now every three hours (extra ones at 04:30, 10:30, 16:30, 22:30) until
+  2 January, and each session does as many pieces as are ready, not one.
+- Scripts in the workspace: ex3.py, ex3b.py, ex3c.py (reply-limit measurement).
+- Next: read tournament 3 (both halves valid now); rerun the opinion half of seed 2; harder
+  opinion tasks, since the mid model alone gets 36 of 40 with room to finish; then the contract
+  (interface pragmas, the Dart check, how a bot person joins a group).
