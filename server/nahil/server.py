@@ -16,6 +16,8 @@ Ports, all on 127.0.0.1:
                               need a member's key (header X-Key: an account of the llm app)
       /api/feedback (POST)    the member who asked a job says once whether its answer is right
       /api/tournament/start, /api/tournament/stop, /api/feedback (GET)
+      /api/tournament/queue   several runs one after another ({"runs": [start requests]})
+      /api/tournament/saved   the kept results of every finished run (?name= for one)
                               the owner, and agents with the tournament right
   <port>+1..3  one llama-server per phone-size model. Nothing is downloaded or started at
                boot: the first job, tournament or api/warm does it, and all are stopped
@@ -52,6 +54,8 @@ FAKE = os.environ.get("NAHIL_FAKE") == "1"
 JOBS_DIR = os.path.join(DATA, "jobs")
 MEMBERS_PATH = os.path.join(DATA, "members.json")
 TOUR_PATH = os.path.join(DATA, "tournament.json")
+TOUR_SAVED = os.path.join(DATA, "tournaments")   # a copy of every finished run's results
+MAX_TOUR_QUEUE = 12
 TOUR_WORKERS = int(os.environ.get("NAHIL_TOUR_WORKERS", "6"))  # tournament tasks run side by side
 CACHE_PATH = os.path.join(DATA, "cache.db")
 FEEDBACK_PATH = os.path.join(DATA, "feedback.jsonl")  # one line per job whose asker judged it
@@ -99,7 +103,8 @@ work = {}                           # member -> work_s of their finished jobs
 auth = {}                           # key -> (name or None, time checked)
 feedback = {}                       # job id -> right (true or false), as in feedback.jsonl
 tour = {"running": False, "stop": False, "done": 0, "total": 0, "row": None, "error": None,
-        "started": None, "ended": None}
+        "started": None, "ended": None, "label": "run"}
+tour_queue = []                     # requests for runs still to start, in order
 gate = threading.Condition()        # members' jobs and tournament jobs never run together
 gate_state = {"member": False, "tour": 0}
 LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # this machine: no proxy
@@ -989,14 +994,82 @@ def tour_run(n_read, n_opinion, seed, names, classes=None, search=None, communit
     finally:
         if hasattr(model, "close"):
             model.close()  # the cache's file
+        saved = tour_keep()
         with lock:
             tour["running"], tour["ended"] = False, time.time()
-        note("tournament ended")
+            if tour["stop"]:
+                del tour_queue[:]           # a stop also drops the runs still waiting
+            nxt = tour_queue.pop(0) if tour_queue else None
+        note("tournament ended%s" % (", kept as %s" % saved if saved else ""))
+        while nxt is not None:              # the next run of the queue, if any
+            try:
+                tour_start(nxt)
+                nxt = None
+            except Exception as e:
+                error("queued run not started: %r" % (e,))
+                with lock:
+                    nxt = tour_queue.pop(0) if tour_queue else None
 
 
-def tour_start(req):
+def tour_keep():
+    """Copy the finished run's results to the folder of kept runs; return the copy's name."""
+    try:
+        res = read_json(TOUR_PATH, None)
+        if not isinstance(res, dict) or os.path.getmtime(TOUR_PATH) < (tour["started"] or 0) - 1:
+            return None
+        os.makedirs(TOUR_SAVED, exist_ok=True)
+        name = "%s-%s.json" % (time.strftime("%Y%m%d-%H%M%S"), tour.get("label") or "run")
+        write_json(os.path.join(TOUR_SAVED, name), res)
+        return name
+    except Exception as e:
+        error("keeping the run's results: %r" % (e,))
+        return None
+
+
+def tour_saved(name=None):
+    """The kept runs: their names, or one of them."""
+    try:
+        names = sorted(f for f in os.listdir(TOUR_SAVED) if re.match(r"^[0-9]{8}-[0-9]{6}-[a-z0-9-]{1,40}\.json$", f))
+    except OSError:
+        names = []
+    if name is None:
+        return {"saved": names}
+    if name not in names:
+        raise Refuse(404, "no such kept run")
+    return {"name": name, "results": read_json(os.path.join(TOUR_SAVED, name), None)}
+
+
+def tour_enqueue(req):
+    """Several runs, one after another. Every request is checked first; nothing starts if one is bad."""
+    runs = req.get("runs")
+    if not isinstance(runs, list) or not 1 <= len(runs) <= MAX_TOUR_QUEUE:
+        raise Refuse(400, "runs must be a list of 1 to %d requests" % MAX_TOUR_QUEUE)
+    for i, r in enumerate(runs):
+        try:
+            tour_start(json.loads(json.dumps(r)), dry=True)   # checked on a copy: the check edits it
+        except Refuse as e:
+            raise Refuse(e.code, "run %d: %s" % (i + 1, e.msg))
+    with lock:
+        if tour["running"] or tour_queue:
+            raise Refuse(409, "a tournament is already running")
+        tour_queue.extend(runs[1:])
+    try:
+        tour_start(runs[0])
+    except Exception:
+        with lock:
+            del tour_queue[:]
+        raise
+
+
+def tour_start(req, dry=False):
+    """Check a request for a run and start it. dry: only check it (for the queue)."""
+    if not isinstance(req, dict):
+        raise Refuse(400, "a run is a JSON object")
     if core("tournament") is None or core("evalset") is None or core("engine") is None:
         raise Refuse(503, "the tournament is not installed yet (nahil/tournament.py)")
+    label = req.get("label") or "run"
+    if not isinstance(label, str) or not re.match(r"^[a-z0-9-]{1,40}$", label):
+        raise Refuse(400, "label: 1 to 40 small letters, digits or dashes")
     try:
         n_read, n_op = int(req.get("read") or 0), int(req.get("opinion") or 0)
         seed = int(req.get("seed") or 0)
@@ -1068,11 +1141,13 @@ def tour_start(req):
         if not (1 <= rounds <= 4 and 0.0 <= weight <= 1.0):
             raise Refuse(400, "rounds from 1 to 4, wait_weight from 0 to 1")
         search = {"start": req["evolve"], "rounds": rounds, "wait_weight": weight}
+    if dry:
+        return
     with lock:
         if tour["running"]:
             raise Refuse(409, "a tournament is already running")
         tour.update({"running": True, "stop": False, "done": 0, "total": 0, "row": None,
-                     "error": None, "started": time.time(), "ended": None})
+                     "error": None, "started": time.time(), "ended": None, "label": label})
     note("%s started: %d reading, %d opinion, seed %d%s%s"
          % ("amendment search" if search else "tournament", n_read, n_op, seed,
             (", %d phones" % len(classes) if classes else "")
@@ -1089,7 +1164,8 @@ def tour_view(full=False):
     """The tournament's progress and its saved results. The file also lists every single
     job; the page does not need that, so it is left out unless full is asked for."""
     with lock:
-        out = {k: tour[k] for k in ("running", "done", "total", "row", "error", "started", "ended")}
+        out = {k: tour[k] for k in ("running", "done", "total", "row", "error", "started", "ended", "label")}
+        out["queued"] = len(tour_queue)
     out["available"] = core("tournament") is not None
     if full:
         out["results"] = read_json(TOUR_PATH, None)
@@ -1137,8 +1213,10 @@ def status_text():
         lines += ["", "queue: %d waiting, %s" % (
             sum(1 for j in jobs.values() if j["status"] == "waiting"),
             "one running" if state["running"] else "none running"),
-            "tournament: %s, %d of %d" % ("running" if tour["running"] else "not running",
-                                          tour["done"], tour["total"]),
+            "tournament: %s, %d of %d%s" % ("running" if tour["running"] else "not running",
+                                            tour["done"], tour["total"],
+                                            " (%s; %d more queued)" % (tour.get("label"), len(tour_queue))
+                                            if tour["running"] or tour_queue else ""),
             "work so far: %.0f phone-seconds for %d members" % (sum(work.values()), len(work)),
             "last error: %s" % (state["last_error"] or "none"), "", "== notes"] + state["notes"]
     return "\n".join(lines) + "\n"
@@ -1222,6 +1300,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.jsend(200, state_view())
         if path == "/api/tournament":
             return self.jsend(200, tour_view(full=query.get("full") == "1"))
+        if path == "/api/tournament/saved":
+            return self.jsend(200, tour_saved(query.get("name")))
         if not path.startswith("/api/"):
             return self.send(404, "not found\n", "text/plain; charset=utf-8")
         name = self.member()
@@ -1298,11 +1378,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.jsend(200, {"ok": True, "status": job["status"]})
         if path == "/api/feedback":
             return self.jsend(200, add_feedback(name, req))
-        if path in ("/api/tournament/start", "/api/tournament/stop"):
+        if path in ("/api/tournament/start", "/api/tournament/stop", "/api/tournament/queue"):
             if not self.may_run_tournament(name):
                 raise Refuse(403, "only %s can do this" % OWNER)
             if path.endswith("start"):
                 tour_start(req)
+            elif path.endswith("queue"):
+                tour_enqueue(req)
             else:
                 with lock:
                     tour["stop"] = True

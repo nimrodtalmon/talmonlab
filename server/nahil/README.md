@@ -65,7 +65,15 @@ checked with the llm app (`/api/me`) and remembered for 5 minutes. Errors are
 | `POST api/feedback` | the member who asked the job | `{job: <id>, right: true or false}` gives `{ok: true}`: whether the answer is right, once per job (a second send changes nothing and gets 409). Only for a job that ended with an answer |
 | `GET api/feedback` | owner | `{feedback: [...]}`: every line of `feedback.jsonl`, oldest first |
 | `POST api/tournament/start` | owner | `{read: n, opinion: n, seed, constitutions: [names] or null}`; up to 60 and 80 tasks. The preset `alone` is left out of the list: the tournament always runs it as its baseline |
-| `POST api/tournament/stop` | owner | stops it after its current job |
+| `POST api/tournament/stop` | owner | stops it after its current job, and drops the runs still queued |
+| `POST api/tournament/queue` | owner | `{runs: [start requests]}`, up to 12: every request is checked first, then they run one after another |
+| `GET api/tournament/saved` | anyone | the names of the kept results (a copy is kept of every finished run, named by time and the request's `label`); `?name=` gives one |
+
+A start request may also carry: `seeds` (several sets of tasks in one run), `phones` (a list of
+class names, one per phone, up to 120), `communities` (1 to 8: reading piles shared by several
+communities, the question names its own), `label`, a constitution written out in full as a JSON
+object in `constitutions`, and `evolve` with `rounds` and `wait_weight` (an amendment search from
+a named constitution instead of a tournament).
 
 "Owner" in the table also means an agent whose entry in `agents.json` has the tournament right.
 

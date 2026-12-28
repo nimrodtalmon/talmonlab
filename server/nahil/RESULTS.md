@@ -256,6 +256,41 @@ What it supports:
    (14 alone). Askers with a mid phone gain only when the weak phones do not read: 43 to 51 of
    60 against 36 alone, and 34 to 38 when the weak phones read.
 
+### Confirmation on tasks never used (seeds 5 and 6), and all five seeds together
+
+What was expected was written in LOG.md before the run: lead above fast, noplan above lead,
+roles about equal to noplan, two readers above one. Raw: `results/2026-12-29-confirmation-seeds56.json`.
+
+| Row | Seeds 5 and 6, correct of 80 | All five seeds, correct of 200 | One fact (80) | Two documents (80) | Not there (40) | Wait (s) | Work (phone-s) |
+|---|---|---|---|---|---|---|---|
+| one phone alone | 45 | 110 | 69 | 26 | 15 | 54 | 54 |
+| fast (the asker's phone writes the answer) | 49 | 115 | 71 | 26 | 18 | 13 | 49 |
+| lead (the strongest writes it) | 59 | 141 | 72 | 34 | 35 | 17 | 52 |
+| noplan (and weak phones do not read) | 62 | 153 | 75 | 39 | 39 | 16 | 42 |
+| roles (and a plan) | 65 | 158 | 73 | 51 | 34 | 20 | 49 |
+| rolesc2 (and two readers a piece) | 67 | 168 | 75 | 59 | 34 | 31 | 89 |
+| noplanc2 (noplan, two readers) | 64 | | | | | | |
+
+Task by task over the 200 tasks (only the first right, only the second right, exact sign test):
+lead against fast 33 to 7 (p < 0.001); noplan against lead 22 to 10 (p = 0.05); roles against
+noplan 20 to 15 (p = 0.5); rolesc2 against roles 18 to 8 (p = 0.08); rolesc2 against noplan 26
+to 11 (p = 0.02). Against one phone alone: noplan 52 to 9, roles 64 to 16, rolesc2 66 to 8.
+
+What it supports, on 200 fresh tasks:
+
+1. Held: the strongest phone writing the answer is the large step (115 to 141), in both runs.
+2. Held, weaker than first seen: keeping the weak phones off reading adds 12 of 200 (p = 0.05);
+   on seeds 5 and 6 alone the step was 3 of 80.
+3. Held: a plan does not change the total reliably (158 against 153). It changes which
+   questions are answered: 51 against 39 of the 80 two-document questions, and 34 against 39 of
+   the 40 whose answer is not there.
+4. Not settled: two readers a piece were ahead of roles on four seeds and level on one, 168
+   against 158 in total, at 1.8 times the work; on seeds 5 and 6 alone the difference was 2
+   tasks. It is the most accurate rule measured (84% against 55% for one phone alone), and the
+   evidence that the second reader is what does it is still short of the usual bar.
+5. The numbers to quote: one phone alone 110 of 200 (55%), wait 54 s. noplan 153 (76.5%), wait
+   16 s, work 42 phone-seconds. roles 158 (79%), 20 s, 49. rolesc2 168 (84%), 31 s, 89.
+
 ### Opinion (120 tasks, answer limit 1024 tokens; seed 2 was rerun)
 
 | Row | Correct of 120 | Weak-phone askers (41) | Mid (60) | Strong (19) | Wait (s) | Work (phone-s) | Against one phone alone, task by task |

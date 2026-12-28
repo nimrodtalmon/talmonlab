@@ -411,6 +411,51 @@ class ServerTest(unittest.TestCase):
             self.assertIn(k, j)
         self.assertNotIn("docs", j)
 
+    # ---- a queue of runs, and the kept copy of every finished run
+    def test_tournament_queue(self):
+        def idle():
+            end = time.time() + 300
+            while time.time() < end:
+                t = self.call("api/tournament")[1]
+                if not t["running"] and not t["queued"]:
+                    return t
+                time.sleep(0.2)
+            self.fail("the tournament did not end")
+        idle()
+        before = set(self.call("api/tournament/saved")[1]["saved"])
+        runs = [{"read": 1, "opinion": 0, "seed": 11, "constitutions": ["fast"], "label": "first"},
+                {"read": 1, "opinion": 1, "seed": 12, "constitutions": ["fast"], "label": "second",
+                 "phones": ["mid", "mid", "strong"]}]
+        self.assertEqual(self.call("api/tournament/queue", "queue-member", {"runs": runs})[0], 403)
+        self.assertEqual(self.call("api/tournament/queue", "Nimrod", {"runs": []})[0], 400)
+        bad = [runs[0], dict(runs[1], constitutions=["nope"])]
+        code, r = self.call("api/tournament/queue", "Nimrod", {"runs": bad})
+        self.assertEqual(code, 400, r)
+        self.assertIn("run 2", r["error"])
+        self.assertFalse(self.call("api/tournament")[1]["running"])     # nothing started
+        self.assertEqual(self.call("api/tournament/queue", "Nimrod", {"runs": [dict(runs[0], label="Bad Label")]})[0], 400)
+        code, r = self.call("api/tournament/queue", "Nimrod", {"runs": runs})
+        self.assertEqual(code, 200, r)
+        t = idle()
+        self.assertIsNone(t["error"], t["error"])
+        self.assertEqual(t["label"], "second")
+        new = sorted(set(self.call("api/tournament/saved")[1]["saved"]) - before)
+        self.assertEqual(len(new), 2, new)
+        self.assertTrue(new[0].endswith("-first.json") and new[1].endswith("-second.json"), new)
+        first = self.call("api/tournament/saved?name=" + new[0])[1]["results"]
+        second = self.call("api/tournament/saved?name=" + new[1])[1]["results"]
+        self.assertEqual(first["meta"]["seed"], 11)
+        self.assertEqual(second["meta"]["seed"], 12)
+        self.assertEqual(len(second["meta"]["phones"]), 3)
+        self.assertEqual(self.call("api/tournament/saved?name=../members.json")[0], 404)
+        # a stop drops the runs still waiting
+        long_runs = [dict(runs[0], read=6, opinion=6, seed=13, label="a"), dict(runs[0], seed=14, label="b")]
+        self.assertEqual(self.call("api/tournament/queue", "Nimrod", {"runs": long_runs})[0], 200)
+        self.assertEqual(self.call("api/tournament/stop", "Nimrod", {})[0], 200)
+        idle()
+        after = set(self.call("api/tournament/saved")[1]["saved"])
+        self.assertFalse(any(n.endswith("-b.json") for n in after - before))
+
     # ---- "alone" is the asker's own phone and no other
     def test_alone_is_one_phone(self):
         jid = self.ask("alone-a", "read", question="When does the bus leave?", cons="alone")
