@@ -61,3 +61,17 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: read tournament 3 (both halves valid now); rerun the opinion half of seed 2; harder
   opinion tasks, since the mid model alone gets 36 of 40 with room to finish; then the contract
   (interface pragmas, the Dart check, how a bot person joins a group).
+- 12:09: fix deployed (dd31324); tournament 3 restarted: seed 3, 40+40, same seven constitutions,
+  answer limit 1024. Do not push before it ends (this line itself is not yet pushed).
+
+## 28 Dec, 13:30
+
+- Tournament 3 (seed 3, fixed answer limit) ended; raw: `results/2026-12-28-seed3-40x40.json`.
+- RESULTS.md: reading pooled over seeds 2 and 3 (80 tasks) is now the main result: rules with a
+  plan beat one phone alone (roles 61 of 80 against 42; 24 to 5 task by task), a second copy adds
+  nothing, roles2's lead on seed 2 did not repeat. Opinion (first valid run): the whole gain is
+  that a weak phone's owner gets a stronger phone's answer (4 of 14 to 13 of 14).
+- Analysis script: workspace `nahil-results/scripts/table.py`.
+- Next on the server: opinion-only rerun of seed 2 (if the tournament accepts no reading tasks),
+  then seed 4 for more reading tasks. Next off the server: the contract (interface pragmas, Dart
+  check, how a bot person joins a group); harder opinion tasks.

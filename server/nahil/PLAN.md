@@ -118,3 +118,10 @@ The rules below still hold (no contact, no spending, only solid claims).
    out of the chat.
 7. Every session ends with a dated entry in LOG.md: what was done, what was found, what
    is next.
+
+## Update, 28 December 12:43 (Nimrod, leaving to rest)
+
+He asked to be told only if something is very interesting or needs him. So the chat note of
+a session stays two or three plain lines, and a line that needs him or is a real surprise
+starts with a clear mark (in Hebrew: "דורש אותך" or "מעניין במיוחד"). Everything else waits
+for the closing summary.

@@ -77,7 +77,9 @@ Fresh tasks, the reading prompts of Experiment 1 (wording C), and three new work
 constitutions: plan (the strongest phone first lists the facts needed), roles (plan, and weak
 phones do not read), roles2 (roles, two copies of every piece, majority). 1,200 jobs with 40
 opinion tasks as well; the opinion half is not reported, see Experiment 2. Status: every wrong
-reading answer of roles2 was read; to be confirmed on seed 3.
+reading answer of roles2 was read. Seed 3 confirmed points 1 to 6 for the rules with a plan as
+a group, but not the order among them (roles2 led here and roles led there); the pooled table
+further down is the one to quote.
 
 | Row | Correct of 40 | One fact (16) | Two documents (16) | Not there (8) | Wait (s) | Work (phone-s) | One phone alone in the same wait |
 |---|---|---|---|---|---|---|---|
@@ -133,6 +135,68 @@ waiting time), and the opinion tasks are rerun from scratch. A second point for 
 with room to finish, the mid and the strong model alone are right on 36 and 35 of 40 and the
 weak model on 17, so on these opinion tasks a swarm can add much for the owner of a weak
 phone and little for anyone else. Harder opinion tasks are needed to say more.
+
+## Tournament 3 (28 December 2026): 40 reading and 40 opinion tasks, seed 3
+
+Fresh tasks again, same seven constitutions, answer limit 1024 tokens. 1,200 jobs, no errors.
+Status: the wrong reading answers of roles and roles2 and the wrong opinion answers of
+foreman, roles, and vote were read.
+
+### Reading, seeds 2 and 3 together (80 fresh tasks)
+
+| Row | Correct of 80 | One fact (32) | Two documents (32) | Not there (16) | Wait (s) | Work (phone-s) | One phone alone in the same wait | Against one phone alone, task by task |
+|---|---|---|---|---|---|---|---|---|
+| one phone alone, no time limit | 42 | 27 | 10 | 5 | 54 | 54 | | |
+| fast (no plan, no check) | 42 | 27 | 8 | 7 | 13 | 49 | 9 | 6 to 6 |
+| board (no plan, peer check) | 46 | 25 | 12 | 9 | 16 | 60 | 11 | 11 to 7 |
+| vote (no plan, 3 copies) | 48 | 29 | 12 | 7 | 42 | 153 | 33 | 14 to 8 |
+| plan | 55 | 25 | 17 | 13 | 21 | 57 | 18 | 24 to 11, p = 0.04 |
+| foreman (plan, peer check) | 56 | 27 | 16 | 13 | 24 | 66 | 22 | 22 to 8, p = 0.02 |
+| roles (plan, weak phones do not read) | 61 | 28 | 20 | 13 | 20 | 49 | 17 | 24 to 5, p = 0.0005 |
+| roles2 (roles, 2 copies) | 58 | 28 | 15 | 15 | 31 | 90 | 28 | 22 to 6, p = 0.004 |
+
+The last column counts the tasks where only the swarm was right against those where only the
+lone phone was right, with the exact sign test; seven rules were compared, and "roles" stays
+significant after correcting for that (0.0005 times 7).
+
+What it supports:
+
+1. With a plan, the swarm reads more accurately than one phone alone and makes the asker wait
+   less than half as long: roles is right on 61 of 80 against 42, waits 20 s against 54 s,
+   and costs less work (49 phone-seconds against 54). All four rules with a plan beat the lone
+   phone; none of the three without a plan does at this size.
+2. The gain is on questions that need two documents (10 of 32 alone, 15 to 20 with a plan)
+   and on questions whose answer is not there (5 of 16 alone, 13 to 15). On one-fact
+   questions nothing changes (27 of 32 alone, 25 to 28).
+3. A second copy of every piece buys nothing measurable in reading: roles2 against roles is
+   6 to 9 task by task, at nearly twice the work. The order between the two flipped between
+   the seeds (29 and 32, then 32 and 26).
+4. Who gains: askers with a weak phone, 9 of 26 alone and 21 of 26 under roles; askers with a
+   mid phone, 21 of 40 and 28 of 40; askers with the strong phone, 12 of 14 both ways.
+5. What still fails: of the 19 wrong answers of roles, 12 are two-document questions, and
+   the usual form is "not found" (13 of the 19: a missed fact), less often a wrong fact.
+
+### Opinion, seed 3 (40 tasks, the first valid run)
+
+| Row | Correct of 40 | Weak-phone askers (14) | Mid (20) | Strong (6) | Wait (s) |
+|---|---|---|---|---|---|
+| one phone alone (fast and plan are the same call) | 29 | 4 | 19 | 6 | 12 |
+| board (peer check, redo) | 34 | 9 | 19 | 6 | 18 |
+| foreman (the strongest phone merges) | 38 | 13 | 19 | 6 | 17 |
+| roles (weak phones do not answer) | 38 | 13 | 19 | 6 | 13 |
+| vote (3 copies, majority) | 36 | 13 | 18 | 5 | 24 |
+| roles2 (2 copies, majority) | 35 | 12 | 18 | 5 | 20 |
+
+What it supports:
+
+1. On these opinion tasks the whole gain is that the owner of a weak phone gets the answer of
+   a better phone: 4 of 14 alone, 13 of 14 when a stronger phone answers or merges (foreman
+   and roles against one phone alone: 9 to 0 task by task, p = 0.004). Owners of mid and
+   strong phones gain nothing; they were already at 25 of 26.
+2. Copies with a majority did not help and may hurt: vote and roles2 lost three "dates" tasks
+   that foreman and roles got right. Too few tasks to say more.
+3. So these tasks cannot show whether several small models reason better than one. Harder
+   tasks are needed for that question.
 
 ## For Nimrod
 
