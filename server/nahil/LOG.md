@@ -136,3 +136,20 @@ studio desktop, and how a bot person joins a group in the app store.
   (e78b1e8, 185 tests pass); NOT pushed, the run is on. Push it with the next code push. Checked
   with the stand-in model only: after the push, try one real question with a file, the comparison
   and the feedback on the live page.
+
+## 28 Dec, 22:30
+
+- The ingredients run is read (raw: `results/2026-12-28-ingredients-seeds234.json`) and it
+  CORRECTS the explanation given earlier today: the plan is not what makes the swarm accurate.
+  With the strongest phone writing the answer: 82 (weak phones read, no plan), 74 (weak read,
+  plan), 91 (weak do not read, no plan), 93 (roles). Asker writes the answer: 66. One phone alone:
+  65. The search's winner (roles, two readers a piece, findings added) got 101, 14 to 6 against
+  roles (p = 0.12). RESULTS.md has the table ("What matters in the rule") and the correction.
+- Page: the builder's work is live. Tried on the live server with the real models: a question
+  with 16 documents under roles (316, right), the same under alone, feedback once (ok) and twice
+  (refused). That showed a bug: "alone" on the page ran with all six phones. Fixed (the asker's
+  phone only, as in the tournament), test added, 186 tests, pushed (49d3445).
+- Paper draft brought in line with the correction (abstract, rules table, reading section).
+- Stated before the next run (seeds 5 and 6, never used; 80 reading tasks; rows fast, lead,
+  noplan, roles, rolesc2, noplanc2): expect lead above fast, noplan above lead, roles about equal
+  to noplan, rolesc2 above roles, noplanc2 above noplan. Whatever comes out is reported.
