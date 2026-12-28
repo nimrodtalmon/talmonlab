@@ -195,17 +195,15 @@ What it supports:
 1. Under "roles" the swarm reads more accurately than one phone alone (90 of 120 against 65),
    the asker waits less than half as long (20 s against 54 s), and the phones together work
    no more (49 phone-seconds against 54). Seed by seed: 29, 32, 29 against 21, 21, 23.
-2. Two things are needed together: a plan (the strongest phone first lists the facts to find)
-   and keeping the weak phones off reading. A plan with everyone reading is not reliably better
-   than the lone phone (77; ahead on two seeds, 28 and 27 against 21, level on the third, 22
-   against 23), and "roles" beats it task by
-   task (20 to 7, p = 0.02). With the weak phones reading, the plan helps askers who own a weak
-   phone and hurts the others: mid-phone askers 34 of 60 against 36 alone, strong-phone askers
-   12 of 21 against 16.
-3. Copies and checks are a poor way to buy accuracy in reading. Three copies with no plan cost
-   three times the work for 75. A second copy on top of roles changes nothing in total (90 and
-   90; 11 tasks each way) at nearly twice the work; it moves answers from "two documents" to
-   "not there", that is, it makes the swarm more cautious.
+2. Corrected on 28 December, evening. This item said that the gain needs a plan together with
+   keeping the weak phones off reading. The plan part was wrong: every rule without a plan in
+   this table also let the asker's own phone write the final answer, so the two were mixed up.
+   The run in "What matters in the rule" below separates them: what matters is which phone
+   writes the final answer and which phones read; the plan adds nothing measurable in total.
+3. Copies with a majority are a poor way to buy accuracy in reading. Three copies with no plan
+   cost three times the work for 75, and roles2 equals roles (90 and 90; 11 tasks each way) at
+   nearly twice the work. A second reader whose finding is added, not voted on, is another
+   matter; see below.
 4. Where the gain is: questions that need two documents (15 of 48 alone, 28 under roles) and
    questions whose answer is not in the documents (8 of 24 alone, 18 under roles). On one-fact
    questions nothing changes (42 and 44 of 48).
@@ -214,6 +212,49 @@ What it supports:
 6. What still fails: 30 wrong answers under roles, 20 of them on two-document questions, and
    18 of the 30 are "not found" (a missed fact). The swarm says "not found" 36 times in 120
    against 22 for the lone phone, so part of the "not there" gain is caution.
+
+### What matters in the rule (the same 120 reading tasks, one run, 28 December evening)
+
+Found through the amendment search: on the development tasks the search's single changes
+showed that roles without a plan did as well as roles. So one run on seeds 2, 3, and 4 with
+rules that differ in one thing at a time (raw: `results/2026-12-28-ingredients-seeds234.json`).
+The askers are dealt differently from the runs above (no opinion tasks in between), so one
+phone alone and roles are measured again here: 65 and 93, against 65 and 90 above.
+
+| Row | Who writes the final answer | Weak phones read | Plan | Correct of 120 | One fact (48) | Two documents (48) | Not there (24) | Wait (s) | Work (phone-s) |
+|---|---|---|---|---|---|---|---|---|---|
+| one phone alone | | | | 65 | 42 | 17 | 6 | 54 | 54 |
+| fast | the asker's phone | yes | no | 66 | 41 | 15 | 10 | 13 | 48 |
+| lead | the strongest | yes | no | 82 | 41 | 20 | 21 | 17 | 52 |
+| plan | the strongest | yes | yes | 74 | 39 | 21 | 14 | 21 | 57 |
+| noplan | the strongest | no | no | 91 | 43 | 24 | 24 | 16 | 42 |
+| roles | the strongest | no | yes | 93 | 44 | 30 | 19 | 20 | 49 |
+| rolesc2 (roles, two readers a piece) | the strongest | no | yes | 101 | 45 | 36 | 20 | 31 | 89 |
+
+What it supports:
+
+1. Who writes the final answer matters most. Same reading, same work, the strongest phone
+   instead of the asker's own: 82 against 66 (20 tasks to 4, p = 0.002).
+2. Keeping the weak phones off reading matters next: 91 against 82 without a plan (15 to 6,
+   p = 0.08), 93 against 74 with one (23 to 4, p < 0.001). It also makes the swarm faster and
+   cheaper, since the weak phones are the slow ones.
+3. The plan makes no difference in total: 93 with it, 91 without (12 tasks to 10). It moves
+   answers: more two-document questions right (30 against 24), fewer "not there" right (19
+   against 24). With the weak phones reading it does not help either (74 against 82, 14 to 22,
+   not significant). The simplest good rule is therefore "noplan": the pile is cut by the
+   program, mid and strong phones read, the strongest writes the answer. It is right on 91 of
+   120 against 65 for one phone alone (31 to 5), the asker waits 16 s against 54, and the
+   phones work 42 phone-seconds against 54.
+4. The amendment search's winner on the development tasks (roles with two readers on every
+   piece, both findings given to the strongest phone, no vote) scored 101 on these fresh tasks,
+   against 93 for roles: 14 tasks to 6, p = 0.12, ahead on each of the three seeds, at 1.8 times
+   the work and 1.5 times the wait. Its gain is on two-document questions (36 against 30),
+   where the usual failure is a missed fact. Promising, not established; a majority over the two
+   readers (roles2 above) showed no such gain.
+5. Under every rule here where the strongest phone writes the answer, askers with a weak phone
+   reach 29 to 36 of 40 (15 alone), and askers with the strong phone stay at 11 to 14 of 20
+   (14 alone). Askers with a mid phone gain only when the weak phones do not read: 43 to 51 of
+   60 against 36 alone, and 34 to 38 when the weak phones read.
 
 ### Opinion (120 tasks, answer limit 1024 tokens; seed 2 was rerun)
 

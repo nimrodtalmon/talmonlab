@@ -692,7 +692,12 @@ def run(job):
         def on_entry(e):
             with lock:
                 job["entries"].append(plain(e))
-        out = eng.run_job(j, cons, population(), make_model(), seed=0, on_entry=on_entry,
+        phones = population()
+        if cons.name == "alone":
+            # "alone" means the asker's own phone and no other, as in the tournament's baseline.
+            # (Until 28 December the page ran it with all six phones, which was "fast".)
+            phones = [ph for ph in phones if ph.owner == job["sim"]] or phones
+        out = eng.run_job(j, cons, phones, make_model(), seed=0, on_entry=on_entry,
                           should_stop=lambda: job["stop"], ask_owner=None)
         d = plain(out)
         with lock:  # the outcome's board is the full one; ours may lack a tail

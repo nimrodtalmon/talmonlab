@@ -411,6 +411,21 @@ class ServerTest(unittest.TestCase):
             self.assertIn(k, j)
         self.assertNotIn("docs", j)
 
+    # ---- "alone" is the asker's own phone and no other
+    def test_alone_is_one_phone(self):
+        jid = self.ask("alone-a", "read", question="When does the bus leave?", cons="alone")
+        j = self.wait(jid, "alone-a")
+        self.assertEqual(j["status"], "done", j)
+        full = self.call("api/job/%s?since=0" % jid, "alone-a")[1]
+        phones = set(e.get("phone") for e in full["entries"] if e.get("phone"))
+        self.assertEqual(phones, {j["phone"]})
+        self.assertAlmostEqual(j["outcome"]["wait_s"], j["outcome"]["work_s"], places=3)
+        # and under another rule more than one phone works
+        jid = self.ask("alone-a", "read", question="When does the bus leave?", cons="fast")
+        self.wait(jid, "alone-a")
+        full = self.call("api/job/%s?since=0" % jid, "alone-a")[1]
+        self.assertGreater(len(set(e.get("phone") for e in full["entries"] if e.get("phone"))), 1)
+
     # ---- feedback: the asker says once whether the answer is right
     def test_feedback(self):
         import hashlib
