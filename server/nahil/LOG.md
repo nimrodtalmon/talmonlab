@@ -132,3 +132,7 @@ studio desktop, and how a bot person joins a group in the app store.
   repository, the lab's model included).
 - Next (22:30): read the run; write the ingredients result; merge and check the page work; push
   once; start the scale study (communities 1, 2, 4 by phones 6, 24; roles against one phone alone).
+- 19:50: the builder's page work is reviewed (pictures and the server code) and merged locally
+  (e78b1e8, 185 tests pass); NOT pushed, the run is on. Push it with the next code push. Checked
+  with the stand-in model only: after the push, try one real question with a file, the comparison
+  and the feedback on the live page.
