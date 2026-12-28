@@ -639,7 +639,7 @@ textarea:disabled { background: var(--soft); }
   }
   function renderCons() {
     var ps = (S.state && S.state.presets) || [], chips = $('consChips'), box = $('consBox');
-    if (!S.cons || !ps.some(function (p) { return p.name === S.cons; })) S.cons = ps.some(function (p) { return p.name === 'board'; }) ? 'board' : (ps.length ? ps[0].name : null);
+    if (!S.cons || !ps.some(function (p) { return p.name === S.cons; })) S.cons = ps.some(function (p) { return p.name === 'roles'; }) ? 'roles' : (ps.length ? ps[0].name : null);  // 'roles' was the best rule on 120 fresh reading tasks (RESULTS.md)
     chips.textContent = ''; box.textContent = '';
     if (!ps.length) { box.appendChild(el('div', 'empty', 'עוד אין חוקות עבודה.')); return; }
     ps.forEach(function (p) {

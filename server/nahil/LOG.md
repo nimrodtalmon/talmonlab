@@ -85,3 +85,12 @@ studio desktop, and how a bot person joins a group in the app store.
   (eee05b2 and after) are NOT pushed; push when it ends.
 - Next: read tournament 4 and pool three seeds; make "roles" the page's default; a live world of
   Swarm (CONTRACT-NOTES "Next for the contract"); harder opinion tasks; start the paper draft.
+
+## 28 Dec, 16:30
+
+- Tournament 4 (seed 4) read; raw: `results/2026-12-28-seed4-40x40.json`. RESULTS.md now has
+  "The result to quote" over three fresh seeds (120 reading, 120 opinion tasks): roles 90 of 120
+  against 65 alone in reading (33 to 8), and it takes both a plan and keeping weak phones off
+  reading (a plan with everyone reading: 77, not reliably better). Opinion: 92 alone, 112 to 114
+  when a stronger phone answers, all of it the weak-phone owners' gain.
+- The page's default rule is now "roles". Workspace script: `nahil-results/scripts/pool.py`.
