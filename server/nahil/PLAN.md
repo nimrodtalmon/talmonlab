@@ -137,3 +137,10 @@ store is Udi's peoplesweb.org and shows what is on his main. Corrected targets:
    the request and pull request text ready for Nimrod. See CONTRACT-NOTES.md.
 3. The studio desktop is used through the private relay repository for anything that needs Dart
    (C:\claude\nahil only; read-only elsewhere; nothing destructive; no secret in a job).
+
+## Update, 28 December 19:45: pushes
+
+Every push to this repository restarts all its apps on the server, not only Nahil: the lab's
+model (/llm), /baby, /crowd and the others go down for some seconds, and the lab's model has to
+load again. Today there were about ten pushes. From now: collect changes and push at most three
+or four times a day, never for documents alone, and by preference at night (Israel time).

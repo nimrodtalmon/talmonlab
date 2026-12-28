@@ -95,3 +95,17 @@ Standing request: a member stands on [Work] until [Rest] for Take, Result, Suppo
    state; one copy by default.
 3. Decide point 5 (agents as wards or standing requests).
 4. Write the request to Udi (name, owner) and the pull request text, for Nimrod.
+
+## 28 December, evening: two routes into the app store, read from servers/peoplesweb
+
+1. A contract of Nimrod's own (owner GCE, programs/gce/NAME.txt with its record under cascade/)
+   enters by one pull request to Udi's main; the store's build (tools/build.py) then gives it a
+   page and a live world like every other contract.
+2. A repository of contracts of its own becomes a "sphere": the store builds a separate site
+   from another repository's contracts/ folder, each contract in NAME/contract.txt
+   (deploy/subsite.sh; today Villagers and Children, both Udi's repositories, served under
+   peoplesweb.org/villagers and /childhood). A Nahil sphere would be the same mechanism, and it
+   needs Udi to add it.
+3. Either way the build needs nothing the draft lacks: it reads cascade/<NAME>/platform.vglp and
+   the contract's text. For a live world of our own before that: tools/gen_harness.py (four
+   persons in one heap) and bin/server.dart, from the scratch clone on the studio desktop.
