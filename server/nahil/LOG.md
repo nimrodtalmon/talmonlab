@@ -26,3 +26,21 @@ Next: phase 1.
    anyone"); the rule that stays is never to push while a tournament runs.
 Next: with api/chat, tune the reading prompt and roles on seed 1 (development set); keep seeds 2
 and 3 untouched for confirmation.
+
+## 2026-12-28 (morning, continued)
+1. Experiment 1 (reading prompts) done; see RESULTS.md. Adopted: the plan lists the needed
+   facts and each passage is asked for one of them.
+2. Code: two new choices in the work constitution, `readers` (the least strength of a phone
+   that may do a piece) and `checkers` (a peer check only by a phone at least as strong as the
+   author); presets plan, roles, roles2; answers and merges are written in the language of the
+   question; the sentence "If the documents do not say, answer NOT FOUND" is no longer appended
+   to test questions; tournaments run six tasks side by side; model servers get 12 threads.
+3. Contract track: a first draft, working name Swarm ("Swarm extends Groups"), compiles through
+   the calculus tools on the first try: gcsas "commute yes; return yes; recover same",
+   relations "Swarm extends Groups: holds", toglp 22 schemas. Draft and schemas in contract/,
+   notes in CONTRACT-NOTES.md. Not yet: the Dart check, interface pragmas, running in the app
+   store, bot agents.
+4. Tournament 2 started after the push: seed 2, 40 reading and 40 opinion tasks, constitutions
+   fast, plan, board, foreman, vote, roles, roles2 (pairs and careful left out).
+Next (13:30): read tournament 2; contract: interface pragmas, the Dart check on the server or the
+studio desktop, and how a bot person joins a group in the app store.
