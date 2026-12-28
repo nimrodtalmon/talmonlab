@@ -432,6 +432,25 @@ class ServerTest(unittest.TestCase):
             server.AGENTS.pop(digest, None)
             server.AGENTS.pop(hashlib.sha256(b"plain-agent").hexdigest(), None)
 
+    def test_agent_chat(self):
+        import hashlib
+        key = "agent-chat-key"
+        digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+        server.AGENTS[digest] = {"name": "Robo2", "tournament": False}
+        try:
+            model = next(iter(server.servers))
+            call = {"model": model, "messages": [{"role": "user", "content": "Say hello."}], "max_tokens": 20}
+            self.assertEqual(self.call("api/chat", "frank", {"calls": [call]})[0], 403)
+            self.assertEqual(self.call("api/chat", key, {"calls": []})[0], 400)
+            code, r = self.call("api/chat", key, {"calls": [call, {"model": "nope", "messages": [1]}, call]})
+            self.assertEqual(code, 200)
+            self.assertEqual(len(r["replies"]), 3)
+            self.assertIn("text", r["replies"][0])
+            self.assertIn("error", r["replies"][1])
+            self.assertEqual(r["replies"][0]["text"], r["replies"][2]["text"])
+        finally:
+            server.AGENTS.pop(digest, None)
+
     def test_tournament(self):
         body = {"read": 2, "opinion": 2, "seed": 1, "constitutions": None}
         self.assertEqual(self.call("api/tournament/start", "frank", body)[0], 403)

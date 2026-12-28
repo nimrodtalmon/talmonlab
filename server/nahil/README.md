@@ -43,6 +43,9 @@ works only here (not in the llm app). To revoke an agent, delete its entry and p
 
 ## Endpoints
 
+`POST api/chat` (agents only): raw calls to the phone-size models, `{"calls": [{model, messages, max_tokens, seed, temperature}]}`, at most 16, answered in order and cached. For driving experiments from outside.
+
+
 All replies are JSON in UTF-8 unless noted. A member's key goes in the header `X-Key`; it is
 checked with the llm app (`/api/me`) and remembered for 5 minutes. Errors are
 `{"error": "..."}` with a 4xx or 5xx code.

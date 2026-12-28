@@ -528,6 +528,41 @@ def make_model(cached=False):
     return m.CachedModel(inner, CACHE_PATH) if cached else inner
 
 
+# ---------------------------------------------------------------- raw model calls (agents)
+chat_state = {"model": None}
+
+
+def chat_calls(calls):
+    """Run the calls at once (the model servers have several slots) and keep their order.
+    Replies are cached like the tournament's. A failed call yields {"error": ...}."""
+    with lock:
+        if chat_state["model"] is None:
+            chat_state["model"] = make_model(cached=True)
+        model = chat_state["model"]
+    out = [None] * len(calls)
+
+    def one(i, c):
+        try:
+            if not isinstance(c, dict) or c.get("model") not in servers:
+                raise ValueError("unknown model")
+            msgs = c.get("messages")
+            if not isinstance(msgs, list) or not msgs or len(json.dumps(msgs)) > 60000:
+                raise ValueError("messages missing or too long")
+            r = model.chat(c["model"], msgs, max_tokens=max(1, min(int(c.get("max_tokens", 256)), 1024)),
+                           seed=int(c.get("seed", 0)), temperature=float(c.get("temperature", 0.0)))
+            out[i] = {"text": r.text, "prompt_tokens": r.prompt_tokens,
+                      "completion_tokens": r.completion_tokens}
+        except Exception as e:
+            out[i] = {"error": str(e)[:300]}
+
+    threads = [threading.Thread(target=one, args=(i, c), daemon=True) for i, c in enumerate(calls)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return out
+
+
 # ---------------------------------------------------------------- members
 def load_agents():
     """Agent keys: agents.json lists, per agent, a name, the SHA-256 of its key, and whether
@@ -1073,6 +1108,19 @@ class Handler(BaseHTTPRequestHandler):
             if not models_ready():
                 warm()
             return self.jsend(200, {"id": job["id"]})
+        if path == "/api/chat":
+            # For agents only: raw calls to the phone-size models, so that experiments can be
+            # driven from outside without a new deploy. {"calls": [{model, messages,
+            # max_tokens, seed, temperature}, ...]} (at most 16), answered in the same order.
+            if not agent_of(self.headers.get("X-Key", "")):
+                raise Refuse(403, "agents only")
+            calls = req.get("calls")
+            if not isinstance(calls, list) or not 1 <= len(calls) <= 16:
+                raise Refuse(400, "calls must be a list of 1 to 16 calls")
+            if not models_ready():
+                warm()
+                raise Refuse(503, "the models are waking up; try again soon")
+            return self.jsend(200, {"replies": chat_calls(calls)})
         if path == "/api/warm":
             warm()
             with lock:

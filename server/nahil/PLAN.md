@@ -108,7 +108,7 @@ The rules below still hold (no contact, no spending, only solid claims).
    the wrong answers behind it were read.
 2. Simple first. One change at a time, measured before the next.
 3. Never push while a tournament runs (a push restarts every app of this repo, the lab's
-   model included). At most two pushes a day.
+   model included).
 4. The server is shared: tournaments run at below-normal priority; if the lab's model is
    in use and slow, wait.
 5. No contact with anybody, no posts, no issues or pull requests outside this repo, no
