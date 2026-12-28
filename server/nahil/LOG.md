@@ -153,3 +153,10 @@ studio desktop, and how a bot person joins a group in the app store.
 - Stated before the next run (seeds 5 and 6, never used; 80 reading tasks; rows fast, lead,
   noplan, roles, rolesc2, noplanc2): expect lead above fast, noplan above lead, roles about equal
   to noplan, rolesc2 above roles, noplanc2 above noplan. Whatever comes out is reported.
+- Paper: the equal-budget study (Tran and Kiela, arXiv:2604.02460) read and added; five related
+  works are now in, evidence in /home/claude/nahil-paper/notes-lit.md. Still to read:
+  arXiv:2612.15580 (39k words) and the classics; then the fresh check of every claim.
+- Running since 22:38: the confirmation run on seeds 5 and 6 (1040 jobs). Local commits after
+  49d3445 are not pushed (log only).
+- Next (01:30): read the confirmation run; if it holds, make "noplan" (under a plain name) the
+  page's recommended rule; then the scale study (communities 1, 2, 4 by phones 6, 24).
