@@ -557,7 +557,7 @@ class LeadTest(EngineCase):
         extracts = [c for c in fake.calls if prompts.read_back(c["messages"])[0] == "extract"]
         self.assertEqual(len(extracts), 5)
         for c in extracts:
-            self.assertIn("Look for: lab; budget; student", c["messages"][0]["content"])
+            self.assertIn("we need these facts:\n- lab\n- budget\n- student", c["messages"][0]["content"])
         self.assertEqual(kinds(out, "merge")[0].phone, "p3")
         self.assertTrue(all(e.t >= split.t for e in kinds(out, "claim")))
 

@@ -266,7 +266,7 @@ textarea:disabled { background: var(--soft); }
                ask_owner: 'שואלים את מי ששאל' },
     stop: { owner: 'רק מי ששאל', any_member: 'כל חבר' },
     preset: { alone: 'לבד', fast: 'מהיר', board: 'לוח', foreman: 'מנהל עבודה', pairs: 'זוגות', vote: 'הצבעה',
-              careful: 'זהיר' },
+              careful: 'זהיר', plan: 'תכנון', roles: 'תפקידים', roles2: 'תפקידים בזוגות' },
     verdict: { supported: 'המקור תומך בתוצאה', unsupported: 'המקור לא תומך בתוצאה',
                skipped: 'אין טלפון אחר שיבדוק, התוצאה מתקבלת', split: 'העותקים לא מסכימים',
                accepted: 'העותקים מסכימים', rejected: 'העותקים מסכימים שאין כאן תשובה' }
@@ -629,9 +629,9 @@ textarea:disabled { background: var(--soft); }
     var redo = f.dispute === 'redo' ? (f.redo_max === 1 ? ', פעם אחת' : ', עד ' + f.redo_max + ' פעמים') : '';
     return [
       [HE.split[f.split], HE.lead[f.lead], HE.merge[f.merge]].filter(Boolean).join('. '),
-      HE.assign[f.assign],
+      HE.assign[f.assign] + (f.readers > 1 ? '. טלפונים חלשים לא עושים חלקים' : ''),
       f.copies === 1 ? 'טלפון אחד' : f.copies + ' טלפונים',
-      HE.check[f.check],
+      HE.check[f.check] + (f.check === 'peer' && f.checkers === 'not_weaker' ? '. רק טלפון חזק לפחות כמו הכותב' : ''),
       f.vanish === 'wait' ? 'מחכים לו' : 'אחרי ' + dur(f.vanish_timeout_s) + ' החלק נפתח מחדש',
       (HE.dispute[f.dispute] || '') + redo,
       HE.stop[f.stop]

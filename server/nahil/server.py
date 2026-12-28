@@ -50,6 +50,7 @@ FAKE = os.environ.get("NAHIL_FAKE") == "1"
 JOBS_DIR = os.path.join(DATA, "jobs")
 MEMBERS_PATH = os.path.join(DATA, "members.json")
 TOUR_PATH = os.path.join(DATA, "tournament.json")
+TOUR_WORKERS = int(os.environ.get("NAHIL_TOUR_WORKERS", "6"))  # tournament tasks run side by side
 CACHE_PATH = os.path.join(DATA, "cache.db")
 
 # The lab's accounts live in the llm app on this machine (NAHIL_LLM_APP: another address, for tests).
@@ -60,7 +61,7 @@ IDLE_S = 1800                       # stop the model servers after this long wit
 EXE = "llama-server.exe" if os.name == "nt" else "llama-server"
 # Where llama-server may be: the llm app's copy first, then ours.
 LLAMA_DIRS = ["D:\\bench-data\\llama", "C:\\sites\\llm-data\\llama", os.path.join(DATA, "llama")]
-LLAMA_ARGS = ["-t", "6", "-np", "4", "-c", "32768", "--host", "127.0.0.1"]
+LLAMA_ARGS = ["-t", "12", "-np", "4", "-c", "32768", "--host", "127.0.0.1"]
 AGENT = "model-downloader"          # sent to GitHub and Hugging Face; says nothing about us
 
 MAX_QUESTION = 2000
@@ -887,7 +888,7 @@ def tour_run(n_read, n_opinion, seed, names):
         model = make_model(cached=True)
         res = t.run(cons, tasks, population(), model, gated_run_job, seed=seed,
                     out_path=TOUR_PATH, progress=tour_progress, should_stop=lambda: tour["stop"],
-                    alone=known.get("alone"))
+                    alone=known.get("alone"), workers=TOUR_WORKERS)
         try:
             fresh = os.path.getmtime(TOUR_PATH) >= tour["started"] - 1
         except OSError:

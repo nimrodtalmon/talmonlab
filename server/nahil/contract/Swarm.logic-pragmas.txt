@@ -1,0 +1,19 @@
+Swarm
+Swarm extends Groups.
+A *question* is a message that asks for an answer. A *piece* is a part of the work on a question. A *result* is what a member reports on a piece.
+Alice, Bob, Carol and Dave are persons, Grupo a group, Text a message, Part a piece, Find a result, Reply a message.
+1. ■ Pieces. Piece: Bob may name the piece Part of Text.
+2. ■ Taking. Take: Carol may take the piece Part of Text of Bob, provided Carol has the message Text of Bob in Grupo delivered by Alice, Bob holds the piece Part of Text, Bob has fewer than 2 persons as a taker of the piece Part of Text and Bob does not hold Text as closed.
+3. ■ Results. Result: Carol may give Bob the result Find for the piece Part of Text, provided Carol has taken the piece Part of Text of Bob.
+4. ■ Checking. Support: Dave may support Carol's result for the piece Part of Text of Bob, provided Dave has the message Text of Bob in Grupo delivered by Alice and Bob holds a result of Carol for the piece Part of Text. Reject: Dave may reject Carol's result for the piece Part of Text of Bob, provided Dave has the message Text of Bob in Grupo delivered by Alice and Bob holds a result of Carol for the piece Part of Text.
+5. ■ Closing. Answer: Bob may answer Text with Reply. Stop: Bob may close Text.
+6. ○ Honest work. Carol will do a piece she has taken as well as her agent can, and will report what it found. Dave will check a result against the question before he supports or rejects it.
+Logic pragmas.
+Vocabulary: x holds the piece p of t = piece(x,p,t); z has taken the piece p of t of x = taken(z,p,t,x); x has z as a taker of the piece p of t = taker(x,z,p,t); x holds the result f of z for the piece p of t = result(x,z,f,p,t); x holds a result of z for the piece p of t = reported(x,z,p,t); x holds w's support of z's result for the piece p of t = supported(x,w,z,p,t); x holds w's rejection of z's result for the piece p of t = rejected(x,w,z,p,t); w has checked z's result for the piece p of t of x = checked(w,z,p,t,x); x holds the answer r to t = answer(x,r,t); x holds t as closed = closed(x,t).
+After x names the piece p of t, which requires x does not hold the piece p of t: x holds the piece p of t.
+After z takes the piece p of t of x, which requires z has not taken the piece p of t of x: z has taken the piece p of t of x and x has z as a taker of the piece p of t.
+After z gives x the result f for the piece p of t, which requires x does not hold a result of z for the piece p of t: x holds the result f of z for the piece p of t and x holds a result of z for the piece p of t.
+After w supports z's result for the piece p of t of x, which requires w has not checked z's result for the piece p of t of x: w has checked z's result for the piece p of t of x and x holds w's support of z's result for the piece p of t.
+After w rejects z's result for the piece p of t of x, which requires w has not checked z's result for the piece p of t of x: w has checked z's result for the piece p of t of x and x holds w's rejection of z's result for the piece p of t.
+After x answers t with r, which requires x does not hold t as closed: x holds the answer r to t and x holds t as closed.
+After x closes t, which requires x does not hold t as closed: x holds t as closed.

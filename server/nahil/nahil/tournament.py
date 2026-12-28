@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
 
 from .score import NOT_FOUND, _contains, gold_number, is_correct, normalise, numbers, wilson
@@ -173,8 +174,9 @@ class _Tournament:
 
     def __init__(self, tasks, phones, model, run_job, seed=0, out_path=None, progress=None,
                  baselines=True, should_stop=None, alone=None, save_every_s=2.0,
-                 keep_all=False):
+                 keep_all=False, workers=1):
         self.tasks = list(tasks)
+        self.workers = max(1, int(workers))   # tasks run side by side (each task's own jobs in order)
         self.phones = list(phones)
         self.model = model
         self.run_job = run_job
@@ -340,6 +342,12 @@ class _Tournament:
         self.finished = None
         self.stopped = False
         try:
+            if self.workers > 1:
+                if not self._play_side_by_side(per_task, total):
+                    self.stopped = True
+                    return False
+                self.finished = _now()
+                return True
             for index, task in enumerate(self.tasks):
                 for row, c in per_task:
                     if (row, task.id) not in self.records:
@@ -356,6 +364,53 @@ class _Tournament:
             return True
         finally:
             self.save(force=True)               # also when a job raised an error
+
+    def _play_side_by_side(self, per_task, total):
+        """Several tasks at once, each by one thread that runs its jobs in order (a baseline
+        "alone@C" needs C's waiting time on the same task). The records are the same as in
+        a run one by one, since every job's seed depends only on its task. False if stopped."""
+        lock = threading.Lock()
+        state = {"done": 0, "stopped": False, "error": None, "next": 0}
+
+        def work():
+            while True:
+                with lock:
+                    if state["stopped"] or state["error"] or state["next"] >= len(self.tasks):
+                        return
+                    index = state["next"]
+                    state["next"] += 1
+                task = self.tasks[index]
+                for row, c in per_task:
+                    with lock:
+                        if state["stopped"] or state["error"]:
+                            return
+                        have = (row, task.id) in self.records
+                    if not have:
+                        try:
+                            record = None if self._stop_now() else self._run(index, task, row, c)
+                        except Exception as e:      # raised again in the caller's thread
+                            with lock:
+                                state["error"] = e
+                            return
+                        with lock:
+                            if record is None:
+                                state["stopped"] = True
+                                return
+                            self.records[(row, task.id)] = record
+                            self.save()
+                    with lock:
+                        state["done"] += 1
+                        if self.progress is not None:
+                            self.progress(state["done"], total, row)
+
+        threads = [threading.Thread(target=work, daemon=True) for _ in range(self.workers)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        if state["error"] is not None:
+            raise state["error"]
+        return not state["stopped"]
 
     # -- summarising -------------------------------------------------------
 
@@ -441,8 +496,10 @@ class _Tournament:
 
 
 def run(constitutions, tasks, phones, model, run_job, *, seed=0, out_path=None, progress=None,
-        baselines=True, should_stop=None, alone=None, save_every_s=2.0):
+        baselines=True, should_stop=None, alone=None, save_every_s=2.0, workers=1):
     """The tournament: every constitution on every task. Returns the results (JSON data).
+
+    workers      how many tasks run side by side (the model servers have several slots).
 
     run_job      the engine's run_job (see types.py).
     out_path     results are saved here as the run goes; a later run with the same seed,
@@ -456,7 +513,7 @@ def run(constitutions, tasks, phones, model, run_job, *, seed=0, out_path=None, 
     """
     t = _Tournament(tasks, phones, model, run_job, seed=seed, out_path=out_path,
                     progress=progress, baselines=baselines, should_stop=should_stop,
-                    alone=alone, save_every_s=save_every_s)
+                    alone=alone, save_every_s=save_every_s, workers=workers)
     t.play(constitutions)
     return t.results()
 

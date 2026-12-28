@@ -11,13 +11,15 @@ OPTIONS = {
     "merge": ("lead", "majority"),
     "assign": ("deal", "deal_strength", "claim"),
     "check": ("none", "peer", "majority"),
+    "checkers": ("any", "not_weaker"),
     "vanish": ("wait", "retake"),
     "dispute": ("drop", "redo", "strongest", "ask_owner"),
     "stop": ("owner", "any_member"),
 }
 
-# neighbours() keeps copies within 1..MAX_COPIES.
+# neighbours() keeps copies within 1..MAX_COPIES, and readers within 1..MAX_READERS.
 MAX_COPIES = 4
+MAX_READERS = 3
 
 PRESETS = {
     # One phone on its own: the baseline.
@@ -37,6 +39,16 @@ PRESETS = {
     # Every piece is done three times and the majority decides.
     "vote": Constitution(name="vote", assign="deal", copies=3, check="majority",
                          dispute="strongest", merge="majority"),
+    # The strongest phone first lists the facts to look for, and writes the final answer.
+    "plan": Constitution(name="plan", split="phone", lead="strongest", assign="claim", copies=1,
+                         check="none"),
+    # Plan, and roles by ability: weak phones do not do pieces.
+    "roles": Constitution(name="roles", split="phone", lead="strongest", assign="claim",
+                          readers=2, copies=1, check="none"),
+    # Plan, roles by ability, and every piece is done twice; the strongest phone breaks ties.
+    "roles2": Constitution(name="roles2", split="phone", lead="strongest", assign="claim",
+                           readers=2, copies=2, check="majority", dispute="strongest",
+                           merge="majority"),
     # Every piece is done twice and the owner settles disagreements.
     "careful": Constitution(name="careful", assign="claim", copies=2, check="majority",
                             dispute="ask_owner"),
@@ -64,6 +76,8 @@ def validate(c):
                              % (c.name, name, ", ".join(allowed), value))
     if not _is_int(c.copies) or c.copies < 1:
         raise ValueError("%s: copies must be a whole number, 1 or more, not %r" % (c.name, c.copies))
+    if not _is_int(c.readers) or c.readers < 1:
+        raise ValueError("%s: readers must be a whole number, 1 or more, not %r" % (c.name, c.readers))
     if not _is_int(c.chunk_words) or c.chunk_words < 1:
         raise ValueError("%s: chunk_words must be a whole number, 1 or more, not %r"
                          % (c.name, c.chunk_words))
@@ -109,7 +123,8 @@ def save(c, path):
 
 
 # The fields an amendment may change, in the order neighbours() lists them.
-_AMENDABLE = ("split", "lead", "merge", "assign", "copies", "check", "vanish", "dispute")
+_AMENDABLE = ("split", "lead", "merge", "assign", "readers", "copies", "check", "checkers",
+              "vanish", "dispute")
 
 
 def neighbours(c):
@@ -121,6 +136,10 @@ def neighbours(c):
     for name in _AMENDABLE:
         if name == "copies":
             values = [v for v in (c.copies - 1, c.copies + 1) if 1 <= v <= MAX_COPIES]
+        elif name == "readers":
+            values = [v for v in (c.readers - 1, c.readers + 1) if 1 <= v <= MAX_READERS]
+        elif name == "checkers" and c.check != "peer":
+            values = []     # it only matters with a peer check
         else:
             values = [v for v in OPTIONS[name] if v != getattr(c, name)]
         for value in values:
@@ -146,6 +165,8 @@ _PHRASES = {
     "check": {"none": "nobody checks",
               "peer": "another phone checks each result against its source",
               "majority": "the copies of a piece must agree"},
+    "checkers": {"any": "any other phone may check",
+                 "not_weaker": "only a phone at least as strong as the author may check"},
     "vanish": {"wait": "a piece waits for its phone to come back",
                "retake": "a piece left by a vanished phone is open again after %s seconds"},
     "dispute": {"drop": "a disputed result is left out",
@@ -162,10 +183,14 @@ def describe(c):
     out = {}
     for name in ("split", "lead", "merge", "assign"):
         out[name] = _PHRASES[name][getattr(c, name)]
+    out["readers"] = "any phone may do a piece" if c.readers <= 1 else \
+        "only phones of strength %d or more do pieces" % c.readers
     out["chunk_words"] = "a chunk has at most %d words" % c.chunk_words
     out["copies"] = "each piece is done once" if c.copies == 1 else \
         "each piece is done by %d different phones" % c.copies
     out["check"] = _PHRASES["check"][c.check]
+    if c.check == "peer":
+        out["checkers"] = _PHRASES["checkers"][c.checkers]
     vanish = _PHRASES["vanish"][c.vanish]
     out["vanish"] = vanish % ("%g" % c.vanish_timeout_s) if c.vanish == "retake" else vanish
     dispute = _PHRASES["dispute"][c.dispute]

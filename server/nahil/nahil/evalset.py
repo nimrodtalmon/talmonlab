@@ -28,7 +28,10 @@ MAX_WORDS = 350
 MIN_DOCS = 8
 MAX_DOCS = 24
 NOT_FOUND = "NOT FOUND"
-IF_ABSENT = " If the documents do not say, answer NOT FOUND."
+# Nothing is appended to a question any more (28 December 2026): the engine's own merge prompt
+# already says to answer NOT FOUND when the findings do not answer, and the sentence that used
+# to be appended here pushed small models to judge every passage "nothing".
+IF_ABSENT = ""
 
 
 @dataclass

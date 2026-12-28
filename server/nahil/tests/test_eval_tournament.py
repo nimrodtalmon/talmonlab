@@ -700,3 +700,21 @@ class TestCommandLine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SideBySide(unittest.TestCase):
+    """Several tasks at once give the same records as one by one."""
+
+    def test_same_records(self):
+        from nahil import constitution, engine, evalset, model, phones, tournament
+        tasks = list(evalset.generate_read(4, 5, docs_per_pile=8)) + list(evalset.generate_opinion(4, 5))
+        cons = [constitution.PRESETS["fast"], constitution.PRESETS["vote"]]
+        pop = phones.default_population()
+        one = tournament.run(cons, tasks, pop, model.FakeModel(), engine.run_job, seed=5)
+        many = tournament.run(cons, tasks, pop, model.FakeModel(), engine.run_job, seed=5, workers=4)
+        key = lambda r: (r["row"], r["task"])
+        strip = lambda rs: sorted(([(k, v) for k, v in sorted(r.items())] for r in rs), key=lambda kv: str(kv))
+        self.assertEqual(len(one["tasks"]), len(many["tasks"]))
+        self.assertEqual(strip(one["tasks"]), strip(many["tasks"]))
+        self.assertEqual([r["name"] for r in one["rows"]], [r["name"] for r in many["rows"]])
+        self.assertEqual([r["correct"] for r in one["rows"]], [r["correct"] for r in many["rows"]])

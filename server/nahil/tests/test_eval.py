@@ -272,7 +272,7 @@ class TestRead(unittest.TestCase):
             self.assertEqual(t.job.kind, "read")
             self.assertEqual(t.job.id, t.id)
             self.assertEqual(t.job.owner, "")
-            self.assertIn("NOT FOUND", t.job.question)
+            self.assertNotIn("NOT FOUND", t.job.question)
             self.assertIn("Answer", t.job.question)
             self.assertTrue(t.note)
 

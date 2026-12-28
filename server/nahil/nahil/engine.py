@@ -130,6 +130,7 @@ class _Run:
         self.pending = []       # tasks not yet started
         self.running = {}       # phone id -> (task, start, end, cut)
         self.pieces = []
+        self.barred = set()     # ids of phones too weak to do a piece under these rules
         self.unsettled = 0
         self.hints = []
         self.seq = 0
@@ -484,16 +485,23 @@ class _Run:
             self.begin_merge()
             return
         dealing = self.c.assign != "claim"
-        pool = self.phones
+        # Who may do a piece: phones of the least strength the rules ask for; if there is
+        # none such, every phone (a phone alone always reads for itself).
+        able_ids = set(p.id for p in self.phones if p.strength >= self.c.readers)
+        if not able_ids:
+            able_ids = set(p.id for p in self.phones)
+        self.barred = set(p.id for p in self.phones if p.id not in able_ids)
+        pool = [p for p in self.phones if p.id in able_ids]
         if dealing:
-            pool = [p for p in self.phones if self.online(p)] \
-                or [p for p in self.phones if next_online(p, self.now) is not None] \
-                or self.phones
+            pool = [p for p in pool if self.online(p)] \
+                or [p for p in pool if next_online(p, self.now) is not None] \
+                or pool
         copies = max(1, min(self.c.copies, len(pool)))
         dealt = dict((p.id, 0) for p in pool)
         turn = 0
         for piece in pieces:
             piece.need = piece.open = copies
+            piece.takers.update(self.barred)    # they may never take a copy of it
             to = []
             for copy in range(copies):
                 task = self.copy_task(piece, copy, 0, COPY_LAST)
@@ -573,6 +581,8 @@ class _Run:
                       self.check_done, CHECK_NEXT)
         t.piece, t.copy, t.target = piece, result.copy, result
         t.exclude = set([result.phone.id])
+        if self.c.checkers == "not_weaker":
+            t.exclude.update(p.id for p in self.phones if p.strength < result.phone.strength)
         t.avoid = set([result.phone.model])
 
     def check_done(self, task, phone, reply, secs):

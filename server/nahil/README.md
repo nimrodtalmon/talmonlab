@@ -31,7 +31,7 @@ Local try: `NAHIL_FAKE=1 DATA=/tmp/nahil python server.py 6201`, then open
 
 - `<port>`: this app.
 - `<port>+1`, `+2`, `+3`: one llama-server per model of `nahil.phones.MODELS`, in its
-  order (weak, mid, strong), each with `-t 6 -np 4 -c 32768` (8,192 tokens per slot), at below-normal priority.
+  order (weak, mid, strong), each with `-t 12 -np 4 -c 32768` (8,192 tokens per slot), at below-normal priority.
   Nothing is downloaded or started at boot. The first job, tournament or `api/warm` does
   it in the background; all three are stopped after 30 minutes with no model call.
 
