@@ -1,0 +1,29 @@
+Swarm draft: record of a full run of the project's pipeline (calculus/tools/cascade.py)
+Date: 28 December 2026. GLP: EShapiro2/GLP main at 64d076e4f3b51e0e01f3aae84ff68205e02608cf.
+Where: a scratch copy on the studio desktop (C:\claude\nahil), Dart 3.13.7, Git's bash, Python 3.14.
+Control: Groups, run beside it, gave "syntactically_grassroots", an interface-adopted.txt identical to
+the one recorded in the project, and a platform that loads.
+
+Swarm      certified; VMAT 22 displays; platform.vglp 8217 lines; platform.glp 5630 lines; platform.glp loads
+
+verdict.txt:            syntactically_grassroots
+verdict-term.sha256:    4e0d607430828796e17822bb25e2b0efa5b77290cb654e8f78f5beff05fbb865
+sha256 platform.vglp:   47005d993c2bdb3f5fce87d6656329173640ae599e58f8ec4fa46ee95c2580db
+sha256 platform.glp:    e6258641d6cab51e509ef74873c1c2fc0829484508561624ddb0a581a0fffb20
+
+interface-adopted.txt (derived by the pipeline from the acts):
+Interface pragmas
+Pieces: Bob [Piece] <part> <text>
+Taking: Carol [Take] <part>
+Results: Carol [Result] <find>
+Checking: Dave [Support] <carol> <part> [Reject] <carol> <part>
+Closing: Bob [Answer] <reply> <text> [Stop] <text>
+
+Three changes were needed to run the pipeline on Windows, all in the scratch copy only (none is a
+change to the contract or to what the tools compute):
+1. Python started Git's bash with an argument beginning with "@", which Git's bash expands as a file
+   of arguments when a Windows program starts it; the file's name is passed with another prefix and
+   the "@" restored inside bash.
+2. Python on Windows wrote text files with Windows line ends, which the reader of the Interface
+   pragmas does not accept; Python was told to write Unix line ends.
+3. The compiled platform was named to the checker by a relative path with forward slashes.

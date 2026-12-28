@@ -198,6 +198,23 @@ What it supports:
 3. So these tasks cannot show whether several small models reason better than one. Harder
    tasks are needed for that question.
 
+### Opinion, seeds 2 and 3 together (80 tasks; seed 2 rerun with the 1024-token limit)
+
+| Row | Correct of 80 | Weak-phone askers (27) | Mid (40) | Strong (13) | Wait (s) | Work (phone-s) | Against one phone alone, task by task |
+|---|---|---|---|---|---|---|---|
+| one phone alone | 61 | 11 | 38 | 12 | 12 | 12 | |
+| board (peer check, redo) | 69 | 19 | 38 | 12 | 18 | 18 | 8 to 0, p = 0.008 |
+| foreman (the strongest phone merges) | 75 | 24 | 38 | 13 | 17 | 17 | 14 to 0, p = 0.0001 |
+| roles (weak phones do not answer) | 74 | 24 | 38 | 12 | 13 | 13 | 13 to 0, p = 0.0002 |
+| vote (3 copies, majority) | 73 | 23 | 38 | 12 | 23 | 45 | 15 to 3, p = 0.008 |
+| roles2 (2 copies, majority) | 70 | 22 | 36 | 12 | 20 | 32 | 13 to 4, p = 0.05 |
+
+The rerun of seed 2 repeats seed 3: the gain is the weak-phone owner's (11 of 27 alone, 24 of
+27 when a stronger phone answers or merges), and owners of mid and strong phones stay where
+they were (50 of 53 alone). Routing to a stronger phone costs the asker about one second of
+waiting (roles) and never lost a task; a majority of copies costs two to four times the work
+and lost three or four tasks the lone phone had right.
+
 ## For Nimrod
 
 1. Nothing to decide yet.
