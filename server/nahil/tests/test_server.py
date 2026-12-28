@@ -466,6 +466,13 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, opinion=81))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, read=0, opinion=0))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, constitutions=["nope"]))[0], 400)
+        # its own list of phones, and the amendment search: bad values are refused
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=["huge"]))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=[]))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=["mid"] * 121))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="nope"))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="alone"))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="fast", rounds=9))[0], 400)
         code, r = self.call("api/tournament/start", "Nimrod", body)
         self.assertEqual(code, 200, r)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", body)[0], 409)  # one at a time

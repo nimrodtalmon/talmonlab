@@ -70,6 +70,7 @@ MAX_DOC_CHARS = 60000
 MAX_WAITING = 20                    # waiting jobs per member
 MAX_BODY = 2 * 2**20
 MAX_READ, MAX_OPINION = 60, 80      # tasks in one tournament
+MAX_TOUR_PHONES = 120          # phones in a tournament with its own list of phones
 KEEP_JOBS = 200                     # finished jobs kept in memory (all stay on disk)
 JOB_ID = re.compile(r"^[a-f0-9]{12}$")
 FINAL = ("done", "stopped", "deadline", "failed")
@@ -873,22 +874,32 @@ def tour_progress(*args, **kw):
             tour["row"] = plain(row)
 
 
-def tour_run(n_read, n_opinion, seed, names):
+def tour_run(n_read, n_opinion, seed, names, classes=None, search=None):
+    """classes: None for the six phones of stage 0, or a list of class names, one per phone.
+    search: None for a tournament, or {"start", "rounds", "wait_weight"} for an amendment search."""
     model = None
     try:
         t, ev = core("tournament"), core("evalset")
         tasks = list(ev.generate_read(n_read, seed)) + list(ev.generate_opinion(n_opinion, seed))
         known = presets()
         cons = [known[n] for n in names]
+        phones = core("phones").population(classes) if classes else population()
         while not models_ready():
             if tour["stop"]:
                 return
             warm()
             time.sleep(1)
         model = make_model(cached=True)
-        res = t.run(cons, tasks, population(), model, gated_run_job, seed=seed,
-                    out_path=TOUR_PATH, progress=tour_progress, should_stop=lambda: tour["stop"],
-                    alone=known.get("alone"), workers=TOUR_WORKERS)
+        if search:
+            res = t.evolve(known[search["start"]], tasks, phones, model, gated_run_job,
+                           core("constitution").neighbours, rounds=search["rounds"],
+                           wait_weight=search["wait_weight"], seed=seed, out_path=TOUR_PATH,
+                           progress=tour_progress, should_stop=lambda: tour["stop"],
+                           alone=known.get("alone"), workers=TOUR_WORKERS)
+        else:
+            res = t.run(cons, tasks, phones, model, gated_run_job, seed=seed,
+                        out_path=TOUR_PATH, progress=tour_progress, should_stop=lambda: tour["stop"],
+                        alone=known.get("alone"), workers=TOUR_WORKERS)
         try:
             fresh = os.path.getmtime(TOUR_PATH) >= tour["started"] - 1
         except OSError:
@@ -928,13 +939,37 @@ def tour_start(req):
     names = [n for n in names if n != "alone" and not n.startswith("alone@")]
     if not names:
         raise Refuse(400, '"alone" is always run as the baseline; name another constitution too')
+    # Optional: other phones than the six of stage 0, one class name for each phone.
+    classes = req.get("phones")
+    if classes is not None:
+        ph = core("phones")
+        if (ph is None or not isinstance(classes, list) or not 1 <= len(classes) <= MAX_TOUR_PHONES
+                or any(c not in ph.CLASSES for c in classes)):
+            raise Refuse(400, "phones must be a list of 1 to %d class names: weak, mid or strong"
+                         % MAX_TOUR_PHONES)
+    # Optional: an amendment search from one constitution instead of a tournament.
+    search = None
+    if req.get("evolve") is not None:
+        if core("constitution") is None or req["evolve"] not in known or req["evolve"] == "alone":
+            raise Refuse(400, "evolve must name a constitution other than alone")
+        try:
+            rounds, weight = int(req.get("rounds") or 2), float(req.get("wait_weight") or 0.0)
+        except (TypeError, ValueError):
+            raise Refuse(400, "rounds must be a whole number and wait_weight a number")
+        if not (1 <= rounds <= 4 and 0.0 <= weight <= 1.0):
+            raise Refuse(400, "rounds from 1 to 4, wait_weight from 0 to 1")
+        search = {"start": req["evolve"], "rounds": rounds, "wait_weight": weight}
     with lock:
         if tour["running"]:
             raise Refuse(409, "a tournament is already running")
         tour.update({"running": True, "stop": False, "done": 0, "total": 0, "row": None,
                      "error": None, "started": time.time(), "ended": None})
-    note("tournament started: %d reading, %d opinion, seed %d" % (n_read, n_op, seed))
-    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names), daemon=True).start()
+    note("%s started: %d reading, %d opinion, seed %d%s%s"
+         % ("amendment search" if search else "tournament", n_read, n_op, seed,
+            ", %d phones" % len(classes) if classes else "",
+            ", from %s" % search["start"] if search else ""))
+    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names, classes, search),
+                     daemon=True).start()
 
 
 tour_file = {"stamp": None, "short": None}  # the saved results without the long lists

@@ -533,7 +533,7 @@ def _objective(row, base_wait, wait_weight):
 
 def evolve(start, tasks, phones, model, run_job, neighbours, *, rounds=3, wait_weight=0.0,
            seed=0, out_path=None, progress=None, should_stop=None, baselines=False,
-           alone=None, save_every_s=2.0):
+           alone=None, save_every_s=2.0, workers=1):
     """Amendment search by hill climbing.
 
     In each round every neighbour of the current constitution (neighbours(c), from the
@@ -547,7 +547,7 @@ def evolve(start, tasks, phones, model, run_job, neighbours, *, rounds=3, wait_w
     """
     t = _Tournament(tasks, phones, model, run_job, seed=seed, out_path=out_path,
                     progress=progress, baselines=baselines, should_stop=should_stop,
-                    alone=alone, save_every_s=save_every_s, keep_all=True)
+                    alone=alone, save_every_s=save_every_s, keep_all=True, workers=workers)
     info = {"start": start.name, "rounds": rounds, "wait_weight": wait_weight,
             "trajectory": [], "tried": [], "best": start.name, "rounds_run": 0,
             "stopped": False}

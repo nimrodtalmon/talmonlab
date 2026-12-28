@@ -100,6 +100,22 @@ class TestEndToEnd(unittest.TestCase):
             self.assertTrue(e["changed"])
             constitution.validate(constitution.from_dict(e["constitution"]))
 
+    def test_evolve_side_by_side_and_more_phones(self):
+        # the search with several tasks at once gives the same rows as one at a time,
+        # and a tournament runs with a list of phones of its own (12 here)
+        start = self.presets.get("roles", self.cons[0])
+        one = tournament.evolve(start, self.tasks[:6], self.phones, FakeModel(),
+                                engine.run_job, constitution.neighbours, rounds=1)
+        six = tournament.evolve(start, self.tasks[:6], self.phones, FakeModel(),
+                                engine.run_job, constitution.neighbours, rounds=1, workers=6)
+        self.assertEqual([(r["name"], r["correct"]) for r in one["rows"]],
+                         [(r["name"], r["correct"]) for r in six["rows"]])
+        from nahil import phones as phones_mod
+        twelve = phones_mod.population(phones_mod.DEFAULT_CLASSES * 2)
+        res = tournament.run([start], self.tasks[:4], twelve, FakeModel(), engine.run_job, workers=2)
+        self.assertEqual(len(res["meta"]["phones"]), 12)
+        self.assertEqual(res["rows"][0]["n"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()
