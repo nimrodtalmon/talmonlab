@@ -14,7 +14,9 @@ Ports, all on 127.0.0.1:
                               ?full=1 adds the record of every single job)
       /api/me, /api/jobs, /api/job/<id>, /api/ask, /api/job/<id>/stop, /api/warm
                               need a member's key (header X-Key: an account of the llm app)
-      /api/tournament/start, /api/tournament/stop    the owner only
+      /api/feedback (POST)    the member who asked a job says once whether its answer is right
+      /api/tournament/start, /api/tournament/stop, /api/feedback (GET)
+                              the owner, and agents with the tournament right
   <port>+1..3  one llama-server per phone-size model. Nothing is downloaded or started at
                boot: the first job, tournament or api/warm does it, and all are stopped
                after IDLE_S without a model call.
@@ -52,6 +54,7 @@ MEMBERS_PATH = os.path.join(DATA, "members.json")
 TOUR_PATH = os.path.join(DATA, "tournament.json")
 TOUR_WORKERS = int(os.environ.get("NAHIL_TOUR_WORKERS", "6"))  # tournament tasks run side by side
 CACHE_PATH = os.path.join(DATA, "cache.db")
+FEEDBACK_PATH = os.path.join(DATA, "feedback.jsonl")  # one line per job whose asker judged it
 
 # The lab's accounts live in the llm app on this machine (NAHIL_LLM_APP: another address, for tests).
 LLM_APP = os.environ.get("NAHIL_LLM_APP") or "http://127.0.0.1:5901"
@@ -94,6 +97,7 @@ servers = {}                        # model id -> {port, repo, quant, class, pha
 jobs = {}                           # job id -> job record (see new_job), in order of arrival
 work = {}                           # member -> work_s of their finished jobs
 auth = {}                           # key -> (name or None, time checked)
+feedback = {}                       # job id -> right (true or false), as in feedback.jsonl
 tour = {"running": False, "stop": False, "done": 0, "total": 0, "row": None, "error": None,
         "started": None, "ended": None}
 gate = threading.Condition()        # members' jobs and tournament jobs never run together
@@ -792,6 +796,9 @@ def job_view(job, since, name):
                 "status": job["status"], "position": pos, "entries": entries,
                 "next": since + len(entries), "outcome": job["outcome"], "error": job["error"],
                 "run_no": job.get("run_no"), "may_stop": job["status"] not in FINAL and may_stop(name, job),
+                # what the asker said about the answer (true, false, or None: nothing yet);
+                # other members are not told
+                "feedback": feedback.get(job["id"]) if name == job["member"] else None,
                 "models_ready": models_ready()}
 
 
@@ -837,6 +844,54 @@ def check_ask(req):
     if cons not in known:
         raise Refuse(400, "unknown constitution; one of: %s" % ", ".join(known))
     return kind, q, docs, cons
+
+
+# ---------------------------------------------------------------- feedback
+def read_feedback():
+    """The lines of feedback.jsonl, oldest first. A broken line is skipped."""
+    out = []
+    try:
+        with open(FEEDBACK_PATH, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(d, dict) and isinstance(d.get("job"), str):
+                    out.append(d)
+    except OSError:
+        pass
+    return out
+
+
+def load_feedback():
+    """At start: which jobs already have feedback."""
+    for d in read_feedback():
+        feedback.setdefault(d["job"], d.get("right"))
+
+
+def add_feedback(name, req):
+    """One tap under an answer: the member who asked the job says whether it is right.
+    Once per job: a second send changes nothing and is refused."""
+    jid, right = req.get("job"), req.get("right")
+    if not isinstance(right, bool):
+        raise Refuse(400, '"right" must be true or false')
+    job = find_job(jid) if isinstance(jid, str) else None
+    if not job:
+        raise Refuse(404, "no such job")
+    if job["member"] != name:
+        raise Refuse(403, "only %s may say whether this answer is right" % job["member"])
+    if job["status"] not in ("done", "deadline"):
+        raise Refuse(400, "this job has no answer")
+    with lock:
+        if jid in feedback:
+            raise Refuse(409, "feedback on this job was already sent")
+        line = {"time": now(), "member": name, "job": jid, "kind": job["kind"],
+                "constitution": job["constitution"], "right": right}
+        with open(FEEDBACK_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
+        feedback[jid] = right
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------- tournament
@@ -1105,6 +1160,11 @@ class Handler(BaseHTTPRequestHandler):
             raise Refuse(403, "sign in needed")
         return name
 
+    def may_run_tournament(self, name):
+        """The owner, or an agent whose entry in agents.json has the tournament right."""
+        agent = agent_of(self.headers.get("X-Key", ""))
+        return name == OWNER or bool(agent and agent["tournament"])
+
     def body_json(self):
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -1168,6 +1228,10 @@ class Handler(BaseHTTPRequestHandler):
                                     "phone": phone_view(p)})
         if path == "/api/jobs":
             return self.jsend(200, {"jobs": recent_jobs()})
+        if path == "/api/feedback":
+            if not self.may_run_tournament(name):
+                raise Refuse(403, "only %s can do this" % OWNER)
+            return self.jsend(200, {"feedback": read_feedback()})
         if path.startswith("/api/job/"):
             job = find_job(path[len("/api/job/"):])
             if not job:
@@ -1227,9 +1291,10 @@ class Handler(BaseHTTPRequestHandler):
             if waiting:
                 finish(job, "stopped")
             return self.jsend(200, {"ok": True, "status": job["status"]})
+        if path == "/api/feedback":
+            return self.jsend(200, add_feedback(name, req))
         if path in ("/api/tournament/start", "/api/tournament/stop"):
-            agent = agent_of(self.headers.get("X-Key", ""))
-            if name != OWNER and not (agent and agent["tournament"]):
+            if not self.may_run_tournament(name):
                 raise Refuse(403, "only %s can do this" % OWNER)
             if path.endswith("start"):
                 tour_start(req)
@@ -1253,6 +1318,7 @@ def make_server(port):
     state["port"] = httpd.server_address[1]
     init_servers(state["port"])
     load_jobs()
+    load_feedback()
     threading.Thread(target=runner, daemon=True).start()
     if not FAKE:
         threading.Thread(target=keeper, daemon=True).start()

@@ -63,10 +63,17 @@ textarea:disabled { background: var(--soft); }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; }
 .chips button { flex: none; font: inherit; background: var(--card); color: var(--text); border: 1px solid var(--line);
   border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.chips .rec { font-size: .72rem; color: var(--muted); margin-inline-start: 6px; }
 .cons { height: 272px; overflow-y: auto; padding: 4px 12px; }
 .cons div { display: grid; grid-template-columns: 7em 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line);
   font-size: .9rem; }
 .cons div:last-child { border-bottom: 0; }
+/* choosing files as documents: the button, and one short line when a file was left out */
+.filerow { display: flex; align-items: center; gap: 8px; height: 34px; margin-top: 6px; font-size: .9rem; color: var(--bad); }
+.filerow .btn { flex: none; padding: 5px 9px; color: var(--text); }
+.filerow svg { display: block; width: 20px; height: 20px; }
+.filerow span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filerow .ltr { flex: 0 1000 auto; }
 .cons b { font-weight: 600; color: var(--muted); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
 .weak { --c: var(--weak); } .mid { --c: var(--mid); } .strong { --c: var(--strong); }
@@ -88,10 +95,30 @@ textarea:disabled { background: var(--soft); }
 .row .t { color: var(--muted); }
 .row .body { grid-column: 2 / 4; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; max-height: 4.4em; overflow: hidden; }
 .empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: .9rem; }
+/* under the answer: one-tap feedback, and the comparison with the asker's phone alone.
+   Both have a fixed height, so nothing moves when they fill. */
+.fb { display: flex; align-items: center; gap: 8px; height: 34px; font-size: .9rem; color: var(--muted); }
+.cmp { height: 80px; margin: 4px 0 10px; }
+.cmp .btn { width: 100%; }
+.cmp .card { height: 100%; padding: 0; overflow: hidden; }
+.cmp table { width: 100%; height: 100%; border-collapse: collapse; font-size: .85rem; }
+.cmp th, .cmp td { padding: 0 5px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border-bottom: 1px solid var(--line); }
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp th { font-weight: 600; font-size: .8rem; color: var(--muted); }
+.cmp .c-who { color: var(--muted); padding-inline-start: 10px; }
+.cmp .c-ans { width: 100%; max-width: 0; }   /* the answer takes what is left, and is cut when long */
+.cmp .c-num { min-width: 4.4em; }
+.cmp .c-num:last-child { padding-inline-end: 10px; }
+.cmp .busy { color: var(--muted); }
 .acts { display: flex; gap: 8px; margin-top: 10px; }
 .acts .btn { flex: 1; }
 .hide { visibility: hidden; }
 /* the swarm */
+section > h2:first-child { margin-top: 0; }
+.how { padding: 4px 12px; }
+.how p { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.how p:last-child { border-bottom: 0; }
 .phones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 @media (min-width: 560px) { .phones { grid-template-columns: repeat(3, 1fr); } }
 .phone { display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; align-items: center; min-width: 0; padding: 10px; }
@@ -146,6 +173,7 @@ textarea:disabled { background: var(--soft); }
     <symbol id="i-merge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 7M18 5l-6 7M12 12v8"/></g></symbol>
     <symbol id="i-answer" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></g></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/></g></symbol>
     <symbol id="i-phone" viewBox="0 0 24 31"><rect x="3" y="1.5" width="18" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.5 25h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -195,6 +223,11 @@ textarea:disabled { background: var(--soft); }
       <textarea id="question" dir="auto" maxlength="2000"></textarea>
       <label for="docs">המסמכים. בין מסמך למסמך שורה של שלושה מקפים. השורה הראשונה של כל מסמך היא הכותרת שלו.</label>
       <textarea id="docs" dir="auto"></textarea>
+      <div class="filerow">
+        <button class="btn" type="button" id="fileBtn" aria-label="לבחור קבצים" title="לבחור קבצים"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
+        <input id="files" type="file" multiple accept=".txt,.md,text/plain,text/markdown" hidden>
+        <span class="ltr" id="fileName"></span><span class="why" id="fileErr" role="alert"></span>
+      </div>
       <div class="line" id="docCount"></div>
       <h2>חוקת העבודה: איך הנחיל מתחלק בעבודה</h2>
       <div class="chips" id="consChips" role="radiogroup" aria-label="חוקת העבודה"></div>
@@ -210,7 +243,16 @@ textarea:disabled { background: var(--soft); }
 
   <!-- 2: the swarm -->
   <section id="tab-swarm" hidden>
-    <p class="muted">בשלב הזה הטלפונים מדומים: שישה טלפונים שרצים על השרת של המעבדה, ובכל אחד מודל קטן.</p>
+    <h2>איך משחקים</h2>
+    <div class="card how">
+      <p>שישה טלפונים מדומים, ובכל אחד מודל קטן אמיתי.</p>
+      <p>הזמנים הם אלה שטלפונים אמיתיים היו צריכים.</p>
+      <p>עובד טוב: שאלה על ערימת מסמכים, בחוקה המומלצת.</p>
+      <p>עובד פחות: הטלפון החלש כשהוא לבד. תשובות בעברית מגיעות מהמודל הבינוני ומהחזק.</p>
+      <p>שאלה שצריכה כמה מסמכים עלולה לקבל "לא נמצא".</p>
+      <p>כל שאלה והלוח שלה נשמרים בשרת של המעבדה וגלויים לחברי המעבדה.</p>
+    </div>
+    <h2>הטלפונים</h2>
     <div class="phones" id="phones"></div>
     <h2>המודלים</h2>
     <div class="card models" id="models"></div>
@@ -248,7 +290,11 @@ textarea:disabled { background: var(--soft); }
   var KEY = 'talmonlab-llm-key';       // the same sign-in as the lab's model page
   var TEST_KEY = 'nahil-test-key';     // only when the server runs with fake models
   var LIMIT = { question: 2000, docs: 40, doc_chars: 60000 };
-  var S = { state: null, me: null, key: null, ready: false, tab: 'ask', kind: 'read', cons: null, tour: null, ticks: 0 };
+  var REC = 'roles';                   // the recommended rule: the best on 120 fresh reading tasks (RESULTS.md)
+  // asked: {id, body} of the job on the ask tab, as it was sent; alone: {job, alone}, the
+  // second job that ran the same request on the asker's phone alone.
+  var S = { state: null, me: null, key: null, ready: false, tab: 'ask', kind: 'read', cons: null, tour: null, ticks: 0,
+            asked: null, alone: null };
 
   // ---- Hebrew for the server's words
   var HE = {
@@ -304,6 +350,9 @@ textarea:disabled { background: var(--soft); }
     } catch (e) {}
     return null;
   }
+  function stored(k) {
+    try { return JSON.parse(store(k) || 'null'); } catch (e) { return null; }
+  }
   var toastTimer = null;
   function toast(text) {
     $('toast').textContent = text; $('toast').hidden = false;
@@ -343,6 +392,8 @@ textarea:disabled { background: var(--soft); }
     t = Math.max(0, Math.round(t || 0));
     return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2);
   }
+  function isFinal(status) { return ['done', 'stopped', 'deadline', 'failed'].indexOf(status) >= 0; }
+  function isNotFound(a) { return !!a && /^not found\.?$/i.test(a); }
   function phoneOf(id) {
     var ps = (S.state && S.state.phones) || [];
     for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
@@ -405,8 +456,12 @@ textarea:disabled { background: var(--soft); }
   }
 
   // ---- a job's question, answer and live board (used on two tabs)
-  function Board(root, emptyText, more) {
+  // play: also the feedback line and the comparison with the asker's phone alone (the ask tab).
+  function Board(root, emptyText, more, play) {
     this.id = null; this.n = 0; this.timer = null; this.emptyText = emptyText;
+    this.last = null; this.fbSent = false; this.aloneId = null; this.aloneView = null; this.aloneTimer = null;
+    this.fb = play ? el('div', 'fb') : null;
+    this.cmp = play ? el('div', 'cmp') : null;
     this.q = el('p', 'jq'); this.q.dir = 'auto';
     this.ans = el('div', 'card answer');
     this.meta = el('div', 'line');
@@ -414,7 +469,7 @@ textarea:disabled { background: var(--soft); }
     this.stop = el('button', 'btn hide', 'לעצור את העבודה'); this.stop.type = 'button';
     var acts = el('div', 'acts'); acts.appendChild(this.stop);
     if (more) acts.appendChild(more);
-    [this.q, this.ans, this.meta, this.list, acts].forEach(function (x) { root.appendChild(x); });
+    [this.q, this.ans, this.meta, this.fb, this.cmp, this.list, acts].forEach(function (x) { if (x) root.appendChild(x); });
     var me = this;
     this.stop.onclick = async function () {
       me.stop.disabled = true;
@@ -425,8 +480,10 @@ textarea:disabled { background: var(--soft); }
     this.clear();
   }
   Board.prototype.clear = function () {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); clearTimeout(this.aloneTimer);
     this.id = null; this.n = 0;
+    this.last = null; this.fbSent = false; this.aloneId = null; this.aloneView = null;
+    if (this.fb) { this.fb.textContent = ''; this.fb.dataset.sig = ''; this.cmp.textContent = ''; this.cmp.dataset.sig = ''; }
     this.q.textContent = ''; this.meta.textContent = '';
     this.ans.textContent = ''; this.ans.appendChild(el('div', 'wait', this.emptyText));
     this.list.textContent = ''; this.list.appendChild(el('div', 'empty', 'הלוח ריק.'));
@@ -436,6 +493,10 @@ textarea:disabled { background: var(--soft); }
     this.clear();
     this.id = id;
     this.ans.firstChild.textContent = 'טוען…';
+    if (this.fb && S.asked && S.asked.id === id) this.q.textContent = S.asked.body.question;  // at once: no jump later
+    if (this.fb && S.alone && S.alone.job === id) { this.aloneId = S.alone.alone; this.tickAlone(); }
+    // the comparison's space is kept or dropped now, not when the answer comes
+    if (this.cmp) this.cmp.hidden = !(this.aloneId || (S.asked && S.asked.id === id && S.asked.body.constitution !== 'alone'));
     this.tick();
   };
   Board.prototype.tick = async function () {
@@ -446,7 +507,7 @@ textarea:disabled { background: var(--soft); }
     var again = 2000;
     if (r.status === 200) {
       this.render(r.data);
-      again = ['done', 'stopped', 'deadline', 'failed'].indexOf(r.data.status) >= 0 ? 0 : 1000;
+      again = isFinal(r.data.status) ? 0 : 1000;
     } else if (r.status === 404) {
       this.ans.textContent = ''; this.ans.appendChild(el('div', 'wait', 'העבודה לא נמצאה.')); again = 0;
     } else if (r.status === 403) {
@@ -481,7 +542,7 @@ textarea:disabled { background: var(--soft); }
       if (j.status === 'failed' && j.error) { var er = el('div', 'ltr', j.error); er.style.margin = '0 auto'; a.appendChild(er); }
     } else {
       var short = out.answer;
-      if (short && /^not found\.?$/i.test(short)) short = 'התשובה לא נמצאה במסמכים.';
+      if (isNotFound(short)) short = 'התשובה לא נמצאה במסמכים.';
       var big = el('div', 'big', short || (out.full_answer ? '' : 'אין תשובה.')); big.dir = 'auto';
       if (big.textContent) a.appendChild(big);
       var rest = String(out.full_answer || '').replace(/\n?[^\n]*ANSWER:[^\n]*\s*$/, '').trim();
@@ -493,6 +554,104 @@ textarea:disabled { background: var(--soft); }
     } else {
       this.meta.textContent = '';
     }
+    this.last = j;
+    if (this.fb) this.renderPlay();
+  };
+  // The second job: the same request on the asker's phone alone. Only its state and outcome are read.
+  Board.prototype.tickAlone = async function () {
+    var id = this.id, aid = this.aloneId, me = this;
+    if (!id || !aid) return;
+    var r = await api('api/job/' + aid + '?since=1000000');
+    if (this.id !== id || this.aloneId !== aid) return;
+    var again = 2000;
+    if (r.status === 200) { this.aloneView = r.data; again = isFinal(r.data.status) ? 0 : 1000; }
+    else if (r.status === 404) { this.aloneView = { status: 'failed' }; again = 0; }
+    else if (r.status === 403) { again = 0; }
+    this.renderPlay();
+    if (again) this.aloneTimer = setTimeout(function () { me.tickAlone(); }, again);
+  };
+  // Under the answer card: "is the answer right?", and "what would my phone alone answer?".
+  Board.prototype.renderPlay = function () {
+    var j = this.last, me = this;
+    if (!j) return;
+    var mine = !!S.me && j.member === S.me.name;
+    var answered = j.status === 'done' || j.status === 'deadline';
+    // feedback: two small buttons, then one quiet word
+    var fb = this.fb, said = this.fbSent || j.feedback === true || j.feedback === false;
+    var sig = !(mine && answered) ? '' : said ? 'thanks' : 'ask';
+    if (fb.dataset.sig !== sig) {
+      fb.dataset.sig = sig; fb.textContent = '';
+      if (sig === 'thanks') fb.appendChild(el('span', null, 'תודה'));
+      if (sig === 'ask') {
+        fb.appendChild(el('span', null, 'התשובה נכונה?'));
+        [['כן', true], ['לא', false]].forEach(function (x) {
+          var b = el('button', 'btn small', x[0]); b.type = 'button';
+          b.onclick = function () { me.sendFeedback(x[1]); };
+          fb.appendChild(b);
+        });
+      }
+    }
+    // the comparison: a button, then a table of two rows in the same fixed space
+    var cmp = this.cmp, known = (S.state && S.state.presets) || [];
+    var can = mine && j.constitution !== 'alone' && known.some(function (p) { return p.name === 'alone'; }) &&
+      (!!this.aloneId || (!!S.asked && S.asked.id === j.id));
+    cmp.hidden = !can;
+    var a = this.aloneView, aout = (a && a.outcome) || {};
+    sig = !(can && answered) ? '' : !this.aloneId ? 'button' :
+      'table|' + (a ? a.status + '|' + aout.answer + '|' + aout.wait_s + '|' + aout.work_s : '');
+    if (cmp.dataset.sig === sig) return;
+    cmp.dataset.sig = sig; cmp.textContent = '';
+    if (sig === 'button') {
+      var b = el('button', 'btn', 'ומה הטלפון שלי היה עונה לבד?'); b.type = 'button';
+      b.onclick = function () { b.disabled = true; me.askAlone(); };
+      cmp.appendChild(b);
+    } else if (sig) {
+      var card = el('div', 'card'), t = el('table'), head = el('tr');
+      [['c-who', ''], ['c-ans', 'תשובה'], ['c-num', 'המתנה'], ['c-num', 'עבודה']].forEach(function (h) { head.appendChild(el('th', h[0], h[1])); });
+      t.appendChild(head);
+      var row = function (who, view) {
+        var tr = el('tr'), out = (view && view.outcome) || {};
+        tr.appendChild(el('td', 'c-who', who));
+        var ok = view && (view.status === 'done' || view.status === 'deadline');
+        var words = !view || !isFinal(view.status) ? 'מחשב…' : view.status === 'failed' ? 'נכשלה' :
+          view.status === 'stopped' ? 'נעצרה' : isNotFound(out.answer) ? 'לא נמצא' : (out.answer || 'אין תשובה');
+        var ans = el('td', ok ? 'c-ans' : 'c-ans busy', words); ans.dir = 'auto';
+        if (!ok) ans.colSpan = 3;
+        tr.appendChild(ans);
+        if (ok) { tr.appendChild(el('td', 'c-num', dur(out.wait_s))); tr.appendChild(el('td', 'c-num', dur(out.work_s))); }
+        return tr;
+      };
+      t.appendChild(row('הנחיל', j));
+      t.appendChild(row('הטלפון שלי', a));
+      card.appendChild(t); cmp.appendChild(card);
+    }
+  };
+  Board.prototype.sendFeedback = async function (right) {
+    var id = this.id, me = this;
+    this.fb.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    var r = await api('api/feedback', { job: id, right: right });
+    if (this.id !== id) return;
+    if (r.status === 200 || r.status === 409) { this.fbSent = true; this.renderPlay(); return; }  // 409: it was sent before
+    this.fb.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    if (r.status === 403) signedOut(); else toast(sayError(r.status));
+  };
+  Board.prototype.askAlone = async function () {
+    var id = this.id;
+    if (!S.asked || S.asked.id !== id) return;
+    var body = JSON.parse(JSON.stringify(S.asked.body));
+    body.constitution = 'alone';
+    var r = await api('api/ask', body);
+    if (this.id !== id) return;
+    if (r.status !== 200 || !r.data.id) {
+      this.cmp.dataset.sig = ''; this.renderPlay();     // the button again
+      if (r.status === 403) signedOut(); else toast(sayError(r.status));
+      return;
+    }
+    S.alone = { job: id, alone: r.data.id };
+    store('nahil-alone', JSON.stringify(S.alone));
+    this.aloneId = r.data.id; this.aloneView = null;
+    this.renderPlay();
+    this.tickAlone();
   };
   Board.prototype.row = function (e) {
     var r = el('div', 'row k-' + e.kind), head = el('div', 'head');
@@ -509,7 +668,7 @@ textarea:disabled { background: var(--soft); }
   };
 
   var newBtn = el('button', 'btn', 'שאלה חדשה'); newBtn.type = 'button';
-  var askBoard = new Board($('askBoard'), '', newBtn);
+  var askBoard = new Board($('askBoard'), '', newBtn, true);
   var swarmBoard = new Board($('swarmBoard'), 'בוחרים עבודה מהרשימה כדי לראות את הלוח שלה.');
 
   // ---- tabs
@@ -545,7 +704,10 @@ textarea:disabled { background: var(--soft); }
     $('meName').textContent = S.me.name; $('who').hidden = false;
     renderAsk(); renderPhones(); renderModels(); renderTourForm();
     var last = store('nahil-job');
-    if (last && !askBoard.id) { openJob(last); }
+    if (last && !askBoard.id) {
+      S.asked = stored('nahil-ask'); S.alone = stored('nahil-alone');
+      openJob(last);
+    }
   }
   $('signin').onsubmit = async function (ev) {
     ev.preventDefault();
@@ -569,7 +731,7 @@ textarea:disabled { background: var(--soft); }
       r.status === 400 ? 'שם הוא 2 עד 30 אותיות לטיניות קטנות, ספרות, מקף או קו תחתון.' : 'הכניסה לא הצליחה. נסו שוב.';
   };
   $('outBtn').onclick = function () {
-    store(keyName(), null); store('nahil-job', null);
+    store(keyName(), null); forgetJob();
     askBoard.clear(); swarmBoard.clear(); $('jobView').hidden = true;
     signedOut();
   };
@@ -588,13 +750,15 @@ textarea:disabled { background: var(--soft); }
       m.appendChild(phoneChip(S.me.phone.id));
       m.appendChild(el('span', null, HE.cls[S.me.phone['class']] || ''));
     }
+    showChip();
   }
   function setKind(k) {
     S.kind = k;
     document.querySelectorAll('.kinds button').forEach(function (b) {
       b.setAttribute('aria-checked', b.dataset.kind === k ? 'true' : 'false');
     });
-    $('docs').disabled = k !== 'read';
+    $('docs').disabled = $('fileBtn').disabled = k !== 'read';
+    fileNote('', '');
     $('docs').placeholder = k === 'read' ? '' : 'לדעה שנייה לא צריך מסמכים.';
     countDocs();
   }
@@ -625,6 +789,37 @@ textarea:disabled { background: var(--soft); }
   }
   $('docs').oninput = countDocs;
 
+  // ---- files as documents: each .txt or .md file is read here, in the browser, and becomes
+  // one document in the box: its name without the extension, then its text.
+  function fileNote(name, why) { $('fileName').textContent = name; $('fileErr').textContent = why; }
+  $('fileBtn').onclick = function () { $('files').click(); };
+  $('files').onchange = async function () {
+    var files = Array.prototype.slice.call(this.files || []), good = [], bad = [];
+    this.value = '';                          // so the same file can be chosen again
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], dot = f.name.lastIndexOf('.'), ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '';
+      var title = (dot > 0 ? f.name.slice(0, dot) : f.name).replace(/\s+/g, ' ').trim(), text = null;
+      if (ext !== 'txt' && ext !== 'md') { bad.push([f.name, 'לא קובץ טקסט']); continue; }
+      if (f.size > LIMIT.doc_chars * 4) { bad.push([f.name, 'גדול מדי']); continue; }   // a character is at most 4 bytes
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(await f.arrayBuffer()); } catch (e) { text = null; }
+      if (text === null || text.indexOf('\u0000') >= 0) { bad.push([f.name, 'לא קובץ טקסט']); continue; }
+      // a line of dashes inside a file must not cut it into two documents
+      text = text.replace(/\r\n?/g, '\n').replace(/^[ \t]*-{3,}[ \t]*$/gm, '- - -').trim();
+      if (!text) { bad.push([f.name, 'ריק']); continue; }
+      if (title.length + text.length > LIMIT.doc_chars) { bad.push([f.name, 'גדול מדי']); continue; }
+      good.push(title + '\n' + text);
+    }
+    if (good.length) {
+      var box = $('docs'), old = box.value.replace(/\s+$/, '');
+      box.value = (old ? old + '\n---\n' : '') + good.join('\n---\n') + '\n';
+      box.scrollTop = box.scrollHeight;
+      countDocs();
+    }
+    if (bad.length === 1) fileNote(bad[0][0], bad[0][1] + '.');
+    else if (bad.length) fileNote('', bad.length + ' קבצים לא נוספו: לא טקסט או גדולים מדי.');
+    else fileNote('', '');
+  };
+
   function consLines(f) {
     var redo = f.dispute === 'redo' ? (f.redo_max === 1 ? ', פעם אחת' : ', עד ' + f.redo_max + ' פעמים') : '';
     return [
@@ -639,12 +834,16 @@ textarea:disabled { background: var(--soft); }
   }
   function renderCons() {
     var ps = (S.state && S.state.presets) || [], chips = $('consChips'), box = $('consBox');
-    if (!S.cons || !ps.some(function (p) { return p.name === S.cons; })) S.cons = ps.some(function (p) { return p.name === 'roles'; }) ? 'roles' : (ps.length ? ps[0].name : null);  // 'roles' was the best rule on 120 fresh reading tasks (RESULTS.md)
+    // the recommended rule comes first and is the default; the others keep the server's order
+    ps = ps.filter(function (p) { return p.name === REC; }).concat(ps.filter(function (p) { return p.name !== REC; }));
+    if (!S.cons || !ps.some(function (p) { return p.name === S.cons; })) S.cons = ps.length ? ps[0].name : null;
+    var at = chips.scrollLeft;
     chips.textContent = ''; box.textContent = '';
     if (!ps.length) { box.appendChild(el('div', 'empty', 'עוד אין חוקות עבודה.')); return; }
     ps.forEach(function (p) {
       var b = el('button');
       b.appendChild(presetName(p.name));
+      if (p.name === REC) b.appendChild(el('span', 'rec', 'מומלץ'));
       b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p.name === S.cons ? 'true' : 'false');
       b.onclick = function () { S.cons = p.name; renderCons(); };
       chips.appendChild(b);
@@ -657,6 +856,20 @@ textarea:disabled { background: var(--soft); }
         box.appendChild(d);
       }
     });
+    chips.scrollLeft = at;                   // rebuilding the row must not move it
+    showChip();
+  }
+  // Keep the selected chip inside the visible part of its row (the row scrolls sideways).
+  function showChip() {
+    var chips = $('consChips'), b = chips.querySelector('[aria-checked="true"]');
+    if (!b || !chips.clientWidth) return;    // nothing selected, or the form is hidden
+    var c = chips.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (r.left < c.left) chips.scrollLeft -= c.left - r.left + 8;
+    else if (r.right > c.right) chips.scrollLeft += r.right - c.right + 8;
+  }
+  function forgetJob() {
+    store('nahil-job', null); store('nahil-ask', null); store('nahil-alone', null);
+    S.asked = S.alone = null;
   }
   function openJob(id) {
     store('nahil-job', id);
@@ -679,11 +892,14 @@ textarea:disabled { background: var(--soft); }
     $('sendBtn').disabled = false;
     if (r.status === 403) return signedOut();
     if (r.status !== 200 || !r.data.id) { err.textContent = sayError(r.status); return; }
+    // kept, in this browser only, so that the same request can be sent again to one phone alone
+    S.asked = { id: r.data.id, body: body }; S.alone = null;
+    store('nahil-ask', JSON.stringify(S.asked)); store('nahil-alone', null);
     openJob(r.data.id);
     window.scrollTo(0, 0);
   };
   newBtn.onclick = function () {
-    store('nahil-job', null);
+    forgetJob();
     askBoard.clear();
     renderAsk();
   };

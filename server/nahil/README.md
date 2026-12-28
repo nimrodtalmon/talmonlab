@@ -58,12 +58,16 @@ checked with the llm app (`/api/me`) and remembered for 5 minutes. Errors are
 | `GET api/tournament` | anyone | `running`, `done`, `total`, `row`, `error`, `results` (the saved file without its list of single jobs; `?full=1` gives all of it) |
 | `GET api/me` | member | `name`, `owner`, and the member's simulated `member` and `phone` |
 | `POST api/ask` | member | `{kind: "read" or "opinion", question, docs: [{title, text}], constitution}` gives `{id}`. Limits: question 2,000 characters, 40 documents, 60,000 characters of documents, 20 waiting jobs per member |
-| `GET api/job/<id>?since=<n>` | member | `status`, `entries` from n on, `next`, `outcome` when ended, `position` in the queue (0: running), `may_stop`, `error` |
+| `GET api/job/<id>?since=<n>` | member | `status`, `entries` from n on, `next`, `outcome` when ended, `position` in the queue (0: running), `may_stop`, `error`, `feedback` (what the asker said about the answer: true, false or null; null for other members) |
 | `POST api/job/<id>/stop` | see below | stops a waiting or running job |
 | `GET api/jobs` | member | the 30 most recent jobs of all members |
 | `POST api/warm` | member | starts the model servers |
+| `POST api/feedback` | the member who asked the job | `{job: <id>, right: true or false}` gives `{ok: true}`: whether the answer is right, once per job (a second send changes nothing and gets 409). Only for a job that ended with an answer |
+| `GET api/feedback` | owner | `{feedback: [...]}`: every line of `feedback.jsonl`, oldest first |
 | `POST api/tournament/start` | owner | `{read: n, opinion: n, seed, constitutions: [names] or null}`; up to 60 and 80 tasks. The preset `alone` is left out of the list: the tournament always runs it as its baseline |
 | `POST api/tournament/stop` | owner | stops it after its current job |
+
+"Owner" in the table also means an agent whose entry in `agents.json` has the tournament right.
 
 A job may be stopped by the member who asked, by the owner, and by any member when the
 job's constitution has `stop == "any_member"`.
@@ -72,10 +76,23 @@ One job runs at a time. The next one is the oldest waiting job of the member who
 received the least work so far (the sum of `work_s` of their ended jobs): equal shares.
 A tournament lets members' jobs go first between its own jobs.
 
+## The page
+
+- Documents can be pasted, or chosen as `.txt` and `.md` files: a file is read in the browser
+  and becomes one document (its name without the extension, then its text). Nothing but the
+  text is sent, with the question.
+- Under an answer the asker can say whether it is right (one tap), and can ask what their own
+  phone would have answered alone: the same request is sent again under the constitution
+  `alone`, and the two answers are shown side by side with their waiting time and work. For
+  this the page keeps the last request in the browser's local storage until the next question.
+- The recommended constitution (`roles`, see RESULTS.md) is the first chip and the default.
+
 ## Data folder
 
 - `jobs/<id>.json`: every ended job with its board and outcome.
 - `members.json`: members in order of first appearance (member i gets phone i mod 6).
+- `feedback.jsonl`: one JSON line per job whose asker said whether the answer is right:
+  `time`, `member`, `job`, `kind`, `constitution`, `right`.
 - `tournament.json`: the last tournament's results. `cache.db`: its model replies.
 - `models/<model id>/`: the GGUF files, with `complete.txt` when a download is whole.
 - `llama/`: llama-server, if the llm app's copy (`D:\bench-data\llama`) is not there.

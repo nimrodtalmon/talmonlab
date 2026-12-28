@@ -411,6 +411,91 @@ class ServerTest(unittest.TestCase):
             self.assertIn(k, j)
         self.assertNotIn("docs", j)
 
+    # ---- feedback: the asker says once whether the answer is right
+    def test_feedback(self):
+        import hashlib
+        path = os.path.join(TMP, "feedback.jsonl")
+        jid = self.ask("fb-a", "read", question="When does the bus leave?")
+        j = self.wait(jid, "fb-a")
+        self.assertIsNone(j["feedback"])
+        ok = {"job": jid, "right": True}
+        # who may send it: a signed-in member, and only the one who asked
+        self.assertEqual(self.call("api/feedback", None, ok)[0], 403)
+        self.assertEqual(self.call("api/feedback", "fb-b", ok)[0], 403)
+        self.assertEqual(self.call("api/feedback", "Nimrod", ok)[0], 403)
+        # bad requests
+        for bad in ({"job": jid}, {"job": jid, "right": "yes"}, {"job": jid, "right": 1}):
+            self.assertEqual(self.call("api/feedback", "fb-a", bad)[0], 400, bad)
+        for bad in ({"right": True}, {"job": 7, "right": True}, {"job": "000000000000", "right": True},
+                    {"job": "../members", "right": True}):
+            self.assertEqual(self.call("api/feedback", "fb-a", bad)[0], 404, bad)
+        self.assertFalse(os.path.exists(path) and jid in open(path, encoding="utf-8").read())
+        # one tap
+        code, r = self.call("api/feedback", "fb-a", ok)
+        self.assertEqual((code, r), (200, {"ok": True}))
+        lines = [json.loads(x) for x in open(path, encoding="utf-8").read().splitlines()]
+        mine = [x for x in lines if x["job"] == jid]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(set(mine[0]), {"time", "member", "job", "kind", "constitution", "right"})
+        self.assertEqual((mine[0]["member"], mine[0]["kind"], mine[0]["right"]), ("fb-a", "read", True))
+        self.assertEqual(mine[0]["constitution"], j["constitution"])
+        self.assertTrue(mine[0]["time"])
+        # a second send changes nothing, whatever it says
+        for again in (ok, {"job": jid, "right": False}):
+            code, r = self.call("api/feedback", "fb-a", again)
+            self.assertEqual(code, 409, r)
+            self.assertTrue(r["error"])
+        self.assertEqual(open(path, encoding="utf-8").read().count(jid), 1)
+        # the asker's view of the job says what was sent; another member's does not
+        self.assertIs(self.call("api/job/%s" % jid, "fb-a")[1]["feedback"], True)
+        self.assertIsNone(self.call("api/job/%s" % jid, "fb-b")[1]["feedback"])
+        # "no" is kept as false, on another job
+        jid2 = self.ask("fb-a")
+        self.wait(jid2, "fb-a")
+        self.assertEqual(self.call("api/feedback", "fb-a", {"job": jid2, "right": False})[0], 200)
+        self.assertIs(self.call("api/job/%s" % jid2, "fb-a")[1]["feedback"], False)
+        # a job with no answer (stopped while it waited) takes no feedback
+        server.state["hold"] = True
+        jid3 = self.ask("fb-a")
+        self.assertEqual(self.call("api/feedback", "fb-a", {"job": jid3, "right": True})[0], 400)
+        self.assertEqual(self.call("api/job/%s/stop" % jid3, "fb-a", {})[0], 200)
+        server.state["hold"] = False
+        self.assertEqual(self.call("api/feedback", "fb-a", {"job": jid3, "right": True})[0], 400)
+        # after a restart the file still says which jobs have feedback
+        server.feedback.clear()
+        server.load_feedback()
+        self.assertEqual(self.call("api/feedback", "fb-a", ok)[0], 409)
+        self.assertIs(server.feedback[jid2], False)
+        # the list: for the owner and for agents with the tournament right only
+        key = "agent-feedback-key"
+        digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+        plain = hashlib.sha256(b"plain-feedback-agent").hexdigest()
+        server.AGENTS[digest] = {"name": "Robo3", "tournament": True}
+        server.AGENTS[plain] = {"name": "Plain3", "tournament": False}
+        try:
+            self.assertEqual(self.call("api/feedback")[0], 403)
+            self.assertEqual(self.call("api/feedback", "fb-a")[0], 403)
+            self.assertEqual(self.call("api/feedback", "plain-feedback-agent")[0], 403)
+            self.assertEqual(self.call("api/feedback", "Robo3")[0], 403)  # the name alone is not the key
+            for who in ("Nimrod", key):
+                code, r = self.call("api/feedback", who)
+                self.assertEqual(code, 200, r)
+                got = {x["job"]: x["right"] for x in r["feedback"]}
+                self.assertEqual((got[jid], got[jid2]), (True, False))
+                self.assertNotIn(jid3, got)
+        finally:
+            server.AGENTS.pop(digest, None)
+            server.AGENTS.pop(plain, None)
+
+    def test_feedback_file_with_a_broken_line(self):
+        path = os.path.join(TMP, "feedback.jsonl")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("not json\n[1, 2]\n")
+        code, r = self.call("api/feedback", "Nimrod")
+        self.assertEqual(code, 200, r)
+        for x in r["feedback"]:
+            self.assertIn("job", x)
+
     # ---- the tournament
     def test_agent_key(self):
         import hashlib
