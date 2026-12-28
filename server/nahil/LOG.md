@@ -75,13 +75,13 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next on the server: opinion-only rerun of seed 2 (if the tournament accepts no reading tasks),
   then seed 4 for more reading tasks. Next off the server: the contract (interface pragmas, Dart
   check, how a bot person joins a group); harder opinion tasks.
-- 13:30 to 15:00, continued. Opinion rerun of seed 2 done (raw: `results/2026-12-28-seed2-opinion-rerun.json`)
+- 13:30 to 14:00, continued. Opinion rerun of seed 2 done (raw: `results/2026-12-28-seed2-opinion-rerun.json`)
   and pooled with seed 3 in RESULTS.md: one phone alone 61 of 80, foreman 75, roles 74; all of it
   the weak-phone owners' gain (11 of 27 to 24 of 27).
 - Contract: the Swarm draft passes the project's whole pipeline on the studio desktop (certified,
   platform compiles and loads; Groups as control). Record in `contract/Swarm.cascade-record.txt`;
   what it means for "install and use" in CONTRACT-NOTES.md; PLAN.md corrected.
-- Tournament 4 started 14:05: seed 4, 40+40, fast, plan, foreman, vote, roles, roles2. Local commits
+- Tournament 4 started 13:58: seed 4, 40+40, fast, plan, foreman, vote, roles, roles2. Local commits
   (eee05b2 and after) are NOT pushed; push when it ends.
 - Next: read tournament 4 and pool three seeds; make "roles" the page's default; a live world of
   Swarm (CONTRACT-NOTES "Next for the contract"); harder opinion tasks; start the paper draft.

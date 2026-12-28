@@ -126,7 +126,7 @@ a session stays two or three plain lines, and a line that needs him or is a real
 starts with a clear mark (in Hebrew: "דורש אותך" or "מעניין במיוחד"). Everything else waits
 for the closing summary.
 
-## Update, 28 December 15:00: the product track, corrected
+## Update, 28 December 14:00: the product track, corrected
 
 "Running in the app store on talmonlab" was a wrong target: talmonlab has no app store now. The
 store is Udi's peoplesweb.org and shows what is on his main. Corrected targets:
