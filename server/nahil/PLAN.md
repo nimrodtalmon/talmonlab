@@ -125,3 +125,15 @@ He asked to be told only if something is very interesting or needs him. So the c
 a session stays two or three plain lines, and a line that needs him or is a real surprise
 starts with a clear mark (in Hebrew: "דורש אותך" or "מעניין במיוחד"). Everything else waits
 for the closing summary.
+
+## Update, 28 December 15:00: the product track, corrected
+
+"Running in the app store on talmonlab" was a wrong target: talmonlab has no app store now. The
+store is Udi's peoplesweb.org and shows what is on his main. Corrected targets:
+1. /nahil on talmonlab is what the lab plays with this week (web page, lab accounts). Default
+   rule becomes "roles". Then: file upload, side by side with one phone alone, feedback, limits.
+2. The Swarm contract: passes the whole pipeline (done 28 Dec). Next: a live world of it from a
+   scratch clone, agents that act in it through its API, the clauses fitted to the findings, and
+   the request and pull request text ready for Nimrod. See CONTRACT-NOTES.md.
+3. The studio desktop is used through the private relay repository for anything that needs Dart
+   (C:\claude\nahil only; read-only elsewhere; nothing destructive; no secret in a job).

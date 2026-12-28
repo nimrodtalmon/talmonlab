@@ -217,4 +217,11 @@ and lost three or four tasks the lone phone had right.
 
 ## For Nimrod
 
-1. Nothing to decide yet.
+1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
+   GLP fork that no longer exist there (appbot-deploy, ui-agents). They keep running from their
+   old copies, cannot be updated, and the status page logs "couldn't find remote ref
+   appbot-deploy" every five minutes. Either restore the branches or remove the two entries from
+   `server/apps.json`. I changed nothing.
+2. The Swarm contract draft passes the project's whole pipeline (`contract/Swarm.cascade-record.txt`).
+   To appear in the app store it has to enter Udi's repository, with a name and an owner he
+   approves. The request and the pull request text will be ready for you; nothing is opened.

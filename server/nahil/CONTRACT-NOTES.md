@@ -51,3 +51,47 @@ Standing request: a member stands on [Work] until [Rest] for Take, Result, Suppo
    many are the agents' own business (undertaken)? Start with Copies and who may stop.
 3. Can a bot person be a member of a group in the app store on talmonlab today? Read the
    fork's appbot and the app store's worlds.
+
+## 28 December, afternoon: the draft passes the whole pipeline; what "install and use" means
+
+1. The draft (`contract/Swarm.*.txt`) went through calculus/tools/cascade.py against GLP main
+   64d076e on the studio desktop: certified (syntactically_grassroots), VMAT form, Interface
+   pragmas derived, platform.vglp 8217 lines, platform.glp 5630 lines, and it loads. Groups, run
+   beside it as a control, reproduced its recorded interface. Record and the three Windows
+   workarounds: `contract/Swarm.cascade-record.txt`. The scratch place is C:\claude\nahil on the
+   studio (GLP clone, calc copy with the patched tools); jobs nahil-001 to nahil-014 in the
+   private relay repository show every step. The relay repository also holds data/nahil-calc.tgz
+   (2 MB), to be removed at the end of the week.
+2. The Interface pragmas need not be written by hand: the pipeline derives a default from the
+   acts (a button per act, a field per name the proposer's state does not give).
+3. There is no app store on talmonlab any more. The Grassroots App Store is peoplesweb.org
+   (servers/peoplesweb in Udi's repository): it shows every contract recorded under cascade/ on
+   main, with a live world of four persons, each an agent in its own isolate, and an API
+   /api/<name>/{state,act,day,reset}. On phones a contract runs through the Grassroots Super-App.
+   So "easily installed and used as a grassroots contract" has one real route, the contract
+   entering Udi's main, and that waits for Nimrod (nothing is opened this week).
+4. What can be shown before that: the same peoplesweb server run from the scratch clone with
+   Swarm added, a live world of the contract; and members' agents that take the contract's acts
+   through the world's API with phone-size models. Then the stage-0 board and the contract are
+   one thing: a board entry is an act of the contract.
+5. Udi's repository already has an AI Agents contract (calculus/contracts/AI-Agents): an AI
+   agent is a ward with guardians; its principal attests at its creation that it runs code
+   signed by its developer; every act names developer and principal; the developer answers for
+   defects and a guardian for reckless operation. That is the grassroots form of "each member's
+   phone agent": the member is the principal and guardian of their agent. Open: whether a ward
+   may be a member of a group under Groups (Groups speaks of persons), or whether the swarm is a
+   group of persons whose agents act for them by standing requests. Read Guardians and
+   Forwarding before deciding.
+6. The bot person's code is not in Udi's main and not on the fork's branches as listed today;
+   a Grassroots Bot runs on the studio desktop from a local clone (C:\claude\gbot\repo, branch
+   gpm-integration). Read it there if a bot person is needed.
+
+## Next for the contract
+
+1. Read servers/peoplesweb (tools/build.py, gen_harness.py, bin/server.dart) and run a live
+   world of Swarm from the scratch clone on the studio; play one question by hand through the API.
+2. Fit the clauses to what the tournaments found: a Plan act (the leader, or the strongest
+   member, lists the facts needed) before pieces; who may take (the "roles" rule) as group
+   state; one copy by default.
+3. Decide point 5 (agents as wards or standing requests).
+4. Write the request to Udi (name, owner) and the pull request text, for Nimrod.
