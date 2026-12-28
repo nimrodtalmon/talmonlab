@@ -470,6 +470,11 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=["huge"]))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=[]))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=["mid"] * 121))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, seeds=[1, 1]))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, seeds="1"))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, constitutions=[{"name": "fast"}]))[0], 400)  # a taken name
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, constitutions=[{"name": "x", "copies": 99}]))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, constitutions=[{"nme": "x"}]))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, communities=99))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, communities="two"))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="nope"))[0], 400)
@@ -508,6 +513,26 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, constitutions=["alone"]))[0], 400)
         self.assertTrue(os.path.exists(os.path.join(TMP, "tournament.json")))
         self.assertEqual(self.call("api/tournament/stop", "Nimrod", {})[0], 200)
+        # a rule written out in full, and two sets of tasks in one run
+        body2 = {"read": 1, "opinion": 1, "seeds": [3, 4],
+                 "constitutions": ["fast", {"name": "fast-strongest", "lead": "strongest"}]}
+        code, r = self.call("api/tournament/start", "Nimrod", body2)
+        self.assertEqual(code, 200, r)
+        end = time.time() + 300
+        while time.time() < end:
+            t = self.call("api/tournament")[1]
+            if not t["running"]:
+                break
+            time.sleep(0.2)
+        self.assertFalse(t["running"], "the second tournament did not end")
+        self.assertIsNone(t["error"], t["error"])
+        full = self.call("api/tournament?full=1")[1]["results"]
+        by_name = dict((r["name"], r) for r in full["rows"])
+        self.assertIn("fast-strongest", by_name)
+        self.assertEqual(by_name["fast-strongest"]["n"], 4)  # 2 seeds, 1 reading and 1 opinion task each
+        self.assertEqual(full["setup"]["seeds"], [3, 4])
+        ids = set(x["task"] for x in full["tasks"])
+        self.assertEqual(len(ids), 4)
 
 
 STUB_LLAMA = r"""#!%s

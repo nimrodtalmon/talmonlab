@@ -71,6 +71,7 @@ MAX_WAITING = 20                    # waiting jobs per member
 MAX_BODY = 2 * 2**20
 MAX_READ, MAX_OPINION = 60, 80      # tasks in one tournament
 MAX_TOUR_PHONES = 120          # phones in a tournament with its own list of phones
+MAX_TOUR_SEEDS = 6             # sets of tasks in one run
 KEEP_JOBS = 200                     # finished jobs kept in memory (all stay on disk)
 JOB_ID = re.compile(r"^[a-f0-9]{12}$")
 FINAL = ("done", "stopped", "deadline", "failed")
@@ -874,19 +875,26 @@ def tour_progress(*args, **kw):
             tour["row"] = plain(row)
 
 
-def tour_run(n_read, n_opinion, seed, names, classes=None, search=None, communities=None):
+def tour_run(n_read, n_opinion, seed, names, classes=None, search=None, communities=None,
+             custom=None, seeds=None):
     """classes: None for the six phones of stage 0, or a list of class names, one per phone.
     search: None for a tournament, or {"start", "rounds", "wait_weight"} for an amendment search.
-    communities: None for the plain reading tasks, or how many communities share each pile."""
+    communities: None for the plain reading tasks, or how many communities share each pile.
+    custom: constitutions written out in the request, by name. seeds: None, or several sets
+    of tasks (n_read and n_opinion of each) in one run."""
     model = None
     try:
         t, ev = core("tournament"), core("evalset")
-        if communities:
-            reading = ev.generate_read_archive(n_read, seed, communities=communities)
-        else:
-            reading = ev.generate_read(n_read, seed)
-        tasks = list(reading) + list(ev.generate_opinion(n_opinion, seed))
-        known = presets()
+        tasks = []
+        for sd in (seeds or [seed]):
+            if communities:
+                tasks += list(ev.generate_read_archive(n_read, sd, communities=communities))
+            else:
+                tasks += list(ev.generate_read(n_read, sd))
+        for sd in (seeds or [seed]):
+            tasks += list(ev.generate_opinion(n_opinion, sd))
+        known = dict(presets())
+        known.update(custom or {})
         cons = [known[n] for n in names]
         phones = core("phones").population(classes) if classes else population()
         while not models_ready():
@@ -906,7 +914,8 @@ def tour_run(n_read, n_opinion, seed, names, classes=None, search=None, communit
                         out_path=TOUR_PATH, progress=tour_progress, should_stop=lambda: tour["stop"],
                         alone=known.get("alone"), workers=TOUR_WORKERS,
                         extra={"setup": {"communities": communities or 0,
-                                         "phone_classes": classes or "default"}})
+                                         "phone_classes": classes or "default",
+                                         "seeds": seeds or [seed]}})
         try:
             fresh = os.path.getmtime(TOUR_PATH) >= tour["started"] - 1
         except OSError:
@@ -940,12 +949,39 @@ def tour_start(req):
     names = req.get("constitutions")
     if names is None:
         names = list(known)
-    if not isinstance(names, list) or not names or any(n not in known for n in names):
-        raise Refuse(400, "constitutions must be null or a list of: %s" % ", ".join(known))
+    if not isinstance(names, list) or not names:
+        raise Refuse(400, "constitutions must be null or a list")
+    # An entry is the name of a known constitution, or a constitution written out in full
+    # (a JSON object with a name of its own), so a variant can be tested without adding it
+    # to the list the members see.
+    custom = {}
+    for i, n in enumerate(names):
+        if isinstance(n, dict):
+            try:
+                c = core("constitution").from_dict(n)
+            except (ValueError, TypeError) as e:
+                raise Refuse(400, "constitution %d: %s" % (i + 1, e))
+            if c.name in known or c.name in custom or c.name.startswith("alone"):
+                raise Refuse(400, "constitution %d: the name %r is taken" % (i + 1, c.name))
+            cm = core("constitution")
+            if c.copies > getattr(cm, "MAX_COPIES", 4) or c.readers > getattr(cm, "MAX_READERS", 3):
+                raise Refuse(400, "constitution %d: too many copies or too high a reading level" % (i + 1))
+            custom[c.name] = c
+            names[i] = c.name
+        elif n not in known:
+            raise Refuse(400, "constitutions: names from %s, or JSON objects" % ", ".join(known))
     # The tournament keeps the name "alone" for its own baselines (one phone alone).
     names = [n for n in names if n != "alone" and not n.startswith("alone@")]
     if not names:
         raise Refuse(400, '"alone" is always run as the baseline; name another constitution too')
+    # Optional: several sets of tasks in one run ("seeds"), each of the sizes given.
+    seeds = req.get("seeds")
+    if seeds is not None:
+        if (not isinstance(seeds, list) or not 1 <= len(seeds) <= MAX_TOUR_SEEDS
+                or any(not isinstance(x, int) or isinstance(x, bool) for x in seeds)
+                or len(set(seeds)) != len(seeds)):
+            raise Refuse(400, "seeds must be a list of 1 to %d different whole numbers" % MAX_TOUR_SEEDS)
+        seed = seeds[0]
     # Optional: other phones than the six of stage 0, one class name for each phone.
     classes = req.get("phones")
     if classes is not None:
@@ -982,8 +1018,8 @@ def tour_start(req):
             (", %d phones" % len(classes) if classes else "")
             + (", %d communities a pile" % communities if communities else ""),
             ", from %s" % search["start"] if search else ""))
-    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names, classes, search, communities),
-                     daemon=True).start()
+    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names, classes, search, communities,
+                                            custom, seeds), daemon=True).start()
 
 
 tour_file = {"stamp": None, "short": None}  # the saved results without the long lists
