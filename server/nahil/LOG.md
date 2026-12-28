@@ -160,3 +160,24 @@ studio desktop, and how a bot person joins a group in the app store.
   49d3445 are not pushed (log only).
 - Next (01:30): read the confirmation run; if it holds, make "noplan" (under a plain name) the
   page's recommended rule; then the scale study (communities 1, 2, 4 by phones 6, 24).
+
+## 29 Dec, 01:30
+
+- Confirmation run read (seeds 5 and 6, never used; raw `results/2026-12-29-confirmation-seeds56.json`):
+  alone 45 of 80, fast 49, lead 59, noplan 62, roles 65, rolesc2 67, noplanc2 64. Against what
+  was written beforehand: lead above fast held (13 to 3); noplan above lead held in direction
+  only; roles about equal to noplan held; two readers above one: 2 tasks, not shown.
+- RESULTS.md now has the table over all five fresh seeds (200 reading tasks): alone 110, fast
+  115, lead 141, noplan 153, roles 158, rolesc2 168. These are the numbers to quote.
+- Server code (pushed, 4f0539f, 187 tests): `api/tournament/queue` runs several requests one
+  after another, and a copy of every finished run is kept (`api/tournament/saved`, `?name=`),
+  so the server works through the night without a session.
+- Queued at 01:38, seven runs, seed 7, 30 reading tasks each, rules noplan, roles, rolesc2 (and
+  one phone alone): scale-c1-p6, scale-c2-p6, scale-c4-p6, scale-c4-p24, future-c1-nw (three mid
+  and three strong phones), scale-c8-p24, scale-c8-p96. "cN" = N communities share a pile (16
+  documents each); "pN" = N phones in the stage-0 mix. The request is in the workspace,
+  `nahil-results/queue1.json`. Expected to take about six hours.
+- Paper draft: the reading section and abstract now use the 200-task table.
+- Next (04:30, 07:30): read the kept runs as they finish (`api/tournament/saved`); do not push
+  while the queue runs; meanwhile the contract's live world on the studio desktop, and the rest
+  of the related work (arXiv:2612.15580, the classics), then the fresh check.
