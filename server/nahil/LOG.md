@@ -94,3 +94,16 @@ studio desktop, and how a bot person joins a group in the app store.
   reading (a plan with everyone reading: 77, not reliably better). Opinion: 92 alone, 112 to 114
   when a stronger phone answers, all of it the weak-phone owners' gain.
 - The page's default rule is now "roles". Workspace script: `nahil-results/scripts/pool.py`.
+- Code: a tournament can take its own list of phones ("phones": class names) and piles shared by
+  several communities ("communities": 1 to 8, evalset.generate_read_archive; the question names
+  its community and the other communities' documents are distractors); the amendment search is
+  on the API ("evolve": a rule's name, "rounds", "wait_weight"). 183 tests pass. The first two
+  commits are pushed (a4e0c86); the archive commit (59abbd5) is local only, push when the search ends.
+- Running since 16:38: amendment search from "roles" on the development tasks (seed 1, 40 reading
+  tasks, 2 rounds, wait weight 0.05). Its winner is to be tested against roles on a fresh seed (5).
+- Paper: first skeleton in the workspace, `/home/claude/nahil-paper/main.tex` (not in this public
+  repository): setting, rules, the two result tables, the contract paragraph. No citations yet;
+  the literature goes in only after the sources in `/home/claude/lit` are read in full.
+- Next: read the search and test its winner on seed 5; scale study with the new options
+  (communities 1, 2, 4, 8 by phones 6, 24, 96; roles against one phone alone); the live world of
+  the Swarm contract; related work for the paper.
