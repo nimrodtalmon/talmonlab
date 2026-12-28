@@ -1827,6 +1827,64 @@ def generate_read(n, seed, docs_per_pile=16):
     return tasks
 
 
+MAX_COMMUNITIES = 8
+
+
+def generate_read_archive(n, seed, communities=2, docs_per_pile=16):
+    """n reading tasks over a shared archive of several communities.
+
+    Each task is one of generate_read(n, seed, docs_per_pile) with the documents of
+    communities - 1 other communities mixed into its pile, and its question says which
+    community it is about ("About the Grindletoft Allotment Society: ..."). The gold answer
+    and the ledger are those of the task's own community. The other documents are whole
+    piles made the same way from another seed, so they hold the same kinds of facts (budgets,
+    officers, timetables) about other places: a reader has to mind the community's name.
+    Their ids start with "x" and are listed in meta["distractors"]. communities=1 gives the
+    plain tasks with the community named.
+    """
+    if not 1 <= communities <= MAX_COMMUNITIES:
+        raise ValueError("communities must be between 1 and %d" % MAX_COMMUNITIES)
+    tasks = generate_read(n, seed, docs_per_pile)
+    extra = communities - 1
+    pool = generate_read(max(n, extra + 2), seed * 7919 + 104729, docs_per_pile) if extra else []
+    out = []
+    for i, task in enumerate(tasks):
+        own = task.meta["community"]
+        people = set(task.meta["lists"]["people"])
+        others, j = [], 0
+        while len(others) < extra:
+            if j >= len(pool):
+                raise RuntimeError("could not find %d other communities for %s" % (extra, task.id))
+            cand = pool[(i * extra + j) % len(pool)]
+            j += 1
+            name = cand.meta["community"]
+            if name == own or name in [o.meta["community"] for o in others]:
+                continue
+            if people & set(cand.meta["lists"]["people"]):
+                continue                # nobody belongs to two communities of one archive
+            others.append(cand)
+        docs = list(task.job.docs)
+        distractors = []
+        for k, other in enumerate(others):
+            for d in other.job.docs:
+                doc_id = "x%d%s" % (k + 1, d.id)
+                docs.append(Doc(id=doc_id, title=d.title, text=d.text))
+                distractors.append(doc_id)
+        _rng(seed, 3, i, 0).shuffle(docs)
+        question = "About the %s: %s" % (own, task.job.question)
+        job = Job(id=task.job.id, owner="", kind="read", question=question, docs=docs)
+        meta = dict(task.meta)
+        meta["distractors"] = distractors
+        meta["communities"] = [own] + [o.meta["community"] for o in others]
+        new = Task(id=task.id, job=job, gold=task.gold, accept=list(task.accept), kind="read",
+                   note=task.note, sub=task.sub, reject=list(task.reject), meta=meta)
+        problems = verify(new)
+        if problems:
+            raise RuntimeError("%s: %s" % (task.id, "; ".join(problems)))
+        out.append(new)
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Opinion tasks
 # ---------------------------------------------------------------------------
@@ -2367,7 +2425,8 @@ def _verify_read(task):
     problems = []
     meta = task.meta
     ledger = meta["ledger"]
-    texts = {d.id: d.text for d in task.job.docs}
+    outside = set(meta.get("distractors", ()))     # other communities' documents (an archive)
+    texts = {d.id: d.text for d in task.job.docs if d.id not in outside}
     for d in task.job.docs:
         words = len(d.text.split())
         if not MIN_WORDS <= words <= MAX_WORDS:

@@ -116,6 +116,28 @@ class TestEndToEnd(unittest.TestCase):
         self.assertEqual(len(res["meta"]["phones"]), 12)
         self.assertEqual(res["rows"][0]["n"], 4)
 
+    def test_archive_tasks(self):
+        # a pile shared by four communities: four times the documents, the same gold answers,
+        # the community named in the question, the same pile every time, and it runs
+        from nahil import evalset
+        plain = evalset.generate_read(5, 9)
+        big = evalset.generate_read_archive(5, 9, communities=4)
+        again = evalset.generate_read_archive(5, 9, communities=4)
+        self.assertEqual([t.gold for t in plain], [t.gold for t in big])
+        for p, b, a in zip(plain, big, again):
+            self.assertEqual(len(b.job.docs), 4 * len(p.job.docs))
+            self.assertEqual(len(set(d.id for d in b.job.docs)), len(b.job.docs))
+            self.assertTrue(b.job.question.startswith("About the %s: " % p.meta["community"]))
+            self.assertEqual(len(set(b.meta["communities"])), 4)
+            self.assertEqual([d.id for d in b.job.docs], [d.id for d in a.job.docs])
+            self.assertEqual(evalset.verify(b), [])
+        with self.assertRaises(ValueError):
+            evalset.generate_read_archive(2, 9, communities=0)
+        res = tournament.run([self.presets["roles"]], big[:2], self.phones, FakeModel(),
+                             engine.run_job, extra={"setup": {"communities": 4}})
+        self.assertEqual(res["setup"]["communities"], 4)
+        self.assertEqual(res["rows"][0]["n"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

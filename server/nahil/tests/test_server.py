@@ -470,6 +470,8 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=["huge"]))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=[]))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, phones=["mid"] * 121))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, communities=99))[0], 400)
+        self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, communities="two"))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="nope"))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="alone"))[0], 400)
         self.assertEqual(self.call("api/tournament/start", "Nimrod", dict(body, evolve="fast", rounds=9))[0], 400)

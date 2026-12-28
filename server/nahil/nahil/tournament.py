@@ -496,8 +496,10 @@ class _Tournament:
 
 
 def run(constitutions, tasks, phones, model, run_job, *, seed=0, out_path=None, progress=None,
-        baselines=True, should_stop=None, alone=None, save_every_s=2.0, workers=1):
+        baselines=True, should_stop=None, alone=None, save_every_s=2.0, workers=1, extra=None):
     """The tournament: every constitution on every task. Returns the results (JSON data).
+
+    extra        more top-level keys for the results, for example how the tasks were made.
 
     workers      how many tasks run side by side (the model servers have several slots).
 
@@ -514,6 +516,7 @@ def run(constitutions, tasks, phones, model, run_job, *, seed=0, out_path=None, 
     t = _Tournament(tasks, phones, model, run_job, seed=seed, out_path=out_path,
                     progress=progress, baselines=baselines, should_stop=should_stop,
                     alone=alone, save_every_s=save_every_s, workers=workers)
+    t.extra.update(extra or {})
     t.play(constitutions)
     return t.results()
 

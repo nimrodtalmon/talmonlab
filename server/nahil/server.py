@@ -874,13 +874,18 @@ def tour_progress(*args, **kw):
             tour["row"] = plain(row)
 
 
-def tour_run(n_read, n_opinion, seed, names, classes=None, search=None):
+def tour_run(n_read, n_opinion, seed, names, classes=None, search=None, communities=None):
     """classes: None for the six phones of stage 0, or a list of class names, one per phone.
-    search: None for a tournament, or {"start", "rounds", "wait_weight"} for an amendment search."""
+    search: None for a tournament, or {"start", "rounds", "wait_weight"} for an amendment search.
+    communities: None for the plain reading tasks, or how many communities share each pile."""
     model = None
     try:
         t, ev = core("tournament"), core("evalset")
-        tasks = list(ev.generate_read(n_read, seed)) + list(ev.generate_opinion(n_opinion, seed))
+        if communities:
+            reading = ev.generate_read_archive(n_read, seed, communities=communities)
+        else:
+            reading = ev.generate_read(n_read, seed)
+        tasks = list(reading) + list(ev.generate_opinion(n_opinion, seed))
         known = presets()
         cons = [known[n] for n in names]
         phones = core("phones").population(classes) if classes else population()
@@ -899,7 +904,9 @@ def tour_run(n_read, n_opinion, seed, names, classes=None, search=None):
         else:
             res = t.run(cons, tasks, phones, model, gated_run_job, seed=seed,
                         out_path=TOUR_PATH, progress=tour_progress, should_stop=lambda: tour["stop"],
-                        alone=known.get("alone"), workers=TOUR_WORKERS)
+                        alone=known.get("alone"), workers=TOUR_WORKERS,
+                        extra={"setup": {"communities": communities or 0,
+                                         "phone_classes": classes or "default"}})
         try:
             fresh = os.path.getmtime(TOUR_PATH) >= tour["started"] - 1
         except OSError:
@@ -947,6 +954,12 @@ def tour_start(req):
                 or any(c not in ph.CLASSES for c in classes)):
             raise Refuse(400, "phones must be a list of 1 to %d class names: weak, mid or strong"
                          % MAX_TOUR_PHONES)
+    # Optional: reading piles shared by several communities (a larger archive).
+    communities = req.get("communities")
+    if communities is not None:
+        top = getattr(core("evalset"), "MAX_COMMUNITIES", 0)
+        if not isinstance(communities, int) or isinstance(communities, bool) or not 1 <= communities <= top:
+            raise Refuse(400, "communities must be a whole number from 1 to %d" % top)
     # Optional: an amendment search from one constitution instead of a tournament.
     search = None
     if req.get("evolve") is not None:
@@ -966,9 +979,10 @@ def tour_start(req):
                      "error": None, "started": time.time(), "ended": None})
     note("%s started: %d reading, %d opinion, seed %d%s%s"
          % ("amendment search" if search else "tournament", n_read, n_op, seed,
-            ", %d phones" % len(classes) if classes else "",
+            (", %d phones" % len(classes) if classes else "")
+            + (", %d communities a pile" % communities if communities else ""),
             ", from %s" % search["start"] if search else ""))
-    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names, classes, search),
+    threading.Thread(target=tour_run, args=(n_read, n_op, seed, names, classes, search, communities),
                      daemon=True).start()
 
 
