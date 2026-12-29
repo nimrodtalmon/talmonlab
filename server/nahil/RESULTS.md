@@ -621,6 +621,31 @@ the others' 100 questions (here the others are the five members without the stro
    this argues for a mix of models among its members, and for the rule it means a third
    phone of another model should be preferred where there is one.
 
+### One faulty phone of six, under each work rule: the summary so far
+
+The others' 100 questions correct, on the 120 reading tasks of seeds 2 to 4. One phone at
+fault on others' questions only: a mid phone lazy, a mid phone changing figures in its
+findings, or the strong phone changing figures in the final answer.
+
+| work rule | all honest | lazy reader | reader changes figures | merger changes figures | work, phone-seconds | wait |
+|---|---|---|---|---|---|---|
+| one reader | 78 | 51 | 69 | 38 | 42 | 16 s |
+| two readers | 77 | 73 | 54 | not run | 80 | 26 s |
+| one reader, findings checked | 76 | 56 | 71 | not run | 47 | 18 s |
+| one reader, merge checked | 73 | not run | not run | 73 | 45 | 18 s |
+| two readers, findings checked | 81 | 75 | 73 | 40 | 90 | 29 s |
+| two readers, findings checked, merge checked | 79 | 76 | 73 | 78 | 92 | 32 s |
+
+(The honest column moves by a task or two with which member's questions are left out; the
+figures are for the member at fault in the nearest column.)
+
+Only the rule with all three protections (a second reader, a check of each finding against its
+passage, a second answer at the merge) holds against each of the three faults: 73 to 78 of
+100 against 79 with everybody honest. Each protection alone leaves a fault that ruins the
+answers. All three cost 2.2 times the work of one reader and twice the wait. Not yet tested:
+two faulty phones at once, a phone faulty part of the time, a faulty phone among the weak,
+and the same on other tasks (the repeat on seeds 5 and 6 is running).
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
