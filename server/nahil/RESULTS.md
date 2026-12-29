@@ -540,9 +540,9 @@ would not spend.)
    78 to 85 of 100 under one rule and 72 to 76 under the other, with no order in it beyond
    noise. The second reader covers for her.
 2. What she costs the others is time and work: when she is away or set aside they wait about
-   a quarter longer and the other mid phones give a quarter to 40% more.
+   a quarter to a third longer and the other mid phones give 10% to 40% more.
 3. The audit finds her (after 7 to 23 rounds, sooner the more she comes) and no honest phone
-   is flagged in any season. Being set aside costs her 5 to 7 of her 20 questions. The group
+   is flagged in any season. Being set aside costs her 4 to 7 of her 20 questions. The group
    is not more accurate for it; the audit's use is that, under it, coming and working is the
    only way for her to keep the swarm's answers, and then the load is shared.
 So with one reader governance is about accuracy (a lazy phone ruins the answers), and with two
