@@ -341,3 +341,21 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: finish the repeat; two faulty phones; a phone faulty part of the time; a third merger
   of another model; contract clauses for the three protections; the governance experiments
   into the paper.
+
+## 30 Dec, 01:30
+
+- Server: still cannot reach GitHub (since 19:36 on the 29th), old version running. The long
+  size run on seed 8 is at 183 of 210. No fills this session, to leave it the models.
+- Contract, third version: the experiments' protections as clauses. Propose (up to three
+  members may each propose a reply; the second answer), Bar and Admit (an asker may bar a
+  member once a result of hers was rejected on a question of his; a barred member may not take
+  or propose on his questions). Passes the whole pipeline on the studio and ran in a live
+  world with four persons; every refusal expected was refused. CONTRACT-NOTES.md, section
+  "30 December, 01:30"; the record is of this version. The studio's local server is stopped.
+- Paper draft (workspace): subsection "Who Gives and Who Gains" with the ledger table and the
+  credit result, both task sets. Compiles.
+- Not pushed to main (the server would not take it anyway); backed up on nahil-wip.
+- Next (04:30): the size run's result into RESULTS.md; the rest of the repeat on seeds 5 and 6
+  (9 fills, then the seasons with a self-interested member, the audit, the faulty merger);
+  two faulty phones. If the server still cannot reach GitHub in the morning, say so to Nimrod
+  with the mark that it needs him.
