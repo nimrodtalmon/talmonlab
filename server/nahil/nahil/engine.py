@@ -495,7 +495,10 @@ class _Run:
         dealing = self.c.assign != "claim"
         # Who may do a piece: phones of the least strength the rules ask for; if there is
         # none such, every phone (a phone alone always reads for itself).
-        able_ids = set(p.id for p in self.phones if p.strength >= self.c.readers)
+        able_ids = set(p.id for p in self.phones if p.strength >= self.c.readers
+                       and (not self.c.readers_max or p.strength <= self.c.readers_max))
+        if not able_ids:    # nobody in the range: the phones strong enough, whatever the upper limit
+            able_ids = set(p.id for p in self.phones if p.strength >= self.c.readers)
         if not able_ids:
             able_ids = set(p.id for p in self.phones)
         self.barred = set(p.id for p in self.phones if p.id not in able_ids)

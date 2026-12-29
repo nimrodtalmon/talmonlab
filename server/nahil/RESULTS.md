@@ -338,15 +338,30 @@ What it shows, on this one seed:
    phones added in step it does not (12 s to 26 s at 128 documents).
 3. The total work is the same whatever the number of phones (for example 321 phone-seconds for
    roles at 128 documents with 24 or 96 phones): more phones share the work, they do not add to it.
-4. Without weak phones (the last row) one mid or strong phone alone already gets 20 of 30, and
-   only the rule with two readers is clearly better (25; 6 tasks gained, 1 lost). The gain in
-   wait stays (58 s to 16 through 28 s). So for stronger phones the swarm's benefit is first
-   speed, and accuracy only with a second reader.
+4. Without weak phones (the last row) one mid or strong phone alone already gets 20 of 30,
+   and the gain in wait stays (58 s to 16 through 28 s). The accuracy gain there did not
+   repeat on the second seed; see below.
 5. A hint to test, not a finding: roles is ahead of no-plan in all seven settings (by 2 to 5
    tasks), more than over the 200 tasks of the main runs (158 against 153). The settings share
    their tasks, so this is one observation, not seven.
-A second seed (8) of four of the settings is running; the table is to be read as one seed until
-it is in.
+
+Second seed (8), three of the settings, 30 other tasks. Raw: `results/2026-12-29-size-seed8.json`.
+
+| documents | phones | alone | no-plan | roles | two readers |
+|---|---|---|---|---|---|
+| 16 | 6 | 16 (55) | 22 (15) | 23 (20) | 23 (31) |
+| 64 | 24 | 15 (208) | 21 (16) | 23 (21) | 22 (31) |
+| 16 | 6, none weak | 19 (58) | 20 (15) | 22 (20) | 20 (29) |
+
+Both seeds together (60 tasks a setting):
+1. 64 documents and 24 phones against 16 documents and 6 phones: no-plan 42 and 43, roles 49
+   and 46, two readers 47 and 48, alone 31 and 33. Points 1 to 3 above hold on both seeds.
+2. Without weak phones: alone 39, no-plan 40, roles 44, two readers 45, of 60. So with
+   stronger phones the swarm's benefit is speed (58 s to 15 through 29 s) and a small gain in
+   accuracy; the clear gain of the second reader on seed 7 (25 against 20) was not there on
+   seed 8 (20 against 19).
+3. Roles is at or ahead of no-plan in all ten settings of the two seeds; still a hint.
+The setting with 128 documents and 24 phones is to be repeated on seed 8 at night.
 
 ## Governance, first results (29 December 2026): who gives, who gains, and three rules
 
@@ -405,6 +420,55 @@ What this says, to be tested further before it is a finding:
    whose work is worth most is the one whom refusal moves least; a duty rule moved her halfway.
 4. Whether a weak member is an altruist or self-interested makes no difference under this
    work rule. What a weak phone could give in return is an open question.
+
+### What each member pays and gets under each work rule (29 December, 13:30)
+
+Everybody an altruist, no rule of governance, the same 120 questions. For each class of phone:
+her own questions correct, her wait in seconds, and the work of her phone per question she
+asks, for others and for herself together, in phone-seconds.
+
+| work rule | all, of 120 | weak: correct of 40, wait, phone work | mid: of 60, wait, phone work | strong: of 20, wait, phone work |
+|---|---|---|---|---|
+| alone | 65 | 15, 71, 71 | 36, 33, 33 | 14, 81, 81 |
+| fast (everybody reads, the asker merges) | 66 | 17, 12, 52 | 37, 12, 42 | 12, 17, 62 |
+| lead (everybody reads, the strongest merges) | 82 | 32, 17, 49 | 38, 17, 39 | 12, 17, 99 |
+| no-plan (weak phones do not read) | 91 | 35, 16, 0 | 43, 16, 54 | 13, 16, 92 |
+| roles | 93 | 35, 20, 0 | 45, 20, 58 | 13, 20, 118 |
+| two readers | 101 | 36, 31, 0 | 51, 31, 117 | 14, 31, 185 |
+| merger-only (new: as no-plan, and the strong phone does not read) | 87 | 33, 17, 0 | 42, 17, 61 | 12, 16, 35 |
+
+1. A weak member gets 33 to 36 of 40 against 15 alone under every rule in which weak phones do
+   not read, and her phone does no work at all, not even on her own questions.
+2. A mid member gains accuracy (36 to 42 through 45 of 60) and halves her wait, and her phone
+   works 1.6 to 1.8 times what it works alone. The second reader is where the mid members gain
+   most (51 of 60), at 3.5 times the work.
+3. The strong member's accuracy is the same under every rule (12 to 14 of 20). Under no-plan
+   her phone works about what it works alone (92 against 81) and she waits a fifth of the
+   time. Under two readers it works 2.3 times as much. Under merger-only it works less than
+   half of what it works alone (35 against 81), and the group loses 4 tasks of 120, which is
+   within noise.
+4. Making everybody read, so that everybody gives (lead), costs 9 tasks of 120 against no-plan.
+So the members' interests over the work rule differ by class: for a weak member the fastest of
+the good rules, for a mid member the second reader if accuracy is what she wants, for the
+strong member merger-only. The second reader is paid mostly by the strong phone and gained
+mostly by the mid members.
+
+### A member who comes and does not work
+
+One mid member's phone comes to every call, takes passages, and reports "nothing" for each
+(its merging, when it merges, is honest). Of 120:
+
+| work rule | everybody honest | one mid phone lazy | the same member staying away instead |
+|---|---|---|---|
+| no-plan (one reader) | 91 | 61 | 89 |
+| two readers | 101 | 92 | |
+
+Every phone alone gets 65. So under one reader a single lazy phone of six takes the swarm
+below phones alone, while the same member staying away costs 2 tasks. Coming without working
+is far worse for the group than not coming. The second reader is worth 10 tasks when all are
+honest and 31 when one phone is lazy: it is first of all insurance. For governance: a duty
+rule counts coming, so by itself it would pay a self-interested member to come and not work;
+it needs the second reader, or a check that finds the lazy phone, beside it.
 
 ## For Nimrod
 

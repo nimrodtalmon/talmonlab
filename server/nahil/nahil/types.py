@@ -43,6 +43,8 @@ class Constitution:
     chunk_words: int = 350         # 1: size of a chunk when cutting documents
     assign: str = "claim"          # 2: "deal" | "deal_strength" | "claim"
     readers: int = 1               # 2: the least strength of a phone that may do a piece (1: any phone)
+    readers_max: int = 0           # the greatest strength of a phone that may do a piece (0: no limit);
+                                   # with readers=2, readers_max=2 the strong phones only plan and merge
     copies: int = 1                # 3
     check: str = "none"            # 4: "none" | "peer" | "majority"
     checkers: str = "any"          # 4: "any" | "not_weaker" (a peer check only by a phone at least as strong as the author)

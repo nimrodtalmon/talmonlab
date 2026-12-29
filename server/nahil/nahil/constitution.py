@@ -78,6 +78,9 @@ def validate(c):
         raise ValueError("%s: copies must be a whole number, 1 or more, not %r" % (c.name, c.copies))
     if not _is_int(c.readers) or c.readers < 1:
         raise ValueError("%s: readers must be a whole number, 1 or more, not %r" % (c.name, c.readers))
+    if not _is_int(c.readers_max) or c.readers_max < 0 or (c.readers_max and c.readers_max < c.readers):
+        raise ValueError("%s: readers_max must be 0 (no limit) or a whole number not below readers, not %r"
+                         % (c.name, c.readers_max))
     if not _is_int(c.chunk_words) or c.chunk_words < 1:
         raise ValueError("%s: chunk_words must be a whole number, 1 or more, not %r"
                          % (c.name, c.chunk_words))
@@ -185,6 +188,8 @@ def describe(c):
         out[name] = _PHRASES[name][getattr(c, name)]
     out["readers"] = "any phone may do a piece" if c.readers <= 1 else \
         "only phones of strength %d or more do pieces" % c.readers
+    if c.readers_max:
+        out["readers"] += "; phones stronger than %d do no pieces" % c.readers_max
     out["chunk_words"] = "a chunk has at most %d words" % c.chunk_words
     out["copies"] = "each piece is done once" if c.copies == 1 else \
         "each piece is done by %d different phones" % c.copies

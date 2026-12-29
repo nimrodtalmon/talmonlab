@@ -125,3 +125,35 @@ class GovernanceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReadersMaxTest(unittest.TestCase):
+    """The option that keeps the strong phones from reading (they plan and merge only)."""
+
+    def rule(self, **kw):
+        from nahil.constitution import from_dict
+        d = {"name": "x", "assign": "claim", "copies": 1, "check": "none", "lead": "strongest", "readers": 2}
+        d.update(kw)
+        return from_dict(d)
+
+    def test_strong_does_not_read(self):
+        phones = ph.default_population()
+        out = run_job(tasks(1)[0].job, self.rule(readers_max=2), phones, model())
+        reads = [e for e in out.entries if e.kind == "result"]
+        strength = dict((p.id, p.strength) for p in phones)
+        self.assertTrue(reads and all(strength[e.phone] == 2 for e in reads))
+        self.assertEqual(out.status, "done")
+        base = run_job(tasks(1)[0].job, self.rule(), phones, model())
+        self.assertTrue(any(strength[e.phone] == 3 for e in base.entries if e.kind == "result"))
+        self.assertLess(out.work_by["p3"], base.work_by["p3"])
+
+    def test_falls_back_when_no_phone_is_in_the_range(self):
+        phones = ph.population(["weak", "strong"])
+        out = run_job(tasks(1)[0].job, self.rule(readers_max=2), phones, model())
+        self.assertEqual(out.status, "done")
+        self.assertTrue(all(e.phone == "p2" for e in out.entries if e.kind == "result"))
+
+    def test_validate(self):
+        with self.assertRaises(ValueError):
+            self.rule(readers_max=1)
+        self.assertEqual(self.rule(readers_max=0).readers_max, 0)
