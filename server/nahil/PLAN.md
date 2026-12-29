@@ -144,3 +144,19 @@ Every push to this repository restarts all its apps on the server, not only Nahi
 model (/llm), /baby, /crowd and the others go down for some seconds, and the lab's model has to
 load again. Today there were about ten pushes. From now: collect changes and push at most three
 or four times a day, never for documents alone, and by preference at night (Israel time).
+
+## Update, 29 Dec, 08:30: Nimrod asks for tests of interaction and governance
+
+His words (translated): he would be glad of interesting tests of how the swarm's interaction and
+governance should be. This becomes the main research line for the rest of the week, ahead of
+more size runs. Order, each first with honest phones and then with a bad one:
+1. Who pays and who gains: per phone class, work given against help received, under each rule;
+   then rules that limit a phone's giving (a daily budget) or tie help to past giving (credit).
+2. A bad or lazy phone (wrong results, or takes and never reports): which rule of checking
+   (second reader, support and reject, vote, the strongest decides) holds up, and at what cost.
+3. The members choose the rule themselves: each member votes by her own interest (her wait,
+   her accuracy, her phone's work); compare majority, consent of all, and weight by giving.
+   Does the group reach the rule that is best for all, or one that loads the few strong phones?
+4. Several askers at once: who is served first (first come, least served so far, by credit).
+5. Disagreement between readers: a vote, a third reader, the strongest decides, the asker decides.
+Each result that holds goes into the contract draft as a clause or as the group's choice.
