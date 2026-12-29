@@ -317,3 +317,27 @@ studio desktop, and how a bot person joins a group in the app store.
   Two self-interested members. Then the repeat of the main governance seasons on seeds 5, 6.
   Contract: support and rejection as the check, the ledger as state. Paper: a governance
   section once the repeat is in.
+
+## 29 Dec, 22:30
+
+- The server still cannot reach GitHub (first seen 19:36, still so at 22:29), so it runs the
+  old version; everything I need from it (the models through api/chat, tournaments) works.
+- Engine: `merge_check` ("second": a second phone writes the final answer too, a third settles
+  a difference), 6 tests; 211 pass.
+- Governance, fifth batch, in RESULTS.md: "Who checks the merging phone" (a merger that changes
+  figures takes one reader from 78 to 38 of 100; with the checked merge 73 either way; the two
+  mid phones always agree with each other, so same-model phones are not independent checkers);
+  the summary table "One faulty phone of six, under each work rule" (only the rule with a
+  second reader, checked findings, and a checked merge holds against all three faults, at 2.2
+  times the work); and the repeat on seeds 5 and 6, which confirms the main pattern.
+- Paper draft (workspace): a Governance section with definitions only (season, ledger,
+  attitude, fault, rule of governance).
+- Left running on the server: the long size run on seed 8 (128 documents, 24 phones), queued
+  at the end of the session on the old version. If the server comes back to GitHub meanwhile
+  it restarts and the run is lost; then queue it again.
+- The repeat fills on seeds 5 and 6 got to 12 of 21; the rest (figures under two readers
+  checked; teams without the strong or one mid phone; merger-only; roles, two readers, lead,
+  fast) are for the next session, when the size run is done.
+- Next: finish the repeat; two faulty phones; a phone faulty part of the time; a third merger
+  of another model; contract clauses for the three protections; the governance experiments
+  into the paper.

@@ -646,6 +646,34 @@ answers. All three cost 2.2 times the work of one reader and twice the wait. Not
 two faulty phones at once, a phone faulty part of the time, a faulty phone among the weak,
 and the same on other tasks (the repeat on seeds 5 and 6 is running).
 
+### The repeat on other tasks (seeds 5 and 6, 80 reading tasks), so far
+
+The same community and the same seasons on 80 tasks not used above. Records:
+`results/governance56/`. The others' questions are 66 here.
+
+| work rule | all honest | one mid phone lazy | one mid phone changes figures |
+|---|---|---|---|
+| every phone alone | 37 | | |
+| one reader | 52 | 39 | 43 |
+| two readers | 54 | 52 | 41 |
+| one reader, findings checked | 51 | 41 | 47 |
+| two readers, findings checked | 55 | 53 | running |
+
+1. Repeats: a lazy phone under one reader takes the swarm down to about phones alone (39
+   against 37), and the second reader insures against it (52). A check of findings alone
+   does not help against the lazy phone (41).
+2. Repeats in direction, weaker in size: the phone that changes figures costs more under two
+   readers (54 to 41) than under one (52 to 43); on the first tasks the gap was much larger.
+3. Who gives and who gains repeats: the weak members' phones do no work and their answers
+   rise from 8 to 18 of 27; the mid phones work 54 phone-seconds a question against 33 alone
+   for 32 against 28 of 40; the strong phone works 93 against 79. On these tasks the strong
+   member also gains accuracy (12 against 9 of 13), on the first she did not (13 against 14
+   of 20); with so few questions neither says much.
+4. Credit repeats: with everybody an altruist, 62 of 80 falls to 51 with no allowance and to
+   55 with an allowance of 200 phone-seconds.
+Still to run on these tasks: the self-interested seasons, the merger-only rules, the audit,
+and the faulty merger.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
