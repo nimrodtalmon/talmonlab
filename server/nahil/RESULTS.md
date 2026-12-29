@@ -312,6 +312,42 @@ What it supports:
 3. These tasks are too easy for the mid and strong models to show whether several small models
    reason better than one. That question needs harder tasks.
 
+## Size and mix (29 December 2026): one seed, 30 reading tasks per setting
+
+The pile was made larger by adding other communities' documents (16 documents each) beside the
+asker's own; the question names the asker's community. Phones keep the mix of the main runs (a
+third weak, half mid, a sixth strong) unless said. Seed 7, 30 tasks, the same 30 in every
+setting, so the settings are not independent samples. Correct of 30, and the asker's mean wait
+in simulated seconds in brackets. Raw: `results/2026-12-29-size-seed7.json`.
+
+| documents | phones | alone | no-plan | roles | two readers |
+|---|---|---|---|---|---|
+| 16 | 6 | 17 (55) | 21 (16) | 23 (20) | 25 (31) |
+| 32 | 6 | 16 (107) | 21 (25) | 23 (30) | 23 (51) |
+| 64 | 6 | 16 (206) | 20 (43) | 24 (50) | 24 (89) |
+| 64 | 24 | 16 (206) | 21 (16) | 26 (20) | 25 (32) |
+| 128 | 24 | 15 (406) | 19 (26) | 24 (31) | 25 (52) |
+| 128 | 96 | 15 (406) | 19 (12) | 24 (15) | 26 (22) |
+| 16 | 6, none weak (3 mid, 3 strong) | 20 (58) | 20 (16) | 22 (20) | 25 (28) |
+
+What it shows, on this one seed:
+1. Accuracy holds as the pile grows eightfold with other communities' documents mixed in: the
+   swarm's rules lose at most two tasks of 30, the lone phone two.
+2. The lone phone's wait grows with the pile (55 s to 406 s). The swarm's wait depends on
+   documents per reading phone: with 6 phones it grows (16 s to 43 s at 64 documents), with
+   phones added in step it does not (12 s to 26 s at 128 documents).
+3. The total work is the same whatever the number of phones (for example 321 phone-seconds for
+   roles at 128 documents with 24 or 96 phones): more phones share the work, they do not add to it.
+4. Without weak phones (the last row) one mid or strong phone alone already gets 20 of 30, and
+   only the rule with two readers is clearly better (25; 6 tasks gained, 1 lost). The gain in
+   wait stays (58 s to 16 through 28 s). So for stronger phones the swarm's benefit is first
+   speed, and accuracy only with a second reader.
+5. A hint to test, not a finding: roles is ahead of no-plan in all seven settings (by 2 to 5
+   tasks), more than over the 200 tasks of the main runs (158 against 153). The settings share
+   their tasks, so this is one observation, not seven.
+A second seed (8) of four of the settings is running; the table is to be read as one seed until
+it is in.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
