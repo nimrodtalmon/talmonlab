@@ -202,3 +202,22 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next (07:30): the remaining size-study runs into RESULTS.md and the paper; rerun the pipeline
   on the fixed draft; the Join question; then literature (arXiv:2612.15580, classics) and the
   fresh check.
+
+## 29 Dec, 07:30
+
+- Size study: six of seven runs done. The two new ones, correct of 30 for one phone alone /
+  noplan / roles / rolesc2, and the asker's wait in seconds:
+  128 documents (8 communities), 24 phones: 15 / 19 / 24 / 25; wait 406 / 26 / 31 / 52.
+  16 documents, 6 phones of which none is weak (3 mid, 3 strong): 20 / 20 / 22 / 25;
+  wait 58 / 16 / 20 / 28.
+  The last run (128 documents, 96 phones) is at 51 of 210. RESULTS.md waits for it.
+- Contract: the Join problem was my own mistake (the act names the member first); closed.
+  The fixed draft passes the whole pipeline again and the record is updated. Every act of the
+  draft ran in a live world with four persons: the two-taker limit, one result per taker, one
+  check per checker, and closing are all enforced as written. Running it showed six things to
+  change in the draft, the main one that a checker cannot see the result he checks.
+  CONTRACT-NOTES.md, section "29 December, 07:30". The studio's local server is stopped.
+- Nothing pushed (the queue is running). Local commits after 4f0539f wait.
+- Next (10:30): the last size run into RESULTS.md and the paper, one push, then the second seed
+  of the size study; second version of the draft (results through the group, takers as the
+  group's number); literature (arXiv:2612.15580, classics) and the fresh check.

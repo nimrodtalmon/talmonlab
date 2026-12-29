@@ -136,13 +136,54 @@ Standing request: a member stands on [Work] until [Rest] for Take, Result, Suppo
    pipeline on the studio and replace the record.
 5. Take by the asker of his own piece is refused ("unable"): the schema takes Carol and Bob as
    different persons. So the rest (Take, Result, Support, Reject) needs a group of two or more.
-6. OPEN: adding a member to a group does not complete in the live world. `join(bob, alice, nahil)`
-   by the leader stays among Bob's pending proposals and Alice is never asked for consent. The
-   same happens in the Groups world itself, built from Groups' own platform at the same commit
-   (the control), in both modes of the server (each person an agent of its own, and one heap).
-   Acquaint and befriend, which also need the other's consent, do complete. Either Join needs
-   something the app page does that the driver does not, or it is a fault upstream. Next: read
-   how the platform handles an attempt that needs a second signature (the vGLP sources under
-   programs/vglp/cva and the Groups play, if there is one), and try Remove and Leave. Until this
-   is understood the multi-person part of Swarm cannot be shown in a live world. If it turns out
-   to be a fault upstream, it becomes an issue for Udi's repository, to be filed by Nimrod.
+6. (Closed on 29 December, 07:30; it was my mistake, not a fault.) Adding a member looked stuck
+   because I wrote the act the wrong way round. The act names the member first and the leader
+   second: the leader Bob adds Alice by proposing `join(alice, bob, nahil)`; Alice is then asked
+   for her consent and becomes a member. My `join(bob, alice, nahil)` asked for Alice to add Bob
+   to a group she does not lead, so it waited for ever. Read off the repository's own play
+   (programs/vglp/cva/social_network/self.glp) and off the generated program. Nothing to file.
+
+## 29 December, 07:30: the whole draft runs in a live world with four persons
+
+Studio jobs nahil-033 to nahil-038 (relay repository); the local server is stopped again.
+
+1. The fixed draft passes the whole pipeline again (certified, compiles, loads; Groups as a
+   control gives its recorded interface). `contract/Swarm.cascade-record.txt` is of this version.
+2. Every act of the draft ran in the compiled platform, with Bob as leader and asker, and
+   Alice, Carol and Dave as members (each joined with her or his consent):
+   a. Bob posts a question to the group; all four get it.
+   b. Piece: Bob names a piece. After the question is closed a new piece is refused (the fix of
+      clause 1 holds).
+   c. Take: Carol takes the piece, Alice takes it too, Dave is refused: the limit of two takers
+      is enforced, and the refusal says so (fewer than 2 takers required).
+   d. Result: Carol, who took the piece, gives her result; Bob then holds it. Dave, who did not
+      take it, is refused. A second result by Carol is refused.
+   e. Support and Reject: Dave supports Carol's result; his second check (support or reject) is
+      refused; Alice rejects it; Bob holds both. Carol's check of her own result is refused.
+   f. Answer and Stop: each closes the question; a take after that is refused, and the refusal
+      names the reason (the question is closed).
+3. The forms of the acts, as a person proposes them (the proposer in brackets):
+   `piece(Asker, Part, Question)` [asker]; `take(Taker, Asker, Part, Question)` [taker];
+   `result(Asker, Taker, Find, Part, Question)` [taker];
+   `support(Checker, Asker, Taker, Part, Question)` and `reject(...)` the same [checker];
+   `answer(Asker, Reply, Question)` and `stop(Asker, Question)` [asker].
+4. What running it showed about the design (to change in the draft, next):
+   a. A result reaches the asker only. The checker supports or rejects a result he cannot see.
+      The checker has to hold the result. Simplest: the taker posts the result as a message to
+      the group (Groups' own Post and Deliver), and Support and Reject require that the checker
+      has that message. Then the result needs no state of its own beyond "reported".
+   b. Members do not learn that a question was closed (only the asker holds "closed"); a late
+      take is refused at the asker's side, so nothing breaks, but a phone cannot tell on its own
+      that it may stop. If results go through the group, the answer can too.
+   c. A result is still accepted after the question is closed. Harmless; decide whether to
+      refuse it.
+   d. That one may not check one's own result follows only from the act's form (the checker and
+      the taker are different persons), not from a clause. Say it in the clause.
+   e. The number of takers (2) is written into the clause. The experiments say one reader is
+      cheaper and two are a little better, so it should be the group's choice: a number the
+      leader sets (the first shape above had this as "Rules").
+   f. The experiments' main ingredients (the strongest phone merges, weak phones do not read)
+      are not in the draft at all: any member may take, and the asker answers. They are
+      choices of the agents, so they belong in undertaken clauses or in the agents' own
+      program, not in enforced ones, unless the contract records each member's phone class.
+      To decide.
