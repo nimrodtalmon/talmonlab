@@ -451,6 +451,13 @@ asks, for others and for herself together, in phone-seconds.
    gets 93 and her phone still works half of what it works alone (39), against 185 under two
    readers where she reads too; that rule got 101.
 4. Making everybody read, so that everybody gives (lead), costs 9 tasks of 120 against no-plan.
+Against her phone alone, then: a weak member is better off on all three measures under every
+rule. The strong member gains only wait, and her phone works less than alone only under the
+merger-only rules. A mid member gains accuracy and wait, and her phone works more than alone
+under every rule (21 phone-seconds more per question under no-plan, 90 more with two readers
+under merger-only). The mid phones are half the group and carry the reading; what the swarm
+asks of them is the thing to watch.
+
 So the members' interests over the work rule differ by class: for a weak member the fastest of
 the good rules, for a mid member the second reader if accuracy is what she wants, for the
 strong member merger-only. The second reader is paid mostly by the strong phone and gained
@@ -506,8 +513,41 @@ they in 15%), so against a mid partner it looks half lazy; a limit has to leave 
 With the limit "at least 10 such passages and 90% of them reported as nothing" the lazy phone
 is found after 8 jobs and no honest phone is flagged in 120. This is now a rule of governance
 in `nahil/society.py` ("audit": duty, and a phone over the limit is set aside and its owner may
-not ask the group). Seasons under it are running. A phone that makes findings up, or that is
-lazy only some of the time, is not caught by this count and is next.
+not ask the group). Only work on others' questions is counted: a phone that is lazy for
+others and honest for its owner reported nothing in 83% of all such passages, under the limit,
+and in 100% of those of others' questions. A phone that makes findings up, or that is lazy
+only some of the time, is not caught by this count and is next.
+
+Seasons with two readers and one self-interested mid member, the others altruists. Under each
+of the two work rules with two readers, in this order: the two readers rule (the strong phone
+reads too), then merger-only with two readers.
+
+| what the member does | governance | the others, correct of 100 | the others' wait | the other mid phones give | she, correct of 20 |
+|---|---|---|---|---|---|
+| everybody honest | none | 83, 76 | 31 s, 28 s | 98, 103 | 18, 17 |
+| stays away | none | 78, 75 | 40 s, 37 s | 130, 144 | 18, 17 |
+| comes to half the calls and works | audit | 85, 75 | 36 s, 33 s | 114, 123 | 18, 17 |
+| comes to half the calls, reports nothing | duty | 83, 73 | 35 s, 31 s | 112, 121 | 18, 17 |
+| the same | audit | 79, 75 | 39 s, 37 s | 111, 123 | 13, 13 (set aside after 23 and 16 rounds) |
+| comes to every call, reports nothing | none | 78, 72 | 30 s, 26 s | 93, 98 | 18, 17 |
+| the same | audit | 78, 75 | 39 s, 37 s | 108, 121 | 11, 11 (set aside after 13 and 7 rounds) |
+
+(Giving is in phone-seconds per question the member asks. A lazy phone's own work is not
+measured rightly here: it is charged for taking a passage in, which a phone that does not read
+would not spend.)
+
+1. With two readers, what one self-interested member does hardly moves the others' accuracy:
+   78 to 85 of 100 under one rule and 72 to 76 under the other, with no order in it beyond
+   noise. The second reader covers for her.
+2. What she costs the others is time and work: when she is away or set aside they wait about
+   a quarter longer and the other mid phones give a quarter to 40% more.
+3. The audit finds her (after 7 to 23 rounds, sooner the more she comes) and no honest phone
+   is flagged in any season. Being set aside costs her 5 to 7 of her 20 questions. The group
+   is not more accurate for it; the audit's use is that, under it, coming and working is the
+   only way for her to keep the swarm's answers, and then the load is shared.
+So with one reader governance is about accuracy (a lazy phone ruins the answers), and with two
+readers it is about a fair share of the load.
+
 
 ## For Nimrod
 

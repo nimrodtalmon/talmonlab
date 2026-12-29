@@ -273,3 +273,25 @@ studio desktop, and how a bot person joins a group in the app store.
   nothing runs, delete nahil-wip, then queue the long size run.
 - The server is idle now; nothing left running.
 - Next: PLAN.md, update of 15:00, items 1 to 4.
+
+## 29 Dec, 16:30
+
+- Governance, third batch, in RESULTS.md ("Duty without a check of the work, and finding the
+  lazy phone"): with one reader, a duty rule answered by coming and not working loses 13 tasks
+  of 120 against no rule; an audit between two readers (count the passages of others'
+  questions where the partner found something and the phone reported nothing) finds the lazy
+  phone after 7 to 23 rounds and flags no honest phone; with two readers one self-interested
+  member hardly moves the others' accuracy and costs them wait and work.
+- A mistake caught on the way: the first audit counted a member's own questions too, and a
+  phone lazy for others only stayed under the limit (83%). Now only work for others counts.
+- Code: governance kind "audit" in `nahil/society.py`, 3 tests; 205 pass. The season script in
+  the workspace takes the task seeds from NAHIL_SEEDS and keeps reading results with
+  NAHIL_READS=1 (a separate set of kept jobs).
+- Paper draft (workspace): new subsection "Larger Piles and More Phones" with the size table;
+  compiles.
+- Noted on the way: plain `sleep` of 120 s or more in a command is refused here unless the
+  call's time limit is raised; several earlier "waits" had not run at all.
+- Not pushed to main; backed up on nahil-wip. Server idle; nothing left running.
+- Next: tonight push to main and queue the long size run. Research: a phone that makes
+  findings up, and a lazy or wrong merger (who checks the strongest phone?); a phone lazy part
+  of the time; two self-interested members; then the same seasons on seeds 5 and 6.

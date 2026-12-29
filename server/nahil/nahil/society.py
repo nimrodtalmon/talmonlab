@@ -14,8 +14,8 @@ Governance (what the community enforces):
   duty     a member may ask the group while her phone came to at least `share` of the calls
            made to it (willingness is counted, not work done).
   audit    duty, and a check of the work where a passage is read by two phones: for each phone
-           the ledger counts the passages in which its partner found something, and in how
-           many of them the phone itself reported nothing. A phone with at least `min_pairs`
+           the ledger counts the passages of others' questions in which its partner found
+           something, and in how many of them the phone itself reported nothing. A phone with at least `min_pairs`
            such passages and a share of `miss_limit` or more reported as nothing is set
            aside: it is no longer called, and its owner may not ask the group.
 
@@ -58,7 +58,7 @@ class Account:
     given_s: float = 0.0         # phone-seconds her phone worked on others' questions
     received_s: float = 0.0      # phone-seconds others' phones worked on her questions
     own_s: float = 0.0           # phone-seconds her phone worked on her own questions
-    paired: int = 0              # passages her phone read in which the other reader found something
+    paired: int = 0              # passages of others' questions her phone read in which the other reader found something
     missed: int = 0              # of them, passages in which her phone reported nothing
     set_aside: int = 0           # the round after which an audit set her phone aside (0: never)
 
@@ -195,7 +195,8 @@ def run_season(tasks, phones, attitudes, governance, constitution, model, run_jo
                 ledger[m].given_s += v
         owner_of_phone = dict((p.id, p.owner) for p in team)
         for pid, found, partner_found in reading_pairs(outcome.entries):
-            if partner_found and pid in owner_of_phone:
+            # Only work for others is audited: on her own question a member has no reason to shirk.
+            if partner_found and pid in owner_of_phone and owner_of_phone[pid] != asker:
                 acc = ledger[owner_of_phone[pid]]
                 acc.paired += 1
                 acc.missed += 0 if found else 1

@@ -190,9 +190,10 @@ class AuditTest(unittest.TestCase):
         r = so.run_season(tasks(12), ph.default_population(), {}, so.Governance("a", kind="audit"),
                           PRESETS["fast"], model(), fake_run)
         led = r["ledger"]
-        self.assertEqual(led["m2"].set_aside, 3)           # 12 passages after three jobs, all missed
+        # Her own question (the second job) is not counted: 12 passages after the fourth job.
+        self.assertEqual(led["m2"].set_aside, 4)
         self.assertEqual(led["m4"].set_aside, 0)
-        self.assertTrue(all("p2" not in c for c in calls[3:] if len(c) > 1))
-        late = [x for x in r["rounds"] if x["asker"] == "m2" and x["index"] >= 3]
+        self.assertTrue(all("p2" not in c for c in calls[4:] if len(c) > 1))
+        late = [x for x in r["rounds"] if x["asker"] == "m2" and x["index"] >= 4]
         self.assertTrue(late and all(not x["entitled"] for x in late))
         self.assertEqual(led["m4"].paired, 0)               # p4's partner never found anything
