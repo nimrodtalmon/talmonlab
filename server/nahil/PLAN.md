@@ -160,3 +160,19 @@ more size runs. Order, each first with honest phones and then with a bad one:
 4. Several askers at once: who is served first (first come, least served so far, by credit).
 5. Disagreement between readers: a vote, a third reader, the strongest decides, the asker decides.
 Each result that holds goes into the contract draft as a clause or as the group's choice.
+
+## Update, 29 Dec, 09:15: the members' attitude as a second axis
+
+Nimrod: curious mainly about the governance and how it works best; and about the members'
+attitude: fully altruistic, cooperative by ideology (grassroots), or self-interested (my reading
+of a word with a typo; told him so). So every governance test above runs over a population mix:
+1. Altruist: the phone always takes work and does it fully.
+2. Cooperative: does its fair share and keeps the group's rule, but stops giving to members who
+   do not give back (a conditional cooperator).
+3. Self-interested: gives only when it pays under the rule in force (credit, being served
+   first), otherwise asks and does not work; votes for the rule that is best for itself.
+Questions: which governance rule gives the best help under each mix; how many self-interested
+members a rule bears before the swarm is no better than a phone alone; which rule makes giving
+worthwhile for a self-interested member, and what that rule costs a group of altruists.
+First step: the members' behavior as a policy of the simulated phone (no new model calls for
+the decision to help; the cached model calls give the answers), so mixes are cheap to sweep.
