@@ -13,6 +13,11 @@ Governance (what the community enforces):
            by at most allowance_s phone-seconds.
   duty     a member may ask the group while her phone came to at least `share` of the calls
            made to it (willingness is counted, not work done).
+  audit    duty, and a check of the work where a passage is read by two phones: for each phone
+           the ledger counts the passages in which its partner found something, and in how
+           many of them the phone itself reported nothing. A phone with at least `min_pairs`
+           such passages and a share of `miss_limit` or more reported as nothing is set
+           aside: it is no longer called, and its owner may not ask the group.
 
 Attitudes (how a member decides whether her phone comes):
   altruist     always comes.
@@ -30,7 +35,7 @@ from .constitution import PRESETS
 from .types import Constitution
 
 ATTITUDES = ("altruist", "cooperative", "selfish")
-KINDS = ("open", "credit", "duty")
+KINDS = ("open", "credit", "duty", "audit")
 
 
 @dataclass
@@ -38,7 +43,9 @@ class Governance:
     name: str
     kind: str = "open"
     allowance_s: float = 0.0     # credit
-    share: float = 0.5           # duty
+    share: float = 0.5           # duty, audit
+    miss_limit: float = 0.9      # audit
+    min_pairs: int = 10          # audit
 
 
 @dataclass
@@ -51,22 +58,51 @@ class Account:
     given_s: float = 0.0         # phone-seconds her phone worked on others' questions
     received_s: float = 0.0      # phone-seconds others' phones worked on her questions
     own_s: float = 0.0           # phone-seconds her phone worked on her own questions
+    paired: int = 0              # passages her phone read in which the other reader found something
+    missed: int = 0              # of them, passages in which her phone reported nothing
+    set_aside: int = 0           # the round after which an audit set her phone aside (0: never)
 
 
 def validate(governance):
     if governance.kind not in KINDS:
         raise ValueError("unknown governance kind %r (use open, credit or duty)" % (governance.kind,))
-    if governance.kind == "duty" and not 0.0 <= governance.share <= 1.0:
+    if governance.kind in ("duty", "audit") and not 0.0 <= governance.share <= 1.0:
         raise ValueError("share must be between 0 and 1")
+    if governance.kind == "audit" and (governance.min_pairs < 1 or not 0.0 < governance.miss_limit <= 1.0):
+        raise ValueError("audit needs min_pairs of 1 or more and a miss_limit above 0 and at most 1")
 
 
 def entitled(account, governance):
     """May this member ask the group now?"""
     if governance.kind == "credit":
         return account.received_s - account.given_s <= governance.allowance_s
-    if governance.kind == "duty":
+    if governance.kind in ("duty", "audit"):
+        if governance.kind == "audit" and account.set_aside:
+            return False
         return account.called == 0 or account.came >= governance.share * account.called
     return True
+
+
+def fails_audit(account, governance):
+    """Has this phone reported nothing in too many passages where the other reader found something?"""
+    return account.paired >= governance.min_pairs and \
+        account.missed >= governance.miss_limit * account.paired
+
+
+def reading_pairs(entries):
+    """[(phone, found, partner_found)] for every passage two different phones read in a job,
+    once for each of the two. entries: the job's board entries (others than results are skipped)."""
+    by = {}
+    for e in entries:
+        if getattr(e, "kind", None) == "result" and isinstance(e.body, dict) and "found" in e.body:
+            by.setdefault(e.ref, []).append((e.phone, bool(e.body["found"])))
+    out = []
+    for ref in sorted(by):
+        rs = by[ref]
+        if len(rs) == 2 and rs[0][0] != rs[1][0]:
+            (a, fa), (b, fb) = rs
+            out += [(a, fa, fb), (b, fb, fa)]
+    return out
 
 
 def in_good_standing(account):
@@ -87,7 +123,7 @@ def comes(attitude, own, asker, governance, typical_cost_s):
         return in_good_standing(asker)
     if attitude != "selfish":
         raise ValueError("unknown attitude %r" % (attitude,))
-    if governance.kind == "duty":
+    if governance.kind in ("duty", "audit"):
         # Staying away now: came stays, called grows by one.
         return own.came < governance.share * (own.called + 1)
     if governance.kind == "credit":
@@ -132,7 +168,7 @@ def run_season(tasks, phones, attitudes, governance, constitution, model, run_jo
         if ok:
             typical = served_s / served_n if served_n else 0.0
             for m in members:
-                if m == asker:
+                if m == asker or (governance.kind == "audit" and ledger[m].set_aside):
                     continue
                 called.append(m)
                 if comes(attitudes.get(m, "altruist"), ledger[m], own, governance, typical):
@@ -157,6 +193,16 @@ def run_season(tasks, phones, attitudes, governance, constitution, model, run_jo
         for m, v in by_owner.items():
             if m != asker:
                 ledger[m].given_s += v
+        owner_of_phone = dict((p.id, p.owner) for p in team)
+        for pid, found, partner_found in reading_pairs(outcome.entries):
+            if partner_found and pid in owner_of_phone:
+                acc = ledger[owner_of_phone[pid]]
+                acc.paired += 1
+                acc.missed += 0 if found else 1
+        if governance.kind == "audit":
+            for m in members:
+                if not ledger[m].set_aside and fails_audit(ledger[m], governance):
+                    ledger[m].set_aside = index + 1
         if ok and came:
             own.served += 1
             served_n += 1

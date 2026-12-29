@@ -474,6 +474,41 @@ honest and 31 when one phone is lazy: it is first of all insurance. For governan
 rule counts coming, so by itself it would pay a self-interested member to come and not work;
 it needs the second reader, or a check that finds the lazy phone, beside it.
 
+### Duty without a check of the work, and finding the lazy phone (29 December, 16:30)
+
+One mid member is self-interested; the others are altruists; one reader (no-plan). A lazy phone
+is from here on lazy on others' questions only and honest on its owner's own. Of 120:
+
+| what the member does | governance | correct |
+|---|---|---|
+| everybody honest | none | 91 |
+| stays away | none | 89 |
+| comes to half the calls and works | duty, half the calls | 89 |
+| comes to half the calls and reports nothing | duty, half the calls | 76 |
+| comes to every call and reports nothing | none | 64 |
+
+With one reader, a duty rule gains nothing when the member answers it honestly (89 either way:
+the others cover for her) and loses 13 tasks when she answers it by coming and not working.
+So a rule that makes members come, with no check of the work, is worse than no rule.
+
+Finding the lazy phone needs no extra work where passages are read twice. Count, for each
+phone, the passages in which the other reader found something, and in how many of them the
+phone itself reported nothing. Over the 120 jobs under two readers:
+
+| phone | passages where the other reader found something | of them reported as nothing |
+|---|---|---|
+| honest mid phones (three) | 148 to 164 each | 10% to 12% |
+| honest strong phone | 76 | 61% |
+| lazy mid phone | 176 | 100% |
+
+The strong phone reports far less than the mid phones (it finds something in 6% of passages,
+they in 15%), so against a mid partner it looks half lazy; a limit has to leave room for it.
+With the limit "at least 10 such passages and 90% of them reported as nothing" the lazy phone
+is found after 8 jobs and no honest phone is flagged in 120. This is now a rule of governance
+in `nahil/society.py` ("audit": duty, and a phone over the limit is set aside and its owner may
+not ask the group). Seasons under it are running. A phone that makes findings up, or that is
+lazy only some of the time, is not caught by this count and is next.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the

@@ -157,3 +157,42 @@ class ReadersMaxTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.rule(readers_max=1)
         self.assertEqual(self.rule(readers_max=0).readers_max, 0)
+
+
+class AuditTest(unittest.TestCase):
+    def entry(self, ref, phone, found):
+        return SimpleNamespace(kind="result", ref=ref, phone=phone, body={"copy": 0, "found": found, "text": ""})
+
+    def test_reading_pairs(self):
+        es = [self.entry("a", "p1", True), self.entry("a", "p2", False), self.entry("b", "p1", False),
+              self.entry("c", "p2", True), self.entry("c", "p2", True), SimpleNamespace(kind="claim", ref="a", phone="p3", body={})]
+        self.assertEqual(so.reading_pairs(es), [("p1", True, False), ("p2", False, True)])
+
+    def test_fails_audit(self):
+        g = so.Governance("a", kind="audit")
+        self.assertFalse(so.fails_audit(so.Account(paired=9, missed=9), g))
+        self.assertTrue(so.fails_audit(so.Account(paired=10, missed=9), g))
+        self.assertFalse(so.fails_audit(so.Account(paired=10, missed=8), g))
+
+    def test_a_lazy_phone_is_set_aside_and_no_longer_called(self):
+        # A run_job stand-in: p2 always reports nothing where p4 finds something.
+        from nahil.types import Outcome
+        calls = []
+
+        def fake_run(job, constitution, phones, model, **kw):
+            calls.append([p.id for p in phones])
+            es = []
+            if any(p.id == "p2" for p in phones) and any(p.id == "p4" for p in phones):
+                es = [self.entry("x%d" % i, pid, f) for i in range(4) for pid, f in (("p2", False), ("p4", True))]
+            return Outcome(job_id=job.id, answer="42", full_answer="42", human_questions=0, status="done", wait_s=1.0, work_s=float(len(phones)),
+                           wasted_s=0.0, calls=1, entries=es, work_by=dict((p.id, 1.0) for p in phones))
+
+        r = so.run_season(tasks(12), ph.default_population(), {}, so.Governance("a", kind="audit"),
+                          PRESETS["fast"], model(), fake_run)
+        led = r["ledger"]
+        self.assertEqual(led["m2"].set_aside, 3)           # 12 passages after three jobs, all missed
+        self.assertEqual(led["m4"].set_aside, 0)
+        self.assertTrue(all("p2" not in c for c in calls[3:] if len(c) > 1))
+        late = [x for x in r["rounds"] if x["asker"] == "m2" and x["index"] >= 3]
+        self.assertTrue(late and all(not x["entitled"] for x in late))
+        self.assertEqual(led["m4"].paired, 0)               # p4's partner never found anything
