@@ -436,17 +436,20 @@ asks, for others and for herself together, in phone-seconds.
 | roles | 93 | 35, 20, 0 | 45, 20, 58 | 13, 20, 118 |
 | two readers | 101 | 36, 31, 0 | 51, 31, 117 | 14, 31, 185 |
 | merger-only (new: as no-plan, and the strong phone does not read) | 87 | 33, 17, 0 | 42, 17, 61 | 12, 16, 35 |
+| merger-only with two readers (the mid phones read every passage twice) | 93 | 35, 28, 0 | 46, 27, 123 | 12, 28, 39 |
 
 1. A weak member gets 33 to 36 of 40 against 15 alone under every rule in which weak phones do
    not read, and her phone does no work at all, not even on her own questions.
 2. A mid member gains accuracy (36 to 42 through 45 of 60) and halves her wait, and her phone
-   works 1.6 to 1.8 times what it works alone. The second reader is where the mid members gain
+   works 1.6 to 1.9 times what it works alone. The second reader is where the mid members gain
    most (51 of 60), at 3.5 times the work.
 3. The strong member's accuracy is the same under every rule (12 to 14 of 20). Under no-plan
    her phone works about what it works alone (92 against 81) and she waits a fifth of the
    time. Under two readers it works 2.3 times as much. Under merger-only it works less than
    half of what it works alone (35 against 81), and the group loses 4 tasks of 120, which is
-   within noise.
+   within noise. With a second reader on top, the mid phones doing all the reading, the group
+   gets 93 and her phone still works half of what it works alone (39), against 185 under two
+   readers where she reads too; that rule got 101.
 4. Making everybody read, so that everybody gives (lead), costs 9 tasks of 120 against no-plan.
 So the members' interests over the work rule differ by class: for a weak member the fastest of
 the good rules, for a mid member the second reader if accuracy is what she wants, for the
@@ -462,6 +465,7 @@ One mid member's phone comes to every call, takes passages, and reports "nothing
 |---|---|---|---|
 | no-plan (one reader) | 91 | 61 | 89 |
 | two readers | 101 | 92 | |
+| no-plan with two readers | not yet run on these tasks | 89 | |
 
 Every phone alone gets 65. So under one reader a single lazy phone of six takes the swarm
 below phones alone, while the same member staying away costs 2 tasks. Coming without working

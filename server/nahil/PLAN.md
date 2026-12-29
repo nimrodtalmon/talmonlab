@@ -176,3 +176,26 @@ members a rule bears before the swarm is no better than a phone alone; which rul
 worthwhile for a self-interested member, and what that rule costs a group of altruists.
 First step: the members' behavior as a policy of the simulated phone (no new model calls for
 the decision to help; the cached model calls give the answers), so mixes are cheap to sweep.
+
+## Update, 29 Dec, 15:00: where the governance line stands and what is next
+
+Found so far (RESULTS.md, three governance sections): giving follows ability and gaining follows
+need; credit shuts out the weak; duty costs nothing but counts coming; a member who comes and
+does not work is far worse than one who stays away; the second reader is insurance; a work rule
+in which the strong phone only merges cuts her work below what her phone does alone.
+Next, in this order:
+1. Finding the lazy phone: with two readers, a phone that says "nothing" where its partner
+   found a fact. A ledger of this per phone, and a rule that stops calling a phone above a
+   limit. Needs the job outcomes kept with their entries (today they are stripped).
+2. A wrong phone (reports a made-up finding) under the same rules; a lazy or wrong strong phone
+   (the merger): who checks the merger?
+3. The self-interested member under duty who comes and does not work, against duty with
+   two readers and the ledger of 1.
+4. The members choose the work rule: the table of what each class pays and gets is there;
+   add the vote (majority, consent of all, weight by giving) over no-plan, two readers,
+   merger-only, and merger-only with two readers.
+5. Honest baselines still missing on these 120 tasks: no-plan with two readers; teams without
+   mid phones (79 of 120 jobs kept).
+6. Repeat the main governance seasons on a second set of tasks (seeds 5 and 6) before any of
+   it is called a finding; then a larger group (12 and 24 members).
+7. Contract: duty and the second reader as clauses; the ledger as state every member can see.

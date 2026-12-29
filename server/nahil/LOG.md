@@ -255,3 +255,21 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next (13:30): seasons without mid phones; the same seasons under roles and two readers; what a
   weak phone can give (second reader, checking); then the members' vote on the work rule by
   their own interest, and a lazy or wrong phone. Contract: the duty rule as a clause.
+
+## 29 Dec, 13:30
+
+- Size study, second seed (8), three settings: in RESULTS.md. The size results hold; the gain of
+  the second reader without weak phones did not repeat (25 against 20 on seed 7, 20 against 19
+  on seed 8), and the text now says so. The setting with 128 documents and 24 phones on seed 8
+  is still to run, at night.
+- Governance, second batch, in RESULTS.md: what each class of member pays and gets under seven
+  work rules; a lazy phone (no-plan falls from 91 to 61, below phones alone at 65; two readers
+  from 101 to 92); a new option of the work rule, `readers_max`, with which the strong phone
+  only merges (87 of 120 with one reader, 93 with two, and her phone works 35 to 39
+  phone-seconds per question she asks against 81 alone).
+- Code: `readers_max` in the constitution (3 tests); the lazy and the wrong phone live in the
+  workspace script only (season.py: BadModel). 202 tests pass.
+- Not pushed to main (afternoon). Backed up on the branch nahil-wip. Tonight: push to main when
+  nothing runs, delete nahil-wip, then queue the long size run.
+- The server is idle now; nothing left running.
+- Next: PLAN.md, update of 15:00, items 1 to 4.
