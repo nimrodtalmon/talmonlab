@@ -549,6 +549,33 @@ So with one reader governance is about accuracy (a lazy phone ruins the answers)
 readers it is about a fair share of the load.
 
 
+### A phone that changes the figures (29 December, 19:30)
+
+One mid member's phone comes to every call and reads honestly, and then raises the first digit
+of every figure in what it found for others (14,200 becomes 24,200; years are left alone). On
+its owner's own questions it is honest. The others' 100 questions, correct:
+
+| work rule | everybody honest | one phone changes figures | task by task |
+|---|---|---|---|
+| one reader (no-plan) | 78 | 69 | 1 gained, 10 lost, p = 0.01 |
+| two readers, the strongest phone merges both findings | 77 | 54 | 0 gained, 23 lost, p < 0.001 |
+| one reader, each finding checked by another phone against the passage; the strongest phone redoes a rejected passage | 76 | 71 | 1 gained, 6 lost, p = 0.13 |
+| the same, another phone redoes a rejected passage | 77 | 72 | |
+
+1. The second reader, which insures against a lazy phone, makes a phone that changes figures
+   worse: under two readers it reaches twice as many passages, and the merging phone, given two
+   different figures for one fact, has no way to tell which is true. Against one reader with
+   the same bad phone: 10 tasks gained, 22 lost (p = 0.05).
+2. A check of each finding against its passage by another small phone catches about two
+   thirds of the changed figures (6 of 9 in a sample; 1 of 23 honest findings was rejected),
+   costs about a tenth more work, and brings back at most part of the loss (71 and 72 against
+   69; not a reliable difference).
+3. The same check does nothing against a lazy phone (56 of 100 against 51 without it): a
+   report of "nothing" is not checked.
+So the two faults call for opposite rules as they stand: a lazy phone for a second reader, a
+phone that changes figures for one reader and a check. A second reader with a check of each
+finding is being run.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
