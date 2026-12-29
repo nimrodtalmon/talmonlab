@@ -109,3 +109,40 @@ Standing request: a member stands on [Work] until [Rest] for Take, Result, Suppo
 3. Either way the build needs nothing the draft lacks: it reads cascade/<NAME>/platform.vglp and
    the contract's text. For a live world of our own before that: tools/gen_harness.py (four
    persons in one heap) and bin/server.dart, from the scratch clone on the studio desktop.
+
+## 29 December, 04:30 to 05:30: the draft runs as a live world; one flaw found and fixed; one open problem
+
+1. The project's live server (servers/peoplesweb/bin/server.dart) ran the Swarm platform on the
+   studio desktop, bound to 127.0.0.1 only: `tools/gen_harness.py <platform.vglp> <web_worlds/live_swarm> Swarm`,
+   then `dart run bin/server.dart` with PORT, HOST, GLP_ROOT, WEB_DIR. The world compiles in about
+   seven seconds and is ready in about a minute. Four persons (alice, bob, carol, dave), each an
+   agent. Stopped at the end of the session; nothing of it is left running.
+2. How a person acts through the API (read off web/app.html): `GET /api/swarm/state` gives each
+   person's entries; the entry `request_r(input(Path))` under key Id is the open menu; a proposal
+   is `POST /api/swarm/act {person, id: Id, path: Path, value: propose(NAME(args...))}` with terms
+   as `{"f": name, "a": [args]}`, persons and constants as strings, a text as
+   `speech(utterance("..."), speaker)`; a consent request is an entry `approval_w(...)` answered by
+   an act with value "yes" or "no" and the path inside it. Driver scripts: the relay repository,
+   `data/nahil-world2.py` (proposals, accepts every consent) and `data/nahil-peek.py`.
+3. What ran, all in the compiled platform: establish, acquaint and befriend (each with the other's
+   consent), create a group, post a question to it (post_own), and the draft's own acts Piece and
+   Answer; Answer closes the question (the state shows `closed(question)`).
+4. Flaw found by running: after the answer a new piece was still accepted, and Piece did not
+   require a question at all. The Logic pragma of clause 1 had no condition. Fixed in
+   `contract/Swarm.*.txt`: Piece now needs the question to be a message of Bob's delivered in a
+   group and not closed. The four Python tools pass again; the schema is
+   `piece(Bob,Part,Text) <- group_message(Bob,Bob,Text,Grupo,Alice), ~closed(Bob,Text), ~piece(Bob,Part,Text)`.
+   The record in `Swarm.cascade-record.txt` is of the version before this fix: rerun the whole
+   pipeline on the studio and replace the record.
+5. Take by the asker of his own piece is refused ("unable"): the schema takes Carol and Bob as
+   different persons. So the rest (Take, Result, Support, Reject) needs a group of two or more.
+6. OPEN: adding a member to a group does not complete in the live world. `join(bob, alice, nahil)`
+   by the leader stays among Bob's pending proposals and Alice is never asked for consent. The
+   same happens in the Groups world itself, built from Groups' own platform at the same commit
+   (the control), in both modes of the server (each person an agent of its own, and one heap).
+   Acquaint and befriend, which also need the other's consent, do complete. Either Join needs
+   something the app page does that the driver does not, or it is a fault upstream. Next: read
+   how the platform handles an attempt that needs a second signature (the vGLP sources under
+   programs/vglp/cva and the Groups play, if there is one), and try Remove and Leave. Until this
+   is understood the multi-person part of Swarm cannot be shown in a live world. If it turns out
+   to be a fault upstream, it becomes an issue for Udi's repository, to be filed by Nimrod.

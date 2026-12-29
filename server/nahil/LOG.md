@@ -181,3 +181,24 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next (04:30, 07:30): read the kept runs as they finish (`api/tournament/saved`); do not push
   while the queue runs; meanwhile the contract's live world on the studio desktop, and the rest
   of the related work (arXiv:2612.15580, the classics), then the fresh check.
+
+## 29 Dec, 04:30
+
+- Size study, four of seven runs done (kept on the server; copies in the workspace
+  `nahil-results/scale/`), seed 7, 30 reading tasks each. Correct of 30 for one phone alone /
+  noplan / roles / rolesc2, and the asker's wait in seconds:
+  16 documents, 6 phones: 17 / 21 / 23 / 25; wait 55 / 16 / 20 / 31.
+  32 documents (2 communities), 6 phones: 16 / 21 / 23 / 23; wait 107 / 25 / 30 / 51.
+  64 documents (4 communities), 6 phones: 16 / 20 / 24 / 24; wait 206 / 43 / 50 / 89.
+  64 documents, 24 phones: 16 / 21 / 26 / 25; wait 206 / 16 / 20 / 32.
+  So far: accuracy holds as the pile grows and other communities' documents are mixed in; the
+  lone phone's wait grows with the pile, the swarm's does not if phones grow with it. Not yet in
+  RESULTS.md: wait for the three remaining runs (future-c1-nw, scale-c8-p24, scale-c8-p96).
+- Contract: the draft runs as a live world on the studio desktop; a flaw in clause 1 found by
+  running and fixed; adding a member to a group does not complete (also in Groups itself).
+  Details and next steps in CONTRACT-NOTES.md. Studio jobs nahil-015 to nahil-032 in the relay
+  repository; the local server there is stopped.
+- Local commits after 4f0539f are not pushed (the queue is running).
+- Next (07:30): the remaining size-study runs into RESULTS.md and the paper; rerun the pipeline
+  on the fixed draft; the Join question; then literature (arXiv:2612.15580, classics) and the
+  fresh check.

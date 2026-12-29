@@ -2,7 +2,7 @@ Swarm
 Swarm extends Groups.
 A *question* is a message that asks for an answer. A *piece* is a part of the work on a question. A *result* is what a member reports on a piece.
 Alice, Bob, Carol and Dave are persons, Grupo a group, Text a message, Part a piece, Find a result, Reply a message.
-1. ■ Pieces. Piece: Bob may name the piece Part of Text.
+1. ■ Pieces. Piece: Bob may name the piece Part of Text, provided Bob has the message Text of Bob in Grupo delivered by Alice and Bob does not hold Text as closed.
 2. ■ Taking. Take: Carol may take the piece Part of Text of Bob, provided Carol has the message Text of Bob in Grupo delivered by Alice, Bob holds the piece Part of Text, Bob has fewer than 2 persons as a taker of the piece Part of Text and Bob does not hold Text as closed.
 3. ■ Results. Result: Carol may give Bob the result Find for the piece Part of Text, provided Carol has taken the piece Part of Text of Bob.
 4. ■ Checking. Support: Dave may support Carol's result for the piece Part of Text of Bob, provided Dave has the message Text of Bob in Grupo delivered by Alice and Bob holds a result of Carol for the piece Part of Text. Reject: Dave may reject Carol's result for the piece Part of Text of Bob, provided Dave has the message Text of Bob in Grupo delivered by Alice and Bob holds a result of Carol for the piece Part of Text.
