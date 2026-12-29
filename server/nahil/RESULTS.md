@@ -595,6 +595,32 @@ honest), at about twice the work of one reader and a wait of 29 s against 16 s. 
 contract this is its clause of two takers for a piece together with its clause of support and
 rejection: the experiments say the two belong together.
 
+### Who checks the merging phone (29 December, 22:30)
+
+The strong phone reads honestly and, on others' questions, raises the first digit of every
+figure in the final answer it writes. New option of the work rule, `merge_check`: a second
+phone (the strongest other one) writes a final answer from the same findings; if the two
+differ a third phone does too, and the answer two of the three agree on stands. One reader,
+the others' 100 questions (here the others are the five members without the strong phone):
+
+| work rule | everybody honest | the merging phone changes figures |
+|---|---|---|
+| one reader | 78 | 38 |
+| one reader, the merge checked | 73 | 73 |
+
+1. Unchecked, a merging phone that changes figures ruins the swarm (38 of 100; 0 tasks gained,
+   40 lost). With the check its changed answer never stood: the season is task for task the
+   same as the honest one.
+2. The check costs little work (one more call a question, about 7% more phone-seconds) and,
+   with everybody honest, 5 tasks of 100 (5 gained, 11 lost over all 120, p = 0.21; not a
+   reliable difference).
+3. Why it may cost: the second and the third phone are both mid phones with the same model,
+   and at the same findings they write the same answer. So whenever the strong phone and a
+   mid phone differ, the mid answer stands; two of three is in fact the mid model against the
+   strong one. Phones that run the same model are not independent checkers. For the group
+   this argues for a mix of models among its members, and for the rule it means a third
+   phone of another model should be preferred where there is one.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the

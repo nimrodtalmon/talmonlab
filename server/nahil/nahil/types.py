@@ -45,6 +45,9 @@ class Constitution:
     readers: int = 1               # 2: the least strength of a phone that may do a piece (1: any phone)
     readers_max: int = 0           # the greatest strength of a phone that may do a piece (0: no limit);
                                    # with readers=2, readers_max=2 the strong phones only plan and merge
+    merge_check: str = "none"      # read jobs: "none" | "second" (a second phone writes the final answer from the same
+                                   # results; if the two answers differ a third phone does too, and the answer two of the
+                                   # three agree on stands; with no two agreeing, the lead's)
     copies: int = 1                # 3
     check: str = "none"            # 4: "none" | "peer" | "majority"
     checkers: str = "any"          # 4: "any" | "not_weaker" (a peer check only by a phone at least as strong as the author)

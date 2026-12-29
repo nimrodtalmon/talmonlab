@@ -9,6 +9,7 @@ OPTIONS = {
     "split": ("code", "phone"),
     "lead": ("asker", "strongest"),
     "merge": ("lead", "majority"),
+    "merge_check": ("none", "second"),
     "assign": ("deal", "deal_strength", "claim"),
     "check": ("none", "peer", "majority"),
     "checkers": ("any", "not_weaker"),

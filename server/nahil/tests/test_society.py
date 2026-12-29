@@ -197,3 +197,76 @@ class AuditTest(unittest.TestCase):
         late = [x for x in r["rounds"] if x["asker"] == "m2" and x["index"] >= 4]
         self.assertTrue(late and all(not x["entitled"] for x in late))
         self.assertEqual(led["m4"].paired, 0)               # p4's partner never found anything
+
+
+class MergeCheckTest(unittest.TestCase):
+    """A second phone writes the final answer too; a third settles a difference."""
+
+    def rule(self, **kw):
+        from nahil.constitution import from_dict
+        d = {"name": "x", "assign": "claim", "copies": 1, "check": "none", "lead": "strongest", "readers": 2}
+        d.update(kw)
+        return from_dict(d)
+
+    def by_model(self, answers):
+        from nahil.engine import MAX_TOKENS
+
+        def f(model, messages, max_tokens, seed, temperature):
+            if max_tokens == MAX_TOKENS["merge"]:
+                return Reply("ANSWER: %s" % answers(model), 50, 5)
+            return Reply(fake_reply(messages), 100, 10)
+        return FakeModel(f)
+
+    def merges(self, out):
+        return [e for e in out.entries if e.kind == "merge"]
+
+    def test_agreeing_second_answer(self):
+        phones = ph.default_population()
+        base = run_job(tasks(1)[0].job, self.rule(), phones, self.by_model(lambda m: "7"))
+        out = run_job(tasks(1)[0].job, self.rule(merge_check="second"), phones, self.by_model(lambda m: "7"))
+        self.assertEqual((out.answer, out.status), ("7", "done"))
+        ms = self.merges(out)
+        self.assertEqual(len(ms), 2)
+        self.assertEqual(ms[0].phone, "p3")                     # the strong phone leads
+        self.assertNotEqual(ms[1].phone, "p3")
+        self.assertEqual(out.calls, base.calls + 1)
+        self.assertGreater(out.wait_s, base.wait_s)
+
+    def test_a_wrong_lead_is_outvoted(self):
+        phones = ph.default_population()
+        strong = phones[2].model
+        out = run_job(tasks(1)[0].job, self.rule(merge_check="second"), phones,
+                      self.by_model(lambda m: "1" if m == strong else "2"))
+        self.assertEqual(out.answer, "2")
+        ms = self.merges(out)
+        self.assertEqual(len(ms), 3)
+        self.assertEqual(len(set(e.phone for e in ms)), 3)
+        self.assertEqual(ms[2].body["verdict"], "agrees with the second")
+
+    def test_no_two_agree_the_leads_stands(self):
+        phones = ph.default_population()
+        seen = []
+
+        def answers(m):
+            seen.append(m)
+            return str(len(seen))
+        out = run_job(tasks(1)[0].job, self.rule(merge_check="second"), phones, self.by_model(answers))
+        self.assertEqual(out.answer, "1")
+
+    def test_one_phone(self):
+        out = run_job(tasks(1)[0].job, self.rule(merge_check="second"), ph.population(["strong"]),
+                      self.by_model(lambda m: "7"))
+        self.assertEqual(out.answer, "7")
+        self.assertEqual(len(self.merges(out)), 1)
+
+    def test_two_phones_differ(self):
+        phones = ph.population(["mid", "strong"])
+        strong = phones[1].model
+        out = run_job(tasks(1)[0].job, self.rule(merge_check="second"), phones,
+                      self.by_model(lambda m: "1" if m == strong else "2"))
+        self.assertEqual(out.answer, "1")
+        self.assertEqual(len(self.merges(out)), 2)
+
+    def test_unknown_value(self):
+        with self.assertRaises(ValueError):
+            self.rule(merge_check="third")

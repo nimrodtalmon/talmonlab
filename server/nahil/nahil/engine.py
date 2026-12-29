@@ -244,6 +244,9 @@ class _Run:
         if task.who == "strongest":
             phone = strongest([p for p in self.phones if self.online(p)])
             return phone if phone is not None and self.free(phone) else None
+        if task.who == "strongest_other":
+            phone = self.strongest_other(task.exclude)
+            return phone if phone is not None and self.free(phone) else None
         able = [p for p in self.ring if self.free(p) and p.id not in task.exclude]
         other_model = [p for p in able if p.model not in task.avoid]
         able = other_model or able
@@ -823,11 +826,71 @@ class _Run:
         t = self.merge_task(prompts.merge_opinion(self.job.question, [r.text for r in standing]))
         t.note = {"how": "lead", "answers": len(standing)}
 
+    def strongest_other(self, exclude):
+        """The strongest phone online that is not in exclude: among the phones that may read if
+        there is one, else among all."""
+        others = [p for p in self.phones if self.online(p) and p.id not in exclude]
+        able = [p for p in others if p.strength >= self.c.readers]
+        return strongest(able or others)
+
     def merge_done(self, task, phone, reply, secs):
         body = dict(task.note)
         body["text"] = _short(reply.text, 600)
+        mine = (phone, prompts.final_answer(reply.text), str(reply.text))
+        merges = getattr(self, "merges", None)
+        check = self.c.merge_check == "second" and self.job.kind == "read"
+        if not check:
+            self.entry("merge", phone.id, self.job.id, body)
+            self.finish(mine[1], mine[2])
+            return
+        if merges is None:
+            merges = self.merges = []
+        merges.append(mine)
+        body["copy"] = len(merges)
+        taken = set(m[0].id for m in merges)
+        if len(merges) == 1:
+            if self.strongest_other(taken) is None:      # nobody else to write a second answer
+                self.entry("merge", phone.id, self.job.id, body)
+                self.finish(mine[1], mine[2])
+                return
+            self.entry("merge", phone.id, self.job.id, body)
+            self.another_merge(task, taken, 1)
+            return
+        first = merges[0]
+        if len(merges) == 2:
+            if same_answer(first[1], mine[1]):
+                body["verdict"] = "the two answers agree"
+                self.entry("merge", phone.id, self.job.id, body)
+                self.finish(first[1], first[2])
+                return
+            if self.strongest_other(taken) is None:
+                body["verdict"] = "the two answers differ and there is no third phone: the lead's stands"
+                self.entry("merge", phone.id, self.job.id, body)
+                self.finish(first[1], first[2])
+                return
+            body["verdict"] = "the two answers differ: a third phone writes one"
+            self.entry("merge", phone.id, self.job.id, body)
+            self.another_merge(task, taken, 2)
+            return
+        second = merges[1]
+        if same_answer(first[1], mine[1]):
+            body["verdict"] = "agrees with the first"
+            keep = first
+        elif same_answer(second[1], mine[1]):
+            body["verdict"] = "agrees with the second"
+            keep = second
+        else:
+            body["verdict"] = "no two agree: the lead's stands"
+            keep = first
         self.entry("merge", phone.id, self.job.id, body)
-        self.finish(prompts.final_answer(reply.text), str(reply.text))
+        self.finish(keep[1], keep[2])
+
+    def another_merge(self, task, taken, copy):
+        t = self.task("merge", self.job.id, task.messages, 0.0, call_seed(self.seed, "merge", copy, 0),
+                      self.merge_done, LEAD_FIRST)
+        t.who = "strongest_other"
+        t.exclude = set(taken)
+        t.note = dict(task.note)
 
 
 def run_job(job, constitution, phones, model, *, seed=0, deadline_s=None,
