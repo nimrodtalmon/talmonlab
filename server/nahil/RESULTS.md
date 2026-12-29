@@ -348,6 +348,64 @@ What it shows, on this one seed:
 A second seed (8) of four of the settings is running; the table is to be read as one seed until
 it is in.
 
+## Governance, first results (29 December 2026): who gives, who gains, and three rules
+
+Asked for by Nimrod: how the swarm should be governed, and what happens when members are
+altruists, cooperative, or self-interested. A season is the 120 reading tasks of seeds 2, 3,
+and 4 in order, each asked by the next of six members (20 questions each), work rule no-plan
+(the strongest phone that came merges, weak phones do not read). The model of a season, the
+three attitudes, and the three rules of governance are in `nahil/society.py`. With everybody
+coming, a season is job for job the tournament's run (checked: 120 of 120 the same). Records:
+`results/governance/`. One population and 20 questions a member: differences of one to three
+tasks are noise.
+
+### Who gives and who gains (everybody an altruist, no rule of governance)
+
+Per question a member asks, in phone-seconds, and her own questions alone against in the swarm:
+
+| member's phone | gives to others | receives | correct alone | correct in the swarm | wait alone | wait in the swarm |
+|---|---|---|---|---|---|---|
+| weak (2 members, 40 questions) | 0 | 42 | 15 of 40 | 35 of 40 | 71 s | 16 s |
+| mid (3 members, 60 questions) | 45 | 33 | 36 of 60 | 43 of 60 | 33 s | 16 s |
+| strong (1 member, 20 questions) | 77 | 27 | 14 of 20 | 13 of 20 | 81 s | 16 s |
+
+Giving follows ability and gaining follows need. The weak phones give nothing (the rule that
+works best gives them no work) and gain the most. The strong phone gives the most and gains
+no accuracy, only speed. Under roles and under two readers the picture is the same with larger
+numbers (the strong phone gives 98 and 154 phone-seconds per question she asks).
+
+### Seasons (correct of 120)
+
+| members | governance | correct | what happened |
+|---|---|---|---|
+| all altruists | none | 91 | the tournament's result |
+| all self-interested | none | 65 | nobody comes: every phone alone |
+| one weak member self-interested, the rest altruists | none | 91 | no difference: her phone was given no work anyway |
+| one mid member self-interested, the rest altruists | none | 89 | |
+| the same, the rest cooperative | none | 86 | she is refused and falls from 13 to 10 of 20; the others lose nothing |
+| the strong member self-interested, the rest altruists | none | 84 | a mid phone merges instead |
+| the same, the rest cooperative | none | 85 | she is refused: same accuracy (14 against 13 of 20), wait 81 s against 16 s |
+| all altruists | credit, allowance 0 | 70 | the weak are shut out almost at once (served 1 question of 20) |
+| all altruists | credit, allowance 200 phone-seconds | 77 | the weak are served 5 or 6 questions of 20 |
+| the strong member self-interested, the rest altruists | credit, allowance 200 | 74 | she comes to a third of the calls; the weak are still shut out |
+| the strong member self-interested, the rest altruists | duty, half the calls | 87 | she comes to exactly half the calls |
+
+Credit: a member may ask the group while what she received exceeds what she gave by at most
+the allowance. Duty: a member may ask the group while her phone came to at least half the calls
+made to it, whether or not it was then given work.
+
+What this says, to be tested further before it is a finding:
+1. The swarm does not hang on its strongest phone: without it the group still gets 84 of 120
+   against 65 alone.
+2. A rule that ties help to work given (credit) hurts exactly the members the swarm helps
+   most, because their phones are not given work. It costs a group of altruists 14 to 21
+   tasks of 120. A rule that counts willingness (duty) costs them nothing.
+3. Refusing a member who does not come (what cooperative members do) bites a mid or weak
+   member, who loses accuracy, but hardly the strong one, who loses only speed. So the member
+   whose work is worth most is the one whom refusal moves least; a duty rule moved her halfway.
+4. Whether a weak member is an altruist or self-interested makes no difference under this
+   work rule. What a weak phone could give in return is an open question.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the

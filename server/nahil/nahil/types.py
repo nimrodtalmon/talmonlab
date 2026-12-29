@@ -90,6 +90,7 @@ class Outcome:
     human_questions: int
     calls: int                 # model calls made
     entries: list              # [Entry]
+    work_by: dict = field(default_factory=dict)   # phone id -> phone-seconds of its model calls (sums to work_s)
 
 
 # engine.run_job(job, constitution, phones, model, *, seed=0, deadline_s=None,

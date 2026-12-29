@@ -145,6 +145,7 @@ class _Run:
         self.answer = None
         self.full_answer = ""
         self.work = 0.0
+        self.work_by = {}          # phone id -> phone-seconds of model calls
         self.wasted = 0.0
         self.calls = 0
         self.humans = 0
@@ -220,7 +221,8 @@ class _Run:
         return Outcome(job_id=self.job.id, answer=self.answer, full_answer=self.full_answer,
                        status=self.status, wait_s=round(self.now, 6), work_s=round(self.work, 6),
                        wasted_s=round(self.wasted, 6), human_questions=self.humans,
-                       calls=self.calls, entries=self.entries)
+                       calls=self.calls, entries=self.entries,
+                       work_by=dict((k, round(v, 6)) for k, v in sorted(self.work_by.items())))
 
     def dispatch(self):
         """Start every waiting task that some phone can take now."""
@@ -284,6 +286,7 @@ class _Run:
         phone = self.by_id[pid]
         secs = end - began
         self.work += secs
+        self.work_by[pid] = self.work_by.get(pid, 0.0) + secs
         if not cut:
             task.done(task, phone, task.reply, secs)
             return
@@ -405,8 +408,9 @@ class _Run:
 
     def drop_running(self):
         """Count the calls that are cut short by the end of the job."""
-        for task, began, end, cut in self.running.values():
+        for pid, (task, began, end, cut) in self.running.items():
             self.work += self.now - began
+            self.work_by[pid] = self.work_by.get(pid, 0.0) + (self.now - began)
             self.wasted += self.now - began
         self.running.clear()
         self.pending[:] = []

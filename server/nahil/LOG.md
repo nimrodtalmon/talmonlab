@@ -225,3 +225,33 @@ studio desktop, and how a bot person joins a group in the app store.
   can be checked only after it was posted to the group, and is refused after the question is
   closed. Passes the whole pipeline; ran in a live world with four persons (a check before the
   result was posted is refused, after it accepted). Record and notes updated. Not pushed.
+
+## 29 Dec, 10:30
+
+- Nimrod (in chat, 08:30 and 09:15): the main line for the rest of the week is governance and
+  interaction, over three attitudes of members (altruist, cooperative, self-interested).
+  PLAN.md has both updates.
+- Size study, seed 7, all seven settings: in RESULTS.md ("Size and mix"). A repeat on seed 8 was
+  queued; its first run (16 documents, 6 phones) is kept on the server. I stopped the rest at
+  11:10 because the strong model was taken up by it (a single call waited 29 s) and the
+  governance runs needed it. Two short ones are queued again at the end of this session; the
+  long one (128 documents, 24 phones) is for the night.
+- Engine: an outcome now holds the work of each phone (`work_by`). New module
+  `nahil/society.py`: a season of questions with a ledger, three rules of governance (open,
+  credit, duty), three attitudes. 12 new tests; 199 pass.
+- First governance results, 13 seasons of 120 questions under no-plan, in RESULTS.md
+  ("Governance, first results"): giving follows ability and gaining follows need; a credit rule
+  shuts out the weak and costs altruists 14 to 21 tasks of 120; a duty rule costs nothing;
+  refusing the strong member takes only her speed.
+- How the seasons are run: from the work session, the engine here and the models through
+  api/chat, with job outcomes kept in the workspace (`nahil-results/gov/jobs.db`; scripts
+  season.py, warm.py, ledger.py in `nahil-results/scripts/`). Not in the repository (they
+  hold workspace paths).
+- Not pushed to main (midday; code changed, so the next push is for tonight). All commits are
+  backed up on the branch nahil-wip of the repository, which the server does not follow;
+  delete it after the push to main.
+- Running when the session ended: outcomes for teams without any mid phone (41 of 120 done;
+  what is done is kept).
+- Next (13:30): seasons without mid phones; the same seasons under roles and two readers; what a
+  weak phone can give (second reader, checking); then the members' vote on the work rule by
+  their own interest, and a lazy or wrong phone. Contract: the duty rule as a clause.
