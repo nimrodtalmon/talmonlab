@@ -295,3 +295,25 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: tonight push to main and queue the long size run. Research: a phone that makes
   findings up, and a lazy or wrong merger (who checks the strongest phone?); a phone lazy part
   of the time; two self-interested members; then the same seasons on seeds 5 and 6.
+
+## 29 Dec, 19:30
+
+- Pushed the day's commits to main at 19:31 (2b79610). The server has not taken them: its log
+  shows "Could not resolve host: github.com" from 19:36 on (still at 20:19). The apps run as
+  before on the old version. Nothing I can do from here; it should mend itself, and the server
+  then restarts once at a time I cannot foresee. So the long size run is not queued tonight
+  until the new version is seen on the status page.
+- The backup branch nahil-wip could not be deleted from here (the delete was refused). It stays
+  as the backup branch; for Nimrod to delete at the end, or to say how.
+- Governance, fourth batch, in RESULTS.md ("A phone that changes the figures"): a table of four
+  work rules against three kinds of member's phone (honest, lazy, changes figures), the
+  others' 100 questions. A second reader alone insures against the lazy phone (73 against 51)
+  and opens the door to the one that changes figures (54 against 69; with two readers it
+  reaches twice the passages); a check of each finding alone helps neither; both together
+  hold (81 honest, 75, 73) at twice the work.
+- The season script gained: a phone that changes figures (liar), faults on others' questions
+  only, rules with a peer check. All in the workspace.
+- Next: a faulty merger (the strongest phone lazy or changing figures): who checks the merge?
+  Two self-interested members. Then the repeat of the main governance seasons on seeds 5, 6.
+  Contract: support and rejection as the check, the ledger as state. Paper: a governance
+  section once the repeat is in.

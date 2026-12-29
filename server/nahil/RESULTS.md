@@ -561,6 +561,7 @@ its owner's own questions it is honest. The others' 100 questions, correct:
 | two readers, the strongest phone merges both findings | 77 | 54 | 0 gained, 23 lost, p < 0.001 |
 | one reader, each finding checked by another phone against the passage; the strongest phone redoes a rejected passage | 76 | 71 | 1 gained, 6 lost, p = 0.13 |
 | the same, another phone redoes a rejected passage | 77 | 72 | |
+| two readers, each finding checked, another phone redoes a rejected passage | 81 | 73 | 0 gained, 8 lost, p = 0.01 |
 
 1. The second reader, which insures against a lazy phone, makes a phone that changes figures
    worse: under two readers it reaches twice as many passages, and the merging phone, given two
@@ -572,9 +573,27 @@ its owner's own questions it is honest. The others' 100 questions, correct:
    69; not a reliable difference).
 3. The same check does nothing against a lazy phone (56 of 100 against 51 without it): a
    report of "nothing" is not checked.
-So the two faults call for opposite rules as they stand: a lazy phone for a second reader, a
-phone that changes figures for one reader and a check. A second reader with a check of each
-finding is being run.
+4. Two readers with a check of each finding is the best of the five rules under the phone
+   that changes figures (73 of 100) and with everybody honest (81; all 120 questions: 97).
+   Against two readers without the check, with the same bad phone: 20 tasks gained, 1 lost
+   (p < 0.001). It still loses 8 tasks to the bad phone, and it costs 2.1 times the work of one
+   reader (90 phone-seconds a question against 42) and a wait of 29 s against 16 s.
+The whole table, the others' 100 questions correct, one mid phone at fault on others'
+questions only:
+
+| work rule | everybody honest | one phone lazy | one phone changes figures | work, phone-seconds a question |
+|---|---|---|---|---|
+| one reader | 78 | 51 | 69 | 42 |
+| two readers, the strongest merges both findings | 77 | 73 | 54 | 80 |
+| one reader, each finding checked | 76 | 56 | 71 | 47 |
+| two readers, each finding checked | 81 | 75 | 73 | 90 |
+
+A second reader alone is insurance against a lazy phone (73 against 51; 31 tasks gained, 6
+lost) and an opening for a phone that changes figures (54 against 69). The check alone helps
+against neither reliably. The two together hold against both (75 and 73, with 81 when all are
+honest), at about twice the work of one reader and a wait of 29 s against 16 s. For the
+contract this is its clause of two takers for a piece together with its clause of support and
+rejection: the experiments say the two belong together.
 
 ## For Nimrod
 
