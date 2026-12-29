@@ -1,15 +1,15 @@
 Swarm draft: record of a full run of the project's pipeline (calculus/tools/cascade.py)
-Date: 29 December 2026 (second version of the draft: clause 1 fixed, results checked through the group; first run 28 December). GLP: EShapiro2/GLP main at 64d076e4f3b51e0e01f3aae84ff68205e02608cf.
+Date: 30 December 2026 (third version of the draft: a second answer by members, and an asker may bar a member whose result was rejected; first run 28 December). GLP: EShapiro2/GLP main at 64d076e4f3b51e0e01f3aae84ff68205e02608cf.
 Where: a scratch copy on the studio desktop (C:\claude\nahil), Dart 3.13.7, Git's bash, Python 3.14.
 Control: Groups, run beside it, gave "syntactically_grassroots", an interface-adopted.txt identical to
 the one recorded in the project, and a platform that loads.
 
-Swarm      certified; VMAT 22 displays; platform.vglp 8221 lines; platform.glp 5632 lines; platform.glp loads
+Swarm      certified; VMAT 25 displays; platform.vglp 8327 lines; platform.glp 5681 lines; platform.glp loads
 
 verdict.txt:            syntactically_grassroots
-verdict-term.sha256:    50227f8d5b4357402abf81f3ea45460533b55b1408a16f47cb723c5bd4bce188
-sha256 platform.vglp:   b7db5fad3f563b81de1fa3ab0a4df92c5ea2dc5573a4db87609429f89d7a158f
-sha256 platform.glp:    214f30ed8216c5f5c090547a45be2cfcaf4d9e2780e82c1d393eb387b07ddc63
+verdict-term.sha256:    748ccc6422e3d6431b7583b2d28b6c4e14d0d9e95ef144ecf2d7477dc015c579
+sha256 platform.vglp:   16a47191aa1e868c9ba51dd247d19447b60f73103b86bbf64e0bd19bfcc2e68c
+sha256 platform.glp:    4af37a67787c578bc161dd42f2ce302bc64726ae5fc0c189771d66302fed1608
 
 interface-adopted.txt (derived by the pipeline from the acts):
 Interface pragmas
@@ -17,6 +17,8 @@ Pieces: Bob [Piece] <part>
 Taking: Carol [Take] <part>
 Results: Carol [Result] <find>
 Checking: Dave [Support] <part> [Reject] <part>
+Proposing: Carol [Propose] <reply>
+Barring: Bob [Bar] [Admit]
 Closing: Bob [Answer] <reply> <text> [Stop] <text>
 
 Three changes were needed to run the pipeline on Windows, all in the scratch copy only (none is a

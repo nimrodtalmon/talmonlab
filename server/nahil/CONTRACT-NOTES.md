@@ -209,3 +209,39 @@ Studio jobs nahil-039 to nahil-042; the local server is stopped again.
    4e (the number of takers as the group's choice), 4f (where the experiments' ingredients
    live: the agents' program or undertaken clauses), and the agents themselves (a ward per
    member, as in the AI-Agents contract, or a bot person).
+
+## 30 December, 01:30: third version of the draft (the experiments' three protections)
+
+Studio jobs nahil-043 to nahil-047; the local server is stopped again.
+
+1. What the governance experiments ask of the contract (RESULTS.md, "One faulty phone of six"):
+   a second reader for each piece, a check of each finding, and a second answer at the merge;
+   and a way to stop giving work to a phone found at fault.
+   a. Second reader: clause 2 already lets two members take a piece.
+   b. Check of each finding: clause 4 (Support, Reject), since the second version through the
+      group.
+   c. Second answer: new clause 5, Propose. A member who has the question may once propose a
+      reply to it; at most three members may (in the experiments: a second answer, and a third
+      when the two differ). The asker still closes with her own Answer; that she answers with a
+      reply two members proposed is an undertaking (clause 8), not enforced.
+   d. Stopping a faulty member: new clause 6, Bar and Admit. An asker may bar a member once
+      some member has rejected a result of hers on a question of his; a barred member may not
+      take pieces of, or propose replies to, that asker's questions; the asker may admit her
+      again. Each asker decides for her own questions; there is no authority over the group.
+2. The third version passes the whole pipeline (certified, compiles, loads; Groups control as
+   recorded). The record is of this version.
+3. Run in a live world with four persons: Bar is refused before any rejection and for a member
+   with no rejected result, and accepted after Dave rejected Carol's result; Carol's Take and
+   Propose on Bob's next question are then refused, and the refusal names the reason (barred);
+   Dave and Alice propose, a second proposal by Dave is refused; after Admit, Carol proposes and
+   takes; Bob answers and the question closes.
+4. The acts' new forms: `propose(Proposer, Asker, Question, Reply)` [proposer];
+   `bar(Asker, Member)` and `admit(Asker, Member)` [asker].
+5. Not in the contract, and why: the count that finds a lazy phone (the experiments' audit)
+   is a judgment over many passages; the contract gives its trigger (a rejection) and its
+   effect (Bar), and leaves the judgment to the asker's agent. A group-wide duty (coming to
+   calls) has no clause: under two readers the experiments found it is about sharing the load,
+   and a rule of coming without a check of the work did harm.
+6. Still open: members do not learn that a question is closed (the asker can post the answer;
+   an undertaking); the number of takers and of proposers as the group's choice; the agents
+   themselves (a ward for each member, or a bot person); the request to Udi (name, owner).
