@@ -4,7 +4,7 @@ A *question* is a message that asks for an answer. A *piece* is a part of the wo
 Alice, Bob, Carol and Dave are persons.
 1. ■ Pieces. Piece: Bob, who sent a question to a group, may name a piece of it while the question is not closed.
 2. ■ Taking. Take: Carol, a member who has the question, may take a piece of it that fewer than two members have taken, while the question is not closed.
-3. ■ Results. Result: Carol may give Bob one result for a piece she has taken.
-4. ■ Checking. Support, Reject: Dave, another member who has the question, may once support or reject Carol's result.
+3. ■ Results. Result: Carol may give Bob one result for a piece she has taken, while the question is not closed.
+4. ■ Checking. Support, Reject: Dave, another member who has the question and has Carol's result as a message in the group, may once support or reject it.
 5. ■ Closing. Answer: Bob may answer his question, which closes it. Stop: Bob may close his question with no answer.
-6. ○ Honest work. Carol will do a piece she has taken as well as her agent can, and will report what it found. Dave will check a result against the question before he supports or rejects it.
+6. ○ Honest work. Carol will do a piece she has taken as well as her agent can, will report what it found, and will post her result to the group. Dave will check a result against the question before he supports or rejects it.

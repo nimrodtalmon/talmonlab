@@ -221,3 +221,7 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next (10:30): the last size run into RESULTS.md and the paper, one push, then the second seed
   of the size study; second version of the draft (results through the group, takers as the
   group's number); literature (arXiv:2612.15580, classics) and the fresh check.
+- 08:30, same session: second version of the contract draft. A result is now a message that
+  can be checked only after it was posted to the group, and is refused after the question is
+  closed. Passes the whole pipeline; ran in a live world with four persons (a check before the
+  result was posted is refused, after it accepted). Record and notes updated. Not pushed.

@@ -1,22 +1,22 @@
 Swarm draft: record of a full run of the project's pipeline (calculus/tools/cascade.py)
-Date: 29 December 2026 (the draft with clause 1 fixed; first run 28 December). GLP: EShapiro2/GLP main at 64d076e4f3b51e0e01f3aae84ff68205e02608cf.
+Date: 29 December 2026 (second version of the draft: clause 1 fixed, results checked through the group; first run 28 December). GLP: EShapiro2/GLP main at 64d076e4f3b51e0e01f3aae84ff68205e02608cf.
 Where: a scratch copy on the studio desktop (C:\claude\nahil), Dart 3.13.7, Git's bash, Python 3.14.
 Control: Groups, run beside it, gave "syntactically_grassroots", an interface-adopted.txt identical to
 the one recorded in the project, and a platform that loads.
 
-Swarm      certified; VMAT 22 displays; platform.vglp 8217 lines; platform.glp 5630 lines; platform.glp loads
+Swarm      certified; VMAT 22 displays; platform.vglp 8221 lines; platform.glp 5632 lines; platform.glp loads
 
 verdict.txt:            syntactically_grassroots
-verdict-term.sha256:    0e21be05818bb40aefa73d389542c9e4f8a136c471368ab6c0ee52fe0a2030db
-sha256 platform.vglp:   ab48aa448f0867ef8e00c10e92d9fe7b6e97b9e8272a4b0d2271aa32336f1ee4
-sha256 platform.glp:    9061cec6f27f92484c5852324788c32236c08db42949982af9e862cf0366265e
+verdict-term.sha256:    50227f8d5b4357402abf81f3ea45460533b55b1408a16f47cb723c5bd4bce188
+sha256 platform.vglp:   b7db5fad3f563b81de1fa3ab0a4df92c5ea2dc5573a4db87609429f89d7a158f
+sha256 platform.glp:    214f30ed8216c5f5c090547a45be2cfcaf4d9e2780e82c1d393eb387b07ddc63
 
 interface-adopted.txt (derived by the pipeline from the acts):
 Interface pragmas
 Pieces: Bob [Piece] <part>
 Taking: Carol [Take] <part>
 Results: Carol [Result] <find>
-Checking: Dave [Support] <carol> <part> [Reject] <carol> <part>
+Checking: Dave [Support] <part> [Reject] <part>
 Closing: Bob [Answer] <reply> <text> [Stop] <text>
 
 Three changes were needed to run the pipeline on Windows, all in the scratch copy only (none is a

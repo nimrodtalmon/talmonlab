@@ -187,3 +187,25 @@ Studio jobs nahil-033 to nahil-038 (relay repository); the local server is stopp
       choices of the agents, so they belong in undertaken clauses or in the agents' own
       program, not in enforced ones, unless the contract records each member's phone class.
       To decide.
+
+## 29 December, 08:30: second version of the draft (results are checked through the group)
+
+Studio jobs nahil-039 to nahil-042; the local server is stopped again.
+
+1. Changed, answering 4a, 4c and part of 4d above: a result is a message; Support and Reject
+   name the result they are about and require that the checker has it as a message delivered
+   in the group, so a result can be checked only after its author posted it to the group
+   (Groups' own Post); a result is refused once the question is closed; the undertaken clause
+   says the taker will post her result. Files: `contract/Swarm.*.txt`.
+2. The second version passes the whole pipeline (certified, compiles, loads; Groups control as
+   recorded); the record is of this version.
+3. Run in a live world with four persons: Dave's support before Carol posted her result is
+   refused; after she posts it to the group all four have it and his support is accepted;
+   Alice's rejection is accepted; a result given after Stop is refused, and the refusal names
+   the reason. The acts' forms now: `support(Checker, Asker, Taker, Part, Question, Find)` and
+   `reject(...)` the same; posting the result is Groups' `post(Leader, Taker, Find, Group)`.
+4. Still open from the list above: 4b (members do not learn that a question is closed; the
+   asker can post the answer to the group, which needs no new clause, only an undertaking),
+   4e (the number of takers as the group's choice), 4f (where the experiments' ingredients
+   live: the agents' program or undertaken clauses), and the agents themselves (a ward per
+   member, as in the AI-Agents contract, or a bot person).
