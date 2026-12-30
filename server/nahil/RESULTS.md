@@ -689,7 +689,13 @@ the strong one is; the honest column is given for both.
 8. Staying away and duty repeat in direction: a mid member staying away 60 of 80, the strong
    one 58, against 62; a mid member who comes to half the calls and works 60, and one who
    comes to half the calls and reports nothing 56.
-Not repeated yet: the audit seasons and the table of members staying away.
+9. The table of members staying away repeats (of 80; weak members' 27, mid members' 40):
+   nobody 62 (18, 32); one mid 60; the strong 58 (18, 28); two mid 58; one mid and the strong
+   57 (18, 28); two mid and the strong 56 (18, 28); all mid and the strong 45 (8, 28), which
+   is phones alone. As before, accuracy holds while one able phone comes, the mid members
+   fall back to their number alone (28) whenever the strong phone is away, and the wait of
+   those who come grows from 15 s to 29 and 33 s. (All three mid members away: not run yet.)
+Not repeated yet: the audit seasons.
 
 ### How many members may stay away (30 December, 04:30)
 
