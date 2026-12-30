@@ -199,3 +199,12 @@ Next, in this order:
 6. Repeat the main governance seasons on a second set of tasks (seeds 5 and 6) before any of
    it is called a finding; then a larger group (12 and 24 members).
 7. Contract: duty and the second reader as clauses; the ledger as state every member can see.
+
+## Update, 30 Dec, 08:40: no pushes to main this week
+
+Nimrod, in the chat: leave the server's GitHub problem alone and do not try to push this week;
+the university may be blocking. So: no push to main until he is back. Work is kept in local
+commits and backed up on the side branch nahil-wip, which the server does not follow (told
+him so). Main already holds the push of 29 Dec 19:31 (2b79610); if the server reaches GitHub
+again it will take that once and restart. Everything else in the plan stands; the experiments
+run from the work sessions and need no new version on the server.
