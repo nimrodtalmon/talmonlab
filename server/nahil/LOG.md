@@ -359,3 +359,24 @@ studio desktop, and how a bot person joins a group in the app store.
   (9 fills, then the seasons with a self-interested member, the audit, the faulty merger);
   two faulty phones. If the server still cannot reach GitHub in the morning, say so to Nimrod
   with the mark that it needs him.
+
+## 30 Dec, 04:30
+
+- The long size run on seed 8 finished (alone 16, no-plan 22, roles 22, two readers 22 of 30);
+  in RESULTS.md and in the paper's size subsection. The size study is done on two seeds for
+  four settings.
+- The repeat of the governance seasons on seeds 5 and 6 is complete but for the audit and the
+  staying-away table; RESULTS.md, "The repeat on other tasks". It confirms the summary: only
+  the rule with a second reader, checked findings, and a checked merge holds against each of
+  the three faults.
+- New: "How many members may stay away" (first tasks): accuracy holds at 83 to 89 of 120 as
+  long as one able phone comes, and falls to phones alone (65) with none; what is lost is
+  wait (16 s to 81 s). The weak members' gain needs any able phone; the mid members' gain
+  needs the strong phone to merge.
+- Paper draft (workspace): subsection "One Faulty Phone" with the table over both task sets
+  (200 jobs). Compiles.
+- Server: still cannot reach GitHub at 04:30. Idle now; nothing left running.
+- Not pushed to main; backed up on nahil-wip.
+- Next: the audit seasons and the staying-away table on seeds 5 and 6; two faulty phones at
+  once and a phone faulty part of the time; the fresh check of the paper's claims and the
+  remaining reading (arXiv:2612.15580, classics); the text for Udi (private, for Nimrod).
