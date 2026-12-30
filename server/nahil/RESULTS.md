@@ -744,10 +744,10 @@ season on the same questions:
 | a mid phone that changes figures and the merging phone that changes figures | 60 | 66 |
 | a lazy mid phone and the merging phone that changes figures | 65 | 66 |
 | two lazy mid phones | 44 | 63 |
-| two mid phones that change figures | running | 63 |
+| two mid phones that change figures | 52 | 63 |
 
-Two faults of different kinds are held (57 to 65 against 63 and 66). Two lazy phones of the
-three mid phones are not (44): a second reader covers one lazy reader, and where both readers
+Two faults of different kinds are held (57 to 65 against 63 and 66). Two mid phones that
+change figures cost 11 of 80. Two lazy phones of the three mid phones are not held (44): a second reader covers one lazy reader, and where both readers
 of a passage are lazy the fact is lost. So the rule's protection is against one fault of each
 kind; against two of a kind it needs a third reader or the audit, which sets a lazy phone aside
 within some rounds. The audit with two lazy phones at once is not tested yet.
