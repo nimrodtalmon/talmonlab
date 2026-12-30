@@ -695,7 +695,14 @@ the strong one is; the honest column is given for both.
    is phones alone. As before, accuracy holds while one able phone comes, the mid members
    fall back to their number alone (28) whenever the strong phone is away, and the wait of
    those who come grows from 15 s to 29 and 33 s. (All three mid members away: not run yet.)
-Not repeated yet: the audit seasons.
+10. The audit repeats (two readers, both rules): the lazy phone is set aside after 7 to 25
+    rounds and no honest phone is flagged in any season; the others' accuracy hardly moves
+    whatever the member does (52 to 57 of 66 under one rule, 51 to 52 under the other); when
+    she is away or set aside they wait 5 to 10 s longer and the other mid phones give 10% to
+    40% more. One thing differs: being set aside costs this member only 1 or 2 of her 14
+    questions here, against 4 to 7 of 20 on the first tasks. How much the audit deters depends
+    on how much the member needs the swarm, and a member with a mid phone needs it less than
+    a member with a weak one.
 
 ### How many members may stay away (30 December, 04:30)
 
