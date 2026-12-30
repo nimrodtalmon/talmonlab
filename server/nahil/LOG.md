@@ -418,3 +418,26 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: a third reader against two lazy phones (optional); then the paper: abstract and
   introduction to match the governance results, the contract paragraph for version three, the
   fresh check of every claim; the closing notes for Nimrod.
+
+## 30 Dec, 13:30
+
+- Nimrod asked in the chat whether there is a demo or a paper; sent him the draft PDF and the
+  page's address, with their state.
+- Paper draft (workspace), now 10 pages: abstract and introduction rewritten around both parts
+  (which constitution helps, and what keeps the help when members do not do their part); the
+  ledger subsection over all 200 tasks with the merger-only result; the fault table's rows
+  named as protections added to no-plan (the old names clashed with the "two readers"
+  constitution of the reading table); two faulty phones; the contract section for version
+  three; related work and outlook brought up to date.
+- Fresh check of citations by a new reader given only claims and references: 9 of 15 claims
+  stood as worded, 6 were reworded (all in the draft now), the bibliography matches. Open:
+  the author order of the METR report (its PDF has no byline). Ledger: notes-lit.md.
+- GLP's CONTRIBUTING.md read again (it changed): new contracts go as far as checked schemas,
+  nothing new is compiled to a platform for now, and a new contract appears first on
+  peoplesweb.org/next. A draft of the pull request's text for the Swarm contract is written
+  and kept private in the work session (for-nimrod/contract-PR-draft.md).
+- RESULTS.md: the list "For Nimrod" rewritten (six decisions).
+- Running when the session ended: a rule with three readers, honest and with two lazy phones
+  (34 of 120 of the first fill; kept).
+- Next: the three-reader fills; a last pass over the paper against the records (every number);
+  the closing summary and files for Saturday.
