@@ -763,11 +763,21 @@ brings the answers back.
 
 ## For Nimrod
 
-1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
-   GLP fork that no longer exist there (appbot-deploy, ui-agents). They keep running from their
-   old copies, cannot be updated, and the status page logs "couldn't find remote ref
-   appbot-deploy" every five minutes. Either restore the branches or remove the two entries from
-   `server/apps.json`. I changed nothing.
-2. The Swarm contract draft passes the project's whole pipeline (`contract/Swarm.cascade-record.txt`).
-   To appear in the app store it has to enter Udi's repository, with a name and an owner he
-   approves. The request and the pull request text will be ready for you; nothing is opened.
+Things that wait for a decision of his. Nothing here was done.
+1. The apps appbot and uiagents on the server follow two branches of the GLP fork that no longer
+   exist (appbot-deploy, ui-agents); the server logs an error for each every five minutes and
+   runs their old copies. Remove them from `server/apps.json`, or point them at a branch.
+2. The contract. The Swarm draft (third version, `contract/`) passes the whole pipeline and ran
+   in a live world, on a scratch copy. Bringing it to Udi's repository is a pull request of a
+   new contract: owner and directory, the name, and the timing are his to decide. A draft of
+   the pull request's text is ready (kept out of this repository; sent in the chat).
+3. The repository. Since 30 December no push to main, as he asked; the work is in local
+   commits backed up on the branch nahil-wip, which the server does not follow. On his word:
+   push to main (the server then restarts once), and delete nahil-wip (deleting was refused
+   from the work session, so it may need him or a session with that right).
+4. The paper. A draft is in the work session (10 pages; sent in the chat). To decide: where it
+   goes (Overleaf, which venue), who is on it, and which papers of the lab to cite.
+5. The page. It runs the version of 29 December. The governance results are not in it. The
+   next real step for the product is phones of real people; nothing of that was started.
+6. The studio desktop holds scratch files of this week under `C:\claude\nahil`, and the relay
+   repository holds this week's jobs and results; both can be cleaned.
