@@ -649,33 +649,47 @@ answers. All three cost 2.2 times the work of one reader and twice the wait. Not
 two faulty phones at once, a phone faulty part of the time, a faulty phone among the weak,
 and the same on other tasks (the repeat on seeds 5 and 6 is running).
 
-### The repeat on other tasks (seeds 5 and 6, 80 reading tasks), so far
+### The repeat on other tasks (seeds 5 and 6, 80 reading tasks)
 
 The same community and the same seasons on 80 tasks not used above. Records:
-`results/governance56/`. The others' questions are 66 here.
+`results/governance56/`. The others' questions are 66 when a mid member is at fault and 67 when
+the strong one is; the honest column is given for both.
 
-| work rule | all honest | one mid phone lazy | one mid phone changes figures |
-|---|---|---|---|
-| every phone alone | 37 | | |
-| one reader | 52 | 39 | 43 |
-| two readers | 54 | 52 | 41 |
-| one reader, findings checked | 51 | 41 | 47 |
-| two readers, findings checked | 55 | 53 | running |
+| work rule | all honest (of 66; of 67) | a mid phone lazy | a mid phone changes figures | the merger changes figures |
+|---|---|---|---|---|
+| every phone alone | 37 | | | |
+| one reader | 52; 50 | 39 | 43 | 26 |
+| two readers | 54; 52 | 52 | 41 | not run |
+| one reader, findings checked | 51; 49 | 41 | 47 | not run |
+| one reader, merge checked | 48; 46 | not run | not run | 46 |
+| two readers, findings checked | 55; 54 | 53 | 55 | 25 |
+| two readers, findings checked, merge checked | 53; 52 | 50 | 53 | 52 |
 
-1. Repeats: a lazy phone under one reader takes the swarm down to about phones alone (39
-   against 37), and the second reader insures against it (52). A check of findings alone
-   does not help against the lazy phone (41).
-2. Repeats in direction, weaker in size: the phone that changes figures costs more under two
-   readers (54 to 41) than under one (52 to 43); on the first tasks the gap was much larger.
-3. Who gives and who gains repeats: the weak members' phones do no work and their answers
+1. The summary repeats: each protection alone leaves a fault that ruins the answers, and only
+   the rule with all three holds against each fault (50 to 53 against 52 or 53 when all are
+   honest).
+2. A lazy phone under one reader takes the swarm down to about phones alone (39 against 37),
+   and the second reader insures against it (52). A check of findings alone does not (41).
+3. The phone that changes figures costs more under two readers (54 to 41) than under one (52
+   to 43), as on the first tasks, where the gap was larger. With findings checked as well it
+   did no harm here (55); on the first tasks it still cost 8 of 100.
+4. The checked merge repeats in both ways: the bad merger's answer never stood (46 either
+   way, against 26 unchecked), and with everybody honest the check cost 4 tasks of 66 (5 of
+   100 on the first tasks).
+5. Who gives and who gains repeats: the weak members' phones do no work and their answers
    rise from 8 to 18 of 27; the mid phones work 54 phone-seconds a question against 33 alone
-   for 32 against 28 of 40; the strong phone works 93 against 79. On these tasks the strong
-   member also gains accuracy (12 against 9 of 13), on the first she did not (13 against 14
-   of 20); with so few questions neither says much.
-4. Credit repeats: with everybody an altruist, 62 of 80 falls to 51 with no allowance and to
+   for 32 against 28 of 40; the strong phone works 93 against 79. Here the strong member also
+   gains accuracy (12 against 9 of 13); on the first tasks she did not (13 against 14 of 20);
+   with so few questions neither says much.
+6. Merger-only repeats: 63 of 80 against 62 under no-plan, and the strong phone works 35
+   phone-seconds a question against 93; with two readers 62 and 39, against 67 and 188 where
+   the strong phone reads too.
+7. Credit repeats: with everybody an altruist, 62 of 80 falls to 51 with no allowance and to
    55 with an allowance of 200 phone-seconds.
-Still to run on these tasks: the self-interested seasons, the merger-only rules, the audit,
-and the faulty merger.
+8. Staying away and duty repeat in direction: a mid member staying away 60 of 80, the strong
+   one 58, against 62; a mid member who comes to half the calls and works 60, and one who
+   comes to half the calls and reports nothing 56.
+Not repeated yet: the audit seasons and the table of members staying away.
 
 ### How many members may stay away (30 December, 04:30)
 
