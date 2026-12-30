@@ -441,3 +441,22 @@ studio desktop, and how a bot person joins a group in the app store.
   (34 of 120 of the first fill; kept).
 - Next: the three-reader fills; a last pass over the paper against the records (every number);
   the closing summary and files for Saturday.
+
+## 30 Dec, 16:30
+
+- Every number in the paper's reading and opinion tables and their sign tests recomputed from
+  the kept records: all match. (The governance tables were recomputed when written.)
+- New: the shares of the reading (a mid phone reads 29% of the passages under one reader and
+  59% under two; two given mid phones share about a quarter), which explain the sizes in the
+  fault tables; in RESULTS.md and the paper.
+- New: "A community of twelve" in RESULTS.md and a paragraph in the paper. One reader: the loss
+  from lazy phones follows their share of the reading (1 of 12: 23%; 2 of 12: 36%; 1 of 6:
+  35%). Two readers: two lazy of twelve cost 18% where one of six cost 5%; a fixed number of
+  readers covers a fixed number of lazy phones, so a larger community needs the audit more.
+- The three-reader fills were stopped at 48 of 120 of the first (slow: the strong model reads a
+  third copy); they are kept and can go on if wanted. The season script takes a larger
+  community from NAHIL_CLASSES.
+- Nothing left running on the server. Not pushed to main; backed up on nahil-wip.
+- Next: the audit in the community of twelve (does it find two lazy phones there, and how
+  fast); 24 members if cheap; then the closing: a last read of the whole paper, the summary,
+  and the files for Saturday.

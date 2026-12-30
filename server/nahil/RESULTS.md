@@ -784,7 +784,12 @@ Twelve members with the same mix (4 weak, 6 mid, 2 strong phones), the 120 tasks
    35%. Two lazy of twelve, the same share as one of six, cost 36%. So what counts is the share
    of the reading that lazy phones hold, not their number, and a larger group dilutes a single
    lazy phone only in proportion.
-The second reader in the community of twelve is running.
+3. With a second reader (everybody honest: 96 of 120), two lazy mid phones of twelve cost the
+   others 18% (65 of 100 against 79). In the community of six, one lazy phone, the same share,
+   cost 5% under a second reader (73 against 77). Two readers cover one lazy reader of a
+   passage; with two lazy phones in the group some passages get both. So at a fixed share of
+   lazy members a larger community is less protected by a fixed number of readers, and it
+   needs the audit, or more readers, more than a small one.
 
 ## For Nimrod
 
