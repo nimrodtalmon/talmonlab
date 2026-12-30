@@ -766,6 +766,26 @@ count), no honest phone is flagged, and the one honest mid phone then reads ever
 others wait 36 s against 28 s). So where two readers no longer cover, the audit is what
 brings the answers back.
 
+### A community of twelve (30 December, 16:30)
+
+Twelve members with the same mix (4 weak, 6 mid, 2 strong phones), the 120 tasks of seeds 2 to
+4, each member asking 10. Records: `results/governance12/`. One reader (no-plan):
+
+| | correct | the others' questions | wait |
+|---|---|---|---|
+| every phone alone | 65 of 120 | | 54 s |
+| everybody honest | 90 of 120 | | 11 s |
+| one mid phone lazy (1 of 12) | 71 of 120 | 64 of 110, against 83 honest | 11 s |
+| two mid phones lazy (2 of 12) | 61 of 120 | 47 of 100, against 74 honest | 10 s |
+
+1. With twice the phones the honest swarm is as accurate as with six (90 against 91) and
+   faster (11 s against 16 s).
+2. One lazy phone of twelve costs the others 23% of their correct answers; one of six cost
+   35%. Two lazy of twelve, the same share as one of six, cost 36%. So what counts is the share
+   of the reading that lazy phones hold, not their number, and a larger group dilutes a single
+   lazy phone only in proportion.
+The second reader in the community of twelve is running.
+
 ## For Nimrod
 
 Things that wait for a decision of his. Nothing here was done.
