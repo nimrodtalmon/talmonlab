@@ -202,7 +202,7 @@ class CopiesTest(EngineCase):
         pops = [ph.default_population(), ph.population(["weak", "mid", "strong"]),
                 ph.flaky(ph.default_population(), random.Random(11), 500.0, 5.0, 2.0)]
         for pop in pops:
-            for assign in ("claim", "deal", "deal_strength"):
+            for assign in ("claim", "deal", "deal_strength", "lot"):
                 for copies in (2, 3):
                     for vanish in ("wait", "retake"):
                         c = rules(assign=assign, copies=copies, check="majority", chunk_words=20,
@@ -256,6 +256,24 @@ class CopiesTest(EngineCase):
             count[e.body["to"][0]] += 1
         # decode speeds 20, 30, 12, 30, 20, 30: 14 pieces fall 2, 3, 1, 3, 2, 3
         self.assertEqual([count[p.id] for p in pop], [2, 3, 1, 3, 2, 3])
+
+    def test_lot_gives_every_phone_the_same_number(self):
+        pop = ph.default_population()
+        docs = [Doc("d%d" % i, "T%d" % i, "word " * 8) for i in range(12)]
+        deals = []
+        for seed in (1, 2):
+            out = run_job(read_job(docs), rules(assign="lot", copies=2), pop, FakeModel(), seed=seed)
+            self.assertEqual(out.status, "done")
+            count = dict((p.id, 0) for p in pop)
+            pieces = kinds(out, "piece")
+            for e in pieces:
+                self.assertEqual(len(set(e.body["to"])), 2)       # two phones, never the same
+                for to in e.body["to"]:
+                    count[to] += 1
+            # 12 pieces, two copies each, six phones: four readings each
+            self.assertEqual(sorted(count.values()), [4] * 6)
+            deals.append([tuple(e.body["to"]) for e in pieces])
+        self.assertNotEqual(deals[0], deals[1])                   # another job, another lot
 
     def test_sampling(self):
         self.assertEqual(call_seed(0, "a#0", 0, 0), call_seed(0, "a#0", 0, 0))

@@ -23,7 +23,7 @@ class Roles(unittest.TestCase):
         return set(e.phone for e in outcome.entries if e.kind == "result")
 
     def test_readers_bar_weak_phones_under_claim_and_deal(self):
-        for assign in ("claim", "deal", "deal_strength"):
+        for assign in ("claim", "deal", "deal_strength", "lot"):
             c = constitution.validate(replace(constitution.PRESETS["fast"], name="x", assign=assign, readers=2))
             o = engine.run_job(read_job(), c, self.pop, model.FakeModel(), seed=3)
             self.assertEqual(o.status, "done")

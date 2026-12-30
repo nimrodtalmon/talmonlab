@@ -41,7 +41,7 @@ class Constitution:
     lead: str = "asker"            # 1: "asker" | "strongest"  (who splits when split == "phone", and who merges)
     merge: str = "lead"            # 1: "lead" (the lead phone writes the final answer) | "majority" (opinion jobs only: the plurality of the accepted answers, by the program)
     chunk_words: int = 350         # 1: size of a chunk when cutting documents
-    assign: str = "claim"          # 2: "deal" | "deal_strength" | "claim"
+    assign: str = "claim"          # 2: "deal" | "deal_strength" | "lot" | "claim"
     readers: int = 1               # 2: the least strength of a phone that may do a piece (1: any phone)
     readers_max: int = 0           # the greatest strength of a phone that may do a piece (0: no limit);
                                    # with readers=2, readers_max=2 the strong phones only plan and merge

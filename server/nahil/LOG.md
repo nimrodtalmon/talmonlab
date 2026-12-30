@@ -475,3 +475,23 @@ studio desktop, and how a bot person joins a group in the app store.
   closing: the summary for Nimrod with what a community should adopt, the paper as it stands,
   the private pull-request text, the list of decisions; cleaning the workspace notes so a new
   session can pick up.
+
+## 30 Dec, 22:30 (ran until 31 Dec, 00:45)
+
+- A community of twenty-four (8 weak, 12 mid, 4 strong), four lazy mid phones: the second reader
+  is no better there than one reader (61 and 61 of 100 for the others; honest 77).
+- Why, counted from the reading records: lazy phones answer at once, are free first, take more
+  of the reading (32% to 36% against 29% when honest), and take the two copies of the same
+  passage (14% to 17% of the passages against 3%).
+- New option in the engine, `assign: lot` (equal shares, the passage drawn by lot per job), with
+  tests; 212 pass. With it both readers are lazy in 3% to 5% of the passages.
+- Claim against lot, second reader, twelve and twenty-four members, both sets of tasks (200):
+  with lazy phones the lot gains 58 tasks and loses 26; honest 11 and 10. Others' correct of 166:
+  24 members 99 to 122 (honest 129), 12 members 109 to 118 (honest 131). Price: wait 13 to 17 s
+  and 17 to 26 s, work 80 to 91.
+- Paper: the governance section's paragraph on size rewritten around this (two short
+  paragraphs), one sentence in the introduction, two items in the outlook; the three tables of
+  the first half are now referred to in the text. Recompiled, 10 pages, no warnings.
+- The six-member fills for the lot were started and stopped to make room for the repeat (kept).
+- Nothing left running on the server. Not pushed to main; backed up on nahil-wip.
+- Next: the audit together with the lot; then the closing (summary, files, decisions).

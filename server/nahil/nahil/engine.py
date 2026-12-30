@@ -9,6 +9,7 @@ The work is a list of tasks. A task is one model call to be made: a copy of a pi
 the merge. The loop starts every task that can start now, then jumps to the next moment
 when something changes: a call ends, a phone vanishes in mid call, or a phone returns.
 """
+import random
 import hashlib
 import re
 
@@ -513,6 +514,12 @@ class _Run:
         copies = max(1, min(self.c.copies, len(pool)))
         dealt = dict((p.id, 0) for p in pool)
         turn = 0
+        slots = []
+        if self.c.assign == "lot":
+            # By lot: every able phone gets the same number of slots, and the slots are shuffled.
+            share = -(-copies * len(pieces) // len(pool))
+            slots = [p for p in pool for _ in range(share)]
+            random.Random(call_seed(self.seed, "lot", 0, 0)).shuffle(slots)
         for piece in pieces:
             piece.need = piece.open = copies
             piece.takers.update(self.barred)    # they may never take a copy of it
@@ -525,6 +532,11 @@ class _Run:
                 if self.c.assign == "deal":
                     phone = able[0]
                     turn = (pool.index(phone) + 1) % len(pool)
+                elif self.c.assign == "lot":
+                    drawn = [p for p in slots if p.id not in piece.takers]
+                    phone = drawn[0] if drawn else min(able, key=lambda p: dealt[p.id])
+                    if drawn:
+                        slots.remove(phone)
                 else:
                     # In proportion to speed: the phone whose share is the least filled.
                     able = [p for p in pool if p.id not in piece.takers]

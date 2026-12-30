@@ -208,3 +208,14 @@ commits and backed up on the side branch nahil-wip, which the server does not fo
 him so). Main already holds the push of 29 Dec 19:31 (2b79610); if the server reaches GitHub
 again it will take that once and restart. Everything else in the plan stands; the experiments
 run from the work sessions and need no new version on the server.
+
+## Update, 31 Dec, 00:40: how the reading is handed out
+
+Found on the way to the community of twenty-four: under "a free phone takes the next piece",
+lazy phones are free first and end up reading the same passages, which is why the second
+reader protected less as the community grew. Dealing by lot with equal shares takes most of
+that back (RESULTS.md, "Twenty-four members, and who reads together"; repeated on the second
+set). The engine has the option `assign: lot`. Still open, in this order: the audit together
+with the lot (twelve members; three fills of teams without the phones set aside); the lot in
+the community of six with one lazy phone (fills started and stopped, kept); the lot as a clause
+of the contract (today the contract's Taking clause is free taking). Then the closing as planned.

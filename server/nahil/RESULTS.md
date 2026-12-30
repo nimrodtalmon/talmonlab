@@ -797,6 +797,82 @@ Twelve members with the same mix (4 weak, 6 mid, 2 strong phones), the 120 tasks
    brought 30 back to 51 of 61, because one honest mid phone was left to read; with twelve
    there are enough honest readers left and the recovery is full.
 
+### Twenty-four members, and who reads together (30 December, 22:30)
+
+The community of twelve twice over: 8 weak, 12 mid, 4 strong. First set (120 tasks, seeds 2 to
+4), each member asks five. The faulty members are four mid phones (m2, m4, m14, m16), lazy on
+others' questions: a sixth of the community, as before. Records in `results/governance24/`.
+
+| Community of 24 | Others' correct of 100 | Wait (s) |
+|---|---|---|
+| one reader, all honest | 75 | 11 |
+| one reader, four lazy | 61 | 10 |
+| second reader, all honest | 77 | 13 |
+| second reader, four lazy | 61 | 11 |
+
+1. With a sixth of the phones lazy, the second reader protects less as the community grows:
+   it lost 5% of the others' answers in the community of six, 18% in twelve, and 21% in
+   twenty-four, where it is no better than one reader (61 and 61).
+2. Why. Under these rules a free phone takes the oldest open piece. A lazy phone answers at
+   once, so it is free sooner. Two things follow, counted over the 1,600 passages of the
+   others' jobs: the lazy phones take more of the reading (35% of all readings in twenty-four
+   and 32% in twelve; the same phones take 29% when they are honest), and they become free at
+   the same moments and take the two copies of the same passage. Both readers are lazy in 16%
+   of the passages in twenty-four and 14% in twelve; when the same phones are honest they read
+   a passage together in 4% and 3%. In six there is one lazy phone and it has no such partner.
+   So laziness is not spread evenly by this way of handing out work: it gathers.
+3. Dealing by lot. A new option of the work constitution (`assign: lot`): every able phone gets
+   the same number of readings, and which phone reads which passage is drawn by lot for each
+   job. With it the lazy phones read 25% (their number among the able phones) and both readers
+   are lazy in 5% of the passages in twenty-four and 4% in twelve.
+
+| Second reader, others' correct of 100 | Free phone takes | By lot |
+|---|---|---|
+| 24 members, all honest | 77 (wait 13 s) | 79 (17 s) |
+| 24 members, four lazy | 61 | 76 |
+| 12 members, all honest | 79 (17 s) | 79 (27 s) |
+| 12 members, two lazy | 65 | 68 |
+
+   Task by task, with lazy phones, the lot gains 21 and loses 6 in twenty-four (p = 0.006) and
+   gains 14 and loses 11 in twelve; together 35 against 17 (p = 0.02). With every phone honest
+   it changes nothing in accuracy (4 to 2, and 4 to 4). Its price is the wait and the work: the
+   strong phones, which read slowly, now read as many passages as the others (work 80 to 91
+   phone-seconds in both sizes).
+4. The repeat on the second set of tasks (80 tasks, seeds 5 and 6; 66 jobs of the others), run
+   the same night. The counts of point 2 repeat: lazy phones' share of the readings 36% in
+   twenty-four and 32% in twelve (25% by lot); both readers lazy in 17% and 14% of the passages
+   (5% and 3% by lot; 3% for the same phones when honest).
+
+| Second reader, others' correct of 66 | Free phone takes | By lot |
+|---|---|---|
+| 24 members, all honest | 52 | 50 |
+| 24 members, four lazy | 38 | 46 |
+| 12 members, all honest | 52 | 53 |
+| 12 members, two lazy | 44 | 50 |
+
+   Task by task with lazy phones: 14 gained and 6 lost in twenty-four, 9 and 3 in twelve.
+5. Both sets together (200 tasks, 166 jobs of the others):
+
+| Second reader, others' correct of 166 | Free phone takes | By lot |
+|---|---|---|
+| 24 members, all honest | 129 (wait 13 s, work 80) | 129 (17 s, 91) |
+| 24 members, four lazy | 99 | 122 |
+| 12 members, all honest | 131 (17 s, 80) | 132 (26 s, 91) |
+| 12 members, two lazy | 109 | 118 |
+
+   With a sixth of the members' phones lazy, free taking loses 23% of the others' answers in
+   twenty-four and 17% in twelve; the lot loses 5% and 11%. Task by task with lazy phones, over
+   both sizes and both sets, the lot gains 58 and loses 26 (p < 0.001); with every phone honest
+   11 and 10. So the lot takes back about three quarters of the loss in twenty-four and two
+   fifths in twelve, and costs nothing in accuracy when everybody is honest. Its price is the
+   wait (a third longer in twenty-four, a half in twelve) and a seventh more work, because the slow strong phones read
+   an equal share. What the lot cannot take back is a passage whose honest reader misses the
+   fact while the other reader is lazy; that is for the audit, which was not yet run together
+   with the lot.
+6. For a community: hand out the reading by lot with equal shares, not by who is free first.
+   The engine has the option (`assign: lot`, tests in `tests/test_core_engine.py`); the page on
+   the server does not have it until the next push.
+
 ## For Nimrod
 
 Things that wait for a decision of his. Nothing here was done.

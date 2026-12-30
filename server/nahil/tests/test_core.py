@@ -112,8 +112,8 @@ class ConstitutionTest(unittest.TestCase):
         self.assertNotIn("board+check=majority", names)      # needs copies of 2 or more
         self.assertIn("board+check=none", names)
         self.assertIn("board+dispute=ask_owner", names)
-        # split 1, lead 1, merge 1, assign 2, readers 1, copies 1, check 1, checkers 1, vanish 1, dispute 3
-        self.assertEqual(len(names), 13)
+        # split 1, lead 1, merge 1, assign 3, readers 1, copies 1, check 1, checkers 1, vanish 1, dispute 3
+        self.assertEqual(len(names), 14)
         pairs = constitution.PRESETS["pairs"]
         names = [n.name for n in constitution.neighbours(pairs)]
         self.assertNotIn("pairs+copies=1", names)             # majority would be left with 1 copy
