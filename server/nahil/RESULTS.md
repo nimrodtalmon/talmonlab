@@ -642,6 +642,11 @@ findings, or the strong phone changing figures in the final answer.
 (The honest column moves by a task or two with which member's questions are left out; the
 figures are for the member at fault in the nearest column.)
 
+Shares of the reading, measured on the honest seasons: under one reader a mid phone reads 29%
+of the passages and the strong phone 13%; with two readers a mid phone reads 59% and the
+strong phone 25%, and two given mid phones are the two readers of 23% to 27% of the passages.
+These shares are the reach of a faulty mid phone under each rule.
+
 Only the rule with all three protections (a second reader, a check of each finding against its
 passage, a second answer at the merge) holds against each of the three faults: 73 to 78 of
 100 against 79 with everybody honest. Each protection alone leaves a fault that ruins the
