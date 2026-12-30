@@ -345,12 +345,13 @@ What it shows, on this one seed:
    tasks), more than over the 200 tasks of the main runs (158 against 153). The settings share
    their tasks, so this is one observation, not seven.
 
-Second seed (8), three of the settings, 30 other tasks. Raw: `results/2026-12-29-size-seed8.json`.
+Second seed (8), four of the settings, 30 other tasks. Raw: `results/2026-12-29-size-seed8.json`.
 
 | documents | phones | alone | no-plan | roles | two readers |
 |---|---|---|---|---|---|
 | 16 | 6 | 16 (55) | 22 (15) | 23 (20) | 23 (31) |
 | 64 | 24 | 15 (208) | 21 (16) | 23 (21) | 22 (31) |
+| 128 | 24 | 16 (408) | 22 (25) | 22 (31) | 22 (53) |
 | 16 | 6, none weak | 19 (58) | 20 (15) | 22 (20) | 20 (29) |
 
 Both seeds together (60 tasks a setting):
@@ -360,8 +361,10 @@ Both seeds together (60 tasks a setting):
    stronger phones the swarm's benefit is speed (58 s to 15 through 29 s) and a small gain in
    accuracy; the clear gain of the second reader on seed 7 (25 against 20) was not there on
    seed 8 (20 against 19).
-3. Roles is at or ahead of no-plan in all ten settings of the two seeds; still a hint.
-The setting with 128 documents and 24 phones is to be repeated on seed 8 at night.
+3. 128 documents and 24 phones: alone 31, no-plan 41, roles 46, two readers 47, of 60; the
+   asker waits 25 to 53 s against 407 s alone. The largest pile holds on both seeds.
+4. Roles is at or ahead of no-plan in all eleven settings of the two seeds (equal in one);
+   still a hint.
 
 ## Governance, first results (29 December 2026): who gives, who gains, and three rules
 
