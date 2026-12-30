@@ -694,7 +694,8 @@ the strong one is; the honest column is given for both.
    57 (18, 28); two mid and the strong 56 (18, 28); all mid and the strong 45 (8, 28), which
    is phones alone. As before, accuracy holds while one able phone comes, the mid members
    fall back to their number alone (28) whenever the strong phone is away, and the wait of
-   those who come grows from 15 s to 29 and 33 s. (All three mid members away: not run yet.)
+   those who come grows from 15 s to 29 and 33 s. All three mid members away: 55 (15, 31), with
+   a wait of 81 s, as on the first tasks.
 10. The audit repeats (two readers, both rules): the lazy phone is set aside after 7 to 25
     rounds and no honest phone is flagged in any season; the others' accuracy hardly moves
     whatever the member does (52 to 57 of 66 under one rule, 51 to 52 under the other); when
@@ -750,7 +751,15 @@ Two faults of different kinds are held (57 to 65 against 63 and 66). Two mid pho
 change figures cost 11 of 80. Two lazy phones of the three mid phones are not held (44): a second reader covers one lazy reader, and where both readers
 of a passage are lazy the fact is lost. So the rule's protection is against one fault of each
 kind; against two of a kind it needs a third reader or the audit, which sets a lazy phone aside
-within some rounds. The audit with two lazy phones at once is not tested yet.
+within some rounds.
+
+The audit with two lazy phones at once (merger-only with two readers, first tasks; the other
+four members' 80 questions): with everybody honest 61; with two of the three mid phones lazy
+and no audit 30; with the audit 51. Both lazy phones are set aside, after 12 and 13 rounds
+(later than a single lazy phone, since only passages shared with the one honest reader
+count), no honest phone is flagged, and the one honest mid phone then reads everything (the
+others wait 36 s against 28 s). So where two readers no longer cover, the audit is what
+brings the answers back.
 
 ## For Nimrod
 

@@ -402,3 +402,19 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: the two unfinished fills; the audit with two lazy phones; a third reader; then the
   paper: governance experiments complete, fresh check of every claim, and the closing
   materials for Nimrod (decisions, the text for Udi kept private).
+
+## 30 Dec, 10:30
+
+- Server: it reached GitHub again by itself at about 09:26 and took the push of the 29th
+  (2b79610); the apps restarted then. Nimrod's instruction of 08:40 stands: no push to main
+  this week. Backups go to nahil-wip.
+- Two faulty phones, finished: two phones that change figures 52 of 80 (63 honest); the audit
+  with two lazy phones brings 30 back to 51 (61 honest) and sets both aside after 12 and 13
+  rounds. RESULTS.md.
+- The repeat's last row (all three mid members away): 55 of 80, wait 81 s.
+- Paper draft (workspace), now 9 pages: subsections "Members Who Stay Away" (table over both
+  task sets) and "Duty and Audit"; the honest miss rates checked on the second set too.
+- Nothing left running on the server.
+- Next: a third reader against two lazy phones (optional); then the paper: abstract and
+  introduction to match the governance results, the contract paragraph for version three, the
+  fresh check of every claim; the closing notes for Nimrod.
