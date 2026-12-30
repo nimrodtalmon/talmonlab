@@ -380,3 +380,25 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: the audit seasons and the staying-away table on seeds 5 and 6; two faulty phones at
   once and a phone faulty part of the time; the fresh check of the paper's claims and the
   remaining reading (arXiv:2612.15580, classics); the text for Udi (private, for Nimrod).
+
+## 30 Dec, 07:30
+
+- Server: still cannot reach GitHub at 07:29 (twelve hours). Told Nimrod in the chat with the
+  mark that it needs him, not urgently: nothing of the research is blocked, only new versions
+  do not go up.
+- The repeat on seeds 5 and 6 is complete: the staying-away table and the audit seasons are in
+  RESULTS.md (points 9 and 10 of "The repeat on other tasks"). Everything repeats; the one
+  difference is that being set aside costs a member with a mid phone little on those tasks.
+- New: "Two faulty phones of six" under the rule with all three protections: two faults of
+  different kinds are held; two lazy mid phones are not (44 of 80 against 63).
+- Literature: read Yagubyan, arXiv:2612.15580 (sections 1 to 4 and 9 to 11); into the related
+  work of the paper draft and the ledger. The closest study of small-model coordination at
+  matched cost; its agents are copies of one model, and it agrees with our same-model finding.
+- A slip: a broad stop command of mine also stopped the chain of two-fault fills after its
+  first fill; noticed half an hour later and restarted. Nothing lost but time.
+- Running when the session ended: the fill for two phones that change figures (13 of 120) and
+  the no-mid-phones team on seeds 5 and 6 (72 of 80); what is done is kept.
+- Not pushed to main; backed up on nahil-wip.
+- Next: the two unfinished fills; the audit with two lazy phones; a third reader; then the
+  paper: governance experiments complete, fresh check of every claim, and the closing
+  materials for Nimrod (decisions, the text for Udi kept private).

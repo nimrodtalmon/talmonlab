@@ -733,6 +733,25 @@ So one reader with honest phones degrades gently in accuracy and steeply in wait
 accuracy rests on at least one willing able member, and half of the mid members' gain on one
 particular phone.
 
+### Two faulty phones of six, under the rule with all three protections (30 December, 07:30)
+
+First tasks (seeds 2 to 4). The other four members' 80 questions correct, beside the honest
+season on the same questions:
+
+| the two phones at fault | correct of 80 | all honest |
+|---|---|---|
+| a lazy mid phone and a mid phone that changes figures | 57 | 63 |
+| a mid phone that changes figures and the merging phone that changes figures | 60 | 66 |
+| a lazy mid phone and the merging phone that changes figures | 65 | 66 |
+| two lazy mid phones | 44 | 63 |
+| two mid phones that change figures | running | 63 |
+
+Two faults of different kinds are held (57 to 65 against 63 and 66). Two lazy phones of the
+three mid phones are not (44): a second reader covers one lazy reader, and where both readers
+of a passage are lazy the fact is lost. So the rule's protection is against one fault of each
+kind; against two of a kind it needs a third reader or the audit, which sets a lazy phone aside
+within some rounds. The audit with two lazy phones at once is not tested yet.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
