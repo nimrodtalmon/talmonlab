@@ -677,6 +677,35 @@ The same community and the same seasons on 80 tasks not used above. Records:
 Still to run on these tasks: the self-interested seasons, the merger-only rules, the audit,
 and the faulty merger.
 
+### How many members may stay away (30 December, 04:30)
+
+One reader (no-plan), the 120 tasks of seeds 2 to 4. Some members are self-interested and
+stay away from every call; the others are altruists and also serve those who stay away.
+
+| who stays away | correct of 120 | weak members' 40 | mid members' 60 | strong member's 20 | wait of those who come |
+|---|---|---|---|---|---|
+| nobody | 91 | 35 | 43 | 13 | 16 s |
+| one weak member | 91 | 35 | 43 | 13 | 16 s |
+| one mid member | 89 | 34 | 42 | 13 | 20 s |
+| the strong member | 84 | 35 | 36 | 13 | 13 s |
+| two mid members | 87 | 32 | 40 | 15 | 29 s |
+| one mid member and the strong | 84 | 35 | 36 | 13 | 18 s |
+| all three mid members | 83 | 30 | 39 | 14 | 81 s |
+| two mid members and the strong | 86 | 35 | 36 | 15 | 33 s |
+| all mid members and the strong (only weak phones come) | 65 | 15 | 36 | 14 | 39 s |
+| everybody (each phone alone) | 65 | 15 | 36 | 14 | |
+
+1. As long as one able phone comes, mid or strong, accuracy stays at 83 to 89 of 120. With
+   none it is at once that of phones alone (65).
+2. The weak members' gain (15 to 30 through 35 of 40) needs any one able phone. The mid
+   members' gain (36 to 39 through 43 of 60) needs the strong phone to merge: whenever it stays
+   away they are back at 36, their number alone.
+3. What the others lose when able members stay away is time: 16 s with all four able phones,
+   29 to 33 s with two or one mid phone left, 81 s when only the strong phone is left to read.
+So one reader with honest phones degrades gently in accuracy and steeply in wait; the swarm's
+accuracy rests on at least one willing able member, and half of the mid members' gain on one
+particular phone.
+
 ## For Nimrod
 
 1. Not Nahil, seen on the way: on talmonlab the apps appbot and uiagents follow branches of the
