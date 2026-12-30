@@ -495,3 +495,22 @@ studio desktop, and how a bot person joins a group in the app store.
 - The six-member fills for the lot were started and stopped to make room for the repeat (kept).
 - Nothing left running on the server. Not pushed to main; backed up on nahil-wip.
 - Next: the audit together with the lot; then the closing (summary, files, decisions).
+
+## 31 Dec, 01:30
+
+- The audit together with the lot, twelve members, two lazy phones: both set aside after 20
+  rounds each (22 and 25 under free taking), no honest phone, the others at 75 of 100 (lot
+  alone 68; honest 79). RESULTS.md, point 7; one sentence in the paper.
+- Contract: a fourth draft beside the third, `contract/v4/`: the asker assigns each piece to up
+  to two members (Assign in place of Take) and undertakes to do it by lot. It passes the python
+  tools here, the whole pipeline on the studio (certified, 25 displays, loads), and a run in a
+  live world of four persons (jobs nahil-048 to 054; the local world was stopped, 0 listeners).
+  CONTRACT-NOTES.md has the section. The studio's scratch copy now holds the fourth version as
+  Swarm; the third version's two files are kept there under calc\v3.
+- Paper: a short paragraph on the second draft in the contract section; the two outlook items
+  that are now done were removed. 11 pages, compiles clean.
+- Nothing left running on the server or the studio. Not pushed to main; backed up on nahil-wip.
+- Next: the closing. The summary for Nimrod (what a community should adopt, in order), a last
+  read of the whole paper from the top, the pull-request text brought up to the fourth draft,
+  the list of decisions (which contract draft goes to Udi is a new one), and the cleaning of
+  the relay repository and the studio's scratch at the week's end.

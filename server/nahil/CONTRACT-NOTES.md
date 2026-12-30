@@ -245,3 +245,34 @@ Studio jobs nahil-043 to nahil-047; the local server is stopped again.
 6. Still open: members do not learn that a question is closed (the asker can post the answer;
    an undertaking); the number of takers and of proposers as the group's choice; the agents
    themselves (a ward for each member, or a bot person); the request to Udi (name, owner).
+
+## Fourth version, a draft beside the third (31 December): the asker assigns the pieces
+
+Why: the experiments of 30 December (RESULTS.md, "Twenty-four members, and who reads together")
+found that when a free member takes the next piece, members who do no work are free first and
+end up as the two readers of the same pieces; dealing by lot with equal shares takes most of
+the damage back. The third version's clause 2 (Take) is free taking.
+
+1. The change, in `contract/v4/`: clause 2 is Assign in place of Take. The asker may assign a
+   piece of her question to a member who has the question and whom she has not barred, while
+   she has assigned it to fewer than two members. A result may be given for an assigned piece.
+   The lot itself is an undertaking of the asker (clause 8): she will assign by lot, the same
+   number to each member. Her agent draws it. It is not enforced, and it need not be: the
+   asker is the one who loses when two idle members read the same piece.
+2. It passes the python tools here (25 schemas, the 65 test cases the same) and the whole
+   pipeline on the studio's scratch copy (certified, 25 displays, compiles, loads; Groups
+   control as recorded). The record is `contract/v4/Swarm.cascade-record.txt`.
+3. Run in a live world with four persons (31 December; the outputs are `contract/v4/live-world-*.txt`):
+   a result for a piece not assigned is refused; Bob assigns a piece to Carol and to Dave; a
+   second assignment to Carol and a third reader (Alice) are refused; Carol's result is
+   accepted, Dave rejects it; Bar is accepted (form `bar(bob,carol)`; the long form with the
+   rejection's details is not an act and left Bob without a menu until the next run); a piece
+   of a new question is refused to the barred Carol and given to Dave; after Admit it is given
+   to Carol; after Answer no piece of the closed question is assigned. The act's form:
+   `assign(Member, Asker, Part, Question)`, proposed by the asker. The local world was stopped.
+   What it gives up:
+   a member can no longer take a piece on her own, so a piece assigned to a member who is away
+   waits; with the limit of two a third member cannot be assigned in her place. Whether the
+   limit should be the group's choice was already open.
+4. Which of the two goes to Udi, or both (free taking as one contract and the lot as one that
+   restricts it), is for Nimrod.

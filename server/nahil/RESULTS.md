@@ -872,6 +872,13 @@ others' questions: a sixth of the community, as before. Records in `results/gove
 6. For a community: hand out the reading by lot with equal shares, not by who is free first.
    The engine has the option (`assign: lot`, tests in `tests/test_core_engine.py`); the page on
    the server does not have it until the next push.
+7. The audit together with the lot (31 December, 01:30; twelve members, two lazy mid phones,
+   first set). Both lazy phones are set aside after 20 rounds each (22 and 25 under free
+   taking): under the lot a lazy phone's partner is honest more often, so the count that
+   convicts it fills sooner. No honest phone is set aside (the highest honest rate is 0.50, a
+   strong phone; with every phone honest the audit changes nothing). The others have 75 of 100
+   (the lot alone 68, the audit under free taking 79, every phone honest 79), and wait 33 s,
+   because with two phones set aside the slow strong phones hold a larger equal share.
 
 ## For Nimrod
 
@@ -882,7 +889,9 @@ Things that wait for a decision of his. Nothing here was done.
 2. The contract. The Swarm draft (third version, `contract/`) passes the whole pipeline and ran
    in a live world, on a scratch copy. Bringing it to Udi's repository is a pull request of a
    new contract: owner and directory, the name, and the timing are his to decide. A draft of
-   the pull request's text is ready (kept out of this repository; sent in the chat).
+   the pull request's text is ready (kept out of this repository; sent in the chat). Since 31 December
+   there is a fourth draft beside the third (`contract/v4/`, the asker assigns pieces by lot);
+   which of the two goes, or both, is his to decide too.
 3. The repository. Since 30 December no push to main, as he asked; the work is in local
    commits backed up on the branch nahil-wip, which the server does not follow. On his word:
    push to main (the server then restarts once), and delete nahil-wip (deleting was refused

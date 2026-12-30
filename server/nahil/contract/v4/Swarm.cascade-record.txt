@@ -1,0 +1,44 @@
+Swarm draft, fourth version: record of a full run of the project's pipeline (calculus/tools/cascade.py)
+Date: 31 December 2026 (the asker assigns the pieces, in place of free taking).
+Where: a scratch copy on the studio desktop (C:\claude\nahil), as for the third version.
+Control: Groups, run beside it; its interface-adopted.txt is the same as the one recorded in the project.
+
+--- cascade.py Groups Swarm
+Groups     certified; VMAT 15 displays; platform.vglp 7953 lines; platform.glp 5508 lines; platform.glp loads
+Swarm      certified; VMAT 25 displays; platform.vglp 8327 lines; platform.glp 5681 lines; platform.glp loads
+control: Groups interface-adopted same as recorded
+=== verdict.txt
+syntactically_grassroots
+
+=== verdict-term.sha256
+169626a7e378645ec19817ae313785ef270fc16892c804a0ebc3b2fe960dc12d
+
+=== interface-adopted.txt
+Interface pragmas
+Pieces: Bob [Piece] <part>
+Assigning: Bob [Assign] <carol>
+Results: Carol [Result] <find>
+Checking: Dave [Support] <part> [Reject] <part>
+Proposing: Carol [Propose] <reply>
+Barring: Bob [Bar] [Admit]
+Closing: Bob [Answer] <reply> <text> [Stop] <text>
+
+=== run.log
+load programs\tests\cascade_emit\calculus_swarm\platform.glp
+✓ Loaded: ../programs/tests/cascade_emit/calculus_swarm/platform.glp
+
+=== sha256
+d29e1363b6ef03044d290b972fd7992c67eb38f8a48cb44fd3a6a5b0e4a26616 *platform.vglp
+19a838a145d0b4de0322725585aababd179f27cb3c30651ff453c2c0466f45df *platform.glp
+18:Swarm:2 ■ | Assigning.
+19:Swarm:2 ■ Assign: assigned(Carol,Part,Text,Bob), reader(Bob,Carol,Part,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), piece(Bob,Part,Text), reader(Bob,<2,Part,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~reader(Bob,Carol,Part,Text) guarded by Bob.
+20:Swarm:3 ■ | Results.
+21:Swarm:3 ■ Result: result(Bob,Carol,Find,Part,Text), reported(Bob,Carol,Part,Text) <- assigned(Carol,Part,Text,Bob), ~closed(Bob,Text), ~reported(Bob,Carol,Part,Text) guarded by Carol.
+27:Swarm:6 ■ | Barring.
+28:Swarm:6 ■ Bar: barred(Bob,Carol) <- rejected(Bob,Dave,Carol,Find,Part,Text), ~barred(Bob,Carol) guarded by Bob.
+29:Swarm:6 ■ Admit: ~barred(Bob,Carol) <- barred(Bob,Carol) guarded by Bob.
+33:Swarm:8 ○ | Honest work.
+34:Swarm:8 ○ | Bob will assign the pieces by lot, the same number to each member.
+35:Swarm:8 ○ | Carol will do a piece assigned to her as well as her agent can, will report what it found, and will post her result to the group.
+36:Swarm:8 ○ | Dave will check a result against the question before he supports or rejects it.
+37:Swarm:8 ○ | Bob will answer with a reply that two members proposed, where there is one.

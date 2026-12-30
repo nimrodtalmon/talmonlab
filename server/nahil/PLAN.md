@@ -219,3 +219,8 @@ set). The engine has the option `assign: lot`. Still open, in this order: the au
 with the lot (twelve members; three fills of teams without the phones set aside); the lot in
 the community of six with one lazy phone (fills started and stopped, kept); the lot as a clause
 of the contract (today the contract's Taking clause is free taking). Then the closing as planned.
+
+Update, 31 Dec, 02:00: the audit together with the lot is done (RESULTS.md, point 7), and the
+lot is a clause of a fourth contract draft that passed the pipeline and a live world
+(CONTRACT-NOTES.md). Left of the list above: the lot in the community of six (low value).
+What remains is the closing.
