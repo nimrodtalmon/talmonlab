@@ -790,6 +790,12 @@ Twelve members with the same mix (4 weak, 6 mid, 2 strong phones), the 120 tasks
    passage; with two lazy phones in the group some passages get both. So at a fixed share of
    lazy members a larger community is less protected by a fixed number of readers, and it
    needs the audit, or more readers, more than a small one.
+4. The audit in the community of twelve, second reader, two lazy mid phones: both are set
+   aside, after 22 and 25 rounds, no honest phone is (the highest honest rate is the strong
+   phones', 0.46 to 0.57 against the limit of 0.9), and the others are back at 79 of 100, which
+   is the honest number, with a wait of 20 s against 17 s. In the community of six the audit
+   brought 30 back to 51 of 61, because one honest mid phone was left to read; with twelve
+   there are enough honest readers left and the recovery is full.
 
 ## For Nimrod
 

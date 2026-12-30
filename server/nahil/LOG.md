@@ -460,3 +460,18 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: the audit in the community of twelve (does it find two lazy phones there, and how
   fast); 24 members if cheap; then the closing: a last read of the whole paper, the summary,
   and the files for Saturday.
+
+## 30 Dec, 19:30
+
+- The audit in the community of twelve (second reader, two lazy mid phones): both set aside
+  after 22 and 25 rounds, no honest phone set aside, and the others back at the honest number
+  (79 of 100, from 65). RESULTS.md, "A community of twelve", point 4; one sentence in the paper.
+- The whole governance and contract part of the compiled paper read through once: two small
+  corrections (which seasons the audit counts refer to; the asker's pronoun in the contract
+  section made the same as elsewhere). Writing rules checked by search (if-then, dashes,
+  section openings): clean.
+- Nothing left running on the server. Not pushed to main; backed up on nahil-wip.
+- Next: optional research is done unless something comes up (24 members only if cheap). The
+  closing: the summary for Nimrod with what a community should adopt, the paper as it stands,
+  the private pull-request text, the list of decisions; cleaning the workspace notes so a new
+  session can pick up.
