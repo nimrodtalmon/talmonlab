@@ -705,3 +705,31 @@ studio desktop, and how a bot person joins a group in the app store.
 - Server idle, models asleep; nothing left running. Not pushed to main; backed up on nahil-wip.
 - Next: the closing (Hebrew summary, the paper's last read, cleaning of the relay repository
   and the studio's scratch).
+
+## 31 Dec, 22:50
+
+- Research, the one open repeat: the lot with the strong phones only merging, on the second
+  set (four seasons of 80 jobs, twelve and twenty-four members, honest and with a sixth lazy).
+  Both sets together, others' correct of 166: honest 126 and 127 (free taking 131 and 129, the
+  full lot 132 and 129); with lazy phones 115 and 112 (free taking 109 and 99, the full lot 118
+  and 122). Wait 19 s and 13 s, as under free taking; work 68 against 80 and 91. So it takes the
+  lot's price away and keeps part of its protection: with lazy phones, against free taking 51
+  tasks gained and 32 lost over the two sizes (p = 0.05), against the full lot 23 and 36
+  (p = 0.12). RESULTS.md point 8 of the section on twenty-four members is rewritten with both
+  sets, and point 5 of "What a community should adopt". Season records added to
+  results/governance12 and governance24.
+- Paper: read from start to end against the tables (every row sum and every paired count that
+  the text states adds up; the audit's limit matches the code). One short paragraph added on
+  the result above; the p-values tied to their words. 11 pages.
+- Found in the read: the section on the contract cites nothing for grassroots contracts. The
+  public paper is Golike, Lewis-Pye, and Shapiro, "Formalising and implementing grassroots
+  social contracts: from legal text to grassroots platforms" (arXiv:2609.06231; found as
+  reference 37 of Shapiro's paper on grassroots currencies). arXiv could not be opened from
+  the session tonight (the fetch service's limit, twice), so nothing was cited. To do in a
+  next session: read it, and Cardelli, Orgad, Shahaf, Shapiro, and Talmon, "Digital social
+  contracts" (arXiv:2005.06261), and cite what the section rests on.
+- "For Nimrod" in RESULTS.md brought up to date (the paper's pages, the live room, the missing
+  citation). A draft of the Hebrew closing summary is written (private, with the paper).
+- Server: the models were woken for the seasons and go to sleep by themselves; nothing left
+  running. Not pushed to main; backed up on nahil-wip.
+- Next: the two papers to read and cite; the closing summary's last form; the cleaning list.

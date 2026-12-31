@@ -893,12 +893,26 @@ others' questions: a sixth of the community, as before. Records in `results/gove
    jobs and then free taking is as good as an honest community. In twelve alone the lot against
    free taking, with lazy phones and no audit, is 23 tasks against 14 (p = 0.19); the clear
    effect is in twenty-four and in the pooled count.
-8. The lot with the strong phones only merging (`readers_max: 2`), first set only. It takes the
-   lot's price away: honest wait 19 s in twelve and 13 s in twenty-four (27 and 17 with the
-   strong phones reading), work 68 phone-seconds (91), others' correct 75 and 76 of 100 (79 and
-   79). With a sixth lazy it protects like the lot in twelve (67; lot 68; free taking 65) and
-   less in twenty-four (67; lot 76; free taking 61), since the lazy phones are then a third of
-   the readers. One set; an indication, not a finding.
+8. The lot with the strong phones only merging (`readers_max: 2`), on both sets since 31
+   December evening (the second set repeated the first). Others' correct of 166, in twelve
+   and in twenty-four members:
+
+   | | honest, 12 | honest, 24 | a sixth lazy, 12 | a sixth lazy, 24 | wait (s), honest | work, honest |
+   |---|---|---|---|---|---|---|
+   | free taking | 131 | 129 | 109 | 99 | 17 and 13 | 80 |
+   | lot, every able phone reads | 132 | 129 | 118 | 122 | 26 and 17 | 91 |
+   | lot, the strong only merge | 126 | 127 | 115 | 112 | 19 and 13 | 68 |
+
+   It takes the lot's price away: the wait of free taking and the least work of the three.
+   With every phone honest it is a little lower: over the two sizes, 4 tasks gained and 11
+   lost against free taking (p = 0.12), and 5 gained and 13 lost against the lot with every
+   able phone reading (p = 0.10).
+   With a sixth lazy it stands between the two: against free taking 51 tasks gained and 32
+   lost over the two sizes (p = 0.05), against the lot with every able phone reading 23 gained
+   and 36 lost (p = 0.12). The lazy phones are then a third of the readers and not a quarter.
+   Each set alone shows the same order in twenty-four (67, 76, 61 of 100 and 45, 46, 38 of
+   66); in twelve the three are close on the first set (67, 68, 65) and ordered on the second
+   (48, 50, 44).
 
 ### What a community should adopt, as the results stand (31 December)
 
@@ -919,7 +933,8 @@ In the order of how sure the results are.
 5. Hand out the reading by lot with equal shares, at least until the audit has had time to
    work (some tens of jobs), and in a large community. Free taking lets idle phones gather on
    the same passages. The price is a longer wait; letting the strong phones only merge takes
-   the price away and some of the protection with it (one set).
+   the price away and part of the protection with it (with a sixth lazy, 227 of 332 against
+   240 under the full lot and 208 under free taking).
 6. If a phone may alter what it reports, add the check of findings and a second final answer.
    All three protections together held against every single fault (126 to 130 against 132
    honest), at 2.2 times the work and twice the wait. A second reader alone makes that fault
@@ -950,9 +965,13 @@ Things that wait for a decision of his. Nothing here was done.
    commits backed up on the branch nahil-wip, which the server does not follow. On his word:
    push to main (the server then restarts once), and delete nahil-wip (deleting was refused
    from the work session, so it may need him or a session with that right).
-4. The paper. A draft is in the work session (10 pages; sent in the chat). To decide: where it
-   goes (Overleaf, which venue), who is on it, and which papers of the lab to cite.
-5. The page. It runs the version of 29 December. The governance results are not in it. The
-   next real step for the product is phones of real people; nothing of that was started.
+4. The paper. A draft is in the work session (11 pages; sent in the chat). To decide: where it
+   goes (Overleaf, which venue), who is on it, and which papers of the lab to cite. The
+   section on the contract has no citation yet for grassroots contracts: the public paper
+   (Golike, Lewis-Pye, and Shapiro, arXiv:2609.06231) could not be opened from the work
+   session on 31 December, and nothing is cited that was not read.
+5. The page. The experiments page runs the version of 29 December; the governance results are
+   not in it. A live room for real phones is built and tested with browsers (LIVE.md) and is
+   not on the server: it goes there with the one push of point 3, when he says so.
 6. The studio desktop holds scratch files of this week under `C:\claude\nahil`, and the relay
    repository holds this week's jobs and results; both can be cleaned.
