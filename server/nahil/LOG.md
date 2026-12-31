@@ -575,3 +575,34 @@ studio desktop, and how a bot person joins a group in the app store.
   strong member of the room (its own model servers), so that a room of phones has a strong
   merger; (3) the instructions for Saturday; (4) the contract's screens and the written proposal
   for the missing piece of the platform; (5) the closing.
+
+## 31 Dec, 07:30 (server clock; the scheduled session)
+
+- The lab's machine as a member of the live room ("lab", the strong model): a live job may
+  include it (on by default, a box on the ask tab). It wakes the model servers and waits for
+  them up to five minutes; if they do not wake, the job runs without it and says so.
+- The room's rules follow who is there: mid phones read when there are any, otherwise the weak
+  ones; a strong one only writes the final answer when anybody else can read. So in a room of
+  phones with the lab's machine the phones read and the lab's machine writes the answer (the
+  experiments' "lead" step, the largest single gain).
+- Two real-model phones at once on this machine (headless Chrome, the small model, one CPU
+  thread each): 16 readings side by side, then the answer; 223 s real, 228 s on the simulated
+  clock. The answer was wrong (5360 for 5490): a small model writing the final answer, as in
+  the experiments.
+- On the studio desktop, with real Chrome and the models taken from Hugging Face as a phone
+  would (jobs nahil-055 to 059; all stopped, 0 listeners): the small model joined in about 80 s
+  (64 tokens a second writing), and the mid model, a 2.8 GB file, loaded in the browser in
+  under four minutes (55 a second). Asked without the lab's machine: "17 plus 25" gave 42 in
+  2 s, and three samples of eight documents were all answered right (15, 101, 39), each in 5 s,
+  read and written by the mid model while the small one rested, as the rules say.
+  So the whole path works in a real browser: page, library, model from Hugging Face under the
+  isolation headers, joining, work side by side, answer.
+- Not tested, and cannot be from here: a real phone (memory, speed, heat, the screen going
+  off), Safari on an iPhone, the lab's sign-in on talmonlab, the lab's machine with its real
+  model inside a live job (its code path is the one stage 0 uses).
+- Left on the studio's scratch folder: the two browser profile folders with the models
+  (chrome-ann 1.2 GB, chrome-bo 5.5 GB), kept for the next test; to delete at the week's end.
+- 234 tests pass. Not pushed to main; backed up on nahil-wip.
+- Next: (1) the phone reports its real speeds with every call, so the simulated clock follows
+  (it said 33 s where the real time was 5 s); (2) the instructions for Saturday; (3) the
+  contract's screens and the proposal for the platform's missing piece; (4) the closing.
