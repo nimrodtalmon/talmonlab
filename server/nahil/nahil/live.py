@@ -34,7 +34,7 @@ class _Call:
 class Room:
     """The phones that are here now. All methods are safe to call from several threads."""
 
-    def __init__(self, call_timeout_s=300.0, stale_s=45.0, clock=time.time):
+    def __init__(self, call_timeout_s=300.0, stale_s=30.0, clock=time.time):
         self.call_timeout_s = float(call_timeout_s)
         self.stale_s = float(stale_s)
         self.clock = clock
@@ -110,6 +110,12 @@ class Room:
             self.cond.notify_all()
             return True
 
+    def beat(self, pid, token):
+        """The phone says it is still here (its page does so every few seconds, also while its
+        model is busy with a call)."""
+        with self.cond:
+            self._rec(pid, token)["seen"] = self.clock()
+
     def leave(self, pid, token):
         with self.cond:
             self._rec(pid, token)
@@ -164,10 +170,14 @@ class Room:
             return call
 
     def collect(self, pid, call):
-        """Wait for a call's reply. A phone that does not answer in time is dropped."""
-        if not call.event.wait(self.call_timeout_s):
-            with self.cond:
-                self._drop(pid, "the phone did not answer in time")
+        """Wait for a call's reply. A phone that stops saying it is here, or that holds a call
+        for too long, is dropped, and the call fails."""
+        end = self.clock() + self.call_timeout_s
+        while not call.event.wait(0.5):
+            self.sweep()
+            if self.clock() >= end:
+                with self.cond:
+                    self._drop(pid, "the phone did not answer in time")
         if call.reply is None:
             raise Gone("phone %s: %s" % (pid, call.error or "no answer"))
         return call.reply

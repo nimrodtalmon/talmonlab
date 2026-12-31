@@ -93,6 +93,27 @@ class RoomTest(unittest.TestCase):
             LiveModel(room).chat("phone:" + a, [{"role": "user", "content": "hello"}])
         self.assertEqual(room.population(), [])
 
+    def test_a_busy_phone_that_says_it_is_here_is_kept(self):
+        t = [1000.0]
+        room = Room(stale_s=10.0, clock=lambda: t[0])
+        pid, tok = room.join("ann", "tiny", "mid", 20.0, 200.0, device="x")
+        room.submit(pid, [{"role": "user", "content": "hello"}], 8, 0, 0.0)
+        self.assertIsNotNone(room.next(pid, tok, wait_s=0))
+        for _ in range(5):                  # a long call: 40 s, with a sign of life every 8 s
+            t[0] += 8
+            room.beat(pid, tok)
+            self.assertEqual(len(room.population()), 1)
+        t[0] += 11                          # then silence
+        self.assertEqual(room.population(), [])
+
+    def test_a_phone_that_goes_quiet_fails_its_call_soon(self):
+        room = Room(call_timeout_s=60.0, stale_s=0.6)
+        pid, tok = room.join("ann", "tiny", "mid", 20.0, 200.0, device="x")
+        t0 = time.time()
+        with self.assertRaises(Gone):
+            LiveModel(room).chat("phone:" + pid, [{"role": "user", "content": "hello"}])
+        self.assertLess(time.time() - t0, 3.0)
+
     def test_a_phone_that_stops_asking_is_swept(self):
         t = [1000.0]
         room = Room(stale_s=10.0, clock=lambda: t[0])

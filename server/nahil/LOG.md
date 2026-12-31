@@ -538,3 +538,40 @@ studio desktop, and how a bot person joins a group in the app store.
   19:30), sending the paper and the pull-request text then, and cleaning the relay repository
   and the studio's scratch. If a session has time before that: the repeat of point 8 on the
   second set, or the lot in the community of six.
+
+## 31 Dec, 07:10 (Nimrod in the chat; ran until about 09:30)
+
+- Nimrod asked for the bottom line and then whether there is a grassroots contract with
+  screens, an explanation, and an easy way for people to put simple models on their phones:
+  "this is critical too". The honest answer was no. His decision: build locally, get everything
+  ready, he will try to run it on Saturday. PLAN.md has the new priority and its parts.
+- Built the live room, first working version (all local; nothing pushed to main):
+  1. `nahil/live.py`: a room that phones join, and a model backend that sends each call to
+     the phone that is to make it. A phone says it is alive every few seconds; a quiet phone is
+     dropped within 30 s and its job starts again with the phones that are left.
+  2. Engine: dealt reading is handed to a backend that can take many calls at once, so real
+     phones work side by side. Nothing changes for the simulated models (all old tests pass).
+  3. Server: /api/phone/join, next, done, beat, leave; /api/room, /api/room/ask,
+     /api/room/sample; a runner of its own for live jobs; the page /phone and the library under
+     /lib. Live jobs run under the recommended rules (strongest merges, weakest do not read,
+     two readers, by lot).
+  4. `phone.html`: sign in, choose a model, download it into the browser, measure the phone's
+     speed, join, work; see who is in the room; ask (own text, or a ready sample); a short
+     explanation. Hebrew, three tabs, boxes of fixed height.
+  5. The library that runs the model in the browser is wllama 4.1.0 (llama.cpp in WebAssembly,
+     WebGPU where there is one), copied into `lib/wllama` (26 MB with the Safari build), so the
+     page depends on nothing outside but the model file on Hugging Face.
+- Checked for real, here: a headless Chrome on this machine downloaded the small model (Qwen3.5
+  0.8B, 563 MB), loaded it, measured itself (about 23 tokens a second reading, 8 writing, one
+  CPU thread), joined, and answered through the whole chain: "17 plus 25" gave 42 in 18 s; a
+  sample of eight documents gave the right answer (755) in 196 s, and the simulated clock said
+  195 s. Two stand-in phones did 16 readings side by side in 1 s. 232 tests pass.
+- What a phone's browser can hold: the small model. The mid and strong models are 2.8 and 3 GB
+  files; they are for a laptop's browser, which joins from the same page. A room of phones
+  alone therefore gives speed and not accuracy (the experiments' "fast"); the accuracy gain
+  needs one stronger machine in the room. To say plainly to Nimrod.
+- Next, in this order: (1) two or more real-model phones at once here, and the mid model in a
+  browser; pictures of every screen at phone size and fixes; (2) the lab's server itself as a
+  strong member of the room (its own model servers), so that a room of phones has a strong
+  merger; (3) the instructions for Saturday; (4) the contract's screens and the written proposal
+  for the missing piece of the platform; (5) the closing.

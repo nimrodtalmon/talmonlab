@@ -920,7 +920,7 @@ def phone_join(name, req):
 
 
 def phone_call(req, what):
-    """next | done | leave, from a phone that is in the room."""
+    """next | done | beat | leave, from a phone that is in the room."""
     r = room()
     pid, token = str(req.get("phone") or ""), str(req.get("token") or "")
     try:
@@ -928,6 +928,9 @@ def phone_call(req, what):
             return {"call": r.next(pid, token, wait_s=20.0)}
         if what == "leave":
             r.leave(pid, token)
+            return {"ok": True}
+        if what == "beat":
+            r.beat(pid, token)
             return {"ok": True}
         ok = r.done(pid, token, str(req.get("id") or ""), text=req.get("text"),
                     prompt_tokens=int(req.get("prompt_tokens") or 0),
@@ -1616,7 +1619,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.jsend(200, {"id": job["id"]})
         if path == "/api/phone/join":
             return self.jsend(200, phone_join(name, req))
-        if path in ("/api/phone/next", "/api/phone/done", "/api/phone/leave"):
+        if path in ("/api/phone/next", "/api/phone/done", "/api/phone/beat", "/api/phone/leave"):
             return self.jsend(200, phone_call(req, path.rsplit("/", 1)[1]))
         if path == "/api/room/ask":
             req = dict(req, constitution=None)

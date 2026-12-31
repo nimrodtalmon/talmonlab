@@ -52,7 +52,7 @@ textarea { resize: none; display: block; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.weak { background: var(--weak); } .dot.mid { background: var(--mid); } .dot.strong { background: var(--strong); }
 /* my phone: one box of a fixed height, whatever stage it is in */
-.stage { height: 250px; display: flex; flex-direction: column; }
+.stage { height: 290px; display: flex; flex-direction: column; }
 .models { display: grid; gap: 6px; }
 .models button { font: inherit; text-align: start; background: var(--card); color: var(--text); border: 1px solid var(--line);
   border-radius: 10px; padding: 7px 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
@@ -67,7 +67,7 @@ textarea { resize: none; display: block; }
 .nums b { display: block; font-size: 1.3rem; }
 .nums span { font-size: .8rem; color: var(--muted); }
 /* the room */
-.room { height: 250px; overflow-y: auto; padding: 0; }
+.room { height: 220px; overflow-y: auto; padding: 0; }
 .prow { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: .92rem; }
 .prow:last-child { border-bottom: 0; }
 .prow b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -137,8 +137,8 @@ textarea { resize: none; display: block; }
           <div class="big" id="doing">מחכה לעבודה</div>
           <div class="nums">
             <div><b id="nDone">0</b><span>קטעים שעשיתי</span></div>
-            <div><b id="nRead" class="ltr">0</b><span>מילים בשנייה, קריאה</span></div>
-            <div><b id="nWrite" class="ltr">0</b><span>מילים בשנייה, כתיבה</span></div>
+            <div><b id="nRead" class="ltr">0</b><span>מהירות קריאה</span></div>
+            <div><b id="nWrite" class="ltr">0</b><span>מהירות כתיבה</span></div>
           </div>
         </div>
         <p class="line" id="inNote">השאירו את הדף פתוח והמסך דולק.</p>
@@ -183,6 +183,7 @@ textarea { resize: none; display: block; }
       <p>הטלפון החזק ביותר כותב את התשובה מכל מה שנמצא. טלפונים חלשים לא קוראים כשיש חזקים מהם.</p>
       <p>השרת של המעבדה רק מעביר את הקטעים בין הטלפונים. המודלים עצמם רצים רק על הטלפונים.</p>
       <p>הכללים האלה נבחרו בניסויים: הם נתנו את התשובות הטובות ביותר וההגנה הטובה ביותר מטלפון שלא עובד.</p>
+      <p>המהירות נמדדת כשהטלפון מצטרף, במילים בשנייה. לפיה הנחיל יודע כמה זמן כל טלפון צריך.</p>
       <p>טלפון רגיל מתאים למודל הקטן. המודלים הגדולים מתאימים למחשב נייד, שגם הוא יכול להצטרף מהדף הזה.</p>
     </div>
   </section>
@@ -412,6 +413,9 @@ textarea { resize: none; display: block; }
     $('nRead').textContent = Math.round(read * 0.75); $('nWrite').textContent = Math.round(write * 0.75);
     $('nDone').textContent = S.done;
     setStage('in'); keepAwake(); loadRoom();
+    if (!S.beat) S.beat = setInterval(function () {      // a sign of life, also while the model is busy
+      if (S.phone) api('api/phone/beat', { phone: S.phone, token: S.token }, 8000);
+    }, 8000);
     work();
   }
 
