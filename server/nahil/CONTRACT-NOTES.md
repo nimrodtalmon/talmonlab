@@ -276,3 +276,26 @@ the damage back. The third version's clause 2 (Take) is free taking.
    limit should be the group's choice was already open.
 4. Which of the two goes to Udi, or both (free taking as one contract and the lot as one that
    restricts it), is for Nimrod.
+
+## The contract's screens (31 December)
+
+1. The project's own app page draws the fourth draft: four phones, every act of the contract
+   as a button (Piece, Assign, Result, Support, Reject, Propose, Bar, Admit, Answer, Stop, and
+   the acts of Groups it extends), each phone showing what was refused and why. Run here with
+   the project's site server on a scratch copy; two pictures in `contract/v4/pictures/`
+   (at the start; after Bob assigned a piece to Carol and Dave and a third assignment was
+   refused). The whole pipeline also runs in the work session now (Dart 3.14.1 fetched), with
+   the same result as on the studio: certified, 25 displays, 8327 and 5681 lines.
+2. The page shows buttons and refusals, and not the lists a member needs (the questions, the
+   pieces and who has them, my pieces): in today's project those belong to the UI layer
+   (programs/gce/ui: a UI structure and a UI style per app, compiled to NAME.ui.json and drawn
+   by the app's general renderer).
+3. The UI layer's tools accept the contract. The mechanical UI structure ("what a machine
+   writes for any contract") compiles with the contract's platform: complete (every act is
+   offered) and visible (every fact is shown), 14 warnings. Files: `contract/v4/ui/`.
+   It is, in the tool's own words, complete and visible and not pleasant; a written structure
+   (start screen: my groups; a group: its questions; a question: its pieces, results, and
+   proposed replies; my work: the pieces assigned to me) is the next step.
+4. A fault met on the way, in what Nimrod owns (GCE): `programs/gce/ui/tools/mechanical.js`
+   asks for `../ui.js`, and the file is beside it (`./ui.js`); run as it stands it stops with
+   "Cannot find module". One line. Not reported anywhere; for Nimrod's return.

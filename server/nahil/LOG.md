@@ -625,3 +625,20 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: the contract's own lines for its look, tabs, and the standing request; its screens as
   the project's renderer draws them, on the studio; then the Hebrew instructions for Saturday
   and the closing summary.
+
+## 31 Dec, 10:30
+
+- The contract's screens. The project's own app page (the site's live app, four phones) runs
+  the fourth draft here: Dart was fetched into the work session, the pipeline gives the same
+  result as on the studio, and the page shows every act as a button and each refusal with its
+  reason. Two pictures kept in `contract/v4/pictures/`.
+- The UI layer (programs/gce/ui, Nimrod's): its tools read the contract, and the mechanical UI
+  structure compiles with the platform, complete and visible. Kept in `contract/v4/ui/`.
+  A written, pleasant structure is next. One fault found in the tools (a wrong path in
+  mechanical.js), noted in CONTRACT-NOTES.md for Nimrod.
+- On the studio a picture attempt hung (headless Chrome with --screenshot on a page that keeps
+  polling), the relay ran the server job twice after the timeout, and both were stopped
+  (jobs nahil-060 to 063; 0 listeners). The pictures are taken here instead, with a driver.
+- Nothing left running here or on the studio. Not pushed to main; backed up on nahil-wip.
+- Next: the written UI structure and style for Swarm; the Hebrew instructions for Saturday;
+  the closing summary. If time: three or four real-model browser phones at once on the studio.
