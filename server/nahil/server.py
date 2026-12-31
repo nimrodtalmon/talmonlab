@@ -1576,8 +1576,11 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.post(path)
         except Refuse as e:
-            self.jsend(e.code, {"error": e.msg})
-        except (BrokenPipeError, ConnectionResetError):
+            try:
+                self.jsend(e.code, {"error": e.msg})
+            except ConnectionError:         # the asker has gone; nothing to tell and nothing wrong
+                pass
+        except ConnectionError:
             pass
         except Exception as e:
             error("request %s %s: %r" % (method, self.path[:80], e))
@@ -1599,6 +1602,12 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path == "/phone" and self.path.split("?")[0].endswith("/"):
+            # the page's links are relative, so "phone/" would look for everything one level down
+            self.send_response(302)
+            self.send_header("Location", "../phone")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
         if path in ("/phone", "/phone.html"):
             with open(os.path.join(HERE, "phone.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8", isolate=True)

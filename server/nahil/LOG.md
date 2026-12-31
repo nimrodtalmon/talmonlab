@@ -683,3 +683,25 @@ studio desktop, and how a bot person joins a group in the app store.
   adopt, what is not known, the decisions), a last read of the whole paper, the cleaning of
   the relay repository and the studio's scratch. If a session has spare time before that:
   pictures of the live page's less common states (download, failure, the lab's machine waking).
+
+## 31 Dec, 19:50
+
+- A check with the engine of Safari, which was on the untested list: WebKit (Playwright's Linux
+  build, reports Safari 27.2) with an iPhone's screen size, against a local server and the
+  real small model. It downloaded the model, stored it, loaded it (no WebGPU, two threads),
+  joined, and alone read eight passages and wrote a sample job's answer, right, 170 s real
+  against 172 s simulated. The page looks as it should there.
+- Found by it: in a window with no storage (WebKit without a profile; a private window in a
+  real browser) the library failed at once with an unclear error. The page now checks first
+  and says to open an ordinary window.
+- Two small things: the server no longer writes an error when it answers a phone that has
+  already gone; "phone/" with a slash goes to "phone" (the page's links are relative).
+  237 tests pass.
+- The sign-in of the phone page is the same call as the experiments page's
+  (`../llm/api/login`, the same stored key), read side by side; so it is off the untested list.
+- LIVE.md and the Saturday instructions (private, Hebrew) updated: what was tested, the
+  private-window message. Still not tested and said so: a real phone, a real iPhone (memory),
+  the lab's machine with its real model inside a live job.
+- Server idle, models asleep; nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: the closing (Hebrew summary, the paper's last read, cleaning of the relay repository
+  and the studio's scratch).

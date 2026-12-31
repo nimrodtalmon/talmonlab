@@ -733,6 +733,12 @@ class ServerTest(unittest.TestCase):
         code, _ = self.call("lib/../server.py")
         self.assertEqual(code, 404)
 
+    def test_the_phone_page_with_a_slash_goes_to_the_page(self):
+        with OPENER.open(self.base + "phone/", timeout=30) as r:      # the opener follows the redirect
+            self.assertEqual(r.status, 200)
+            self.assertTrue(r.geturl().endswith("/phone"))
+            self.assertIn(b"lib/wllama", r.read())
+
     def test_the_room_needs_a_member(self):
         self.assertEqual(self.call("api/room")[0], 403)
         self.assertEqual(self.call("api/phone/join", None, {"model": "qwen3.5-0.8b"})[0], 403)

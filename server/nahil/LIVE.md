@@ -66,9 +66,16 @@ simulated swarm only.
    job, two of four right (a small model writing the answer). One closed two seconds into a
    job: it was dropped and the job finished with the two that were left, in 38 s. A device
    that had the model already joined in 10 to 15 s.
-4. Not tested: a real phone (memory, heat, speed, the screen switching off), Safari and the
-   iPhone, the lab's sign-in on the real server, the lab's machine with its real model inside
-   a live job (the same code path as the simulated swarm's jobs).
+4. WebKit, the engine of Safari (a Linux build that reports Safari 27.2, with an iPhone's screen
+   size, no WebGPU, two threads): the small model downloaded, was stored, loaded, and the
+   device joined (19 tokens a second reading, 5 writing, on this slow machine). Alone in the
+   room it read eight passages and wrote the answer of a sample job, right, in 170 s real
+   against 172 s simulated. In a window with no storage (as a private window gives) the model
+   cannot be kept; the page now says so before it downloads anything.
+5. Not tested: a real phone (memory, heat, speed, the screen switching off), a real iPhone
+   (WebKit on a desktop is not iOS: the memory a tab may take is what is not known), the lab's
+   machine with its real model inside a live job (the same code path as the simulated swarm's
+   jobs). The sign-in is the same call as the experiments page's, which works on the server.
 
 ## Putting it on the server
 
@@ -83,8 +90,9 @@ Everything is on the branch `nahil-wip`. Main moves only when Nimrod says so (31
 ## When something fails
 
 1. "The model did not load": too little memory or a broken download. Try again; on a phone
-   close other tabs and apps; on an iPhone update the system (the page needs Safari 26).
+   close other tabs and apps; on an iPhone update the system (an old Safari may not run it).
 2. "Not enough free space": the browser needs the model's size free on the device.
+   "The browser does not let the page keep the model": a private window; open an ordinary one.
 3. A job stays on "the lab's machine is waking": it waits five minutes at most and then runs
    without it. Asking with the box unticked skips it.
 4. The answer is wrong while only small models are in the room and the lab's machine is off:

@@ -362,6 +362,16 @@ label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
     return { text: msg.content || '', usage: r.usage || {}, timings: r.timings || {}, secs: secs };
   }
 
+  // The model is kept in the browser's own file store for this site. A private window gives none.
+  async function canStore() {
+    try {
+      var d = await navigator.storage.getDirectory();
+      await d.getFileHandle('nahil-probe', { create: true });
+      await d.removeEntry('nahil-probe');
+      return true;
+    } catch (e) { return false; }
+  }
+
   async function ensureModel(m) {
     if (S.loaded === m.id) return;
     if (Q.get('stub')) { S.wllama = stubModel(); S.loaded = m.id; return; }   // tests of the page without a model
@@ -395,6 +405,9 @@ label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
     S.stop = false;
     setStage('load');
     $('loadTitle').textContent = 'מוריד את המודל'; $('loadBar').style.width = '0%'; $('loadNote').textContent = '';
+    if (!Q.get('stub') && !(await canStore())) {
+      return fail('הדפדפן לא נותן לדף לשמור את המודל. זה קורה בחלון פרטי (גלישה בסתר): פתחו את הדף בחלון רגיל.');
+    }
     try {
       await ensureModel(m);
     } catch (e) {
