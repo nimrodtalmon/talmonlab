@@ -129,6 +129,23 @@ class RoomTest(unittest.TestCase):
             LiveModel(room).chat("phone:" + pid, [{"role": "user", "content": "hello"}])
         self.assertLess(time.time() - t0, 3.0)
 
+    def test_a_request_left_waiting_is_no_sign_of_life(self):
+        room = Room(stale_s=0.6)
+        pid, tok = room.join("ann", "tiny", "mid", 20.0, 200.0, device="x")
+        got = []
+        t = threading.Thread(target=lambda: got.append(self._next(room, pid, tok)), daemon=True)
+        t.start()                           # the phone's request waits on, and the phone is gone
+        time.sleep(1.0)
+        self.assertEqual(room.population(), [])
+        t.join(3)
+
+    @staticmethod
+    def _next(room, pid, tok):
+        try:
+            return room.next(pid, tok, wait_s=2.0)
+        except KeyError:
+            return "dropped"
+
     def test_a_phone_that_stops_asking_is_swept(self):
         t = [1000.0]
         room = Room(stale_s=10.0, clock=lambda: t[0])

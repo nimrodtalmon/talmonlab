@@ -662,3 +662,24 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: a last pass over the live page on a small screen (two or three more states pictured);
   three or four real browser phones at once on the studio; then the closing summary, the
   paper's last read with the live room mentioned in its outlook, and the cleaning.
+
+## 31 Dec, 16:30
+
+- Four real browser phones at once on the studio (jobs nahil-064 to 067; all stopped, 0
+  listeners): with the mid model in the room it reads and writes, 4 to 5 s a job, right; three
+  small ones alone read side by side and one writes, 7 to 8 s a job, two of four right; a
+  browser closed two seconds into a job was dropped and the job finished without it.
+  A device that already has its model joins in 10 to 15 s. Real calls corrected the mid
+  device's measured speed after its first job (simulated 26 s against 5 s real, then 5 against 4).
+- A fault found by this and fixed: a phone that had gone left its waiting request on the
+  server, and the request kept counting as a sign of life for up to 20 s more, so the phone was
+  dropped after about 50 s and not 30. Now only what the phone itself sends counts. Test added;
+  236 pass.
+- Paper: one paragraph in the outlook on the live room and its first test. LIVE.md updated.
+- The studio's scratch holds five browser profile folders (6.6 GB together) to delete at the
+  week's end, with the rest of the scratch files.
+- Not pushed to main; backed up on nahil-wip.
+- Next: the closing. The Hebrew summary for Saturday (what there is, what a community should
+  adopt, what is not known, the decisions), a last read of the whole paper, the cleaning of
+  the relay repository and the studio's scratch. If a session has spare time before that:
+  pictures of the live page's less common states (download, failure, the lab's machine waking).

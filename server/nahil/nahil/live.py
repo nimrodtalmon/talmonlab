@@ -75,9 +75,11 @@ class Room:
         """The phone's next call, or None after wait_s with nothing to do."""
         end = self.clock() + wait_s
         with self.cond:
+            # Seen when it asks, and not while it waits here: a phone that has gone away leaves
+            # its waiting request behind, and that must not count as a sign of life.
+            self._rec(pid, token)["seen"] = self.clock()
             while True:
                 rec = self._rec(pid, token)
-                rec["seen"] = self.clock()
                 if rec["current"] is not None:      # asked again without reporting: give it again
                     return rec["current"].body
                 if rec["queue"]:

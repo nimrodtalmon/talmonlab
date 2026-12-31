@@ -60,9 +60,15 @@ simulated swarm only.
 2. Real Chrome on the studio desktop (20 cores, an RTX card), models from Hugging Face: the
    small model joined in about 80 s, the mid model (2.8 GB) loaded in under four minutes; three
    sample jobs read and answered by the mid model, all right, 5 s each.
-3. Not tested: a real phone (memory, heat, speed, the screen switching off), Safari and the
+3. Four real Chrome windows at once on the studio (three with the small model, one with the
+   mid model). With all four: the mid one reads and writes, 4 to 5 s a job, two of two right.
+   The three small ones alone: 16 readings side by side and one of them writing, 7 to 8 s a
+   job, two of four right (a small model writing the answer). One closed two seconds into a
+   job: it was dropped and the job finished with the two that were left, in 38 s. A device
+   that had the model already joined in 10 to 15 s.
+4. Not tested: a real phone (memory, heat, speed, the screen switching off), Safari and the
    iPhone, the lab's sign-in on the real server, the lab's machine with its real model inside
-   a live job (the same code path as the simulated swarm's jobs), more than two real devices.
+   a live job (the same code path as the simulated swarm's jobs).
 
 ## Putting it on the server
 
