@@ -514,3 +514,27 @@ studio desktop, and how a bot person joins a group in the app store.
   read of the whole paper from the top, the pull-request text brought up to the fourth draft,
   the list of decisions (which contract draft goes to Udi is a new one), and the cleaning of
   the relay repository and the studio's scratch at the week's end.
+
+## 31 Dec, 04:30
+
+- The audit seasons in the community of twelve repeated on the second set, under free taking
+  and under the lot. Both sets together, others' correct of 166: free taking 109, with the audit
+  129 (honest 131); lot 118, with the audit 122 (honest 132). Both lazy phones set aside in all
+  four seasons, no honest phone in eight. So the audit restores the answers under free taking,
+  and adds little under the lot; an earlier note that the lot makes the audit faster was
+  dropped (the second set does not show it). RESULTS.md point 7 rewritten; the paper's
+  paragraph on the audit in twelve now gives both sets and says what each rule is for.
+- The lot with the strong phones only merging, first set, twelve and twenty-four: it takes the
+  lot's longer wait away and part of its protection in twenty-four. RESULTS.md point 8; an
+  indication only, not in the paper.
+- RESULTS.md has a new section, "What a community should adopt", eight points in the order of
+  how sure they are, and what is not known. It is the base of the summary for Nimrod.
+- Paper: read from the top; the lot is in the abstract (one sentence); the larger-community
+  part is its own subsection; date line updated. 11 pages, compiles clean.
+- The private pull-request text is brought up to the fourth contract draft (both drafts
+  described; which goes is Nimrod's decision).
+- Nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: nothing in research is waiting. Closing pieces left: the Hebrew summary (Saturday
+  19:30), sending the paper and the pull-request text then, and cleaning the relay repository
+  and the studio's scratch. If a session has time before that: the repeat of point 8 on the
+  second set, or the lot in the community of six.

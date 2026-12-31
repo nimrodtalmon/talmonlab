@@ -872,13 +872,67 @@ others' questions: a sixth of the community, as before. Records in `results/gove
 6. For a community: hand out the reading by lot with equal shares, not by who is free first.
    The engine has the option (`assign: lot`, tests in `tests/test_core_engine.py`); the page on
    the server does not have it until the next push.
-7. The audit together with the lot (31 December, 01:30; twelve members, two lazy mid phones,
-   first set). Both lazy phones are set aside after 20 rounds each (22 and 25 under free
-   taking): under the lot a lazy phone's partner is honest more often, so the count that
-   convicts it fills sooner. No honest phone is set aside (the highest honest rate is 0.50, a
-   strong phone; with every phone honest the audit changes nothing). The others have 75 of 100
-   (the lot alone 68, the audit under free taking 79, every phone honest 79), and wait 33 s,
-   because with two phones set aside the slow strong phones hold a larger equal share.
+7. The audit together with the lot, twelve members, two lazy mid phones, both sets of tasks
+   (31 December; first set at 01:30, second at 05:00). Others' correct of 166:
+
+| Twelve members, two lazy | No audit | With the audit | Set aside after (jobs) |
+|---|---|---|---|
+| free phone takes | 109 | 129 | 22 and 25; 30 and 31 |
+| by lot | 118 | 122 | 20 and 20; 15 and 33 |
+| every phone honest | 131 (free taking), 132 (lot) | the same | nobody |
+
+   The audit sets both lazy phones aside in all four seasons and no honest phone in any (eight
+   seasons, four of them all honest; the highest honest rate is 0.61, a strong phone). Under
+   free taking it restores the answers: 25 tasks gained and 5 lost against no audit (p < 0.001),
+   and 129 against the honest 131. Under the lot it adds little (16 against 12): the lot had
+   already taken the pairing away, and once the lazy phones are gone the lot's equal shares for
+   the slow strong phones only cost time (wait 32 s against 20 s). Lot with audit against free
+   taking with audit: 5 gained, 12 lost (p = 0.14), so no better and possibly worse. An earlier
+   note here said the lot makes the audit faster; the second set does not show that.
+   Reading: the lot protects from the first job and names nobody; the audit needs 15 to 33
+   jobs and then free taking is as good as an honest community. In twelve alone the lot against
+   free taking, with lazy phones and no audit, is 23 tasks against 14 (p = 0.19); the clear
+   effect is in twenty-four and in the pooled count.
+8. The lot with the strong phones only merging (`readers_max: 2`), first set only. It takes the
+   lot's price away: honest wait 19 s in twelve and 13 s in twenty-four (27 and 17 with the
+   strong phones reading), work 68 phone-seconds (91), others' correct 75 and 76 of 100 (79 and
+   79). With a sixth lazy it protects like the lot in twelve (67; lot 68; free taking 65) and
+   less in twenty-four (67; lot 76; free taking 61), since the lazy phones are then a third of
+   the readers. One set; an indication, not a finding.
+
+### What a community should adopt, as the results stand (31 December)
+
+In the order of how sure the results are.
+
+1. The strongest phone writes the final answer, and the weakest phones do not read. 153 correct
+   of 200 against 110 alone, a wait of 16 s against 54 s, and less work in total (42 against
+   54). Each of the two steps is significant by itself.
+2. Stay open. Do not tie the right to ask to work given: the weak members are given no work by
+   the best rules and gain the most, and such a rule took the community from 153 to 121.
+3. Two readers for every passage once not every phone is trusted. One lazy phone of six then
+   costs the others 5% of their answers instead of 31%.
+4. With two readers, run the audit: a phone that reported nothing in nine of ten passages where
+   its partner found something (ten such passages at least, others' jobs only) is set aside.
+   It found every lazy phone in every season we ran and never an honest one. In twelve
+   members it brought the answers back to the honest number (129 against 131 of 166); in six
+   with two lazy phones, where one honest reader was left, to 51 against the honest 61.
+5. Hand out the reading by lot with equal shares, at least until the audit has had time to
+   work (some tens of jobs), and in a large community. Free taking lets idle phones gather on
+   the same passages. The price is a longer wait; letting the strong phones only merge takes
+   the price away and some of the protection with it (one set).
+6. If a phone may alter what it reports, add the check of findings and a second final answer.
+   All three protections together held against every single fault (126 to 130 against 132
+   honest), at 2.2 times the work and twice the wait. A second reader alone makes that fault
+   worse (112 to 95).
+7. For checking, phones that run different models. Two phones with the same model wrote the
+   same answer from the same findings.
+8. Spare the strong member the reading if she would otherwise leave: she gains almost nothing
+   in accuracy and works more than alone, and without her the mid members lose their whole
+   gain. With her phone only merging the community has 150 of 200 against 153.
+
+Not known: real phones and real people; other kinds of jobs; a phone that is at fault part of
+the time; faults among the weak phones; the three protections, the lot and the audit all
+together; an audit for a phone that alters figures (ours finds only idleness).
 
 ## For Nimrod
 
