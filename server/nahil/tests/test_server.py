@@ -758,7 +758,7 @@ class ServerTest(unittest.TestCase):
             code, view = self.call("api/room", "ann")
             self.assertEqual([p["member"] for p in view["phones"]], ["ann", "bo", "cy", "di"])
             self.assertEqual([p["class"] for p in view["phones"]], ["weak", "mid", "mid", "strong"])
-            code, j = self.call("api/room/ask", "ann", {"question": "What is the budget for the trip?", "docs": DOCS})
+            code, j = self.call("api/room/ask", "ann", {"question": "What is the budget for the trip?", "docs": DOCS, "house": False})
             self.assertEqual(code, 200, j)
             job = self.wait_job("ann", j["id"])
             self.assertEqual(job["status"], "done", job)
@@ -796,7 +796,7 @@ class ServerTest(unittest.TestCase):
         try:
             self.phone("bo", "gemma-4-e2b", stop)
             self.phone("cy", "gemma-4-e2b", stop, answer=False)     # takes calls and never answers
-            code, j = self.call("api/room/ask", "bo", {"question": "What is the budget for the trip?", "docs": DOCS})
+            code, j = self.call("api/room/ask", "bo", {"question": "What is the budget for the trip?", "docs": DOCS, "house": False})
             self.assertEqual(code, 200, j)
             job = self.wait_job("bo", j["id"])
             self.assertEqual(job["status"], "done", job)
@@ -804,6 +804,42 @@ class ServerTest(unittest.TestCase):
         finally:
             server.room().call_timeout_s = old
             stop.set()
+
+    def test_the_labs_machine_as_a_strong_member(self):
+        self.clear_room()
+        stop = threading.Event()
+        try:
+            self.phone("ann", "qwen3.5-0.8b", stop)
+            self.phone("bo", "qwen3.5-0.8b", stop)
+            code, view = self.call("api/room", "ann")
+            self.assertTrue(view["house"]["ready"])
+            code, j = self.call("api/room/ask", "ann", {"question": "What is the budget for the trip?", "docs": DOCS})
+            self.assertEqual(code, 200, j)
+            job = self.wait_job("ann", j["id"])
+            self.assertEqual(job["status"], "done", job)
+            self.assertEqual([p["member"] for p in job["phones"]], ["ann", "bo", "lab"])
+            board = job["entries"]
+            readers = set(e["phone"] for e in board if e["kind"] == "result")
+            self.assertEqual(readers, set(p["id"] for p in job["phones"] if p["member"] != "lab"))   # the phones read
+            mergers = set(e["phone"] for e in board if e["kind"] == "merge" and e["phone"])
+            self.assertEqual(mergers, set(["lab"]))                       # the lab's machine writes the answer
+            # and without it, the phones do everything
+            code, j = self.call("api/room/ask", "ann", {"question": "What is the budget for the trip?", "docs": DOCS,
+                                                        "house": False})
+            job = self.wait_job("ann", j["id"])
+            self.assertEqual([p["member"] for p in job["phones"]], ["ann", "bo"])
+        finally:
+            stop.set()
+
+    def test_the_rooms_rules_follow_who_is_there(self):
+        P = importlib.import_module("nahil.types").Phone
+        def ph(*strengths):
+            return [P(id="x%d" % i, owner="o", model="m", decode_tps=1, prefill_tps=1, strength=s)
+                    for i, s in enumerate(strengths)]
+        self.assertEqual(server.live_rules(ph(1, 1))["readers"], 1)             # weak phones alone read
+        self.assertEqual(server.live_rules(ph(1, 1, 3))["readers_max"], 2)      # a strong one only writes the answer
+        self.assertEqual(server.live_rules(ph(1, 2, 3))["readers"], 2)          # with a mid one, the weak do not read
+        self.assertEqual(server.live_rules(ph(3, 3))["readers_max"], 0)         # strong ones alone read too
 
     def test_the_models_runner_leaves_live_jobs_alone(self):
         self.clear_room()

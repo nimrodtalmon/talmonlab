@@ -79,6 +79,8 @@ textarea { resize: none; display: block; }
 .answer .full { font-size: .9rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .row2 { display: flex; gap: 8px; margin-top: 12px; }
 .row2 .btn { flex: 1; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--text); margin: 10px 0 0; }
+label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
 .how p { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
 .how p:last-child { border-bottom: 0; }
 #toast { position: fixed; bottom: 14px; inset-inline: 14px; margin: 0 auto; max-width: 520px; background: var(--btn);
@@ -122,7 +124,7 @@ textarea { resize: none; display: block; }
         <h2>איזה מודל הטלפון הזה יריץ?</h2>
         <div class="models" id="models" role="radiogroup"></div>
         <button class="btn primary wide" id="joinBtn">הורדה והצטרפות</button>
-        <p class="line" id="chooseNote">ההורדה חד־פעמית ונשמרת בדפדפן. עדיף ברשת אלחוטית.</p>
+        <p class="line" id="chooseNote">ההורדה חד־פעמית. עדיף ברשת אלחוטית.</p>
       </div>
       <!-- downloading, loading, measuring -->
       <div id="st-load" class="center" hidden>
@@ -161,6 +163,7 @@ textarea { resize: none; display: block; }
       <textarea id="question" dir="auto"></textarea>
       <label for="text">טקסט לקרוא בו (אפשר להשאיר ריק)</label>
       <textarea id="text" dir="auto"></textarea>
+      <label class="check"><input type="checkbox" id="house" checked> מחשב המעבדה משתתף וכותב את התשובה</label>
       <p class="line" id="askNote"></p>
       <div class="row2">
         <button class="btn" id="sampleBtn">דוגמה מוכנה</button>
@@ -180,11 +183,10 @@ textarea { resize: none; display: block; }
     <div class="card how">
       <p>כל טלפון מריץ מודל שפה קטן בתוך הדפדפן. שום דבר לא מותקן, והמודל נשמר בטלפון.</p>
       <p>כששואלים שאלה על טקסט, הטקסט נחתך לקטעים. כל קטע נקרא בשני טלפונים, שנבחרים בהגרלה.</p>
-      <p>הטלפון החזק ביותר כותב את התשובה מכל מה שנמצא. טלפונים חלשים לא קוראים כשיש חזקים מהם.</p>
-      <p>השרת של המעבדה רק מעביר את הקטעים בין הטלפונים. המודלים עצמם רצים רק על הטלפונים.</p>
-      <p>הכללים האלה נבחרו בניסויים: הם נתנו את התשובות הטובות ביותר וההגנה הטובה ביותר מטלפון שלא עובד.</p>
-      <p>המהירות נמדדת כשהטלפון מצטרף, במילים בשנייה. לפיה הנחיל יודע כמה זמן כל טלפון צריך.</p>
-      <p>טלפון רגיל מתאים למודל הקטן. המודלים הגדולים מתאימים למחשב נייד, שגם הוא יכול להצטרף מהדף הזה.</p>
+      <p>החזק ביותר בחדר כותב את התשובה מכל מה שנמצא. זה יכול להיות מחשב נייד, או מחשב המעבדה.</p>
+      <p>כשיש בחדר מודלים בינוניים הם הקוראים, והקטנים נחים. בעלי המודל הקטן מרוויחים הכי הרבה.</p>
+      <p>השרת רק מעביר קטעים בין המשתתפים ואוכף את הכללים. הכללים נבחרו בניסויים של המעבדה.</p>
+      <p>המהירות נמדדת כשהטלפון מצטרף, במילים בשנייה. טלפון רגיל מתאים למודל הקטן.</p>
     </div>
   </section>
 </main>
@@ -299,7 +301,7 @@ textarea { resize: none; display: block; }
     if (!S.models.length) { S.models = r.data.models || []; S.pick = S.pick || (S.models[0] || {}).id; renderModels(); }
     var box = $('room'), ph = r.data.phones || [];
     box.textContent = '';
-    if (!ph.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'אין עדיין טלפונים.'; box.appendChild(e); }
+    if (!ph.length && !r.data.house) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'אין עדיין טלפונים.'; box.appendChild(e); }
     ph.forEach(function (p) {
       var row = document.createElement('div'); row.className = 'prow' + (p.busy ? ' busy' : '');
       var dot = document.createElement('span'); dot.className = 'dot ' + p.class;
@@ -308,6 +310,14 @@ textarea { resize: none; display: block; }
       n.textContent = 'מודל ' + CLS[p.class] + ' · ' + p.done + ' קטעים';
       row.appendChild(dot); row.appendChild(b); row.appendChild(n); box.appendChild(row);
     });
+    if (r.data.house) {
+      var hr = document.createElement('div'); hr.className = 'prow';
+      var hd = document.createElement('span'); hd.className = 'dot strong';
+      var hb = document.createElement('b'); hb.textContent = 'מחשב המעבדה';
+      var hn = document.createElement('span'); hn.className = 'n';
+      hn.textContent = 'מודל גדול · ' + (r.data.house.ready ? 'ער' : 'ישן, מתעורר כששואלים');
+      hr.appendChild(hd); hr.appendChild(hb); hr.appendChild(hn); box.appendChild(hr);
+    }
     S.roomSize = ph.length;
     if (TAB === 'ask' && !S.job) askNote();
   }
@@ -502,7 +512,7 @@ textarea { resize: none; display: block; }
   $('askBtn').onclick = async function () {
     var q = $('question').value.trim();
     if (!q) return toast('צריך לכתוב שאלה.');
-    var body = { question: q };
+    var body = { question: q, house: $('house').checked };
     if (S.docs) body.docs = S.docs;
     else if ($('text').value.trim()) body.docs = [{ title: '', text: $('text').value }];
     $('askBtn').disabled = true;
@@ -528,9 +538,9 @@ textarea { resize: none; display: block; }
     if (!j || (j.status !== 'done' && j.status !== 'failed' && j.status !== 'stopped' && j.status !== 'deadline')) {
       d.className = 'center muted';
       var b = S.board || { pieces: 0, results: 0 };
-      d.textContent = !j || j.status === 'waiting' ? 'בתור…' :
+      d.textContent = !j || j.status === 'waiting' ? 'בתור…' : j.note === 'waking' ? 'מחשב המעבדה מתעורר. זה לוקח דקה או שתיים…' :
         b.pieces ? 'הטלפונים קוראים: ' + Math.min(b.results, b.pieces * 2) + ' קריאות מתוך ' + b.pieces * 2 : 'הטלפונים עובדים…';
-      if (j && b.merging) d.textContent = 'הטלפון החזק כותב את התשובה…';
+      if (j && b.merging) d.textContent = 'החזק ביותר כותב את התשובה…';
       box.appendChild(d); return;
     }
     var out = j.outcome || {};
@@ -562,7 +572,8 @@ textarea { resize: none; display: block; }
         if (['done', 'failed', 'stopped', 'deadline'].indexOf(j.status) >= 0) {
           var n = (j.phones || []).length, o = j.outcome || {};
           $('jobLine').textContent = j.status === 'done' ?
-            n + ' טלפונים · ' + (o.calls || 0) + ' קריאות למודל · ' + Math.round(j.real_s || 0) + ' שניות' : '';
+            n + ' משתתפים · ' + (o.calls || 0) + ' קריאות למודל · ' + Math.round(j.real_s || 0) + ' שניות' +
+            (j.note === 'no-house' ? ' · בלי מחשב המעבדה (לא התעורר)' : '') : '';
           if (S.gold && j.status === 'done') $('goldLine').textContent = 'התשובה הנכונה לדוגמה: ' + S.gold;
           return;
         }

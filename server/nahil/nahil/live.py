@@ -184,26 +184,54 @@ class Room:
 
 
 class LiveModel:
-    """The engine's model backend over a Room."""
+    """The engine's model backend over a Room. A model name that is not a phone of the room
+    goes to `house`, another backend (the lab's own machine, when it takes part as a member)."""
 
-    def __init__(self, room):
+    def __init__(self, room, house=None):
         self.room = room
+        self.house = house
 
-    @staticmethod
-    def _pid(model):
-        if not str(model).startswith(PREFIX):
+    def _pid(self, model):
+        return model[len(PREFIX):] if str(model).startswith(PREFIX) else None
+
+    def _house(self, model, messages, max_tokens, seed, temperature):
+        if self.house is None:
             raise RuntimeError("not a phone in the room: %r" % (model,))
-        return model[len(PREFIX):]
+        return self.house.chat(model, messages, max_tokens=max_tokens, seed=seed, temperature=temperature)
 
     def chat(self, model, messages, max_tokens=256, seed=0, temperature=0.0):
         pid = self._pid(model)
+        if pid is None:
+            return self._house(model, messages, max_tokens, seed, temperature)
         return self.room.collect(pid, self.room.submit(pid, messages, max_tokens, seed, temperature))
 
     def chat_many(self, calls):
         """Calls as (model, messages, max_tokens, seed, temperature). Every phone gets its own
         at once and works through them; the replies come back in the order of the calls."""
-        sent = []
-        for model, messages, max_tokens, seed, temperature in calls:
+        out = [None] * len(calls)
+        sent, own = [], []
+        for i, (model, messages, max_tokens, seed, temperature) in enumerate(calls):
             pid = self._pid(model)
-            sent.append((pid, self.room.submit(pid, messages, max_tokens, seed, temperature)))
-        return [self.room.collect(pid, call) for pid, call in sent]
+            if pid is None:
+                own.append(i)
+            else:
+                sent.append((i, pid, self.room.submit(pid, messages, max_tokens, seed, temperature)))
+        errors = []
+
+        def run_own():
+            for i in own:
+                try:
+                    out[i] = self._house(*calls[i])
+                except Exception as e:      # reported below, from the calling thread
+                    errors.append(e)
+                    return
+        t = threading.Thread(target=run_own, daemon=True)
+        t.start()
+        try:
+            for i, pid, call in sent:
+                out[i] = self.room.collect(pid, call)
+        finally:
+            t.join()
+        if errors:
+            raise errors[0]
+        return out

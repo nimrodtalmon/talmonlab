@@ -807,6 +807,7 @@ def job_view(job, since, name):
                 "next": since + len(entries), "outcome": job["outcome"], "error": job["error"],
                 "run_no": job.get("run_no"), "may_stop": job["status"] not in FINAL and may_stop(name, job),
                 "live": bool(job.get("live")), "real_s": job.get("real_s"),
+                "note": job.get("note"),
                 "phones": job.get("phones"),
                 # what the asker said about the answer (true, false, or None: nothing yet);
                 # other members are not told
@@ -865,7 +866,30 @@ def check_ask(req):
 # the final answer, the weakest do not read while stronger ones are here, every passage has two
 # readers, and the reading is dealt by lot.
 LIVE_RULES = {"name": "live", "assign": "lot", "copies": 2, "check": "none", "lead": "strongest",
-              "readers": 2}
+              "readers": 2, "readers_max": 2}
+# The lab's own machine may take part as one more member, with the strong model. A phone's
+# browser holds only the small model, and the experiments say that the gain in accuracy comes
+# from a strong phone writing the final answer; in a room of phones the lab's machine is that.
+HOUSE = {"id": "lab", "owner": "lab", "model": "qwen3.5-4b"}
+HOUSE_WAIT_S = 300                  # how long a live job waits for the lab's model to wake
+
+
+def live_rules(phones):
+    """The room's rules for these phones: mid phones read when there are any, and otherwise
+    the weak ones do; strong ones only write the final answer when anybody else can read."""
+    rules = dict(LIVE_RULES)
+    least = min(p.strength for p in phones)
+    rules["readers"] = 2 if any(p.strength == 2 for p in phones) else 1
+    if least >= 3:
+        rules["readers_max"] = 0
+    return rules
+
+
+def house_phone():
+    types = core("types")
+    spec = model_table().get(HOUSE["model"]) or LOCAL_MODELS[HOUSE["model"]]
+    return types.Phone(id=HOUSE["id"], owner=HOUSE["owner"], model=HOUSE["model"],
+                       decode_tps=spec["decode_tps"], prefill_tps=spec["prefill_tps"], strength=3)
 # What a phone's page offers. Files and sizes as listed on Hugging Face on 31 December 2026.
 PHONE_MODELS = [
     {"id": "qwen3.5-0.8b", "class": "weak", "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
@@ -899,8 +923,10 @@ def room_view():
     with lock:
         waiting = sum(1 for j in jobs.values() if j.get("live") and j["status"] == "waiting")
         running = [j["id"] for j in jobs.values() if j.get("live") and j["status"] == "running"]
+    with lock:
+        house = (servers.get(HOUSE["model"]) or {}).get("phase", "asleep")
     return {"phones": phones, "models": phone_models(), "waiting": waiting, "running": running,
-            "rules": LIVE_RULES}
+            "rules": LIVE_RULES, "house": {"model": HOUSE["model"], "ready": FAKE or house == "ready"}}
 
 
 def phone_join(name, req):
@@ -943,14 +969,15 @@ def phone_call(req, what):
         raise Refuse(400, "bad request")
 
 
-def new_live_job(member, kind, question, docs):
+def new_live_job(member, kind, question, docs, house=True):
     with lock:
         state["seq"] += 1
         job = {"id": secrets.token_hex(6), "seq": state["seq"], "created": time.time(),
                "member": member, "sim": member, "phone": "", "kind": kind,
                "question": question, "docs": docs, "constitution": "live", "live": True,
                "status": "waiting", "entries": [], "outcome": None, "error": None,
-               "stop": False, "run_no": None, "real_s": None, "phones": None}
+               "stop": False, "run_no": None, "real_s": None, "phones": None,
+               "house": bool(house), "note": None}
         jobs[job["id"]] = job
     live_wake.set()
     return job
@@ -964,7 +991,20 @@ def run_live(job):
         eng, types, lv, cm = core("engine"), core("types"), core("live"), core("constitution")
         if None in (eng, types, lv, cm):
             raise RuntimeError("the swarm's core is not installed yet")
-        cons = cm.from_dict(LIVE_RULES)
+        house = None
+        if job.get("house"):
+            # The lab's machine sleeps when nobody uses it: wake it, and wait for it a while.
+            end = time.time() + HOUSE_WAIT_S
+            while not models_ready() and time.time() < end and not job["stop"]:
+                with lock:
+                    job["note"] = "waking"
+                warm()
+                time.sleep(2)
+            with lock:
+                job["note"] = None if models_ready() else "no-house"
+            if models_ready():
+                house = house_phone()
+            began = time.time()
         j = types.Job(id=job["id"], owner=job["member"], kind=job["kind"], question=job["question"],
                       docs=[types.Doc(id="d%d" % (i + 1), title=d["title"], text=d["text"])
                             for i, d in enumerate(job["docs"])])
@@ -973,6 +1013,9 @@ def run_live(job):
             phones = room().population()
             if not phones:
                 raise RuntimeError("there is no phone in the room")
+            if house is not None:
+                phones = phones + [house]
+            cons = cm.from_dict(live_rules(phones))
             with lock:
                 job["entries"] = []
                 job["phones"] = [{"id": p.id, "member": p.owner, "strength": p.strength} for p in phones]
@@ -980,7 +1023,8 @@ def run_live(job):
             def on_entry(e):
                 with lock:
                     job["entries"].append(plain(e))
-            out = eng.run_job(j, cons, phones, lv.LiveModel(room()), seed=job["seq"] * 31 + attempt,
+            out = eng.run_job(j, cons, phones, lv.LiveModel(room(), make_model() if house else None),
+                              seed=job["seq"] * 31 + attempt,
                               on_entry=on_entry, should_stop=lambda: job["stop"], ask_owner=None)
             if out.status != "failed" or job["stop"]:
                 break
@@ -1632,7 +1676,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Refuse(429, "you already have %d jobs waiting" % mine)
             if not room().population():
                 raise Refuse(409, "there is no phone in the room")
-            return self.jsend(200, {"id": new_live_job(name, kind, q, docs)["id"]})
+            return self.jsend(200, {"id": new_live_job(name, kind, q, docs, house=req.get("house", True) is not False)["id"]})
         if path == "/api/chat":
             # For agents only: raw calls to the phone-size models, so that experiments can be
             # driven from outside without a new deploy. {"calls": [{model, messages,
