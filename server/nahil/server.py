@@ -961,7 +961,8 @@ def phone_call(req, what):
         ok = r.done(pid, token, str(req.get("id") or ""), text=req.get("text"),
                     prompt_tokens=int(req.get("prompt_tokens") or 0),
                     completion_tokens=int(req.get("completion_tokens") or 0),
-                    secs=float(req.get("secs") or 0), error=req.get("error"))
+                    secs=float(req.get("secs") or 0), error=req.get("error"),
+                    read_tps=float(req.get("read_tps") or 0), write_tps=float(req.get("write_tps") or 0))
         return {"ok": ok}
     except KeyError:
         raise Refuse(410, "this phone is no longer in the room; join again")

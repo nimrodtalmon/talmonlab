@@ -91,7 +91,7 @@ class Room:
                 self.cond.wait(min(left, 1.0))
 
     def done(self, pid, token, call_id, text=None, prompt_tokens=0, completion_tokens=0,
-             secs=0.0, error=None):
+             secs=0.0, error=None, read_tps=None, write_tps=None):
         with self.cond:
             rec = self._rec(pid, token)
             rec["seen"] = self.clock()
@@ -106,6 +106,12 @@ class Room:
                                    max(1, int(completion_tokens)))
                 rec["done"] += 1
                 rec["work_s"] += max(0.0, float(secs))
+                # The speeds a phone measured when it joined come from one short call. A real
+                # call that was long enough to measure moves them halfway to what it showed.
+                if read_tps and int(prompt_tokens) >= 100 and 0.05 <= float(read_tps) <= 100000:
+                    rec["prefill_tps"] = (rec["prefill_tps"] + float(read_tps)) / 2
+                if write_tps and int(completion_tokens) >= 16 and 0.05 <= float(write_tps) <= 10000:
+                    rec["decode_tps"] = (rec["decode_tps"] + float(write_tps)) / 2
             call.event.set()
             self.cond.notify_all()
             return True

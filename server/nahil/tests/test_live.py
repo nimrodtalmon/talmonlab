@@ -85,6 +85,21 @@ class RoomTest(unittest.TestCase):
         self.assertTrue(r.text)
         self.assertEqual(self.room.view()[0]["done"], 1)
 
+    def test_real_calls_correct_the_measured_speeds(self):
+        a, ta = self.join("ann", "mid")                     # joined with 20 writing, 200 reading
+        self.room.submit(a, [{"role": "user", "content": "x"}], 8, 0, 0.0)
+        c = self.room.next(a, ta, wait_s=0)
+        self.room.done(a, ta, c["id"], "ok", prompt_tokens=400, completion_tokens=40, secs=1.0,
+                       read_tps=1000.0, write_tps=60.0)
+        p = self.room.population()[0]
+        self.assertEqual((p.prefill_tps, p.decode_tps), (600.0, 40.0))
+        self.room.submit(a, [{"role": "user", "content": "x"}], 8, 0, 0.0)
+        c = self.room.next(a, ta, wait_s=0)                 # too short a call to measure by
+        self.room.done(a, ta, c["id"], "ok", prompt_tokens=20, completion_tokens=2, secs=0.1,
+                       read_tps=5.0, write_tps=1.0)
+        p = self.room.population()[0]
+        self.assertEqual((p.prefill_tps, p.decode_tps), (600.0, 40.0))
+
     def test_a_silent_phone_is_dropped(self):
         a, _ = self.join("ann", "mid")      # nobody plays this phone
         room = self.room

@@ -92,6 +92,7 @@ label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
   <div class="wrap">
     <div class="top">
       <h1>נחיל חי</h1>
+      <a class="linkbtn" href="./">הניסויים</a>
       <span class="chip" id="meName" hidden></span>
       <button class="linkbtn" id="outBtn" hidden>יציאה</button>
     </div>
@@ -465,7 +466,8 @@ label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
       try {
         var x = await chat(c.messages, c.max_tokens, c.seed, c.temperature);
         out = { phone: S.phone, token: S.token, id: c.id, text: x.text,
-                prompt_tokens: x.usage.prompt_tokens || 0, completion_tokens: x.usage.completion_tokens || 0, secs: x.secs };
+                prompt_tokens: x.usage.prompt_tokens || 0, completion_tokens: x.usage.completion_tokens || 0, secs: x.secs,
+                read_tps: x.timings.prompt_per_second || 0, write_tps: x.timings.predicted_per_second || 0 };
         S.done++;
       } catch (e) {
         console.error(e);
