@@ -899,7 +899,7 @@ def room_view():
     with lock:
         waiting = sum(1 for j in jobs.values() if j.get("live") and j["status"] == "waiting")
         running = [j["id"] for j in jobs.values() if j.get("live") and j["status"] == "running"]
-    return {"phones": phones, "models": PHONE_MODELS, "waiting": waiting, "running": running,
+    return {"phones": phones, "models": phone_models(), "waiting": waiting, "running": running,
             "rules": LIVE_RULES}
 
 
@@ -1039,6 +1039,21 @@ def static_file(name):
             return f.read(), STATIC[name]
     except OSError:
         return None
+
+
+# For tests and for a room with no way out to Hugging Face: with NAHIL_MODEL_DIR set, the phone
+# page takes the model files from this server (the folder holds the GGUF files by their names).
+MODEL_DIR = os.environ.get("NAHIL_MODEL_DIR") or ""
+
+
+def phone_models():
+    out = []
+    for m in PHONE_MODELS:
+        m = dict(m)
+        if MODEL_DIR and os.path.isfile(os.path.join(MODEL_DIR, m["file"])):
+            m["url"] = "models/" + m["file"]
+        out.append(m)
+    return out
 
 
 STATIC = {"wllama/index.js": "text/javascript; charset=utf-8",
@@ -1430,6 +1445,49 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def send_model(self, name):
+        """A model file from NAHIL_MODEL_DIR, whole or the range asked for."""
+        if not MODEL_DIR or name not in [m["file"] for m in PHONE_MODELS]:
+            return self.send(404, "not found\n", "text/plain; charset=utf-8")
+        path = os.path.join(MODEL_DIR, name)
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            return self.send(404, "not found\n", "text/plain; charset=utf-8")
+        start, end = 0, size - 1
+        m = re.match(r"^bytes=(\d*)-(\d*)$", self.headers.get("Range") or "")
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:
+                start = max(0, size - int(m.group(2)))
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header("Content-Range", "bytes */%d" % size)
+                self.end_headers()
+                return
+        self.send_response(206 if m else 200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if m:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+        self.send_header("Cache-Control", "public, max-age=86400")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with open(path, "rb") as f:
+            f.seek(start)
+            left = end - start + 1
+            while left > 0:
+                chunk = f.read(min(1 << 20, left))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                left -= len(chunk)
+
     def jsend(self, code, obj):
         self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
 
@@ -1486,6 +1544,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.answer("POST")
 
+    def do_HEAD(self):
+        self.answer("GET")
+
     def get(self, path, query):
         if path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
@@ -1493,6 +1554,8 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/phone", "/phone.html"):
             with open(os.path.join(HERE, "phone.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8", isolate=True)
+        if path.startswith("/models/"):
+            return self.send_model(path[len("/models/"):])
         if path.startswith("/lib/"):
             hit = static_file(path[len("/lib/"):])
             if hit is None:

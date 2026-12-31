@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נחיל חי</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#f6f5f1; --card:#fff; --text:#1f2328; --muted:#6b6f76; --line:#e4e2dc; --soft:#eeece6;
+  --honey:#d99a00; --weak:#e0a100; --mid:#2a9d8f; --strong:#6a4fc4; --bad:#c0392b; --ok:#2e8b57; --btn:#1f2328; --btnText:#fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181b; --card:#1f2226; --text:#e8e6e1; --muted:#9a9ea5; --line:#2e3237; --soft:#262a2f;
+    --btn:#e8e6e1; --btnText:#16181b; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text);
+  font-size: 16px; line-height: 1.45; overflow-x: hidden; }
+[hidden] { display: none !important; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; gap: 8px; padding: 10px 0 8px; }
+h1 { font-size: 1.35rem; margin: 0; flex: 1; min-width: 0; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs button { font: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 4px;
+  color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--honey); font-weight: 650; }
+main.wrap { padding-top: 14px; padding-bottom: 40px; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+p { margin: 6px 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.chip { background: var(--soft); border-radius: 999px; padding: 1px 8px; max-width: 40vw; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+label { display: block; font-size: .9rem; color: var(--muted); margin: 12px 0 4px; }
+input, textarea { font: inherit; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--text); }
+textarea { resize: none; display: block; }
+#question { height: 72px; }
+#text { height: 120px; }
+.btn { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px;
+  padding: 10px 16px; cursor: pointer; }
+.btn.primary { background: var(--btn); color: var(--btnText); border-color: var(--btn); font-weight: 650; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.wide { width: 100%; margin-top: 12px; padding: 13px; font-size: 1.05rem; }
+.linkbtn { font: inherit; font-size: .85rem; background: none; border: 0; color: var(--muted); text-decoration: underline;
+  cursor: pointer; padding: 4px; }
+.line { height: 1.5em; font-size: .9rem; color: var(--muted); margin: 6px 0; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+.bad { color: var(--bad); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.weak { background: var(--weak); } .dot.mid { background: var(--mid); } .dot.strong { background: var(--strong); }
+/* my phone: one box of a fixed height, whatever stage it is in */
+.stage { height: 250px; display: flex; flex-direction: column; }
+.models { display: grid; gap: 6px; }
+.models button { font: inherit; text-align: start; background: var(--card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 7px 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.models button[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--honey); border-color: var(--honey); }
+.models b { flex: 1; font-weight: 600; }
+.models span { color: var(--muted); font-size: .85rem; }
+.bar { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; margin: 14px 0 6px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--honey); transition: width .3s; }
+.big { font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.center { margin: auto; text-align: center; width: 100%; }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 10px; }
+.nums b { display: block; font-size: 1.3rem; }
+.nums span { font-size: .8rem; color: var(--muted); }
+/* the room */
+.room { height: 250px; overflow-y: auto; padding: 0; }
+.prow { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.prow:last-child { border-bottom: 0; }
+.prow b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.prow .n { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.prow.busy b::after { content: " · עובד"; color: var(--honey); font-weight: 400; }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: .9rem; }
+/* the answer */
+.answer { height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.answer .full { font-size: .9rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.row2 { display: flex; gap: 8px; margin-top: 12px; }
+.row2 .btn { flex: 1; }
+.how p { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.how p:last-child { border-bottom: 0; }
+#toast { position: fixed; bottom: 14px; inset-inline: 14px; margin: 0 auto; max-width: 520px; background: var(--btn);
+  color: var(--btnText); border-radius: 10px; padding: 10px 14px; text-align: center; z-index: 9; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>נחיל חי</h1>
+      <span class="chip" id="meName" hidden></span>
+      <button class="linkbtn" id="outBtn" hidden>יציאה</button>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs" hidden>
+      <button role="tab" data-tab="phone" aria-selected="true">הטלפון שלי</button>
+      <button role="tab" data-tab="ask" aria-selected="false">שאלה</button>
+      <button role="tab" data-tab="how" aria-selected="false">איך זה עובד</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="card" id="signin" hidden>
+    <h2>כניסה</h2>
+    <p class="muted">אותו שם ואותה סיסמה כמו בדף המודל של המעבדה.</p>
+    <label for="uname">שם</label>
+    <input id="uname" autocomplete="username" autocapitalize="none" dir="ltr">
+    <div id="passRow">
+      <label for="upass">סיסמה</label>
+      <input id="upass" type="password" autocomplete="current-password" dir="ltr">
+    </div>
+    <button class="btn primary wide" type="submit">כניסה</button>
+    <p class="line bad" id="signErr"></p>
+  </form>
+
+  <section id="tab-phone" hidden>
+    <div class="card stage" id="stage">
+      <!-- choose a model -->
+      <div id="st-choose" hidden>
+        <h2>איזה מודל הטלפון הזה יריץ?</h2>
+        <div class="models" id="models" role="radiogroup"></div>
+        <button class="btn primary wide" id="joinBtn">הורדה והצטרפות</button>
+        <p class="line" id="chooseNote">ההורדה חד־פעמית ונשמרת בדפדפן. עדיף ברשת אלחוטית.</p>
+      </div>
+      <!-- downloading, loading, measuring -->
+      <div id="st-load" class="center" hidden>
+        <div class="big" id="loadTitle">מוריד את המודל</div>
+        <div class="bar"><i id="loadBar"></i></div>
+        <p class="muted" id="loadNote"></p>
+      </div>
+      <!-- in the room -->
+      <div id="st-in" hidden style="display:flex;flex-direction:column;height:100%">
+        <h2><span class="dot" id="myDot"></span> הטלפון בנחיל</h2>
+        <div class="center">
+          <div class="big" id="doing">מחכה לעבודה</div>
+          <div class="nums">
+            <div><b id="nDone">0</b><span>קטעים שעשיתי</span></div>
+            <div><b id="nRead" class="ltr">0</b><span>מילים בשנייה, קריאה</span></div>
+            <div><b id="nWrite" class="ltr">0</b><span>מילים בשנייה, כתיבה</span></div>
+          </div>
+        </div>
+        <p class="line" id="inNote">השאירו את הדף פתוח והמסך דולק.</p>
+        <button class="btn" id="leaveBtn">יציאה מהנחיל</button>
+      </div>
+      <!-- cannot run -->
+      <div id="st-fail" class="center" hidden>
+        <div class="big">לא הצליח</div>
+        <p class="muted" id="failNote"></p>
+        <button class="btn" id="retryBtn">לנסות שוב</button>
+      </div>
+    </div>
+    <h2 style="margin-top:18px">מי בנחיל עכשיו</h2>
+    <div class="card room" id="room"><div class="empty">אין עדיין טלפונים.</div></div>
+  </section>
+
+  <section id="tab-ask" hidden>
+    <div id="compose">
+      <label for="question" style="margin-top:0">השאלה</label>
+      <textarea id="question" dir="auto"></textarea>
+      <label for="text">טקסט לקרוא בו (אפשר להשאיר ריק)</label>
+      <textarea id="text" dir="auto"></textarea>
+      <p class="line" id="askNote"></p>
+      <div class="row2">
+        <button class="btn" id="sampleBtn">דוגמה מוכנה</button>
+        <button class="btn primary" id="askBtn">לשאול את הנחיל</button>
+      </div>
+    </div>
+    <div id="jobView" hidden>
+      <p style="font-weight:600;max-height:3em;overflow:hidden" id="jq" dir="auto"></p>
+      <div class="card answer" id="answer"></div>
+      <p class="line" id="jobLine"></p>
+      <p class="line" id="goldLine"></p>
+      <button class="btn wide" id="againBtn">שאלה חדשה</button>
+    </div>
+  </section>
+
+  <section id="tab-how" hidden>
+    <div class="card how">
+      <p>כל טלפון מריץ מודל שפה קטן בתוך הדפדפן. שום דבר לא מותקן, והמודל נשמר בטלפון.</p>
+      <p>כששואלים שאלה על טקסט, הטקסט נחתך לקטעים. כל קטע נקרא בשני טלפונים, שנבחרים בהגרלה.</p>
+      <p>הטלפון החזק ביותר כותב את התשובה מכל מה שנמצא. טלפונים חלשים לא קוראים כשיש חזקים מהם.</p>
+      <p>השרת של המעבדה רק מעביר את הקטעים בין הטלפונים. המודלים עצמם רצים רק על הטלפונים.</p>
+      <p>הכללים האלה נבחרו בניסויים: הם נתנו את התשובות הטובות ביותר וההגנה הטובה ביותר מטלפון שלא עובד.</p>
+      <p>טלפון רגיל מתאים למודל הקטן. המודלים הגדולים מתאימים למחשב נייד, שגם הוא יכול להצטרף מהדף הזה.</p>
+    </div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+
+<script type="module">
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'talmonlab-llm-key', TEST_KEY = 'nahil-test-key';
+  var Q = new URLSearchParams(location.search);
+  var S = { key: null, me: null, fake: false, models: [], pick: null, phone: null, token: null, cls: null,
+            wllama: null, loaded: null, done: 0, read: 0, write: 0, working: false, stop: false, job: null,
+            since: 0, gold: null, docs: null, lock: null };
+
+  function store(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) {}
+    return null;
+  }
+  var toastTimer = null;
+  function toast(text) {
+    $('toast').textContent = text; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').hidden = true; }, 4000);
+  }
+  // One call to this app. Never throws: {status: 0} means the server was not reached.
+  async function api(path, body, timeoutMs) {
+    try {
+      var opt = { headers: { 'X-Key': S.key || '', 'Content-Type': 'application/json' } };
+      if (body !== undefined) { opt.method = 'POST'; opt.body = JSON.stringify(body); }
+      if (timeoutMs) opt.signal = AbortSignal.timeout(timeoutMs);
+      var r = await fetch(path, opt);
+      var data = await r.json().catch(function () { return {}; });
+      return { status: r.status, data: data };
+    } catch (e) {
+      return { status: 0, data: {} };
+    }
+  }
+  function sleep(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function keyName() { return S.fake ? TEST_KEY : KEY; }
+  function device() {
+    var d = store('nahil-device');
+    if (!d) { d = Math.random().toString(36).slice(2, 10); store('nahil-device', d); }
+    return d;
+  }
+
+  // ---- tabs
+  var TAB = 'phone';
+  function showTab(t) {
+    TAB = t;
+    ['phone', 'ask', 'how'].forEach(function (x) {
+      $('tab-' + x).hidden = !S.me || x !== t;
+    });
+    Array.prototype.forEach.call($('tabs').children, function (b) {
+      b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false');
+    });
+  }
+  $('tabs').onclick = function (ev) { var b = ev.target.closest('button'); if (b) showTab(b.dataset.tab); };
+
+  // ---- sign in (the same accounts as the lab's model page)
+  async function start() {
+    var st = await api('api/state');
+    S.fake = !!(st.data && st.data.fake);
+    $('passRow').hidden = S.fake;
+    if (S.fake && Q.get('name')) store(TEST_KEY, Q.get('name'));
+    S.key = store(keyName());
+    if (!S.key) return signedOut();
+    var r = await api('api/me');
+    if (r.status !== 200) { if (r.status === 403) store(keyName(), null); return signedOut(); }
+    S.me = r.data;
+    $('meName').textContent = S.me.name; $('meName').hidden = false; $('outBtn').hidden = false;
+    $('signin').hidden = true; $('tabs').hidden = false;
+    showTab(Q.get('tab') || 'phone');
+    await loadRoom();
+    setStage('choose');
+    setInterval(loadRoom, 3000);
+    if (Q.get('auto')) { S.pick = Q.get('auto'); renderModels(); join(); }
+  }
+  function signedOut() {
+    S.me = null; S.key = null;
+    $('signin').hidden = false; $('tabs').hidden = true; $('meName').hidden = true; $('outBtn').hidden = true;
+    showTab(TAB);
+  }
+  $('signin').onsubmit = async function (ev) {
+    ev.preventDefault();
+    $('signErr').textContent = '';
+    var name = $('uname').value.trim();
+    if (!name) { $('signErr').textContent = 'צריך לכתוב שם.'; return; }
+    if (S.fake) { store(TEST_KEY, name); return start(); }
+    var r = null, j = {};
+    try {                                    // the password goes to the lab's accounts app only
+      r = await fetch('../llm/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, password: $('upass').value }) });
+      j = await r.json().catch(function () { return {}; });
+    } catch (e) { r = null; }
+    $('upass').value = '';
+    if (r && r.ok && j.key) { store(KEY, j.key); return start(); }
+    $('signErr').textContent = !r ? 'אין חיבור לשרת. נסו שוב בעוד רגע.' :
+      r.status === 403 ? 'השם או הסיסמה לא נכונים.' :
+      r.status === 429 ? 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד עשר דקות.' : 'הכניסה לא הצליחה. נסו שוב.';
+  };
+  $('outBtn').onclick = async function () { await leave(); store(keyName(), null); location.reload(); };
+
+  // ---- the room
+  var CLS = { weak: 'קטן', mid: 'בינוני', strong: 'גדול' };
+  var FITS = { weak: 'מתאים לטלפון', mid: 'למחשב נייד', strong: 'למחשב נייד חזק' };
+  function gb(mb) { return (mb / 1000).toFixed(1) + ' ג׳יגה'; }
+  async function loadRoom() {
+    if (!S.me) return;
+    var r = await api('api/room');
+    if (r.status !== 200) return;
+    if (!S.models.length) { S.models = r.data.models || []; S.pick = S.pick || (S.models[0] || {}).id; renderModels(); }
+    var box = $('room'), ph = r.data.phones || [];
+    box.textContent = '';
+    if (!ph.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'אין עדיין טלפונים.'; box.appendChild(e); }
+    ph.forEach(function (p) {
+      var row = document.createElement('div'); row.className = 'prow' + (p.busy ? ' busy' : '');
+      var dot = document.createElement('span'); dot.className = 'dot ' + p.class;
+      var b = document.createElement('b'); b.textContent = p.member + (p.id === S.phone ? ' (אני)' : '');
+      var n = document.createElement('span'); n.className = 'n';
+      n.textContent = 'מודל ' + CLS[p.class] + ' · ' + p.done + ' קטעים';
+      row.appendChild(dot); row.appendChild(b); row.appendChild(n); box.appendChild(row);
+    });
+    S.roomSize = ph.length;
+    if (TAB === 'ask' && !S.job) askNote();
+  }
+
+  // ---- my phone
+  function setStage(name) {
+    ['choose', 'load', 'in', 'fail'].forEach(function (x) { $('st-' + x).hidden = x !== name; });
+    $('st-in').style.display = name === 'in' ? 'flex' : 'none';
+  }
+  function renderModels() {
+    var box = $('models'); box.textContent = '';
+    S.models.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', m.id === S.pick ? 'true' : 'false');
+      var dot = document.createElement('span'); dot.className = 'dot ' + m.class;
+      var t = document.createElement('b'); t.textContent = 'מודל ' + CLS[m.class];
+      var s = document.createElement('span'); s.textContent = gb(m.mb) + ' · ' + FITS[m.class];
+      b.appendChild(dot); b.appendChild(t); b.appendChild(s);
+      b.onclick = function () { S.pick = m.id; renderModels(); };
+      box.appendChild(b);
+    });
+  }
+  function fail(text) { $('failNote').textContent = text; setStage('fail'); }
+  $('retryBtn').onclick = function () { setStage('choose'); };
+  $('joinBtn').onclick = function () { join(); };
+  $('leaveBtn').onclick = async function () { await leave(); setStage('choose'); };
+
+  var PROBE = [{ role: 'user', content: 'Read the note and answer in one short sentence.\n\nNote: ' +
+    'The reading club of the Harbor Street library met on Tuesday evening. Eleven members came, and two new ' +
+    'members joined. They chose the next book, a history of the town’s lighthouse, and agreed to meet again in ' +
+    'three weeks. The librarian asked members to return borrowed books before the end of the month. Tea was ' +
+    'served after the meeting, and the room was closed at nine.\n\nQuestion: How many members came to the meeting?' }];
+
+  async function chat(messages, maxTokens, seed, temperature) {
+    var t0 = performance.now();
+    var r = await S.wllama.createChatCompletion({
+      messages: messages, max_tokens: maxTokens, seed: seed, temperature: temperature,
+      chat_template_kwargs: { enable_thinking: false } });
+    var secs = (performance.now() - t0) / 1000;
+    var msg = (r.choices && r.choices[0] && r.choices[0].message) || {};
+    return { text: msg.content || '', usage: r.usage || {}, timings: r.timings || {}, secs: secs };
+  }
+
+  async function ensureModel(m) {
+    if (S.loaded === m.id) return;
+    if (Q.get('stub')) { S.wllama = stubModel(); S.loaded = m.id; return; }   // tests of the page without a model
+    var lib = await import('./lib/wllama/index.js');
+    if (S.wllama) { try { await S.wllama.exit(); } catch (e) {} }
+    var w = new lib.Wllama({ default: 'lib/wllama/wllama.wasm' });
+    w.setCompat({ wasm: 'lib/wllama/compat/wllama.wasm' });
+    var opt = { n_ctx: m.class === 'weak' ? 4096 : 8192,
+      progressCallback: function (p) {
+        var pc = p.total ? Math.round(100 * p.loaded / p.total) : 0;
+        $('loadBar').style.width = pc + '%';
+        $('loadNote').textContent = pc + '% מתוך ' + gb(m.mb);
+      } };
+    if (Q.get('threads')) opt.n_threads = parseInt(Q.get('threads'), 10);
+    if (Q.get('cpu')) opt.n_gpu_layers = 0;
+    if (m.url) await w.loadModelFromUrl(new URL(m.url, location.href).href, opt);
+    else await w.loadModelFromHF({ repo: m.repo, file: m.file }, opt);
+    S.wllama = w; S.loaded = m.id;
+  }
+  function stubModel() {
+    return { createChatCompletion: async function (o) {
+      await sleep(150);
+      return { choices: [{ message: { content: 'NOTHING' } }], usage: { prompt_tokens: 120, completion_tokens: 2 },
+               timings: { prompt_per_second: 400, predicted_per_second: 40 } };
+    }, exit: async function () {} };
+  }
+
+  async function join() {
+    var m = S.models.find(function (x) { return x.id === S.pick; });
+    if (!m) return;
+    S.stop = false;
+    setStage('load');
+    $('loadTitle').textContent = 'מוריד את המודל'; $('loadBar').style.width = '0%'; $('loadNote').textContent = '';
+    try {
+      await ensureModel(m);
+    } catch (e) {
+      console.error(e);
+      if (/quota|no space/i.test(String(e && (e.name + ' ' + e.message)))) {
+        return fail('אין מספיק מקום פנוי בטלפון כדי לשמור את המודל (' + gb(m.mb) + ').');
+      }
+      return fail('המודל לא נטען. ייתכן שאין מספיק זיכרון בטלפון למודל הזה, או שההורדה נקטעה.');
+    }
+    $('loadTitle').textContent = 'בודק את מהירות הטלפון'; $('loadBar').style.width = '100%'; $('loadNote').textContent = '';
+    var read = 0, write = 0;
+    try {
+      await chat(PROBE, 8, 1, 0);                    // the first call also warms the model up
+      var r = await chat([{ role: 'user', content: PROBE[0].content + ' Explain in two sentences.' }], 48, 2, 0);
+      read = r.timings.prompt_per_second || (r.usage.prompt_tokens || 1) / Math.max(r.secs, 0.01);
+      write = r.timings.predicted_per_second || (r.usage.completion_tokens || 1) / Math.max(r.secs, 0.01);
+    } catch (e) {
+      console.error(e);
+      return fail('המודל נטען אבל לא ענה. נסו שוב, או בחרו מודל קטן יותר.');
+    }
+    S.read = read; S.write = write;
+    var j = await api('api/phone/join', { model: m.id, decode_tps: Math.max(0.1, write), prefill_tps: Math.max(0.1, read),
+                                         device: device() });
+    if (j.status !== 200) return fail(j.status === 0 ? 'אין חיבור לשרת.' : 'ההצטרפות לא הצליחה.');
+    S.phone = j.data.phone; S.token = j.data.token; S.cls = j.data.class;
+    $('myDot').className = 'dot ' + S.cls;
+    $('nRead').textContent = Math.round(read * 0.75); $('nWrite').textContent = Math.round(write * 0.75);
+    $('nDone').textContent = S.done;
+    setStage('in'); keepAwake(); loadRoom();
+    work();
+  }
+
+  async function leave() {
+    S.stop = true;
+    if (S.phone) await api('api/phone/leave', { phone: S.phone, token: S.token });
+    S.phone = null; S.token = null;
+    if (S.lock) { try { S.lock.release(); } catch (e) {} S.lock = null; }
+    loadRoom();
+  }
+
+  // The phone's loop: ask for the next call, run the model, report.
+  async function work() {
+    if (S.working) return;
+    S.working = true;
+    var misses = 0;
+    while (!S.stop && S.phone) {
+      var r = await api('api/phone/next', { phone: S.phone, token: S.token }, 40000);
+      if (r.status === 410) {                        // the room dropped this phone: join again, quietly
+        var m = S.models.find(function (x) { return x.id === S.loaded; });
+        var j = await api('api/phone/join', { model: m.id, decode_tps: Math.max(0.1, S.write),
+                                             prefill_tps: Math.max(0.1, S.read), device: device() });
+        if (j.status === 200) { S.phone = j.data.phone; S.token = j.data.token; continue; }
+      }
+      if (r.status !== 200) {
+        misses++;
+        $('inNote').textContent = 'אין חיבור לשרת. מנסה שוב…';
+        await sleep(Math.min(15000, 1000 * misses));
+        continue;
+      }
+      misses = 0;
+      $('inNote').textContent = 'השאירו את הדף פתוח והמסך דולק.';
+      var c = r.data.call;
+      if (!c) continue;
+      $('doing').textContent = c.max_tokens > 200 ? 'כותב את התשובה' : 'קורא קטע';
+      var out;
+      try {
+        var x = await chat(c.messages, c.max_tokens, c.seed, c.temperature);
+        out = { phone: S.phone, token: S.token, id: c.id, text: x.text,
+                prompt_tokens: x.usage.prompt_tokens || 0, completion_tokens: x.usage.completion_tokens || 0, secs: x.secs };
+        S.done++;
+      } catch (e) {
+        console.error(e);
+        out = { phone: S.phone, token: S.token, id: c.id, error: String(e && e.message || e).slice(0, 200) };
+      }
+      await api('api/phone/done', out);
+      $('nDone').textContent = S.done;
+      $('doing').textContent = 'מחכה לעבודה';
+    }
+    S.working = false;
+  }
+
+  async function keepAwake() {
+    try { if (navigator.wakeLock && !S.lock) S.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && S.phone) { S.lock = null; keepAwake(); }
+  });
+  window.addEventListener('pagehide', function () {
+    if (S.phone && navigator.sendBeacon) {
+      // Leaving the page: tell the room, so that no work waits for this phone.
+      fetch('api/phone/leave', { method: 'POST', keepalive: true,
+        headers: { 'X-Key': S.key || '', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: S.phone, token: S.token }) });
+    }
+  });
+
+  // ---- ask
+  function askNote() {
+    $('askNote').className = 'line' + (S.roomSize ? '' : ' bad');
+    $('askNote').textContent = S.roomSize ? 'בנחיל ' + S.roomSize + ' טלפונים.' +
+      (S.docs ? ' הדוגמה: ' + S.docs.length + ' מסמכים באנגלית.' : '') : 'אין טלפונים בנחיל. קודם צריך לצרף לפחות אחד.';
+  }
+  $('sampleBtn').onclick = async function () {
+    var r = await api('api/room/sample');
+    if (r.status !== 200) return toast('לא הצלחתי להביא דוגמה.');
+    S.docs = r.data.docs; S.gold = r.data.answer;
+    $('question').value = r.data.question;
+    $('text').value = r.data.docs.map(function (d) { return d.title; }).join('\n');
+    $('text').disabled = true;
+    askNote();
+  };
+  $('question').oninput = function () { };
+  $('askBtn').onclick = async function () {
+    var q = $('question').value.trim();
+    if (!q) return toast('צריך לכתוב שאלה.');
+    var body = { question: q };
+    if (S.docs) body.docs = S.docs;
+    else if ($('text').value.trim()) body.docs = [{ title: '', text: $('text').value }];
+    $('askBtn').disabled = true;
+    var r = await api('api/room/ask', body);
+    $('askBtn').disabled = false;
+    if (r.status !== 200) {
+      return toast(r.status === 409 ? 'אין טלפונים בנחיל.' : r.status === 400 ? 'השאלה או הטקסט ארוכים מדי.' :
+        r.status === 0 ? 'אין חיבור לשרת.' : 'השאלה לא נשלחה. נסו שוב.');
+    }
+    S.job = r.data.id; S.since = 0; S.board = { pieces: 0, results: 0 };
+    $('jq').textContent = q; $('compose').hidden = true; $('jobView').hidden = false;
+    $('goldLine').textContent = '';
+    renderAnswer(null); pollJob();
+  };
+  $('againBtn').onclick = function () {
+    S.job = null; S.docs = null; S.gold = null;
+    $('text').disabled = false; $('text').value = ''; $('question').value = '';
+    $('compose').hidden = false; $('jobView').hidden = true; askNote();
+  };
+  function renderAnswer(j) {
+    var box = $('answer'); box.textContent = '';
+    var d = document.createElement('div');
+    if (!j || (j.status !== 'done' && j.status !== 'failed' && j.status !== 'stopped' && j.status !== 'deadline')) {
+      d.className = 'center muted';
+      var b = S.board || { pieces: 0, results: 0 };
+      d.textContent = !j || j.status === 'waiting' ? 'בתור…' :
+        b.pieces ? 'הטלפונים קוראים: ' + Math.min(b.results, b.pieces * 2) + ' קריאות מתוך ' + b.pieces * 2 : 'הטלפונים עובדים…';
+      if (j && b.merging) d.textContent = 'הטלפון החזק כותב את התשובה…';
+      box.appendChild(d); return;
+    }
+    var out = j.outcome || {};
+    if (j.status !== 'done') {
+      d.className = 'center bad'; d.textContent = 'הנחיל לא הצליח לענות. ' + (S.roomSize ? 'נסו שוב.' : 'אין טלפונים בנחיל.');
+      box.appendChild(d); return;
+    }
+    d.className = 'big'; d.dir = 'auto'; d.textContent = out.answer || '(אין תשובה)';
+    box.appendChild(d);
+    if (out.full_answer && out.full_answer !== out.answer) {
+      var f = document.createElement('div'); f.className = 'full'; f.dir = 'auto'; f.textContent = out.full_answer; box.appendChild(f);
+    }
+  }
+  async function pollJob() {
+    while (S.job) {
+      var id = S.job;
+      var r = await api('api/job/' + id + '?since=' + S.since);
+      if (S.job !== id) return;
+      if (r.status === 200) {
+        var j = r.data;
+        if (j.next < S.since) { S.since = 0; S.board = { pieces: 0, results: 0 }; continue; }   // the job started again
+        (j.entries || []).forEach(function (e) {
+          if (e.kind === 'piece') S.board.pieces++;
+          if (e.kind === 'result') S.board.results++;
+          if (e.kind === 'merge' || e.kind === 'answer') S.board.merging = true;
+        });
+        S.since = j.next;
+        renderAnswer(j);
+        if (['done', 'failed', 'stopped', 'deadline'].indexOf(j.status) >= 0) {
+          var n = (j.phones || []).length, o = j.outcome || {};
+          $('jobLine').textContent = j.status === 'done' ?
+            n + ' טלפונים · ' + (o.calls || 0) + ' קריאות למודל · ' + Math.round(j.real_s || 0) + ' שניות' : '';
+          if (S.gold && j.status === 'done') $('goldLine').textContent = 'התשובה הנכונה לדוגמה: ' + S.gold;
+          return;
+        }
+      }
+      await sleep(1000);
+    }
+  }
+
+  start();
+</script>
+</body>
+</html>
