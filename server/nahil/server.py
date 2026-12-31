@@ -660,7 +660,7 @@ def new_job(member, kind, question, docs, constitution):
 def queue_order():
     """The waiting jobs, the next to run first: the member with the least work so far,
     then arrival. Call with the lock held."""
-    waiting = [j for j in jobs.values() if j["status"] == "waiting"]
+    waiting = [j for j in jobs.values() if j["status"] == "waiting" and not j.get("live")]
     return sorted(waiting, key=lambda j: (work.get(j["member"], 0.0), j["seq"]))
 
 
@@ -788,7 +788,7 @@ def may_stop(name, job):
     if name == OWNER or name == job["member"]:
         return True
     c = presets().get(job["constitution"])
-    return bool(c) and c.stop == "any_member"
+    return bool(c) and c.stop == "any_member" and not job.get("live")
 
 
 def job_view(job, since, name):
@@ -806,6 +806,8 @@ def job_view(job, since, name):
                 "status": job["status"], "position": pos, "entries": entries,
                 "next": since + len(entries), "outcome": job["outcome"], "error": job["error"],
                 "run_no": job.get("run_no"), "may_stop": job["status"] not in FINAL and may_stop(name, job),
+                "live": bool(job.get("live")), "real_s": job.get("real_s"),
+                "phones": job.get("phones"),
                 # what the asker said about the answer (true, false, or None: nothing yet);
                 # other members are not told
                 "feedback": feedback.get(job["id"]) if name == job["member"] else None,
@@ -854,6 +856,194 @@ def check_ask(req):
     if cons not in known:
         raise Refuse(400, "unknown constitution; one of: %s" % ", ".join(known))
     return kind, q, docs, cons
+
+
+# ---------------------------------------------------------------- real phones (the live room)
+# A member's phone opens phone.html, runs a small model inside its browser, and joins the room.
+# A live job runs with the engine over the phones that are in the room, under the rules that the
+# experiments recommend (RESULTS.md, "What a community should adopt"): the strongest phone writes
+# the final answer, the weakest do not read while stronger ones are here, every passage has two
+# readers, and the reading is dealt by lot.
+LIVE_RULES = {"name": "live", "assign": "lot", "copies": 2, "check": "none", "lead": "strongest",
+              "readers": 2}
+# What a phone's page offers. Files and sizes as listed on Hugging Face on 31 December 2026.
+PHONE_MODELS = [
+    {"id": "qwen3.5-0.8b", "class": "weak", "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
+     "file": "Qwen3.5-0.8B-Q4_0.gguf", "mb": 563},
+    {"id": "gemma-4-e2b", "class": "mid", "repo": "ggml-org/gemma-4-E2B-it-GGUF",
+     "file": "gemma-4-E2B-it-Q4_0.gguf", "mb": 2841},
+    {"id": "qwen3.5-4b", "class": "strong", "repo": "ggml-org/Qwen3.5-4B-GGUF",
+     "file": "Qwen3.5-4B-Q4_K_M.gguf", "mb": 3032},
+]
+MAX_ROOM = 60                       # phones in the room
+LIVE_RETRIES = 2                    # a job starts again when a phone leaves in the middle
+live = {"room": None}
+live_wake = threading.Event()
+
+
+def room():
+    with lock:
+        if live["room"] is None:
+            m = core("live")
+            if m is None:
+                raise Refuse(503, "the swarm's core is not installed yet (nahil/live.py)")
+            live["room"] = m.Room()
+        return live["room"]
+
+
+def room_view():
+    try:
+        phones = room().view()
+    except Refuse:
+        phones = []
+    with lock:
+        waiting = sum(1 for j in jobs.values() if j.get("live") and j["status"] == "waiting")
+        running = [j["id"] for j in jobs.values() if j.get("live") and j["status"] == "running"]
+    return {"phones": phones, "models": PHONE_MODELS, "waiting": waiting, "running": running,
+            "rules": LIVE_RULES}
+
+
+def phone_join(name, req):
+    spec = next((m for m in PHONE_MODELS if m["id"] == req.get("model")), None)
+    if spec is None:
+        raise Refuse(400, "unknown model; one of: %s" % ", ".join(m["id"] for m in PHONE_MODELS))
+    r = room()
+    if len(r.view()) >= MAX_ROOM:
+        raise Refuse(429, "the room is full")
+    try:
+        pid, token = r.join(name, spec["id"], spec["class"], float(req.get("decode_tps") or 0),
+                            float(req.get("prefill_tps") or 0), device=str(req.get("device") or "")[:60])
+    except (TypeError, ValueError) as e:
+        raise Refuse(400, str(e) or "bad request")
+    note("phone %s of %s joined the room (%s)" % (pid, name, spec["id"]))
+    return {"phone": pid, "token": token, "class": spec["class"]}
+
+
+def phone_call(req, what):
+    """next | done | leave, from a phone that is in the room."""
+    r = room()
+    pid, token = str(req.get("phone") or ""), str(req.get("token") or "")
+    try:
+        if what == "next":
+            return {"call": r.next(pid, token, wait_s=20.0)}
+        if what == "leave":
+            r.leave(pid, token)
+            return {"ok": True}
+        ok = r.done(pid, token, str(req.get("id") or ""), text=req.get("text"),
+                    prompt_tokens=int(req.get("prompt_tokens") or 0),
+                    completion_tokens=int(req.get("completion_tokens") or 0),
+                    secs=float(req.get("secs") or 0), error=req.get("error"))
+        return {"ok": ok}
+    except KeyError:
+        raise Refuse(410, "this phone is no longer in the room; join again")
+    except (TypeError, ValueError):
+        raise Refuse(400, "bad request")
+
+
+def new_live_job(member, kind, question, docs):
+    with lock:
+        state["seq"] += 1
+        job = {"id": secrets.token_hex(6), "seq": state["seq"], "created": time.time(),
+               "member": member, "sim": member, "phone": "", "kind": kind,
+               "question": question, "docs": docs, "constitution": "live", "live": True,
+               "status": "waiting", "entries": [], "outcome": None, "error": None,
+               "stop": False, "run_no": None, "real_s": None, "phones": None}
+        jobs[job["id"]] = job
+    live_wake.set()
+    return job
+
+
+def run_live(job):
+    """Run one job over the phones in the room. When a phone leaves in the middle, the job
+    starts again with the phones that are left."""
+    began = time.time()
+    try:
+        eng, types, lv, cm = core("engine"), core("types"), core("live"), core("constitution")
+        if None in (eng, types, lv, cm):
+            raise RuntimeError("the swarm's core is not installed yet")
+        cons = cm.from_dict(LIVE_RULES)
+        j = types.Job(id=job["id"], owner=job["member"], kind=job["kind"], question=job["question"],
+                      docs=[types.Doc(id="d%d" % (i + 1), title=d["title"], text=d["text"])
+                            for i, d in enumerate(job["docs"])])
+        out = None
+        for attempt in range(LIVE_RETRIES + 1):
+            phones = room().population()
+            if not phones:
+                raise RuntimeError("there is no phone in the room")
+            with lock:
+                job["entries"] = []
+                job["phones"] = [{"id": p.id, "member": p.owner, "strength": p.strength} for p in phones]
+
+            def on_entry(e):
+                with lock:
+                    job["entries"].append(plain(e))
+            out = eng.run_job(j, cons, phones, lv.LiveModel(room()), seed=job["seq"] * 31 + attempt,
+                              on_entry=on_entry, should_stop=lambda: job["stop"], ask_owner=None)
+            if out.status != "failed" or job["stop"]:
+                break
+            note("live job %s: attempt %d failed, %d phones were in the room" % (job["id"], attempt + 1, len(phones)))
+        d = plain(out)
+        with lock:
+            full = [plain(e) for e in d.pop("entries", None) or []]
+            job["entries"].extend(full[len(job["entries"]):])
+            job["real_s"] = round(time.time() - began, 1)
+        status = d.pop("status", "done")
+        d.pop("job_id", None)
+        err = None
+        if status == "failed" and job["entries"]:
+            err = str((job["entries"][-1].get("body") or {}).get("error") or "")[:300] or None
+        finish(job, status if status in FINAL else "failed", d, err)
+    except Exception as e:
+        error("live job %s: %r" % (job["id"], e))
+        with lock:
+            job["real_s"] = round(time.time() - began, 1)
+        finish(job, "failed", None, str(e)[:300] or repr(e))
+
+
+def live_runner():
+    """Forever: run the next waiting live job, one at a time, in the order they were asked."""
+    while True:
+        live_wake.wait(1)
+        live_wake.clear()
+        try:
+            with lock:
+                waiting = sorted((j for j in jobs.values() if j.get("live") and j["status"] == "waiting"),
+                                 key=lambda j: j["seq"])
+                job = waiting[0] if waiting else None
+                if job:
+                    job["status"], job["started"] = "running", time.time()
+            if job:
+                run_live(job)
+                live_wake.set()
+        except Exception as e:
+            error("live runner: %r" % (e,))
+
+
+def live_sample():
+    """A generated reading task to try the room with: a pile of documents and a question."""
+    ev = core("evalset")
+    if ev is None:
+        raise Refuse(503, "the swarm's core is not installed yet")
+    t = ev.generate_read(1, secrets.randbelow(10**6) + 1000, docs_per_pile=8)[0]
+    return {"question": t.job.question, "answer": t.gold,
+            "docs": [{"title": d.title, "text": d.text} for d in t.job.docs]}
+
+
+def static_file(name):
+    """A file of the phone page's library, or None. Only the names we ship."""
+    if name not in STATIC:
+        return None
+    path = os.path.join(HERE, "lib", *name.split("/"))
+    try:
+        with open(path, "rb") as f:
+            return f.read(), STATIC[name]
+    except OSError:
+        return None
+
+
+STATIC = {"wllama/index.js": "text/javascript; charset=utf-8",
+          "wllama/wllama.wasm": "application/wasm",
+          "wllama/compat/wllama.wasm": "application/wasm"}
 
 
 # ---------------------------------------------------------------- feedback
@@ -1224,13 +1414,19 @@ def status_text():
 
 # ---------------------------------------------------------------- http
 class Handler(BaseHTTPRequestHandler):
-    def send(self, code, body, ctype):
+    def send(self, code, body, ctype, isolate=False, keep=False):
         if isinstance(body, str):
             body = body.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "public, max-age=86400" if keep else "no-store")
+        if isolate:
+            # The phone page runs a model on several threads, which a browser allows only to
+            # a page that is isolated from other sites.
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.end_headers()
         self.wfile.write(body)
 
@@ -1294,6 +1490,14 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html; charset=utf-8")
+        if path in ("/phone", "/phone.html"):
+            with open(os.path.join(HERE, "phone.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8", isolate=True)
+        if path.startswith("/lib/"):
+            hit = static_file(path[len("/lib/"):])
+            if hit is None:
+                return self.send(404, "not found\n", "text/plain; charset=utf-8")
+            return self.send(200, hit[0], hit[1], isolate=True, keep=True)
         if path == "/status":
             return self.send(200, status_text(), "text/plain; charset=utf-8")
         if path == "/api/state":
@@ -1313,6 +1517,10 @@ class Handler(BaseHTTPRequestHandler):
                                     "phone": phone_view(p)})
         if path == "/api/jobs":
             return self.jsend(200, {"jobs": recent_jobs()})
+        if path == "/api/room":
+            return self.jsend(200, room_view())
+        if path == "/api/room/sample":
+            return self.jsend(200, live_sample())
         if path == "/api/feedback":
             if not self.may_run_tournament(name):
                 raise Refuse(403, "only %s can do this" % OWNER)
@@ -1343,6 +1551,22 @@ class Handler(BaseHTTPRequestHandler):
             if not models_ready():
                 warm()
             return self.jsend(200, {"id": job["id"]})
+        if path == "/api/phone/join":
+            return self.jsend(200, phone_join(name, req))
+        if path in ("/api/phone/next", "/api/phone/done", "/api/phone/leave"):
+            return self.jsend(200, phone_call(req, path.rsplit("/", 1)[1]))
+        if path == "/api/room/ask":
+            req = dict(req, constitution=None)
+            if req.get("kind") is None:
+                req["kind"] = "read" if req.get("docs") else "opinion"
+            kind, q, docs, _ = check_ask(req)
+            with lock:
+                mine = sum(1 for j in jobs.values() if j["member"] == name and j["status"] == "waiting")
+            if mine >= MAX_WAITING:
+                raise Refuse(429, "you already have %d jobs waiting" % mine)
+            if not room().population():
+                raise Refuse(409, "there is no phone in the room")
+            return self.jsend(200, {"id": new_live_job(name, kind, q, docs)["id"]})
         if path == "/api/chat":
             # For agents only: raw calls to the phone-size models, so that experiments can be
             # driven from outside without a new deploy. {"calls": [{model, messages,
@@ -1407,6 +1631,7 @@ def make_server(port):
     load_jobs()
     load_feedback()
     threading.Thread(target=runner, daemon=True).start()
+    threading.Thread(target=live_runner, daemon=True).start()
     if not FAKE:
         threading.Thread(target=keeper, daemon=True).start()
     return httpd

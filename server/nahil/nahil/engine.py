@@ -553,6 +553,27 @@ class _Run:
             if dealing:
                 body["to"] = to
             self.entry("piece", "", piece.id, body)
+        if dealing:
+            self.prefetch([t for t in self.pending if t.holder is not None and t.reply is None])
+
+    def prefetch(self, tasks):
+        """Dealt work is known in advance. A model that takes many calls at once (real phones,
+        each working through its own calls) gets them all now, so the phones work side by side
+        in real time as they do on the simulated clock. Other models are called one at a time,
+        when a task starts, as before."""
+        many = getattr(self.model, "chat_many", None)
+        if many is None or len(tasks) < 2:
+            return
+        calls = [(self.by_id[t.holder].model, t.messages, MAX_TOKENS[t.kind], t.seed, t.temperature)
+                 for t in tasks]
+        try:
+            replies = many(calls)
+        except Exception as e:
+            raise _Fail("the model calls of the dealt pieces failed: %s" % (e,))
+        for t, reply in zip(tasks, replies):
+            if reply is not None:
+                t.reply, t.reply_phone = reply, t.holder
+                self.calls += 1
 
     def copy_done(self, task, phone, reply, secs):
         piece = task.piece

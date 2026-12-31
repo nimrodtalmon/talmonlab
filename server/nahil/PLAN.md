@@ -224,3 +224,32 @@ Update, 31 Dec, 02:00: the audit together with the lot is done (RESULTS.md, poin
 lot is a clause of a fourth contract draft that passed the pipeline and a live world
 (CONTRACT-NOTES.md). Left of the list above: the lot in the community of six (low value).
 What remains is the closing.
+
+## Update, 31 Dec, 07:15: real phones, to be tried on Saturday (Nimrod, 31 Dec, in chat)
+
+Nimrod, asked what there is for people to actually use: a grassroots contract with screens and
+an explanation, and an easy way for people to put simple models on their phones, are critical.
+His decision: "build locally and get everything ready; on Saturday I will try to run it." So
+this is now the first priority until Saturday 19:30, before any further research. Still no push
+to main (only the backup branch nahil-wip); on Saturday he, or I at his word, push once.
+
+What to have ready, in this order.
+1. Live room (a server in the middle, which he approved for the early stage). A member opens
+   one page on her phone; a small model downloads and runs inside the browser (wllama, the same
+   llama.cpp and the same GGUF models as the server; WebGPU where the phone has it); the phone
+   joins the room and takes real model calls from the engine. A member asks a question about a
+   text and the room's phones answer under the recommended work constitution (strongest merges,
+   weakest do not read when stronger ones are there, two readers, by lot).
+   Parts: `nahil/live.py` (room, router), a hook in the engine that hands dealt reading to the
+   phones all at once, server endpoints under /api/phone and /api/room, `phone.html` (join,
+   ask, see the room; Hebrew, dry and clear, with a short explanation), tests with fake phones.
+2. A real test before Saturday without a phone of mine: the server and headless browsers as
+   phones on the studio desktop, with the real small model. What cannot be tested there (a
+   phone's memory and speed, iPhone) is said plainly in the instructions.
+3. One short page of instructions for Saturday: what to push, the link to open on the phone,
+   what to expect, what to do when it fails.
+4. The contract: its screens as the general renderer draws them (the pipeline already derives
+   the buttons and fields), a short explanation, and a written proposal to the Grassroots
+   project for the missing piece: an agent on the phone that calls a local model to do a piece
+   (private draft; nothing is opened at Udi's).
+5. The closing summary and the files, as planned.

@@ -679,12 +679,150 @@ class ServerTest(unittest.TestCase):
         ids = set(x["task"] for x in full["tasks"])
         self.assertEqual(len(ids), 4)
 
+    # --- real phones over HTTP: fake phones join the room, take calls and answer them ---
+
+    def phone(self, key, model="qwen3.5-0.8b", stop=None, answer=True):
+        code, j = self.call("api/phone/join", key, {"model": model, "decode_tps": 20, "prefill_tps": 200,
+                                                     "device": "test-" + key})
+        self.assertEqual(code, 200, j)
+        fake = importlib.import_module("nahil.model").FakeModel()
+
+        def loop():
+            while not stop.is_set():
+                code, r = self.call("api/phone/next", key, {"phone": j["phone"], "token": j["token"]})
+                if code != 200:
+                    return
+                c = r.get("call")
+                if not c or not answer:
+                    continue
+                rep = fake.chat("x", c["messages"], max_tokens=c["max_tokens"], seed=c["seed"],
+                                temperature=c["temperature"])
+                self.call("api/phone/done", key, {"phone": j["phone"], "token": j["token"], "id": c["id"],
+                                                  "text": rep.text, "prompt_tokens": rep.prompt_tokens,
+                                                  "completion_tokens": rep.completion_tokens, "secs": 0.1})
+        if stop is not None:
+            threading.Thread(target=loop, daemon=True).start()
+        return j
+
+    def wait_job(self, key, jid, secs=20):
+        end = time.time() + secs
+        while time.time() < end:
+            code, j = self.call("api/job/" + jid, key)
+            self.assertEqual(code, 200, j)
+            if j["status"] in ("done", "failed", "stopped", "deadline"):
+                return j
+            time.sleep(0.1)
+        self.fail("the job did not end")
+
+    def clear_room(self):
+        r = server.room()
+        for v in r.view():
+            with r.cond:
+                r._drop(v["id"], "test over")
+
+    def test_the_phone_page_and_its_library_are_served_isolated(self):
+        req = urllib.request.Request(self.base + "phone")
+        with OPENER.open(req, timeout=30) as r:
+            self.assertEqual(r.status, 200)
+            self.assertEqual(r.headers.get("Cross-Origin-Opener-Policy"), "same-origin")
+            self.assertEqual(r.headers.get("Cross-Origin-Embedder-Policy"), "require-corp")
+        with OPENER.open(self.base + "lib/wllama/index.js", timeout=30) as r:
+            self.assertIn("javascript", r.headers.get("Content-Type"))
+        with OPENER.open(self.base + "lib/wllama/wllama.wasm", timeout=30) as r:
+            self.assertEqual(r.headers.get("Content-Type"), "application/wasm")
+        code, _ = self.call("lib/../server.py")
+        self.assertEqual(code, 404)
+
+    def test_the_room_needs_a_member(self):
+        self.assertEqual(self.call("api/room")[0], 403)
+        self.assertEqual(self.call("api/phone/join", None, {"model": "qwen3.5-0.8b"})[0], 403)
+
+    def test_join_is_checked(self):
+        self.assertEqual(self.call("api/phone/join", "ann", {"model": "nope", "decode_tps": 20, "prefill_tps": 200})[0], 400)
+        self.assertEqual(self.call("api/phone/join", "ann", {"model": "qwen3.5-0.8b", "decode_tps": 0, "prefill_tps": 200})[0], 400)
+        self.assertEqual(self.call("api/phone/next", "ann", {"phone": "f999", "token": "x"})[0], 410)
+
+    def test_asking_an_empty_room_is_refused(self):
+        self.clear_room()
+        code, j = self.call("api/room/ask", "ann", {"question": "What is 2 + 2?"})
+        self.assertEqual(code, 409, j)
+
+    def test_a_live_job_over_four_phones(self):
+        self.clear_room()
+        stop = threading.Event()
+        try:
+            self.phone("ann", "qwen3.5-0.8b", stop)
+            self.phone("bo", "gemma-4-e2b", stop)
+            self.phone("cy", "gemma-4-e2b", stop)
+            self.phone("di", "qwen3.5-4b", stop)
+            code, view = self.call("api/room", "ann")
+            self.assertEqual([p["member"] for p in view["phones"]], ["ann", "bo", "cy", "di"])
+            self.assertEqual([p["class"] for p in view["phones"]], ["weak", "mid", "mid", "strong"])
+            code, j = self.call("api/room/ask", "ann", {"question": "What is the budget for the trip?", "docs": DOCS})
+            self.assertEqual(code, 200, j)
+            job = self.wait_job("ann", j["id"])
+            self.assertEqual(job["status"], "done", job)
+            self.assertTrue(job["live"])
+            self.assertIsNotNone(job["real_s"])
+            self.assertEqual(len(job["phones"]), 4)
+            self.assertTrue(job["outcome"]["answer"])
+            code, view = self.call("api/room", "ann")
+            done = dict((p["member"], p["done"]) for p in view["phones"])
+            self.assertEqual(done["ann"], 0)          # the weak phone does not read
+            self.assertGreater(done["di"], 0)         # the strong phone writes the answer
+        finally:
+            stop.set()
+
+    def test_an_opinion_question_and_a_sample(self):
+        self.clear_room()
+        stop = threading.Event()
+        try:
+            self.phone("ann", "qwen3.5-0.8b", stop)
+            code, j = self.call("api/room/ask", "ann", {"question": "What is six times seven?"})
+            self.assertEqual(code, 200, j)
+            self.assertEqual(self.wait_job("ann", j["id"])["status"], "done")
+            code, smp = self.call("api/room/sample", "ann")
+            self.assertEqual(code, 200)
+            self.assertEqual(len(smp["docs"]), 8)
+            self.assertTrue(smp["question"] and smp["answer"])
+        finally:
+            stop.set()
+
+    def test_a_phone_that_goes_silent_is_dropped_and_the_job_starts_again(self):
+        self.clear_room()
+        stop = threading.Event()
+        old = server.room().call_timeout_s
+        server.room().call_timeout_s = 1.0
+        try:
+            self.phone("bo", "gemma-4-e2b", stop)
+            self.phone("cy", "gemma-4-e2b", stop, answer=False)     # takes calls and never answers
+            code, j = self.call("api/room/ask", "bo", {"question": "What is the budget for the trip?", "docs": DOCS})
+            self.assertEqual(code, 200, j)
+            job = self.wait_job("bo", j["id"])
+            self.assertEqual(job["status"], "done", job)
+            self.assertEqual([p["member"] for p in job["phones"]], ["bo"])
+        finally:
+            server.room().call_timeout_s = old
+            stop.set()
+
+    def test_the_models_runner_leaves_live_jobs_alone(self):
+        self.clear_room()
+        stop = threading.Event()
+        try:
+            self.phone("ann", "qwen3.5-0.8b", stop)
+            server.state["hold"] = True         # the simulated swarm is on hold; the room is not
+            code, j = self.call("api/room/ask", "ann", {"question": "What is 2 + 3?"})
+            self.assertEqual(self.wait_job("ann", j["id"])["status"], "done")
+        finally:
+            stop.set()
+
 
 STUB_LLAMA = r"""#!%s
 # A stand-in for llama-server: /health, and chat replies from the core's fake model.
 import json, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from nahil.model import fake_reply
+
 
 
 class H(BaseHTTPRequestHandler):
