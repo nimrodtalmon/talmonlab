@@ -733,3 +733,19 @@ studio desktop, and how a bot person joins a group in the app store.
 - Server: the models were woken for the seasons and go to sleep by themselves; nothing left
   running. Not pushed to main; backed up on nahil-wip.
 - Next: the two papers to read and cite; the closing summary's last form; the cleaning list.
+
+## 1 Jan, 01:50
+
+- Paper, the gap found in the last read: the section on the contract now says in two
+  sentences what a grassroots contract is and where the idea comes from, and cites what was
+  read tonight in the primary text: Golike, Lewis-Pye, and Shapiro on grassroots social
+  contracts (arXiv:2609.06231v2; Sections 1 to 3, 8 and 9, the theorems' statements) and
+  Cardelli, Orgad, Shahaf, Shapiro, and Talmon on digital social contracts (arXiv:2005.06261v6;
+  a paper of the lab). The second draft's undertaking is now named as the cited paper names
+  it (an undertaken clause). 11 pages, no warnings. The literature notes hold the quotes.
+- arXiv opens from the shell (export.arxiv.org and the PDF address) when the fetch tool is
+  at its limit.
+- "For Nimrod" in RESULTS.md updated for this.
+- Server idle, models asleep; nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: the closing summary's last form and the cleaning list; pictures of the live page's
+  less common states if a session has time.

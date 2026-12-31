@@ -967,9 +967,9 @@ Things that wait for a decision of his. Nothing here was done.
    from the work session, so it may need him or a session with that right).
 4. The paper. A draft is in the work session (11 pages; sent in the chat). To decide: where it
    goes (Overleaf, which venue), who is on it, and which papers of the lab to cite. The
-   section on the contract has no citation yet for grassroots contracts: the public paper
-   (Golike, Lewis-Pye, and Shapiro, arXiv:2609.06231) could not be opened from the work
-   session on 31 December, and nothing is cited that was not read.
+   section on the contract now cites the public paper on grassroots social contracts (Golike,
+   Lewis-Pye, and Shapiro, arXiv:2609.06231) and the lab's paper on digital social contracts
+   (arXiv:2005.06261, the version that was read; a shorter published version exists).
 5. The page. The experiments page runs the version of 29 December; the governance results are
    not in it. A live room for real phones is built and tested with browsers (LIVE.md) and is
    not on the server: it goes there with the one push of point 3, when he says so.
