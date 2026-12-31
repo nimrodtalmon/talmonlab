@@ -606,3 +606,22 @@ studio desktop, and how a bot person joins a group in the app store.
 - Next: (1) the phone reports its real speeds with every call, so the simulated clock follows
   (it said 33 s where the real time was 5 s); (2) the instructions for Saturday; (3) the
   contract's screens and the proposal for the platform's missing piece; (4) the closing.
+
+## 31 Dec, 10:10 (Nimrod asked in the chat whether I am still working)
+
+- A device's measured speeds are corrected by its real calls (the page reports them with every
+  reply), so the simulated clock of a live job follows the real one. Links between the main
+  page and the live room. 235 tests pass.
+- LIVE.md: what a member does, the rules of a live job, how it is built, what was and was not
+  tested, how it goes on the server on Saturday (one fast-forward push; main has not moved,
+  the branch is 33 commits ahead and touches only server/nahil), and what to do when
+  something fails.
+- The written proposal for the platform's missing piece (private, in the workspace's
+  for-nimrod folder, nothing opened): a Model service of the operating system, an environment
+  predicate the phone keeps current ("the phone finds f in the piece"), and a standing request
+  ("Carol stands on [Work] until [Rest]"), each with its precedent in the project (the day,
+  Nearby in Encounters, expired in Rendezvous, the standing request of Encounter), what it
+  ripples into, and a smallest first step.
+- Next: the contract's own lines for its look, tabs, and the standing request; its screens as
+  the project's renderer draws them, on the studio; then the Hebrew instructions for Saturday
+  and the closing summary.
