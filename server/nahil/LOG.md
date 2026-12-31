@@ -642,3 +642,23 @@ studio desktop, and how a bot person joins a group in the app store.
 - Nothing left running here or on the studio. Not pushed to main; backed up on nahil-wip.
 - Next: the written UI structure and style for Swarm; the Hebrew instructions for Saturday;
   the closing summary. If time: three or four real-model browser phones at once on the studio.
+
+## 31 Dec, 13:30
+
+- A written UI structure and UI style for the fourth contract draft, in the UI layer's own
+  language, compiled with the contract's platform: complete, every fact shown (some on inner
+  screens, as in Groups' own description), 14 warnings about places the platform does not ask
+  for. Files in `contract/v4/ui/`; CONTRACT-NOTES.md, points 5 and 6 (what the screens are, and
+  what writing them showed about the contract's wording). Not seen drawn: the renderer is the
+  Flutter app.
+- A smaller model for phones with little memory was tried and rejected: Gemma 3 270M (292 MB)
+  loads and is fast, but as a reader it reports something for every passage (8 of 8 in three
+  samples, never "nothing") and as the writer of the answer it gave none. Not offered. The
+  small model (563 MB) stays the least a device can run.
+- The Hebrew instructions for Saturday are drafted (workspace, for-nimrod/saturday-he.md):
+  one word from Nimrod, one push, the link, what to expect, what to do when it fails, and what
+  was not tested.
+- 235 tests pass. Nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: a last pass over the live page on a small screen (two or three more states pictured);
+  three or four real browser phones at once on the studio; then the closing summary, the
+  paper's last read with the live room mentioned in its outlook, and the cleaning.
