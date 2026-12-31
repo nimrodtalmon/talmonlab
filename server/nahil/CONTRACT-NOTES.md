@@ -299,3 +299,25 @@ the damage back. The third version's clause 2 (Take) is free taking.
 4. A fault met on the way, in what Nimrod owns (GCE): `programs/gce/ui/tools/mechanical.js`
    asks for `../ui.js`, and the file is beside it (`./ui.js`); run as it stands it stops with
    "Cannot find module". One line. Not reported anywhere; for Nimrod's return.
+
+5. A written UI structure and UI style for the fourth draft (31 December, afternoon), in the UI
+   layer's language and compiled with the contract's platform: `contract/v4/ui/Swarm.ui`,
+   `Swarm.style`, `Swarm.ui.json`. Complete (every act is offered); every fact is shown, some
+   on inner screens only, which is the standing of Groups' own description too.
+   The screens: the start screen (the pieces given to me first, my groups, my contacts);
+   Asking, a landmark beside it (my pieces, the answers, and the acts of a question: name a
+   piece, propose a reply, agree with or reject a result, give the answer, close); a screen
+   for each piece of mine (who reads it, what came back; give it to a member); a screen for
+   each piece given to me (give my result); a chat with each person (with barring and
+   admitting); a screen for each group, as in Groups.
+   Not seen drawn: the renderer is the Flutter app, which was not run. The walk that compares
+   a description's screens with the platform's requests (described_village_test) was not run
+   either.
+6. What writing the screens showed about the contract's wording. The acts of a question (name
+   a piece, propose, agree, reject) cannot sit on the group's screen or on a question's own
+   screen: their schemas carry the group and the member who delivered the question as free
+   places, and the checker cannot fill them from the screen's fact, so they sit on a general
+   screen and pick the question from a list. The platform's requests do not ask for those
+   places (the compiler's 14 warnings say so). A wording that ties each act to the asker's own
+   copy of the question would let them sit where a person looks for them. A note for the next
+   draft, not done.

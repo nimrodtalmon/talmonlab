@@ -1,0 +1,58 @@
+# Swarm, on Groups: the pieces a person was given and her groups on the start screen; asking beside it: her own
+# pieces, the answers, and the acts of a question; a screen for each piece of hers, for each piece given to her,
+# for each group and for each person.
+
+SCREEN Swarm ABOUT Alice:
+    QUESTIONS
+    SHOW Alice: identity, person
+    LIST My work: "Alice has the piece Part of Text of Bob" OPENS Work
+    LIST Groups: "Alice is a member of the group Grupo of Bob" OPENS Group
+    LIST Contacts: PERSONS WITH knows, friend, barred OPENS Chat
+    LIST Groups I named: "Alice has named a group Grupo"
+    Establish: Alice may establish an identity
+    Acquaint: Alice and Bob may jointly come to know each other, Bob TYPED
+    Create: Alice may create Grupo, Grupo TYPED, THEN IT
+    Close: Alice may close Grupo by leaving it, Grupo FROM leader
+
+SCREEN Asking ABOUT Alice:
+    LIST My pieces: "Alice holds the piece Part of Text" OPENS Piece
+    LIST Answers: "Alice holds the answer Reply to Text"
+    LIST Closed: "Alice holds Text as closed"
+    Piece: Alice may name the piece Part of Text, Alice FROM group_message, Part TYPED, Text FROM group_message, Grupo FROM group_message
+    Propose: Alice may propose the reply Reply to Text of Bob, Bob FROM group_message, Alice FROM group_message, Text FROM group_message, Reply TYPED, Grupo FROM group_message
+    Support: Alice may support Carol's result Find for the piece Part of Text of Bob, Bob FROM group_message, Carol FROM group_message, Alice FROM group_message, Part TYPED, Text FROM group_message, Find FROM group_message, Grupo FROM group_message
+    Reject: Alice may reject Carol's result Find for the piece Part of Text of Bob, Bob FROM group_message, Carol FROM group_message, Alice FROM group_message, Part TYPED, Text FROM group_message, Find FROM group_message, Grupo FROM group_message
+    Answer: Alice may answer Text with Reply, Reply TYPED, Text TYPED
+    Stop: Alice may close Text, Text TYPED
+
+SCREEN Piece ABOUT "Alice holds the piece Part of Text":
+    QUESTIONS
+    SHOW: reader, reported, result, supported, rejected
+    Assign: Alice may assign the piece Part of Text to Carol, Carol TYPED, Alice TYPED, Grupo TYPED
+
+SCREEN Work ABOUT "Alice has the piece Part of Text of Bob":
+    QUESTIONS
+    Result: Alice may give Bob the result Find for the piece Part of Text, Find TYPED
+
+SCREEN Chat ABOUT Bob:
+    QUESTIONS
+    SHOW Bob: knows, friend, barred, checked, proposed, proposer, proposal
+    THREAD: message
+    Befriend: Alice and Bob may jointly become friends
+    Unfriend: Alice may end her friendship with Bob
+    Introduce: Alice may introduce Carol to Bob, Carol FROM knows
+    Introduce: Alice may introduce Bob to Carol, Carol FROM knows
+    Join: Alice may add Bob to Grupo, Grupo FROM leader
+    Remove: Alice may end Bob's membership in Grupo, Grupo FROM listed
+    Message: Alice may send Text to Bob, Text TYPED
+    Bar: Alice may bar Bob, Dave FROM rejected, Find FROM rejected, Part FROM rejected, Text FROM rejected
+    Admit: Alice may admit Bob
+
+SCREEN Group ABOUT "Alice is a member of the group Grupo of Bob":
+    QUESTIONS
+    SHOW: member, leader, listed, posted, group_delivered
+    THREAD: group_message
+    Join: Alice may add Carol to Grupo, Carol FROM friend
+    Leave: Alice may end her membership in Bob's Grupo
+    Post: Alice may send Text to the group Grupo of Bob, Text TYPED
+    Post own: Alice may send Text to the group Grupo of Alice, Text TYPED
