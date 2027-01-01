@@ -1076,8 +1076,10 @@ Things that wait for a decision of his. Nothing here was done.
    in a live world, on a scratch copy. Bringing it to Udi's repository is a pull request of a
    new contract: owner and directory, the name, and the timing are his to decide. A draft of
    the pull request's text is ready (kept out of this repository; sent in the chat). Since 31 December
-   there is a fourth draft beside the third (`contract/v4/`, the asker assigns pieces by lot);
-   which of the two goes, or both, is his to decide too.
+   there is a fourth draft beside the third (`contract/v4/`, the asker assigns pieces by lot),
+   and since 1 January a fifth (`contract/v5/`, the fourth and a third reading where two
+   results differ; it passes the same checks and ran in a live world). Which goes is his to
+   decide too; the fifth is the one the results point to.
 3. The repository. Since 30 December no push to main, as he asked; the work is in local
    commits backed up on the branch nahil-wip, which the server does not follow. On his word:
    push to main (the server then restarts once), and delete nahil-wip (deleting was refused

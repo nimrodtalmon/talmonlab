@@ -868,3 +868,21 @@ studio desktop, and how a bot person joins a group in the app store.
 - Server: the models ran about an hour of seasons and sleep by themselves; nothing left
   running. Not pushed to main; backed up on nahil-wip.
 - Next: the closing (summary's last form, the cleaning list).
+
+## 1 Jan, 20:40
+
+- Contract, following the day's research: a fifth draft (`contract/v5/`), the fourth and a
+  third reading. One act (Refer: the asker may assign a piece to one more member once two
+  members have given her a result for it) and one undertaking (she does so where the two
+  results differ and goes by the third). It passes the calculus tools ("recover same", 26
+  schemas, 65 tests), the whole pipeline in the work session (certified, 26 displays, the
+  platform loads), and a live world of four persons on the project's site server, run here:
+  refused with no result and with one, accepted with two, the third reader's result
+  accepted, a further assignment refused. Notes in CONTRACT-NOTES.md ("The fifth version").
+- Paper: the abstract has one sentence on the third reader; one word for the fault throughout
+  ("alters"); the outlook no longer lists the third reader as future work; the contract
+  section has three sentences on the third draft. 12 pages, no warnings.
+- The private pull-request text and "For Nimrod" in RESULTS.md name the three drafts.
+- Nothing left running (the local site server was stopped). Server idle. Not pushed to main;
+  backed up on nahil-wip.
+- Next: the closing (summary's last form, the cleaning list, the paper's file sent).

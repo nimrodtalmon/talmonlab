@@ -277,6 +277,34 @@ the damage back. The third version's clause 2 (Take) is free taking.
 4. Which of the two goes to Udi, or both (free taking as one contract and the lot as one that
    restricts it), is for Nimrod.
 
+## The fifth version: a third reading (1 January)
+
+1. Why. The experiments of 1 January: where the two results of a piece report different
+   figures, a third reader brings back more than half of what altering phones cost, and sets
+   nobody aside (RESULTS.md, "An audit for a phone that alters figures", points 10 to 12).
+2. The change to the fourth version is one act and one line of undertaking. Refer: the asker
+   may assign a piece to one more member once two members have given her a result for it
+   (enforced: two results, fewer than three readers, a member who has the question and is not
+   barred, the question not closed). Undertaken: she will do so where the two results
+   differ, and will then go by the third result. Whether two results differ is hers to judge,
+   as the lot is hers to keep: the contract cannot read a result.
+3. In the logic pragmas the act is written with the draft's own verb ("Refer: Bob may assign
+   the piece ... provided ... Bob has at least 2 persons as a reporter of the piece ... Bob
+   has fewer than 3 persons as a reader of the piece"), with one new state, the reporter of a
+   piece, set by Result. Written with a verb of its own ("may refer") the tools gave the same
+   schemas and said "recover equivalent" and not "recover same", since two verbs then have
+   one effect.
+4. Checks, all in the work session: gcsas "commute yes; return yes; recover same", relations
+   "Swarm extends Groups: holds", 26 schemas, tests 65 cases with none that differ; the whole
+   pipeline: certified, 26 displays, platform 8365 and 5699 lines, loads. A live world of four
+   persons on the project's site server: Refer refused with no result and with one, accepted
+   with two, the third reader's result accepted, a further assignment refused
+   (`contract/v5/live-world.txt`).
+5. Not done for this version: the screens (the UI structure of the fourth version does not
+   list Refer), and the studio run.
+6. For Nimrod: three drafts now stand (third: members take pieces; fourth: the asker assigns,
+   by lot; fifth: the fourth and a third reading). The fifth is the one the results point to.
+
 ## The contract's screens (31 December)
 
 1. The project's own app page draws the fourth draft: four phones, every act of the contract

@@ -1,0 +1,13 @@
+Swarm
+Swarm inherits from Groups.
+A *question* is a message that asks for an answer. A *piece* is a part of the work on a question. A *result* is what a member reports on a piece.
+Alice, Bob, Carol and Dave are persons.
+1. ■ Pieces. Piece: Bob, who sent a question to a group, may name a piece of it while the question is not closed.
+2. ■ Assigning. Assign: Bob may assign a piece of his question to Carol, a member who has the question and whom he has not barred, while he has assigned it to fewer than two members and the question is not closed.
+3. ■ A third reading. Refer: Bob may refer a piece of his question to Carol, one more member who has the question and whom he has not barred, once two members have given him a result for it, while the question is not closed.
+4. ■ Results. Result: Carol may give Bob one result for a piece assigned to her, while the question is not closed.
+5. ■ Checking. Support, Reject: Dave, another member who has the question and has Carol's result as a message in the group, may once support or reject it.
+6. ■ Proposing. Propose: Carol, a member who has the question and whom Bob has not barred, may once propose a reply to it, while it is not closed and fewer than three members have proposed one.
+7. ■ Barring. Bar: Bob may bar Carol once a member has rejected a result of hers on a question of his. Admit: Bob may admit her again.
+8. ■ Closing. Answer: Bob may answer his question, which closes it. Stop: Bob may close his question with no answer.
+9. ○ Honest work. Bob will assign the pieces by lot, the same number to each member. Bob will refer a piece to a third member where its two results differ, and will then go by the third result. Carol will do a piece assigned to her as well as her agent can, will report what it found, and will post her result to the group. Dave will check a result against the question before he supports or rejects it. Bob will answer with a reply that two members proposed, where there is one.

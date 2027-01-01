@@ -1,0 +1,34 @@
+Swarm draft, fifth version: record of a full run of the project's pipeline (calculus/tools/cascade.py)
+Date: 1 January 2027 (a third reading: the asker may assign a piece to one more member once two members have given a result for it).
+Where: the work session (GLP main 3836f99aa, Dart 3.14.1), as for the fourth version's second run.
+
+--- gcsas.py Swarm
+Swarm      commute yes; return yes; recover same
+--- relations.py Swarm
+Swarm extends Groups: holds
+--- toglp.py Swarm
+Swarm      translated: 26 schemas
+--- tests.py
+65 cases, 0 that differ
+--- cascade.py Swarm
+Swarm      certified; VMAT 26 displays; platform.vglp 8365 lines; platform.glp 5699 lines; platform.glp loads
+=== verdict.txt
+syntactically_grassroots
+
+=== verdict-term.sha256
+da8e0ee8e1b9f57c516c06ade3ae9e1d2c349f5fab4e3a5348ada125b863e686
+
+=== interface-adopted.txt
+Interface pragmas
+Pieces: Bob [Piece] <part>
+Assigning: Bob [Assign] <carol>
+A third reading: Bob [Refer] <carol> <part> <text>
+Results: Carol [Result] <find>
+Checking: Dave [Support] <part> [Reject] <part>
+Proposing: Carol [Propose] <reply>
+Barring: Bob [Bar] [Admit]
+Closing: Bob [Answer] <reply> <text> [Stop] <text>
+
+=== run.log
+load programs/tests/cascade_emit/calculus_swarm/platform.glp
+✓ Loaded: /home/claude/GLP/programs/tests/cascade_emit/calculus_swarm/platform.glp

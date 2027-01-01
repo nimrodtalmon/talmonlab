@@ -1,0 +1,20 @@
+Swarm draft, fifth version: a live world of four persons (alice, bob, carol, dave), 1 January 2027.
+The project's site server (servers/peoplesweb/bin/server.dart) on the platform of this draft, in the work
+session, bound to 127.0.0.1; every proposal through its API, every consent request answered yes.
+Before these acts: the four establish themselves, bob acquaints and befriends the three, creates the group
+nahil, the three join, and bob posts the question "Which year had the largest membership?" to the group.
+
+ 1. bob   piece(bob, part1, Question)                          accepted: bob holds piece(part1)
+ 2. bob   assign(carol, bob, part1, Question)                  accepted: carol sees assigned(part1, ..., bob)
+ 3. bob   assign(dave, bob, part1, Question)                   accepted
+ 4. bob   refer(alice, bob, part1, Question)                   REFUSED (no result yet)
+ 5. carol result(bob, carol, "part1: 2029, from the register") accepted: bob holds result, reported, reporter(carol)
+ 6. bob   refer(alice, bob, part1, Question)                   REFUSED (one result)
+ 7. dave  result(bob, dave, "part1: 3029, from the register")  accepted: reporter(dave)
+ 8. bob   refer(alice, bob, part1, Question)                   accepted: alice sees assigned(part1, ..., bob); bob holds reader(alice)
+ 9. bob   assign(alice, bob, part1, Question)                  REFUSED (alice is a reader; three readers)
+10. alice result(bob, alice, "part1: 2029, I read it again")   accepted: bob holds result and reporter(alice)
+11. bob   refer(carol, bob, part1, Question)                   REFUSED (carol is a reader; three readers)
+
+A refusal shows to the proposer as refused(ACT, bob, unable). The world ended at version 332, status ready.
+With four persons there is no fourth reader to try against the limit of three alone.

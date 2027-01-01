@@ -1,0 +1,40 @@
+Swarm
+Swarm extends Groups.
+Vocabulary: x holds the piece p of t = piece(x,p,t); z has the piece p of t of x = assigned(z,p,t,x); x has z as a reader of the piece p of t = reader(x,z,p,t); x holds the result f of z for the piece p of t = result(x,z,f,p,t); x holds a result of z for the piece p of t = reported(x,z,p,t); x has z as a reporter of the piece p of t = reporter(x,z,p,t); x holds w's support of z's result f for the piece p of t = supported(x,w,z,f,p,t); x holds w's rejection of z's result f for the piece p of t = rejected(x,w,z,f,p,t); w has checked z's result for the piece p of t of x = checked(w,z,p,t,x); z has proposed a reply to t of x = proposed(z,t,x); x has z as a proposer for t = proposer(x,z,t); x holds z's proposal r for t = proposal(x,z,r,t); x holds z as barred = barred(x,z); x holds the answer r to t = answer(x,r,t); x holds t as closed = closed(x,t).
+After x names the piece p of t, which requires x does not hold the piece p of t: x holds the piece p of t.
+After x assigns the piece p of t to z, which requires x does not have z as a reader of the piece p of t: z has the piece p of t of x and x has z as a reader of the piece p of t.
+After z gives x the result f for the piece p of t, which requires x does not hold a result of z for the piece p of t: x holds the result f of z for the piece p of t, x holds a result of z for the piece p of t and x has z as a reporter of the piece p of t.
+After w supports z's result f for the piece p of t of x, which requires w has not checked z's result for the piece p of t of x: w has checked z's result for the piece p of t of x and x holds w's support of z's result f for the piece p of t.
+After w rejects z's result f for the piece p of t of x, which requires w has not checked z's result for the piece p of t of x: w has checked z's result for the piece p of t of x and x holds w's rejection of z's result f for the piece p of t.
+After z proposes the reply r to t of x, which requires z has not proposed a reply to t of x: z has proposed a reply to t of x, x has z as a proposer for t and x holds z's proposal r for t.
+After x bars z, which requires x does not hold z as barred: x holds z as barred.
+After x admits z: no longer x holds z as barred.
+After x answers t with r, which requires x does not hold t as closed: x holds the answer r to t and x holds t as closed.
+After x closes t, which requires x does not hold t as closed: x holds t as closed.
+Swarm:0 - | A *question* is a message that asks for an answer. A *piece* is a part of the work on a question. A *result* is what a member reports on a piece.
+Swarm:0 - | Alice, Bob, Carol and Dave are persons, Grupo a group, Text a message, Part a piece, Find a message, Reply a message.
+Swarm:1 ■ | Pieces.
+Swarm:1 ■ Piece: piece(Bob,Part,Text) <- group_message(Bob,Bob,Text,Grupo,Alice), ~closed(Bob,Text), ~piece(Bob,Part,Text) guarded by Bob.
+Swarm:2 ■ | Assigning.
+Swarm:2 ■ Assign: assigned(Carol,Part,Text,Bob), reader(Bob,Carol,Part,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), piece(Bob,Part,Text), reader(Bob,<2,Part,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~reader(Bob,Carol,Part,Text) guarded by Bob.
+Swarm:3 ■ | A third reading.
+Swarm:3 ■ Refer: assigned(Carol,Part,Text,Bob), reader(Bob,Carol,Part,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), reporter(Bob,>=2,Part,Text), reader(Bob,<3,Part,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~reader(Bob,Carol,Part,Text) guarded by Bob.
+Swarm:4 ■ | Results.
+Swarm:4 ■ Result: result(Bob,Carol,Find,Part,Text), reported(Bob,Carol,Part,Text), reporter(Bob,Carol,Part,Text) <- assigned(Carol,Part,Text,Bob), ~closed(Bob,Text), ~reported(Bob,Carol,Part,Text) guarded by Carol.
+Swarm:5 ■ | Checking.
+Swarm:5 ■ Support: checked(Dave,Carol,Part,Text,Bob), supported(Bob,Dave,Carol,Find,Part,Text) <- group_message(Dave,Bob,Text,Grupo,Alice), group_message(Dave,Carol,Find,Grupo,Alice), result(Bob,Carol,Find,Part,Text), ~checked(Dave,Carol,Part,Text,Bob) guarded by Dave.
+Swarm:5 ■ Reject: checked(Dave,Carol,Part,Text,Bob), rejected(Bob,Dave,Carol,Find,Part,Text) <- group_message(Dave,Bob,Text,Grupo,Alice), group_message(Dave,Carol,Find,Grupo,Alice), result(Bob,Carol,Find,Part,Text), ~checked(Dave,Carol,Part,Text,Bob) guarded by Dave.
+Swarm:6 ■ | Proposing.
+Swarm:6 ■ Propose: proposed(Carol,Text,Bob), proposer(Bob,Carol,Text), proposal(Bob,Carol,Reply,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), proposer(Bob,<3,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~proposed(Carol,Text,Bob) guarded by Carol.
+Swarm:7 ■ | Barring.
+Swarm:7 ■ Bar: barred(Bob,Carol) <- rejected(Bob,Dave,Carol,Find,Part,Text), ~barred(Bob,Carol) guarded by Bob.
+Swarm:7 ■ Admit: ~barred(Bob,Carol) <- barred(Bob,Carol) guarded by Bob.
+Swarm:8 ■ | Closing.
+Swarm:8 ■ Answer: answer(Bob,Reply,Text), closed(Bob,Text) <- ~closed(Bob,Text) guarded by Bob.
+Swarm:8 ■ Stop: closed(Bob,Text) <- ~closed(Bob,Text) guarded by Bob.
+Swarm:9 ○ | Honest work.
+Swarm:9 ○ | Bob will assign the pieces by lot, the same number to each member.
+Swarm:9 ○ | Bob will refer a piece to a third member where its two results differ, and will then go by the third result.
+Swarm:9 ○ | Carol will do a piece assigned to her as well as her agent can, will report what it found, and will post her result to the group.
+Swarm:9 ○ | Dave will check a result against the question before he supports or rejects it.
+Swarm:9 ○ | Bob will answer with a reply that two members proposed, where there is one.
