@@ -844,3 +844,27 @@ studio desktop, and how a bot person joins a group in the app store.
   nothing left running. Not pushed to main; backed up on nahil-wip.
 - Next: the closing (summary's last form, the cleaning list). The relay repository holds 67
   jobs, 201 result files and 8 data files of this week under the name nahil.
+
+## 1 Jan, 18:40
+
+- Research, the step that the audit's limits pointed to: the same signal with nobody set
+  aside. Where the two reports of a passage share no figure, a third phone reads it and its
+  report stands. Fixed before any run; run in all five settings of the figures audit, both
+  sets. Others' correct together: honest 639 of 815, nothing 476, the audit 560, the third
+  reader 566 (against nothing 103 tasks gained, 13 lost; p <= 0.004 in every setting alone).
+  1% more work, the same wait, nothing changes when all are honest (3 passages read again in
+  400 jobs), and no honest phone can be wronged.
+- What it does not repair: a third reader that alters too (96 of 527), two altering phones
+  reading together, a report that stands alone. The form in which the strongest phone
+  settles did no better in the one setting it ran in (the strong phone reports nothing for
+  almost half of the passages it reads again) and was stopped.
+- RESULTS.md: points 10 to 12 of the section on altered figures, and point 6 of what a
+  community should adopt, now lead with the third reader. Paper: one paragraph in the
+  subsection; 12 pages, no warnings. Summary draft: the line rewritten.
+- The third reader is a workspace patch of the engine (scripts/settle.py, through the
+  engine's own handling of a dispute); nothing changed in the repository's code. Making it
+  an option of the constitution (a fourth kind of check) is a small change, for after
+  Saturday.
+- Server: the models ran about an hour of seasons and sleep by themselves; nothing left
+  running. Not pushed to main; backed up on nahil-wip.
+- Next: the closing (summary's last form, the cleaning list).

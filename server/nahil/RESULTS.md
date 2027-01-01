@@ -984,15 +984,44 @@ records and every pair are in `results/governance12` and `governance24` (names w
 9. The price is the wait: with the altering phones set aside fewer phones read (33 s against
    26 s in twelve, 21 to 25 s against 17 s in twenty-four). No extra work for checking: the
    second reader is there anyway.
-10. How far this goes. The signal is the solid part: over all seasons two honest phones shared
-    no figure in 7 of 1,014 pairs, an altering and an honest phone in 516 of 564. Turning it
-    into a set-aside is safe in the small community and not yet in the large one. The rule
-    rests on the altering phones being fewer than half of the phones one reads with and not
-    agreeing among themselves against the honest ones: ours agree with each other (they
-    shared none in 7 of 99 pairs) only by altering alike. A change that leaves the figures
-    alone (a name) is not seen. The phone that writes the final answer is not covered. A use
-    of the same signal that sets nobody aside, a third reader for a passage whose two readers
-    differ, is not built.
+10. The same signal with nobody set aside: a third reader (1 January evening). Where the two
+    reports of a passage share no figure, another phone, not one of the two, reads the passage
+    and its report stands in place of theirs. Fixed before any run; all five settings, both
+    sets. Others' correct:
+
+    | setting | honest | nothing | audit | third reader |
+    |---|---|---|---|---|
+    | 12, two altering (m2, m4) | 132 of 166 | 99 | 122 | 115 |
+    | 12, two in other places | 135 of 167 | 101 | 126 | 123 |
+    | 24, four altering | 129 of 166 | 99 | 116 | 120 |
+    | 24, four in other places | 130 of 167 | 98 | 102 | 112 |
+    | 24, six altering | 113 of 149 | 79 | 94 | 96 |
+    | together | 639 of 815 | 476 | 560 | 566 |
+
+    Against nothing, the third reader gained 103 tasks and lost 13 (the audit: 133 and 49); in
+    every setting alone p <= 0.004. It brings back a little more than half of what the
+    altering phones cost (90 of 163), as the audit does (84), and it cannot wrong an honest
+    phone. Its price is small: about one passage in every two jobs is read a third time (1%
+    more work), and the wait does not change (17 s and 26 to 27 s). With every phone honest it
+    changes nothing: 3 passages were read again in 400 jobs, and the same answers were right
+    (162 of 200 in twelve, 157 of 200 in twenty-four).
+11. What the third reader does not repair. The third report was itself by an altering phone in
+    96 of 527 third readings (a sixth to a quarter of the phones that read were altering);
+    two altering phones that read a passage together agree; and where the altering phone is
+    the only one of the two that reports something, there is nothing to compare. The other
+    form, in which the strongest phone settles the difference, did no better in the one
+    setting it was run in (113 of 166 against 115): the strong phone reported nothing for 43
+    of the 96 passages it read again. It was stopped there.
+12. How far this goes. The signal is the solid part: over the seasons with an audit or with
+    nothing, two honest phones shared no figure in 7 of 1,014 pairs, an altering and an honest
+    phone in 516 of 564. A third reader uses it safely in both community sizes. Setting a
+    phone aside on it is safe in the small community and not yet in the large one. Both rest
+    on the altering phones being a minority of the phones one reads with and not agreeing
+    among themselves against the honest ones: ours agree with each other (they shared none in
+    7 of 99 pairs) only by altering alike. A change that leaves the figures alone (a name) is
+    not seen. The phone that writes the final answer is not covered. The third reader and the
+    audit together were not run. The third reader is a patch of the engine in the work
+    session (`settle.py` with the season scripts), not yet an option of the constitution.
 
 ### What a community should adopt, as the results stand (31 December)
 
@@ -1015,13 +1044,13 @@ In the order of how sure the results are.
    the same passages. The price is a longer wait; letting the strong phones only merge takes
    the price away and part of the protection with it (with a sixth lazy, 227 of 332 against
    240 under the full lot and 208 under free taking).
-6. If a reading phone may alter the figures it reports: in a small community, compare the two
-   readers of each passage and set aside a phone that differs from most of the phones it read
-   with (a phone set aside explains its differences). In twelve members it found every
-   altering phone and no honest one, and brought 99 of 166 and 101 of 167 back to 122 and
-   126 (honest 132 and 135), at no extra work. In twenty-four it found every altering phone too,
-   but in two of four new seasons it also set aside an honest phone; there it needs more
-   partners before it acts, which is slow. The other way is protection inside every job: the
+6. If a reading phone may alter the figures it reports: compare the two reports of each
+   passage, and where they share no figure have a third phone read it. Over five settings it
+   brought 476 of 815 back to 566 (honest 639) for 1% more work and no longer wait, it cannot
+   wrong an honest phone, and it changes nothing when all are honest. Setting aside a phone
+   that differs from most of the phones it read with found every altering phone and did as
+   well (560), and is safe in twelve members; in twenty-four it also set aside an honest
+   phone in two of four new seasons. The heavier way is protection inside every job: the
    check of findings and a second final answer.
    All three protections together held against every single fault (126 to 130 against 132
    honest), at 2.2 times the work and twice the wait. A second reader alone makes that fault
@@ -1034,8 +1063,8 @@ In the order of how sure the results are.
 
 Not known: real phones and real people; other kinds of jobs; a phone that is at fault part of
 the time; faults among the weak phones; the three protections, the lot and the audits all
-together; altering phones that agree among themselves, or that are half of the readers; a
-third reader where two differ, in place of setting a phone aside.
+together; altering phones that agree among themselves, or that are half of the readers; the
+third reader and the audit together.
 
 ## For Nimrod
 
