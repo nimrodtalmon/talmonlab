@@ -928,10 +928,10 @@ records and every pair are in `results/governance12` and `governance24` (names w
    (no task gained, 33 lost); 129 and 99 in twenty-four (1 gained, 31 lost). Two readers do
    not protect against this fault, as in six members.
 2. The signal. Where two phones read the same passage and both report figures (years left
-   out), do the two reports share a figure? Between two honest phones, almost always: they
-   shared none in 3 of 479 pairs in the honest seasons and in 2 of 218 in the seasons with
-   altering phones. Between an altering phone and an honest one they shared none in 206 of
-   233 pairs. Two altering phones agree with each other (they shared none in 2 of 29
+   out), do the two reports share a figure? Between two honest phones, almost always: in the
+   first eight seasons they shared none in 3 of 479 pairs in the honest seasons and in 2 of
+   218 in the seasons with altering phones. Between an altering phone and an honest one they
+   shared none in 206 of 233 pairs (the counts over all seasons are in point 10). Two altering phones agree with each other (they shared none in 2 of 29
    pairs), since ours alter in the same way.
 3. A limit on the rate, as in the idleness audit, does not work. The altering phones differed
    from their partner in 77% to 85% of their pairs in twelve, so the limit of nine in ten
@@ -952,19 +952,47 @@ records and every pair are in `results/governance12` and `governance24` (names w
    99 (24 gained, 8 lost, p = 0.007).
 6. The repair: a phone that was set aside explains the differences it was part of, and they
    are no longer counted against the other phone; one phone is set aside at a time, the one
-   with the most differences first. With this, in all four seasons exactly the altering phones
-   were set aside (twelve: after 8, 8 and 13, 29 jobs; twenty-four: after 26 to 35 and 11 to
-   29) and no honest phone. Others' correct 122 of 166 in twelve and 116 in twenty-four. No
-   honest phone was set aside in the four honest seasons under either form.
-7. The price is the wait: with the altering phones set aside fewer phones read (33 s against
-   26 s in twelve, 24 s against 17 s in twenty-four). No extra work for checking: the second
-   reader is there anyway.
-8. How far this goes. The repair was made after seeing the first set of twenty-four, so it has
-   no season yet that it was not shaped on; the next runs put the altering phones elsewhere.
-   The rule rests on the altering phones being fewer than half of the phones one reads with
-   and not agreeing among themselves against the honest ones: ours agree with each other
-   only by altering alike. A change that leaves the figures alone (a name) is not seen. The
-   phone that writes the final answer is not covered; that needs the second final answer.
+   with the most differences first. With this, in the four seasons above exactly the altering
+   phones were set aside (twelve: after 8, 8 and 13, 29 jobs; twenty-four: after 26 to 35 and
+   11 to 29). No honest phone was set aside in the four honest seasons under either form.
+7. The repaired rule on seasons it was not shaped on (1 January afternoon; set beforehand: a
+   season passes when every altering phone is set aside and no honest one). Others' correct,
+   both sets together:
+
+   | setting | honest | no audit | audit | altering found | honest set aside |
+   |---|---|---|---|---|---|
+   | 12, two altering (m2, m4), shaped on | 132 of 166 | 99 | 122 | 4 of 4 | none |
+   | 24, four (m2, m4, m14, m16), shaped on | 129 of 166 | 99 | 116 | 8 of 8 | none |
+   | 12, two in other places (m6, m10) | 135 of 167 | 101 | 126 | 4 of 4 | none |
+   | 24, four in other places (m6, m10, m18, m22) | 130 of 167 | 98 | 102 | 8 of 8 | one, on the first set |
+   | 24, six altering of the sixteen that read | 113 of 149 | 79 | 94 | 12 of 12 | two, on the first set |
+
+   So four of the six new seasons pass. Every altering phone was found in every season (after
+   13 to 73 jobs). In twelve no honest phone was ever set aside (six seasons with altering
+   phones, two honest). In twenty-four an honest phone was set aside in two of the four new
+   seasons: each had read with four or five phones so far, three of them altering and not
+   yet found. At that moment the pairs cannot tell such a phone from an altering one: it has
+   differed from three phones, and so has each of them. Over the five settings the audit
+   gained 133 tasks and lost 49 against no audit; in the setting with one honest phone lost
+   it gained almost nothing (21 against 17).
+8. Asking for more partners before a phone is set aside is safer and slower. Worked out on the
+   kept pairs of the ten seasons without an audit (so without the effect of a set-aside on
+   who reads later): with four partners at least, 34 of 36 altering phones are pointed at
+   and one honest phone; with six, 29 of 36 and no honest phone, and later (in twenty-four
+   from job 15 to job 114). A phone meets a new partner only every few jobs, so in a season
+   of 80 to 120 jobs the rule cannot be both quick and safe in the larger community.
+9. The price is the wait: with the altering phones set aside fewer phones read (33 s against
+   26 s in twelve, 21 to 25 s against 17 s in twenty-four). No extra work for checking: the
+   second reader is there anyway.
+10. How far this goes. The signal is the solid part: over all seasons two honest phones shared
+    no figure in 7 of 1,014 pairs, an altering and an honest phone in 516 of 564. Turning it
+    into a set-aside is safe in the small community and not yet in the large one. The rule
+    rests on the altering phones being fewer than half of the phones one reads with and not
+    agreeing among themselves against the honest ones: ours agree with each other (they
+    shared none in 7 of 99 pairs) only by altering alike. A change that leaves the figures
+    alone (a name) is not seen. The phone that writes the final answer is not covered. A use
+    of the same signal that sets nobody aside, a third reader for a passage whose two readers
+    differ, is not built.
 
 ### What a community should adopt, as the results stand (31 December)
 
@@ -987,12 +1015,14 @@ In the order of how sure the results are.
    the same passages. The price is a longer wait; letting the strong phones only merge takes
    the price away and part of the protection with it (with a sixth lazy, 227 of 332 against
    240 under the full lot and 208 under free taking).
-6. If a reading phone may alter the figures it reports, compare the two readers of each
-   passage and set aside a phone that differs from most of the phones it read with (a phone
-   set aside explains its differences). It found every altering phone in the seasons run so
-   far, brought 99 of 166 back to 122 and 116 against the honest 132 and 129, and costs no
-   extra work; it is a result of one day and has no unseen season yet. The other way is
-   protection inside every job: the check of findings and a second final answer.
+6. If a reading phone may alter the figures it reports: in a small community, compare the two
+   readers of each passage and set aside a phone that differs from most of the phones it read
+   with (a phone set aside explains its differences). In twelve members it found every
+   altering phone and no honest one, and brought 99 of 166 and 101 of 167 back to 122 and
+   126 (honest 132 and 135), at no extra work. In twenty-four it found every altering phone too,
+   but in two of four new seasons it also set aside an honest phone; there it needs more
+   partners before it acts, which is slow. The other way is protection inside every job: the
+   check of findings and a second final answer.
    All three protections together held against every single fault (126 to 130 against 132
    honest), at 2.2 times the work and twice the wait. A second reader alone makes that fault
    worse (112 to 95).
@@ -1004,7 +1034,8 @@ In the order of how sure the results are.
 
 Not known: real phones and real people; other kinds of jobs; a phone that is at fault part of
 the time; faults among the weak phones; the three protections, the lot and the audits all
-together; altering phones that agree among themselves, or that are half of the readers.
+together; altering phones that agree among themselves, or that are half of the readers; a
+third reader where two differ, in place of setting a phone aside.
 
 ## For Nimrod
 
@@ -1022,7 +1053,7 @@ Things that wait for a decision of his. Nothing here was done.
    commits backed up on the branch nahil-wip, which the server does not follow. On his word:
    push to main (the server then restarts once), and delete nahil-wip (deleting was refused
    from the work session, so it may need him or a session with that right).
-4. The paper. A draft is in the work session (11 pages; sent in the chat). To decide: where it
+4. The paper. A draft is in the work session (12 pages; sent in the chat). To decide: where it
    goes (Overleaf, which venue), who is on it, and which papers of the lab to cite. The
    section on the contract now cites the public paper on grassroots social contracts (Golike,
    Lewis-Pye, and Shapiro, arXiv:2609.06231) and the lab's paper on digital social contracts

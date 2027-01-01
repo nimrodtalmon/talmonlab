@@ -818,3 +818,29 @@ studio desktop, and how a bot person joins a group in the app store.
   repository's code): scripts/faudit.py with season.py.
 - Server: the models were used for about two hours of seasons and sleep by themselves;
   nothing left running. Not pushed to main; backed up on nahil-wip.
+
+## 1 Jan, 15:40
+
+- The repaired figures audit on seasons it was not shaped on (set beforehand: a season passes
+  when every altering phone is set aside and no honest one). Twelve members with the two
+  altering phones in other places: passes on both sets (101 -> 126 of 167, honest 135).
+  Twenty-four with four in other places: every altering phone found on both sets, and on the
+  first set one honest phone set aside with them (98 -> 102 of 167). Twenty-four with six
+  altering of the sixteen that read: all found, two honest set aside on the first set
+  (79 -> 94 of 149). So four of six pass; in twelve the rule was never wrong, in twenty-four
+  it is not safe.
+- Why: the honest phones that were set aside had read with four or five phones, three of
+  them altering and not yet found; the pairs at that moment do not tell them from an altering
+  phone. Asking for six partners before acting points at no honest phone in the kept pairs
+  of ten seasons, and finds 29 of 36 altering phones, later.
+- The signal itself over all seasons: two honest phones shared no figure in 7 of 1,014
+  pairs; an altering and an honest one in 516 of 564.
+- RESULTS.md: the section now has the unseen test and the narrowed advice (use it in a small
+  community; in a larger one it needs more partners, or a third reader where two differ,
+  which is not built). Paper: a subsection of three paragraphs, "An Audit for Altered
+  Figures", with the same limits stated; 12 pages, no warnings. The Hebrew summary's draft
+  has one line on it.
+- Server: the models ran about two and a half hours of seasons and sleep by themselves;
+  nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: the closing (summary's last form, the cleaning list). The relay repository holds 67
+  jobs, 201 result files and 8 data files of this week under the name nahil.
