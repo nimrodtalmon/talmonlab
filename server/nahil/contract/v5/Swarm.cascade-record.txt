@@ -1,6 +1,7 @@
 Swarm draft, fifth version: record of a full run of the project's pipeline (calculus/tools/cascade.py)
 Date: 1 January 2027 (a third reading: the asker may assign a piece to one more member once two members have given a result for it).
 Where: the work session (GLP main 3836f99aa, Dart 3.14.1), as for the fourth version's second run.
+Run twice: the second time after the condition "Bob holds the piece" was added to Refer (the screens need it); this is the second run.
 
 --- gcsas.py Swarm
 Swarm      commute yes; return yes; recover same
@@ -16,7 +17,7 @@ Swarm      certified; VMAT 26 displays; platform.vglp 8365 lines; platform.glp 5
 syntactically_grassroots
 
 === verdict-term.sha256
-da8e0ee8e1b9f57c516c06ade3ae9e1d2c349f5fab4e3a5348ada125b863e686
+6d2c25ea18985166a6ce978f6ffb71dc6fa33fa78b307be9034a6f481f558847
 
 === interface-adopted.txt
 Interface pragmas

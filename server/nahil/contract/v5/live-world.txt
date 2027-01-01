@@ -16,5 +16,7 @@ nahil, the three join, and bob posts the question "Which year had the largest me
 10. alice result(bob, alice, "part1: 2029, I read it again")   accepted: bob holds result and reporter(alice)
 11. bob   refer(carol, bob, part1, Question)                   REFUSED (carol is a reader; three readers)
 
+Run twice, before and after the condition "Bob holds the piece" was added to Refer, with the same outcomes;
+the full record of the second run is live-world-full.txt.
 A refusal shows to the proposer as refused(ACT, bob, unable). The world ended at version 332, status ready.
 With four persons there is no fourth reader to try against the limit of three alone.

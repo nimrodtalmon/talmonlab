@@ -253,3 +253,33 @@ What to have ready, in this order.
    project for the missing piece: an agent on the phone that calls a local model to do a piece
    (private draft; nothing is opened at Udi's).
 5. The closing summary and the files, as planned.
+
+## Update, 1 January, night: where things stand, and Saturday's steps
+
+Standing. The five points above are done (LIVE.md; the Saturday instructions and the closing
+summary's draft are private, with the paper). Since then: checks with Safari's engine and with
+the lab's real strong model writing; the research of 1 January on a phone that alters figures
+(an audit by partners, safe in twelve members and not in twenty-four; a third reader where two
+reports differ, which works in both); a fifth contract draft with the third reading; the paper
+at 12 pages with these. Nothing is on main; everything is on nahil-wip.
+
+Saturday, 2 January.
+1. Until he writes: only small things. No change to the code of the live room or the engine
+   unless a fault is found. Keep the summary's draft current.
+2. When he writes "push" (in Hebrew, "תדחוף"): check that no tournament runs and nothing is
+   queued; `git push origin HEAD:main` (a fast-forward; never a force-push); wait for the
+   server's status page to show the new commit and the app up (up to five minutes); run
+   `bash /home/claude/livetest/after-push.sh` (a real small-model phone from the session in the
+   real room, two sample questions with the lab's machine writing); then give him the link
+   https://talmonlab.bgu.ac.il/nahil/phone and the short instructions, with what the check
+   showed and what was not tested (a real phone, a real iPhone).
+3. If the app does not come up: LIVE.md, "Putting it on the server", step 5.
+4. At 19:30 Israel time: the closing summary in the chat (the draft, brought up to date), the
+   paper's file, the private pull-request text and the proposal, and the decisions that wait
+   for him (RESULTS.md, "For Nimrod"). One line offering a brief.
+5. Cleaning, after the summary: the relay repository's nahil jobs, results and data (a normal
+   commit that removes them); the list of what is left on the studio desktop for him
+   (C:\claude\nahil: browser profile folders with models, about 6.6 GB; the scratch clones);
+   the backup branch nahil-wip stays until main has the work.
+6. After Saturday, if he wants it: the third reader as an option of the constitution (today a
+   patch in the work session), the live room with it, the third reader and the audit together.

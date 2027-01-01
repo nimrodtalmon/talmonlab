@@ -18,7 +18,7 @@ Swarm:1 ■ Piece: piece(Bob,Part,Text) <- group_message(Bob,Bob,Text,Grupo,Alic
 Swarm:2 ■ | Assigning.
 Swarm:2 ■ Assign: assigned(Carol,Part,Text,Bob), reader(Bob,Carol,Part,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), piece(Bob,Part,Text), reader(Bob,<2,Part,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~reader(Bob,Carol,Part,Text) guarded by Bob.
 Swarm:3 ■ | A third reading.
-Swarm:3 ■ Refer: assigned(Carol,Part,Text,Bob), reader(Bob,Carol,Part,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), reporter(Bob,>=2,Part,Text), reader(Bob,<3,Part,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~reader(Bob,Carol,Part,Text) guarded by Bob.
+Swarm:3 ■ Refer: assigned(Carol,Part,Text,Bob), reader(Bob,Carol,Part,Text) <- group_message(Carol,Bob,Text,Grupo,Alice), piece(Bob,Part,Text), reporter(Bob,>=2,Part,Text), reader(Bob,<3,Part,Text), ~barred(Bob,Carol), ~closed(Bob,Text), ~reader(Bob,Carol,Part,Text) guarded by Bob.
 Swarm:4 ■ | Results.
 Swarm:4 ■ Result: result(Bob,Carol,Find,Part,Text), reported(Bob,Carol,Part,Text), reporter(Bob,Carol,Part,Text) <- assigned(Carol,Part,Text,Bob), ~closed(Bob,Text), ~reported(Bob,Carol,Part,Text) guarded by Carol.
 Swarm:5 ■ | Checking.

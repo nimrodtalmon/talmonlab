@@ -886,3 +886,18 @@ studio desktop, and how a bot person joins a group in the app store.
 - Nothing left running (the local site server was stopped). Server idle. Not pushed to main;
   backed up on nahil-wip.
 - Next: the closing (summary's last form, the cleaning list, the paper's file sent).
+
+## 1 Jan, 23:40
+
+- Contract: the fifth draft's screens (`contract/v5/ui/`). Refer sits on the screen of a piece
+  of mine beside Assign; the written UI structure and style compile with the draft's
+  platform, complete; the mechanical one complete and visible.
+- Writing the screens found a gap in the act as first written: Refer did not require that the
+  asker holds the piece, and the UI tools could not place it on the piece's screen. The
+  condition was added; tools ("recover same", 26 schemas, 65 tests), pipeline (certified,
+  loads) and the live world of four persons were run again, same outcomes. The full record
+  of the second live run is kept.
+- PLAN.md: an update with where things stand and Saturday's steps (the push on his word, the
+  session's own check after it, the closing, the cleaning).
+- Nothing left running. Server idle. Not pushed to main; backed up on nahil-wip.
+- Next: Saturday as the plan says. Until he writes, only small things.

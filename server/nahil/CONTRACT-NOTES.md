@@ -289,7 +289,7 @@ the damage back. The third version's clause 2 (Take) is free taking.
    differ, and will then go by the third result. Whether two results differ is hers to judge,
    as the lot is hers to keep: the contract cannot read a result.
 3. In the logic pragmas the act is written with the draft's own verb ("Refer: Bob may assign
-   the piece ... provided ... Bob has at least 2 persons as a reporter of the piece ... Bob
+   the piece ... provided ... Bob holds the piece ..., Bob has at least 2 persons as a reporter of the piece ... Bob
    has fewer than 3 persons as a reader of the piece"), with one new state, the reporter of a
    piece, set by Result. Written with a verb of its own ("may refer") the tools gave the same
    schemas and said "recover equivalent" and not "recover same", since two verbs then have
@@ -299,9 +299,18 @@ the damage back. The third version's clause 2 (Take) is free taking.
    pipeline: certified, 26 displays, platform 8365 and 5699 lines, loads. A live world of four
    persons on the project's site server: Refer refused with no result and with one, accepted
    with two, the third reader's result accepted, a further assignment refused
-   (`contract/v5/live-world.txt`).
-5. Not done for this version: the screens (the UI structure of the fourth version does not
-   list Refer), and the studio run.
+   (`contract/v5/live-world.txt`, and the full record beside it).
+5. The screens (1 January, night): `contract/v5/ui/`. On the screen of a piece of mine there is
+   now a second action, Refer, beside Assign, and the piece's reporters are shown. The
+   written UI structure with its style compiles with the draft's platform and is complete
+   (every act is offered; every fact is shown, some on inner screens, as before); the
+   mechanical one is complete and visible. Writing the screens found a gap in the act: as
+   first written, Refer did not require that the asker holds the piece (it followed from
+   the two reporters), and the UI tools could then not place the act on the piece's screen.
+   The condition "Bob holds the piece Part of Text" was added, and the tools, the pipeline,
+   and the live world were run again, with the same outcomes.
+   Not done for this version: the studio run, and seeing the screens drawn (the renderer is
+   the Flutter app).
 6. For Nimrod: three drafts now stand (third: members take pieces; fourth: the asker assigns,
    by lot; fifth: the fourth and a third reading). The fifth is the one the results point to.
 

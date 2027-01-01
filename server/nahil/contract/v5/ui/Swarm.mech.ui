@@ -1,0 +1,39 @@
+# Mechanical: what a machine writes for any contract. Complete and visible, and not pleasant.
+
+SCREEN Home ABOUT Alice:
+    QUESTIONS
+    SHOW Alice: identity, person
+    LIST People: PERSONS WITH knows, friend, member, listed, message, posted, group_delivered, group_message, barred, reader, assigned, reported, result, reporter, checked, supported, rejected, proposed, proposer, proposal OPENS Person
+    LIST Group named: "Alice has named a group Grupo"
+    LIST Leader: "Alice is the leader of Grupo"
+    LIST Closed: "Alice holds Text as closed"
+    LIST Piece: "Alice holds the piece Part of Text"
+    LIST Answer: "Alice holds the answer Reply to Text"
+    Establish: Alice may establish an identity
+    Acquaint: Alice and Bob may jointly come to know each other, Bob TYPED
+    Introduce: Alice may introduce Carol to Bob, Bob FROM knows, Carol FROM knows
+    Befriend: Alice and Bob may jointly become friends, Bob FROM knows
+    Unfriend: Alice may end her friendship with Bob, Bob FROM friend
+    Message: Alice may send Text to Bob, Bob FROM friend, Text TYPED
+    Create: Alice may create Grupo, Grupo TYPED
+    Close: Alice may close Grupo by leaving it, Grupo FROM leader
+    Join: Alice may add Bob to Grupo, Bob FROM friend, Grupo FROM leader
+    Remove: Alice may end Bob's membership in Grupo, Bob FROM listed, Grupo FROM leader
+    Leave: Alice may end her membership in Bob's Grupo, Bob FROM member, Grupo FROM member
+    Post: Alice may send Text to the group Grupo of Bob, Bob FROM member, Text TYPED, Grupo FROM member
+    Post own: Alice may send Text to the group Grupo of Alice, Text TYPED, Grupo FROM member
+    Piece: Alice may name the piece Part of Text, Alice FROM group_message, Part TYPED, Text FROM group_message, Grupo FROM group_message
+    Assign: Alice may assign the piece Part of Text to Carol, Carol TYPED, Alice TYPED, Part FROM piece, Text FROM piece, Grupo TYPED
+    Refer: Alice may assign the piece Part of Text to Carol, Carol TYPED, Alice TYPED, Part FROM piece, Text FROM piece, Grupo TYPED
+    Result: Alice may give Bob the result Find for the piece Part of Text, Bob FROM assigned, Find TYPED, Part FROM assigned, Text FROM assigned
+    Support: Alice may support Carol's result Find for the piece Part of Text of Bob, Bob FROM group_message, Carol FROM group_message, Alice FROM group_message, Part TYPED, Text FROM group_message, Find FROM group_message, Grupo FROM group_message
+    Reject: Alice may reject Carol's result Find for the piece Part of Text of Bob, Bob FROM group_message, Carol FROM group_message, Alice FROM group_message, Part TYPED, Text FROM group_message, Find FROM group_message, Grupo FROM group_message
+    Propose: Alice may propose the reply Reply to Text of Bob, Bob FROM group_message, Alice FROM group_message, Text FROM group_message, Reply TYPED, Grupo FROM group_message
+    Bar: Alice may bar Carol, Carol FROM rejected, Dave FROM rejected, Find FROM rejected, Part FROM rejected, Text FROM rejected
+    Admit: Alice may admit Carol, Carol FROM barred
+    Answer: Alice may answer Text with Reply, Reply TYPED, Text TYPED
+    Stop: Alice may close Text, Text TYPED
+
+SCREEN Person ABOUT Bob:
+    QUESTIONS
+    SHOW Bob: knows, friend, member, listed, message, posted, group_delivered, group_message, barred, reader, assigned, reported, result, reporter, checked, supported, rejected, proposed, proposer, proposal

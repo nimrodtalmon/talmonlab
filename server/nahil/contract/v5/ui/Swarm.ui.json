@@ -1,0 +1,1666 @@
+{
+ "version": 1,
+ "look": {
+  "theme": "fresh"
+ },
+ "pictures": {},
+ "dates": [],
+ "effects": {
+  "establish": {
+   "button": "Establish",
+   "adds": [
+    "identity",
+    "person"
+   ],
+   "removes": []
+  },
+  "acquaint": {
+   "button": "Acquaint",
+   "adds": [
+    "knows"
+   ],
+   "removes": [],
+   "joint": true
+  },
+  "introduce": {
+   "button": "Introduce",
+   "adds": [],
+   "removes": [],
+   "joint": true
+  },
+  "befriend": {
+   "button": "Befriend",
+   "adds": [
+    "friend"
+   ],
+   "removes": [],
+   "joint": true
+  },
+  "unfriend": {
+   "button": "Unfriend",
+   "adds": [],
+   "removes": [
+    "friend",
+    "member",
+    "listed"
+   ]
+  },
+  "message": {
+   "button": "Message",
+   "adds": [],
+   "removes": []
+  },
+  "create": {
+   "button": "Create",
+   "adds": [
+    "group_named",
+    "leader",
+    "member",
+    "listed"
+   ],
+   "removes": []
+  },
+  "close": {
+   "button": "Close",
+   "adds": [],
+   "removes": [
+    "leader",
+    "listed"
+   ]
+  },
+  "join": {
+   "button": "Join",
+   "adds": [
+    "listed"
+   ],
+   "removes": [],
+   "joint": true
+  },
+  "remove": {
+   "button": "Remove",
+   "adds": [],
+   "removes": [
+    "listed"
+   ]
+  },
+  "leave": {
+   "button": "Leave",
+   "adds": [],
+   "removes": [
+    "member"
+   ]
+  },
+  "post": {
+   "button": "Post",
+   "adds": [],
+   "removes": []
+  },
+  "post_own": {
+   "button": "Post own",
+   "adds": [
+    "posted"
+   ],
+   "removes": []
+  },
+  "piece": {
+   "button": "Piece",
+   "adds": [
+    "piece"
+   ],
+   "removes": []
+  },
+  "assign": {
+   "button": "Assign",
+   "adds": [
+    "reader"
+   ],
+   "removes": []
+  },
+  "refer": {
+   "button": "Refer",
+   "adds": [
+    "reader"
+   ],
+   "removes": []
+  },
+  "result": {
+   "button": "Result",
+   "adds": [],
+   "removes": []
+  },
+  "support": {
+   "button": "Support",
+   "adds": [
+    "checked"
+   ],
+   "removes": []
+  },
+  "reject": {
+   "button": "Reject",
+   "adds": [
+    "checked"
+   ],
+   "removes": []
+  },
+  "propose": {
+   "button": "Propose",
+   "adds": [
+    "proposed"
+   ],
+   "removes": []
+  },
+  "bar": {
+   "button": "Bar",
+   "adds": [
+    "barred"
+   ],
+   "removes": []
+  },
+  "admit": {
+   "button": "Admit",
+   "adds": [],
+   "removes": [
+    "barred"
+   ]
+  },
+  "answer": {
+   "button": "Answer",
+   "adds": [
+    "answer",
+    "closed"
+   ],
+   "removes": []
+  },
+  "stop": {
+   "button": "Stop",
+   "adds": [
+    "closed"
+   ],
+   "removes": []
+  }
+ },
+ "addedBy": {
+  "identity": [
+   {
+    "schema": "establish",
+    "button": "Establish",
+    "mine": true
+   }
+  ],
+  "person": [
+   {
+    "schema": "establish",
+    "button": "Establish",
+    "mine": true
+   }
+  ],
+  "knows": [
+   {
+    "schema": "acquaint",
+    "button": "Acquaint",
+    "mine": true
+   },
+   {
+    "schema": "introduce",
+    "button": "Introduce",
+    "mine": false
+   }
+  ],
+  "friend": [
+   {
+    "schema": "befriend",
+    "button": "Befriend",
+    "mine": true
+   }
+  ],
+  "message": [
+   {
+    "schema": "message",
+    "button": "Message",
+    "mine": false
+   }
+  ],
+  "group_named": [
+   {
+    "schema": "create",
+    "button": "Create",
+    "mine": true
+   }
+  ],
+  "leader": [
+   {
+    "schema": "create",
+    "button": "Create",
+    "mine": true
+   }
+  ],
+  "member": [
+   {
+    "schema": "create",
+    "button": "Create",
+    "mine": true
+   },
+   {
+    "schema": "join",
+    "button": "Join",
+    "mine": false
+   }
+  ],
+  "listed": [
+   {
+    "schema": "create",
+    "button": "Create",
+    "mine": true
+   },
+   {
+    "schema": "join",
+    "button": "Join",
+    "mine": true
+   }
+  ],
+  "posted": [
+   {
+    "schema": "post",
+    "button": "Post",
+    "mine": false
+   },
+   {
+    "schema": "post_own",
+    "button": "Post own",
+    "mine": true
+   }
+  ],
+  "piece": [
+   {
+    "schema": "piece",
+    "button": "Piece",
+    "mine": true
+   }
+  ],
+  "assigned": [
+   {
+    "schema": "assign",
+    "button": "Assign",
+    "mine": false
+   },
+   {
+    "schema": "refer",
+    "button": "Refer",
+    "mine": false
+   }
+  ],
+  "reader": [
+   {
+    "schema": "assign",
+    "button": "Assign",
+    "mine": true
+   },
+   {
+    "schema": "refer",
+    "button": "Refer",
+    "mine": true
+   }
+  ],
+  "result": [
+   {
+    "schema": "result",
+    "button": "Result",
+    "mine": false
+   }
+  ],
+  "reported": [
+   {
+    "schema": "result",
+    "button": "Result",
+    "mine": false
+   }
+  ],
+  "reporter": [
+   {
+    "schema": "result",
+    "button": "Result",
+    "mine": false
+   }
+  ],
+  "checked": [
+   {
+    "schema": "support",
+    "button": "Support",
+    "mine": true
+   },
+   {
+    "schema": "reject",
+    "button": "Reject",
+    "mine": true
+   }
+  ],
+  "supported": [
+   {
+    "schema": "support",
+    "button": "Support",
+    "mine": false
+   }
+  ],
+  "rejected": [
+   {
+    "schema": "reject",
+    "button": "Reject",
+    "mine": false
+   }
+  ],
+  "proposed": [
+   {
+    "schema": "propose",
+    "button": "Propose",
+    "mine": true
+   }
+  ],
+  "proposer": [
+   {
+    "schema": "propose",
+    "button": "Propose",
+    "mine": false
+   }
+  ],
+  "proposal": [
+   {
+    "schema": "propose",
+    "button": "Propose",
+    "mine": false
+   }
+  ],
+  "barred": [
+   {
+    "schema": "bar",
+    "button": "Bar",
+    "mine": true
+   }
+  ],
+  "answer": [
+   {
+    "schema": "answer",
+    "button": "Answer",
+    "mine": true
+   }
+  ],
+  "closed": [
+   {
+    "schema": "answer",
+    "button": "Answer",
+    "mine": true
+   },
+   {
+    "schema": "stop",
+    "button": "Stop",
+    "mine": true
+   }
+  ]
+ },
+ "vocab": {
+  "identity": {
+   "phrase": "x has an identity",
+   "vars": [
+    "x"
+   ]
+  },
+  "person": {
+   "phrase": "x is a person",
+   "vars": [
+    "x"
+   ]
+  },
+  "knows": {
+   "phrase": "x knows y",
+   "vars": [
+    "x",
+    "y"
+   ]
+  },
+  "friend": {
+   "phrase": "x counts y as a friend",
+   "vars": [
+    "x",
+    "y"
+   ]
+  },
+  "message": {
+   "phrase": "y has the message t from x",
+   "vars": [
+    "y",
+    "x",
+    "t"
+   ]
+  },
+  "group_named": {
+   "phrase": "x has named a group g",
+   "vars": [
+    "x",
+    "g"
+   ]
+  },
+  "leader": {
+   "phrase": "x is the leader of g",
+   "vars": [
+    "x",
+    "g"
+   ]
+  },
+  "member": {
+   "phrase": "x is a member of the group g of y",
+   "vars": [
+    "x",
+    "g",
+    "y"
+   ]
+  },
+  "listed": {
+   "phrase": "x has y as a member of the group g",
+   "vars": [
+    "x",
+    "y",
+    "g"
+   ]
+  },
+  "posted": {
+   "phrase": "y has the post t of x in g",
+   "vars": [
+    "y",
+    "t",
+    "x",
+    "g"
+   ]
+  },
+  "group_message": {
+   "phrase": "z has the message t of x in g delivered by y",
+   "vars": [
+    "z",
+    "x",
+    "t",
+    "g",
+    "y"
+   ]
+  },
+  "group_delivered": {
+   "phrase": "y has delivered the message t of x in g to z",
+   "vars": [
+    "y",
+    "x",
+    "t",
+    "g",
+    "z"
+   ]
+  },
+  "piece": {
+   "phrase": "x holds the piece p of t",
+   "vars": [
+    "x",
+    "p",
+    "t"
+   ]
+  },
+  "assigned": {
+   "phrase": "z has the piece p of t of x",
+   "vars": [
+    "z",
+    "p",
+    "t",
+    "x"
+   ]
+  },
+  "reader": {
+   "phrase": "x has z as a reader of the piece p of t",
+   "vars": [
+    "x",
+    "z",
+    "p",
+    "t"
+   ]
+  },
+  "result": {
+   "phrase": "x holds the result f of z for the piece p of t",
+   "vars": [
+    "x",
+    "z",
+    "f",
+    "p",
+    "t"
+   ]
+  },
+  "reported": {
+   "phrase": "x holds a result of z for the piece p of t",
+   "vars": [
+    "x",
+    "z",
+    "p",
+    "t"
+   ]
+  },
+  "reporter": {
+   "phrase": "x has z as a reporter of the piece p of t",
+   "vars": [
+    "x",
+    "z",
+    "p",
+    "t"
+   ]
+  },
+  "supported": {
+   "phrase": "x holds w's support of z's result f for the piece p of t",
+   "vars": [
+    "x",
+    "w",
+    "z",
+    "f",
+    "p",
+    "t"
+   ]
+  },
+  "rejected": {
+   "phrase": "x holds w's rejection of z's result f for the piece p of t",
+   "vars": [
+    "x",
+    "w",
+    "z",
+    "f",
+    "p",
+    "t"
+   ]
+  },
+  "checked": {
+   "phrase": "w has checked z's result for the piece p of t of x",
+   "vars": [
+    "w",
+    "z",
+    "p",
+    "t",
+    "x"
+   ]
+  },
+  "proposed": {
+   "phrase": "z has proposed a reply to t of x",
+   "vars": [
+    "z",
+    "t",
+    "x"
+   ]
+  },
+  "proposer": {
+   "phrase": "x has z as a proposer for t",
+   "vars": [
+    "x",
+    "z",
+    "t"
+   ]
+  },
+  "proposal": {
+   "phrase": "x holds z's proposal r for t",
+   "vars": [
+    "x",
+    "z",
+    "r",
+    "t"
+   ]
+  },
+  "barred": {
+   "phrase": "x holds z as barred",
+   "vars": [
+    "x",
+    "z"
+   ]
+  },
+  "answer": {
+   "phrase": "x holds the answer r to t",
+   "vars": [
+    "x",
+    "r",
+    "t"
+   ]
+  },
+  "closed": {
+   "phrase": "x holds t as closed",
+   "vars": [
+    "x",
+    "t"
+   ]
+  }
+ },
+ "start": "Swarm",
+ "landmarks": [
+  "Asking"
+ ],
+ "screens": {
+  "Swarm": {
+   "about": null,
+   "components": [
+    {
+     "kind": "questions"
+    },
+    {
+     "kind": "show",
+     "of": "me",
+     "pos": null,
+     "preds": [
+      "identity",
+      "person"
+     ]
+    },
+    {
+     "kind": "list",
+     "title": "My work",
+     "items": {
+      "facts": "assigned",
+      "keep": null
+     },
+     "with": [],
+     "opens": "Work",
+     "starts": null,
+     "empty": "No piece is waiting for you.",
+     "look": null,
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "list",
+     "title": "Groups",
+     "items": {
+      "facts": "member",
+      "keep": null
+     },
+     "with": [],
+     "opens": "Group",
+     "starts": null,
+     "empty": null,
+     "look": "grid",
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "list",
+     "title": "Contacts",
+     "items": {
+      "everyone": true
+     },
+     "with": [
+      "knows",
+      "friend",
+      "barred"
+     ],
+     "opens": "Chat",
+     "starts": null,
+     "empty": null,
+     "look": null,
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "list",
+     "title": "Groups I named",
+     "items": {
+      "facts": "group_named",
+      "keep": null
+     },
+     "with": [],
+     "opens": null,
+     "starts": null,
+     "empty": null,
+     "look": null,
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "action",
+     "schema": "establish",
+     "button": "Establish",
+     "sentence": "Alice may establish an identity",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 1,
+     "places": {},
+     "covers": true,
+     "where": null,
+     "label": "Set up my identity",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "acquaint",
+     "button": "Acquaint",
+     "sentence": "Alice and Bob may jointly come to know each other",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "typed": true,
+       "look": {
+        "as": "scanned"
+       },
+       "name": "Bob"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Add a contact",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "create",
+     "button": "Create",
+     "sentence": "Alice may create Grupo",
+     "then": "IT",
+     "thenIt": {
+      "screen": "Group",
+      "pred": "member",
+      "of": "fact",
+      "from": "Swarm"
+     },
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "typed": true,
+       "look": {
+        "fresh": {
+         "stem": "Group",
+         "n": 1
+        }
+       },
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "New group",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "close",
+     "button": "Close",
+     "sentence": "Alice may close Grupo by leaving it",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "from": "leader",
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": "Close a group",
+     "under": null,
+     "important": false
+    }
+   ],
+   "look": null,
+   "mark": null
+  },
+  "Asking": {
+   "about": null,
+   "components": [
+    {
+     "kind": "list",
+     "title": "My pieces",
+     "items": {
+      "facts": "piece",
+      "keep": null
+     },
+     "with": [],
+     "opens": "Piece",
+     "starts": null,
+     "empty": "Ask a question in a group, then break it into pieces here.",
+     "look": null,
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "list",
+     "title": "Answers",
+     "items": {
+      "facts": "answer",
+      "keep": null
+     },
+     "with": [],
+     "opens": null,
+     "starts": null,
+     "empty": null,
+     "look": null,
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "list",
+     "title": "Closed",
+     "items": {
+      "facts": "closed",
+      "keep": null
+     },
+     "with": [],
+     "opens": null,
+     "starts": null,
+     "empty": null,
+     "look": null,
+     "order": null,
+     "told": false
+    },
+    {
+     "kind": "action",
+     "schema": "piece",
+     "button": "Piece",
+     "sentence": "Alice may name the piece Part of Text",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 3,
+     "places": {
+      "2": {
+       "typed": true,
+       "look": null,
+       "name": "Part"
+      },
+      "3": {
+       "from": "group_message",
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Break a question of mine into a piece",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "propose",
+     "button": "Propose",
+     "sentence": "Alice may propose the reply Reply to Text of Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 4,
+     "places": {
+      "2": {
+       "from": "group_message",
+       "name": "Bob"
+      },
+      "3": {
+       "from": "group_message",
+       "name": "Text"
+      },
+      "4": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Reply"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Propose a reply",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "support",
+     "button": "Support",
+     "sentence": "Alice may support Carol's result Find for the piece Part of Text of Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 6,
+     "places": {
+      "2": {
+       "from": "group_message",
+       "name": "Bob"
+      },
+      "3": {
+       "from": "group_message",
+       "name": "Carol"
+      },
+      "4": {
+       "typed": true,
+       "look": null,
+       "name": "Part"
+      },
+      "5": {
+       "from": "group_message",
+       "name": "Text"
+      },
+      "6": {
+       "from": "group_message",
+       "name": "Find"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Agree with a result",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "reject",
+     "button": "Reject",
+     "sentence": "Alice may reject Carol's result Find for the piece Part of Text of Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 6,
+     "places": {
+      "2": {
+       "from": "group_message",
+       "name": "Bob"
+      },
+      "3": {
+       "from": "group_message",
+       "name": "Carol"
+      },
+      "4": {
+       "typed": true,
+       "look": null,
+       "name": "Part"
+      },
+      "5": {
+       "from": "group_message",
+       "name": "Text"
+      },
+      "6": {
+       "from": "group_message",
+       "name": "Find"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Reject a result",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "answer",
+     "button": "Answer",
+     "sentence": "Alice may answer Text with Reply",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 3,
+     "places": {
+      "2": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Reply"
+      },
+      "3": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Give the answer",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "stop",
+     "button": "Stop",
+     "sentence": "Alice may close Text",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": "Close a question of mine",
+     "under": null,
+     "important": false
+    }
+   ],
+   "look": null,
+   "mark": "❓"
+  },
+  "Piece": {
+   "about": {
+    "fact": "piece",
+    "names": {
+     "Part": 1,
+     "Text": 2
+    }
+   },
+   "components": [
+    {
+     "kind": "questions"
+    },
+    {
+     "kind": "show",
+     "of": "it",
+     "pos": null,
+     "preds": [
+      "reader",
+      "reported",
+      "reporter",
+      "result",
+      "supported",
+      "rejected"
+     ]
+    },
+    {
+     "kind": "action",
+     "schema": "assign",
+     "button": "Assign",
+     "sentence": "Alice may assign the piece Part of Text to Carol",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 4,
+     "places": {
+      "1": {
+       "typed": true,
+       "look": null,
+       "name": "Carol"
+      },
+      "3": {
+       "subject": 1,
+       "name": "Part"
+      },
+      "4": {
+       "subject": 2,
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": "primary",
+     "label": "Give this piece to a member",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "refer",
+     "button": "Refer",
+     "sentence": "Alice may assign the piece Part of Text to Carol",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 4,
+     "places": {
+      "1": {
+       "typed": true,
+       "look": null,
+       "name": "Carol"
+      },
+      "3": {
+       "subject": 1,
+       "name": "Part"
+      },
+      "4": {
+       "subject": 2,
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": null,
+     "under": null,
+     "important": false
+    }
+   ],
+   "look": null,
+   "mark": null
+  },
+  "Work": {
+   "about": {
+    "fact": "assigned",
+    "names": {
+     "Part": 1,
+     "Text": 2,
+     "Bob": 3
+    }
+   },
+   "components": [
+    {
+     "kind": "questions"
+    },
+    {
+     "kind": "action",
+     "schema": "result",
+     "button": "Result",
+     "sentence": "Alice may give Bob the result Find for the piece Part of Text",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 5,
+     "places": {
+      "1": {
+       "subject": 3,
+       "name": "Bob"
+      },
+      "3": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Find"
+      },
+      "4": {
+       "subject": 1,
+       "name": "Part"
+      },
+      "5": {
+       "subject": 2,
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": "primary",
+     "label": "Give my result",
+     "under": null,
+     "important": false
+    }
+   ],
+   "look": null,
+   "mark": null
+  },
+  "Chat": {
+   "about": {
+    "name": "Bob"
+   },
+   "components": [
+    {
+     "kind": "questions"
+    },
+    {
+     "kind": "show",
+     "of": "it",
+     "pos": null,
+     "preds": [
+      "knows",
+      "friend",
+      "barred",
+      "checked",
+      "proposed",
+      "proposer",
+      "proposal"
+     ]
+    },
+    {
+     "kind": "thread",
+     "preds": [
+      "message"
+     ]
+    },
+    {
+     "kind": "action",
+     "schema": "befriend",
+     "button": "Befriend",
+     "sentence": "Alice and Bob may jointly become friends",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "subject": null,
+       "name": "Bob"
+      }
+     },
+     "covers": true,
+     "where": "primary",
+     "label": "Make friends",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "unfriend",
+     "button": "Unfriend",
+     "sentence": "Alice may end her friendship with Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "subject": null,
+       "name": "Bob"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": null,
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "introduce",
+     "button": "Introduce",
+     "sentence": "Alice may introduce Carol to Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 3,
+     "places": {
+      "1": {
+       "subject": null,
+       "name": "Bob"
+      },
+      "3": {
+       "from": "knows",
+       "name": "Carol"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Introduce to a contact",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "introduce",
+     "button": "Introduce",
+     "sentence": "Alice may introduce Bob to Carol",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 3,
+     "places": {
+      "1": {
+       "from": "knows",
+       "name": "Carol"
+      },
+      "3": {
+       "subject": null,
+       "name": "Bob"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Introduce to a contact",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "join",
+     "button": "Join",
+     "sentence": "Alice may add Bob to Grupo",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 3,
+     "places": {
+      "1": {
+       "subject": null,
+       "name": "Bob"
+      },
+      "3": {
+       "from": "leader",
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": "bar",
+     "label": "Add to a group of mine",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "remove",
+     "button": "Remove",
+     "sentence": "Alice may end Bob's membership in Grupo",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 3,
+     "places": {
+      "1": {
+       "subject": null,
+       "name": "Bob"
+      },
+      "3": {
+       "from": "listed",
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": "Remove from the group",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "message",
+     "button": "Message",
+     "sentence": "Alice may send Text to Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 3,
+     "places": {
+      "1": {
+       "subject": null,
+       "name": "Bob"
+      },
+      "3": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Text"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Write",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "bar",
+     "button": "Bar",
+     "sentence": "Alice may bar Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "subject": null,
+       "name": "Bob"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": "Give this member no more pieces",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "admit",
+     "button": "Admit",
+     "sentence": "Alice may admit Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 2,
+     "places": {
+      "2": {
+       "subject": null,
+       "name": "Bob"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": "Give this member pieces again",
+     "under": null,
+     "important": false
+    }
+   ],
+   "look": null,
+   "mark": null
+  },
+  "Group": {
+   "about": {
+    "fact": "member",
+    "names": {
+     "Grupo": 1,
+     "Bob": 2
+    }
+   },
+   "components": [
+    {
+     "kind": "questions"
+    },
+    {
+     "kind": "show",
+     "of": "it",
+     "pos": null,
+     "preds": [
+      "member",
+      "leader",
+      "listed",
+      "posted",
+      "group_delivered"
+     ]
+    },
+    {
+     "kind": "thread",
+     "preds": [
+      "group_message"
+     ]
+    },
+    {
+     "kind": "action",
+     "schema": "join",
+     "button": "Join",
+     "sentence": "Alice may add Carol to Grupo",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 3,
+     "places": {
+      "1": {
+       "from": "friend",
+       "name": "Carol"
+      },
+      "3": {
+       "subject": 1,
+       "name": "Grupo"
+      }
+     },
+     "covers": false,
+     "where": "bar",
+     "label": "Add to group",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "leave",
+     "button": "Leave",
+     "sentence": "Alice may end her membership in Bob's Grupo",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 3,
+     "places": {
+      "2": {
+       "subject": 2,
+       "name": "Bob"
+      },
+      "3": {
+       "subject": 1,
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": "menu",
+     "label": "Leave the group",
+     "under": null,
+     "important": false
+    },
+    {
+     "kind": "action",
+     "schema": "post",
+     "button": "Post",
+     "sentence": "Alice may send Text to the group Grupo of Bob",
+     "then": null,
+     "thenIt": null,
+     "me": 2,
+     "arity": 4,
+     "places": {
+      "1": {
+       "subject": 2,
+       "name": "Bob"
+      },
+      "3": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Text"
+      },
+      "4": {
+       "subject": 1,
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Ask or write",
+     "under": null,
+     "important": true
+    },
+    {
+     "kind": "action",
+     "schema": "post_own",
+     "button": "Post own",
+     "sentence": "Alice may send Text to the group Grupo of Alice",
+     "then": null,
+     "thenIt": null,
+     "me": 1,
+     "arity": 3,
+     "places": {
+      "2": {
+       "typed": true,
+       "look": {
+        "as": "long"
+       },
+       "name": "Text"
+      },
+      "3": {
+       "subject": 1,
+       "name": "Grupo"
+      }
+     },
+     "covers": true,
+     "where": null,
+     "label": "Ask or write",
+     "under": null,
+     "important": false
+    }
+   ],
+   "look": null,
+   "mark": null
+  }
+ },
+ "personPos": {
+  "knows": [
+   1
+  ],
+  "friend": [
+   1
+  ],
+  "message": [
+   1
+  ],
+  "member": [
+   2
+  ],
+  "listed": [
+   1
+  ],
+  "posted": [
+   2
+  ],
+  "group_delivered": [
+   1,
+   4
+  ],
+  "group_message": [
+   1,
+   4
+  ],
+  "assigned": [
+   3
+  ],
+  "reader": [
+   1
+  ],
+  "result": [
+   1
+  ],
+  "reported": [
+   1
+  ],
+  "reporter": [
+   1
+  ],
+  "checked": [
+   1,
+   4
+  ],
+  "supported": [
+   1,
+   2
+  ],
+  "rejected": [
+   1,
+   2
+  ],
+  "proposed": [
+   2
+  ],
+  "proposer": [
+   1
+  ],
+  "proposal": [
+   1
+  ],
+  "barred": [
+   1
+  ]
+ },
+ "complete": true,
+ "visible": false,
+ "warnings": [
+  "piece: Alice is no place of the request",
+  "piece: Grupo is no place of the request",
+  "propose: Alice is no place of the request",
+  "propose: Grupo is no place of the request",
+  "support: Alice is no place of the request",
+  "support: Grupo is no place of the request",
+  "reject: Alice is no place of the request",
+  "reject: Grupo is no place of the request",
+  "assign: Alice is no place of the request",
+  "assign: Grupo is no place of the request",
+  "refer: Alice is no place of the request",
+  "refer: Grupo is no place of the request",
+  "bar: Dave is no place of the request",
+  "bar: Find is no place of the request",
+  "bar: Part is no place of the request",
+  "bar: Text is no place of the request"
+ ]
+}

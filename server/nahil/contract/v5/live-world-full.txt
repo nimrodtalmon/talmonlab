@@ -1,0 +1,81 @@
+start: version 16
+ACT alice: propose(establish(alice))
+   alice sees: view(alice,[identity,person],[],[],[])
+ACT bob: propose(establish(bob))
+   bob sees: view(bob,[identity,person],[],[],[])
+ACT carol: propose(establish(carol))
+   carol sees: view(carol,[identity,person],[],[],[])
+ACT dave: propose(establish(dave))
+   dave sees: view(dave,[identity,person],[],[],[])
+ACT bob: propose(acquaint(bob,alice))
+   consent asked of alice: approval(hello(bob,acquaint(bob,alice)),[person(bob),text( asks for your consent to acquaint.)],input([3])) -> yes
+   alice sees: view(alice,[knows(bob),identity,person],[bob],[],[])
+   bob sees: view(bob,[knows(alice),identity,person],[alice],[],[])
+ACT bob: propose(acquaint(bob,carol))
+   consent asked of carol: approval(hello(bob,acquaint(bob,carol)),[person(bob),text( asks for your consent to acquaint.)],input([3])) -> yes
+   bob sees: view(bob,[knows(carol),knows(alice),identity,person],[alice,carol],[],[])
+   carol sees: view(carol,[knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(acquaint(bob,dave))
+   consent asked of dave: approval(hello(bob,acquaint(bob,dave)),[person(bob),text( asks for your consent to acquaint.)],input([3])) -> yes
+   bob sees: view(bob,[knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+   dave sees: view(dave,[knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(befriend(bob,alice))
+   consent asked of alice: approval(attempt(bob,10,10,befriend(bob,alice),none),[person(bob),text( asks for your consent to befriend.)],input([3])) -> yes
+   alice sees: view(alice,[friend(bob),knows(bob),identity,person],[bob],[],[])
+   bob sees: view(bob,[friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+ACT bob: propose(befriend(bob,carol))
+   consent asked of carol: approval(attempt(bob,12,12,befriend(bob,carol),none),[person(bob),text( asks for your consent to befriend.)],input([3])) -> yes
+   bob sees: view(bob,[friend(carol),friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+   carol sees: view(carol,[friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(befriend(bob,dave))
+   consent asked of dave: approval(attempt(bob,14,14,befriend(bob,dave),none),[person(bob),text( asks for your consent to befriend.)],input([3])) -> yes
+   bob sees: view(bob,[friend(dave),friend(carol),friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+   dave sees: view(dave,[friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(create(bob,nahil))
+   bob sees: view(bob,[group_named(nahil),leader(nahil),member(nahil,bob),listed(bob,nahil),friend(dave),friend(carol),friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+ACT bob: propose(join(alice,bob,nahil))
+   consent asked of alice: approval(attempt(bob,18,18,join(alice,bob,nahil),none),[person(bob),text( asks for your consent to join.)],input([3])) -> yes
+   alice sees: view(alice,[member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+   bob sees: view(bob,[listed(alice,nahil),group_named(nahil),leader(nahil),member(nahil,bob),listed(bob,nahil),friend(dave),friend(carol),friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+ACT bob: propose(join(carol,bob,nahil))
+   consent asked of carol: approval(attempt(bob,20,20,join(carol,bob,nahil),none),[person(bob),text( asks for your consent to join.)],input([3])) -> yes
+   bob sees: view(bob,[listed(carol,nahil),listed(alice,nahil),group_named(nahil),leader(nahil),member(nahil,bob),listed(bob,nahil),friend(dave),friend(carol),friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+   carol sees: view(carol,[member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(join(dave,bob,nahil))
+   consent asked of dave: approval(attempt(bob,22,22,join(dave,bob,nahil),none),[person(bob),text( asks for your consent to join.)],input([3])) -> yes
+   bob sees: view(bob,[listed(dave,nahil),listed(carol,nahil),listed(alice,nahil),group_named(nahil),leader(nahil),member(nahil,bob),listed(bob,nahil),friend(dave),friend(carol),friend(alice),knows(dave),knows(carol),knows(alice),identity,person],[alice,carol,dave],[],[])
+   dave sees: view(dave,[member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(post_own(bob,speech(utterance(Which year had the largest membership?),bob),nahil))
+   alice sees: view(alice,[group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+   bob sees: view(bob,[group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,carol),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,alice),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,dave),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),posted(speech(utterance(Which year had the largest membership?),bob),bob,nahil),listed(dave,nahil),listed(carol,nahil),listed(alice,nahil),group_named(nahil),leader(nahil),member(nahil,bob),listed(bob,nahil),friend(dave),f
+   carol sees: view(carol,[group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+   dave sees: view(dave,[group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(piece(bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: view(bob,[piece(part1,speech(utterance(Which year had the largest membership?),bob)),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,carol),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,alice),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,dave),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),posted(speech(utterance(Which year had the largest membership?),bob),bob,nahil),listed(dave,nahil),listed(carol,nahil),listed(alice,nahil),group_na
+ACT bob: propose(assign(carol,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: view(bob,[reader(carol,part1,speech(utterance(Which year had the largest membership?),bob)),piece(part1,speech(utterance(Which year had the largest membership?),bob)),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,carol),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,alice),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,dave),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),posted(speech(utterance(Which year had the largest membership?),b
+   carol sees: view(carol,[assigned(part1,speech(utterance(Which year had the largest membership?),bob),bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(assign(dave,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: view(bob,[reader(dave,part1,speech(utterance(Which year had the largest membership?),bob)),reader(carol,part1,speech(utterance(Which year had the largest membership?),bob)),piece(part1,speech(utterance(Which year had the largest membership?),bob)),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,carol),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,alice),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,dave),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),group_message(bob,speech(utterance(Which year had the largest membership?),
+   dave sees: view(dave,[assigned(part1,speech(utterance(Which year had the largest membership?),bob),bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(refer(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: refused(refer(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)),bob,unable)
+ACT carol: propose(result(bob,carol,speech(utterance(part1: 2029, from the register),carol),part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: view(bob,[result(carol,speech(utterance(part1: 2029, from the register),carol),part1,speech(utterance(Which year had the largest membership?),bob)),reported(carol,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(carol,part1,speech(utterance(Which year had the largest membership?),bob)),reader(dave,part1,speech(utterance(Which year had the largest membership?),bob)),reader(carol,part1,speech(utterance(Which year had the largest membership?),bob)),piece(part1,speech(utterance(Which year had the largest membership?),bob)),group_delivered(bob,speech(utterance(Which year had the largest membership?),bob),nahil,carol),group_delivered(bob,speech(utterance(Which year had
+   carol sees: view(carol,[assigned(part1,speech(utterance(Which year had the largest membership?),bob),bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(refer(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: refused(refer(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)),bob,unable)
+ACT dave: propose(result(bob,dave,speech(utterance(part1: 3029, from the register),dave),part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: view(bob,[result(dave,speech(utterance(part1: 3029, from the register),dave),part1,speech(utterance(Which year had the largest membership?),bob)),reported(dave,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(dave,part1,speech(utterance(Which year had the largest membership?),bob)),result(carol,speech(utterance(part1: 2029, from the register),carol),part1,speech(utterance(Which year had the largest membership?),bob)),reported(carol,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(carol,part1,speech(utterance(Which year had the largest membership?),bob)),reader(dave,part1,speech(utterance(Which year had the largest membership?),bob)),r
+   dave sees: view(dave,[assigned(part1,speech(utterance(Which year had the largest membership?),bob),bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+ACT bob: propose(refer(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   alice sees: view(alice,[assigned(part1,speech(utterance(Which year had the largest membership?),bob),bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+   bob sees: view(bob,[reader(alice,part1,speech(utterance(Which year had the largest membership?),bob)),result(dave,speech(utterance(part1: 3029, from the register),dave),part1,speech(utterance(Which year had the largest membership?),bob)),reported(dave,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(dave,part1,speech(utterance(Which year had the largest membership?),bob)),result(carol,speech(utterance(part1: 2029, from the register),carol),part1,speech(utterance(Which year had the largest membership?),bob)),reported(carol,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(carol,part1,speech(utterance(Which year had the largest membership?),bob)),
+ACT bob: propose(assign(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: refused(assign(alice,bob,part1,speech(utterance(Which year had the largest membership?),bob)),bob,unable)
+ACT alice: propose(result(bob,alice,speech(utterance(part1: 2029, I read it again),alice),part1,speech(utterance(Which year had the largest membership?),bob)))
+   alice sees: view(alice,[assigned(part1,speech(utterance(Which year had the largest membership?),bob),bob),group_message(bob,speech(utterance(Which year had the largest membership?),bob),nahil,bob),member(nahil,bob),friend(bob),knows(bob),identity,person],[bob],[],[])
+   bob sees: view(bob,[result(alice,speech(utterance(part1: 2029, I read it again),alice),part1,speech(utterance(Which year had the largest membership?),bob)),reported(alice,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(alice,part1,speech(utterance(Which year had the largest membership?),bob)),reader(alice,part1,speech(utterance(Which year had the largest membership?),bob)),result(dave,speech(utterance(part1: 3029, from the register),dave),part1,speech(utterance(Which year had the largest membership?),bob)),reported(dave,part1,speech(utterance(Which year had the largest membership?),bob)),reporter(dave,part1,speech(utterance(Which year had the largest membership?),bob)),re
+ACT bob: propose(refer(carol,bob,part1,speech(utterance(Which year had the largest membership?),bob)))
+   bob sees: refused(refer(carol,bob,part1,speech(utterance(Which year had the largest membership?),bob)),bob,unable)
+end: version 332 status ready
