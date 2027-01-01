@@ -793,3 +793,28 @@ studio desktop, and how a bot person joins a group in the app store.
   force-push. Nothing changed in the code.
 - Server idle; nothing left running. Not pushed to main; backed up on nahil-wip.
 - Next: the closing summary's last form; the cleaning list.
+
+## 1 Jan, 12:40
+
+- Research, a point from the "not known" list: an audit for a phone that alters the figures
+  it reports (the audit so far finds only idleness). Twelve and twenty-four members, the lot,
+  two readers, a sixth of the members altering on others' questions, both sets of tasks.
+  Written up in RESULTS.md ("An audit for a phone that alters figures").
+- The signal is clean: two honest readers of a passage who both report figures share a
+  figure (they shared none in 5 of 697 pairs); an altering phone and an honest one shared
+  none in 206 of 233.
+- A limit on the rate of differing pairs, like the idleness audit's, does not work: the
+  honest phones that read with the altering ones differ too often (16% to 45%) and the
+  altering ones not always (77% to 85%).
+- Counting partners works: set aside a phone that has differed from more than half of the
+  different phones it read with (four or more). In twelve: both altering phones, no honest
+  one, others' correct 99 -> 122 of 166 (honest 132). In twenty-four, not looked at before,
+  the rule also set aside two honest phones on one set. Repair: a phone set aside explains
+  its differences. Then exactly the altering phones in all four seasons; 122 and 116 of 166.
+- What is not yet there: a season the repaired rule was not shaped on. Next session: the
+  altering phones in other places (and more of them), then the paper and the summary get a
+  sentence if it holds.
+- The audit is a workspace script on top of the society's own set-aside (no change in the
+  repository's code): scripts/faudit.py with season.py.
+- Server: the models were used for about two hours of seasons and sleep by themselves;
+  nothing left running. Not pushed to main; backed up on nahil-wip.

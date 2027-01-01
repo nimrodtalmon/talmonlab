@@ -914,6 +914,58 @@ others' questions: a sixth of the community, as before. Records in `results/gove
    66); in twelve the three are close on the first set (67, 68, 65) and ordered on the second
    (48, 50, 44).
 
+### An audit for a phone that alters figures (1 January)
+
+The audit above finds only idleness. A phone that reads and then changes the figures it
+reports is not idle. Setting: twelve and twenty-four members, the reading dealt by lot, two
+readers for every passage, no other protection; a sixth of the members (mid phones m2 and m4;
+in twenty-four also m14 and m16) alter every figure they report on others' questions. Both
+sets of tasks (200 jobs a season). The seasons were run from the work session as before; the
+records and every pair are in `results/governance12` and `governance24` (names with `-f`,
+`-paudit`, `-p2audit`).
+
+1. The harm. Others' correct of 166: 132 honest and 99 with the altering phones in twelve
+   (no task gained, 33 lost); 129 and 99 in twenty-four (1 gained, 31 lost). Two readers do
+   not protect against this fault, as in six members.
+2. The signal. Where two phones read the same passage and both report figures (years left
+   out), do the two reports share a figure? Between two honest phones, almost always: they
+   shared none in 3 of 479 pairs in the honest seasons and in 2 of 218 in the seasons with
+   altering phones. Between an altering phone and an honest one they shared none in 206 of
+   233 pairs. Two altering phones agree with each other (they shared none in 2 of 29
+   pairs), since ours alter in the same way.
+3. A limit on the rate, as in the idleness audit, does not work. The altering phones differed
+   from their partner in 77% to 85% of their pairs in twelve, so the limit of nine in ten
+   finds nobody; the honest phones, which sometimes read with them, differed in 16% to 45%,
+   and at a limit of one half honest phones cross it too in both sets (worked out from the
+   pairs of the seasons without an audit).
+4. Counting partners and not pairs works. An honest phone differs only from the altering
+   phones, however often it reads with them; an altering phone differs from nearly every
+   honest phone. Rule: a phone that has differed from more than half of the different phones
+   it read with (four or more) is set aside. In twelve it set aside both altering phones
+   after 8 jobs on the first set and after 13 and 27 on the second, and no honest phone.
+   Others' correct 122 of 166 against 99 with no audit (35 tasks gained, 12 lost, p = 0.001);
+   from the job at which both were set aside, 105 of 138 against the honest 110.
+5. In twenty-four, which was not looked at when the rule was chosen, the rule as it stood was
+   not safe. It set aside all four altering phones in both sets (after 26 to 44 jobs and
+   after 11 to 29), and on the first set also two honest phones: three of the first four
+   phones that each of them read with were altering ones. Others' correct 115 of 166 against
+   99 (24 gained, 8 lost, p = 0.007).
+6. The repair: a phone that was set aside explains the differences it was part of, and they
+   are no longer counted against the other phone; one phone is set aside at a time, the one
+   with the most differences first. With this, in all four seasons exactly the altering phones
+   were set aside (twelve: after 8, 8 and 13, 29 jobs; twenty-four: after 26 to 35 and 11 to
+   29) and no honest phone. Others' correct 122 of 166 in twelve and 116 in twenty-four. No
+   honest phone was set aside in the four honest seasons under either form.
+7. The price is the wait: with the altering phones set aside fewer phones read (33 s against
+   26 s in twelve, 24 s against 17 s in twenty-four). No extra work for checking: the second
+   reader is there anyway.
+8. How far this goes. The repair was made after seeing the first set of twenty-four, so it has
+   no season yet that it was not shaped on; the next runs put the altering phones elsewhere.
+   The rule rests on the altering phones being fewer than half of the phones one reads with
+   and not agreeing among themselves against the honest ones: ours agree with each other
+   only by altering alike. A change that leaves the figures alone (a name) is not seen. The
+   phone that writes the final answer is not covered; that needs the second final answer.
+
 ### What a community should adopt, as the results stand (31 December)
 
 In the order of how sure the results are.
@@ -935,7 +987,12 @@ In the order of how sure the results are.
    the same passages. The price is a longer wait; letting the strong phones only merge takes
    the price away and part of the protection with it (with a sixth lazy, 227 of 332 against
    240 under the full lot and 208 under free taking).
-6. If a phone may alter what it reports, add the check of findings and a second final answer.
+6. If a reading phone may alter the figures it reports, compare the two readers of each
+   passage and set aside a phone that differs from most of the phones it read with (a phone
+   set aside explains its differences). It found every altering phone in the seasons run so
+   far, brought 99 of 166 back to 122 and 116 against the honest 132 and 129, and costs no
+   extra work; it is a result of one day and has no unseen season yet. The other way is
+   protection inside every job: the check of findings and a second final answer.
    All three protections together held against every single fault (126 to 130 against 132
    honest), at 2.2 times the work and twice the wait. A second reader alone makes that fault
    worse (112 to 95).
@@ -946,8 +1003,8 @@ In the order of how sure the results are.
    gain. With her phone only merging the community has 150 of 200 against 153.
 
 Not known: real phones and real people; other kinds of jobs; a phone that is at fault part of
-the time; faults among the weak phones; the three protections, the lot and the audit all
-together; an audit for a phone that alters figures (ours finds only idleness).
+the time; faults among the weak phones; the three protections, the lot and the audits all
+together; altering phones that agree among themselves, or that are half of the readers.
 
 ## For Nimrod
 
