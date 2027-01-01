@@ -41,6 +41,7 @@ class Room:
         self.cond = threading.Condition()
         self.phones = {}        # id -> record
         self.seq = 0
+        self.answered = 0       # replies that phones have given, ever: for showing a job's progress
 
     # --- the phone's side ---
 
@@ -107,6 +108,7 @@ class Room:
                 call.reply = Reply(str(text or ""), max(1, int(prompt_tokens)),
                                    max(1, int(completion_tokens)))
                 rec["done"] += 1
+                self.answered += 1
                 rec["work_s"] += max(0.0, float(secs))
                 # The speeds a phone measured when it joined come from one short call. A real
                 # call that was long enough to measure moves them halfway to what it showed.

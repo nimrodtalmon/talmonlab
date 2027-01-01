@@ -772,6 +772,7 @@ class ServerTest(unittest.TestCase):
             self.assertIsNotNone(job["real_s"])
             self.assertEqual(len(job["phones"]), 4)
             self.assertTrue(job["outcome"]["answer"])
+            self.assertIsNone(job["got"])             # the count of replies is for a running job
             code, view = self.call("api/room", "ann")
             done = dict((p["member"], p["done"]) for p in view["phones"])
             self.assertEqual(done["ann"], 0)          # the weak phone does not read

@@ -554,7 +554,7 @@ label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
       d.className = 'center muted';
       var b = S.board || { pieces: 0, results: 0 };
       d.textContent = !j || j.status === 'waiting' ? 'בתור…' : j.note === 'waking' ? 'מחשב המעבדה מתעורר. זה לוקח דקה או שתיים…' :
-        b.pieces ? 'הטלפונים קוראים: ' + Math.min(b.results, b.pieces * 2) + ' קריאות מתוך ' + b.pieces * 2 : 'הטלפונים עובדים…';
+        b.pieces ? 'הטלפונים קוראים: ' + Math.min(Math.max(b.results, j.got || 0), b.dealt || b.pieces) + ' קריאות מתוך ' + (b.dealt || b.pieces) : 'הטלפונים עובדים…';
       if (j && b.merging) d.textContent = 'החזק ביותר כותב את התשובה…';
       box.appendChild(d); return;
     }
@@ -579,6 +579,7 @@ label.check input { width: 20px; height: 20px; flex: none; padding: 0; }
         if (j.next < S.since) { S.since = 0; S.board = { pieces: 0, results: 0 }; continue; }   // the job started again
         (j.entries || []).forEach(function (e) {
           if (e.kind === 'piece') S.board.pieces++;
+          if (e.kind === 'claim') S.board.dealt = (S.board.dealt || 0) + 1;   // a reading handed to a phone
           if (e.kind === 'result') S.board.results++;
           if (e.kind === 'merge' || e.kind === 'answer') S.board.merging = true;
         });

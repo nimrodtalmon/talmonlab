@@ -72,10 +72,15 @@ simulated swarm only.
    room it read eight passages and wrote the answer of a sample job, right, in 170 s real
    against 172 s simulated. In a window with no storage (as a private window gives) the model
    cannot be kept; the page now says so before it downloads anything.
-5. Not tested: a real phone (memory, heat, speed, the screen switching off), a real iPhone
-   (WebKit on a desktop is not iOS: the memory a tab may take is what is not known), the lab's
-   machine with its real model inside a live job (the same code path as the simulated swarm's
-   jobs). The sign-in is the same call as the experiments page's, which works on the server.
+5. A phone with the small model reading and the lab's real strong model writing, which is
+   what one member alone with the lab's machine gets (1 January; a local test server whose
+   lab machine called the real model on the lab's server): four sample jobs of eight
+   documents, four right. Real time 166 to 187 s on the slow test machine, within 7% of the
+   simulated time.
+6. Not tested: a real phone (memory, heat, speed, the screen switching off), a real iPhone
+   (WebKit on a desktop is not iOS: the memory a tab may take is what is not known), and the
+   waking of the lab's machine from inside a live job on the server itself. The sign-in is
+   the same call as the experiments page's, which works on the server.
 
 ## Putting it on the server
 

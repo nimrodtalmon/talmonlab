@@ -808,6 +808,10 @@ def job_view(job, since, name):
                 "run_no": job.get("run_no"), "may_stop": job["status"] not in FINAL and may_stop(name, job),
                 "live": bool(job.get("live")), "real_s": job.get("real_s"),
                 "note": job.get("note"),
+                # replies that the phones have given in this job so far: the board shows a
+                # reading only when all of them are in, and a slow phone should not look stuck
+                "got": (max(0, room().answered - job["got0"])
+                        if job.get("live") and job["status"] == "running" and job.get("got0") is not None else None),
                 "phones": job.get("phones"),
                 # what the asker said about the answer (true, false, or None: nothing yet);
                 # other members are not told
@@ -1020,6 +1024,7 @@ def run_live(job):
             with lock:
                 job["entries"] = []
                 job["phones"] = [{"id": p.id, "member": p.owner, "strength": p.strength} for p in phones]
+                job["got0"] = room().answered
 
             def on_entry(e):
                 with lock:

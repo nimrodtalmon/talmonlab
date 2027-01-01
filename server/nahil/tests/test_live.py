@@ -100,6 +100,15 @@ class RoomTest(unittest.TestCase):
         p = self.room.population()[0]
         self.assertEqual((p.prefill_tps, p.decode_tps), (600.0, 40.0))
 
+    def test_the_room_counts_the_replies_given(self):
+        a, ta = self.join("ann", "mid")
+        self.assertEqual(self.room.answered, 0)
+        for text, err in (("ok", None), (None, "out of memory"), ("ok", None)):
+            self.room.submit(a, [{"role": "user", "content": "x"}], 8, 0, 0.0)
+            c = self.room.next(a, ta, wait_s=0)
+            self.room.done(a, ta, c["id"], text, prompt_tokens=20, completion_tokens=2, secs=0.1, error=err)
+        self.assertEqual(self.room.answered, 2)             # a failed call is no reply
+
     def test_a_silent_phone_is_dropped(self):
         a, _ = self.join("ann", "mid")      # nobody plays this phone
         room = self.room

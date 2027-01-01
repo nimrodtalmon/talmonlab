@@ -749,3 +749,27 @@ studio desktop, and how a bot person joins a group in the app store.
 - Server idle, models asleep; nothing left running. Not pushed to main; backed up on nahil-wip.
 - Next: the closing summary's last form and the cleaning list; pictures of the live page's
   less common states if a session has time.
+
+## 1 Jan, 04:50
+
+- The case that Saturday is most likely to be, tested: one device with the small model
+  reading and the lab's real strong model writing. A local test server whose lab machine
+  called the real model on the lab's server (a workspace harness, not in the repository),
+  one headless Chrome as the phone: four sample jobs of eight documents, four right, 166 to
+  187 s real on the slow test machine against 174 to 199 s simulated.
+- Found by it and fixed, in the page: a running question said "0 readings of 16" until the
+  very end. Two faults. The total assumed two readers for every passage (now it counts the
+  readings that were really handed out). And the count moved only when all the phones'
+  replies were in, since the engine writes the readings to the board together; on a slow
+  phone that looks stuck for minutes. The room now counts replies as they come
+  (`Room.answered`), a running live job shows that count (`got`), and the page uses it.
+  Watched on a real run: 1, 2, 3, ... 8 of 8. 238 tests pass.
+- Pictures on a phone-size screen of the states not pictured before: a download in progress,
+  a question waiting behind another, a question on its way, an answer written by the lab's
+  machine with the sample's right answer under it, the room with a phone and the lab's
+  machine. All read well.
+- LIVE.md and the Saturday instructions updated: what was tested, and what still was not (a
+  real phone, a real iPhone, the lab machine's waking from inside a live job on the server).
+- Server: the strong model was woken for the test and sleeps by itself; nothing left running.
+  Not pushed to main; backed up on nahil-wip.
+- Next: the closing summary's last form and the cleaning list.
