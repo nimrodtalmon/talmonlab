@@ -773,3 +773,23 @@ studio desktop, and how a bot person joins a group in the app store.
 - Server: the strong model was woken for the test and sleeps by itself; nothing left running.
   Not pushed to main; backed up on nahil-wip.
 - Next: the closing summary's last form and the cleaning list.
+
+## 1 Jan, 07:40
+
+- Prepared: the check to run right after Saturday's push, before Nimrod is given the link.
+  The work session can reach the lab's server with its headless Chrome (checked: the
+  experiments page opens, with the session's proxy and proper certificates), and the agent
+  key is a member there ("Claude"). So a real small-model phone can join the real room from
+  the session: the page asks Hugging Face for the model, which the session cannot reach, and
+  the browser's request is sent to a local file server with the same file (a workspace tool;
+  byte ranges and the headers an isolated page needs). Then sample questions are asked with
+  the lab's machine writing. This will check the three things that cannot be checked before
+  the push: the key on the real server, the page behind the server's front, the lab
+  machine's waking inside a live job.
+- Rehearsed end to end against a local server that points at Hugging Face as the real one
+  does: the model request was sent to the local file, the phone joined in 25 s, a sample was
+  read and answered (the local lab machine is a stand-in, so the answer is not the point).
+- LIVE.md: the steps of the push now include this check and how to go back without a
+  force-push. Nothing changed in the code.
+- Server idle; nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: the closing summary's last form; the cleaning list.

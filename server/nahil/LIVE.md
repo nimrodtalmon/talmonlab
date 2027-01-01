@@ -90,7 +90,18 @@ Everything is on the branch `nahil-wip`. Main moves only when Nimrod says so (31
 1. Check that no tournament runs (https://talmonlab.bgu.ac.il/nahil/status): a push restarts
    every app of the repository.
 2. Push the branch to main (a fast-forward). The server picks it up within five minutes.
-3. Open https://talmonlab.bgu.ac.il/nahil/phone on a phone and on a laptop.
+3. Before anybody is told: the work session runs its own check against the real server (a
+   script of the session, `after-push.sh`, rehearsed on 1 January against a local server). A
+   headless Chrome in the session joins the real room with the small model, signed in with
+   the Nahil agent key (it shows in the room as "Claude"), and two sample questions are asked
+   with the lab's machine writing. This checks what cannot be checked before the push: the
+   key on the real server, the page and its library behind the server's front, and the lab
+   machine's waking inside a live job.
+4. Open https://talmonlab.bgu.ac.il/nahil/phone on a phone and on a laptop.
+5. To go back: the experiments page does not depend on the live room, and a fault of the live
+   room does not touch it. If the whole app does not come up after the push (the status page
+   of the server shows it), push a commit that returns `server/nahil` to the tree of
+   commit 2b79610 (`git checkout 2b79610 -- server/nahil`, commit, push); no force-push.
 
 ## When something fails
 
