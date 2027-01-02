@@ -901,3 +901,14 @@ studio desktop, and how a bot person joins a group in the app store.
   session's own check after it, the closing, the cleaning).
 - Nothing left running. Server idle. Not pushed to main; backed up on nahil-wip.
 - Next: Saturday as the plan says. Until he writes, only small things.
+
+## 2 Jan, 07:40
+
+- The night: no work, at Nimrod's word (he wrote on the evening of 1 January to leave it until
+  the morning).
+- Morning check that the day's things are in place: the repository is clean and backed up
+  (nahil-wip at 1d23c33), main has not moved (2b79610) and the push would be a fast-forward
+  that touches only server/nahil; 238 tests pass; the server is idle with no tournament; the
+  key, the after-push check and its tools, the paper's file and the four private texts are
+  there. Nothing was changed.
+- Next: as PLAN.md says for Saturday. Until he writes, only small things.
