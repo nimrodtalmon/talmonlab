@@ -1,7 +1,7 @@
 # Nahil: results
 
 Only what is solid enough to repeat. Every number comes with its sample size; an interval is
-the 95% Wilson interval. Raw results are in `results/`.
+the 95% Wilson interval. Raw results are in `results/`; `python3 results/verify.py` recomputes the headline numbers of this file from them (33 checks, all as stated on 2 January).
 
 ## Tournament 1 (27 December 2026): 20 reading and 20 opinion tasks, seed 1
 

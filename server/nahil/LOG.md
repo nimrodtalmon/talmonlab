@@ -928,3 +928,25 @@ studio desktop, and how a bot person joins a group in the app store.
 - No code of the live room or the engine was touched. Server: the models ran a few minutes
   and sleep by themselves; nothing left running. Not pushed to main; backed up on nahil-wip.
 - Next: as PLAN.md says for Saturday.
+
+## 2 Jan, 13:50
+
+- Hand-over check of the three tracks.
+- Research: `results/verify.py` (new) recomputes the headline numbers of RESULTS.md from the
+  saved results in the repository: the reading table of 200 tasks, the six-member seasons,
+  the lot and the strong-only merging in twelve and twenty-four, the altering phones under
+  nothing, the audit, the third reader, and both. 33 checks, all as stated. The 127 season
+  files of twelve and twenty-four in the repository are the same as the work session's.
+- Paper: every number of two digits or more in the text was matched to RESULTS.md by a
+  script; the six that are not there by their digits were recomputed from the saved seasons
+  (two tables of the six-member community, all rows right) or are in the literature notes
+  with a quote and a page (the incident's figures). All nine cited sources have an entry in
+  the notes with what was read and a quote. Compiled: 12 pages, no warnings; the date line is
+  2 January.
+- Page: 238 tests pass; on the final code a real small model in a headless Chrome joined a
+  local server from a fresh profile (34 s), read eight passages and the job ended (145 s
+  real, 158 s simulated); no error in the server's log. The untested list stands as in
+  LIVE.md (a real phone, a real iPhone, the lab machine's waking inside a live job on the
+  server), and the after-push check covers the last.
+- Nothing left running. Server idle. Not pushed to main; backed up on nahil-wip.
+- Next: the closing session this evening, or his word to push before it.
