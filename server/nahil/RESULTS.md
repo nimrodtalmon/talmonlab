@@ -1105,5 +1105,6 @@ Things that wait for a decision of his. Nothing here was done.
    not on the server: it goes there with the one push of point 3, when he says so.
 6. The studio desktop holds scratch files of this week under `C:\claude\nahil` (7.3 GB on 2
    January: four browser profile folders with models, 6.7 GB together; two clones; logs;
-   nothing of it runs). Deleting the folder is his to say. The relay repository's jobs and
-   results of this week are removed by the closing session in a normal commit.
+   nothing of it runs). Deleting the folder is his to say. The relay repository's jobs,
+   results and data of this week were removed on 2 January in two normal commits (300
+   files; its history keeps them).

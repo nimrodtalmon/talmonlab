@@ -960,3 +960,18 @@ studio desktop, and how a bot person joins a group in the app store.
   running, no listener).
 - No tournament, no season, nothing left running. Not pushed to main; backed up on nahil-wip.
 - Next: the closing summary at 19:30 Israel time; the cleaning of the relay repository after it.
+
+## 2 Jan, 19:50 (closing)
+
+- Closing checks: `results/verify.py` 33 of 33 as stated; 238 tests pass; the server idle (no
+  tournament, nothing queued, models asleep); nothing of the work runs in the work session or
+  on the studio (listing of this afternoon).
+- Not pushed to main. The closing routine's stored text says to push when no tournament
+  runs; Nimrod's later word (30 and 31 December) is that nothing goes to main until he says
+  so, and that stands. Everything is on nahil-wip (the server does not follow it).
+- The relay repository: this week's Nahil jobs, results and data removed in two normal
+  commits (300 files). The studio's scratch folder is left for him to decide.
+- The closing summary is in the chat, with the paper's file, the Saturday instructions, the
+  private pull-request text and the proposal for a model on the phone.
+- After this: on his word, the push and the after-push check (PLAN.md, the update of 1
+  January, step 2).
