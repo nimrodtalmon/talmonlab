@@ -912,3 +912,19 @@ studio desktop, and how a bot person joins a group in the app store.
   key, the after-push check and its tools, the paper's file and the four private texts are
   there. Nothing was changed.
 - Next: as PLAN.md says for Saturday. Until he writes, only small things.
+
+## 2 Jan, 10:50
+
+- Research, the last open point of yesterday's list: the third reader and the partners audit
+  together, in twelve members (the two settings of altering phones, both sets, and the
+  honest community). Others' correct of 333: honest 267, nothing 200, the third reader 238,
+  the audit 248, both 256. Both against the third reader alone: 37 tasks gained, 19 lost
+  (p = 0.02); against the audit alone 10 and 2 (p = 0.04). The altering phones were set aside
+  at the same jobs as before, no honest phone, and the honest community was unchanged. Not
+  run in twenty-four, where the audit is not safe.
+- RESULTS.md (point 12 of the section and point 6 of what a community should adopt), the
+  paper (one paragraph; the date line), and the summary's draft have it. 12 pages, no
+  warnings.
+- No code of the live room or the engine was touched. Server: the models ran a few minutes
+  and sleep by themselves; nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: as PLAN.md says for Saturday.

@@ -1012,16 +1012,26 @@ records and every pair are in `results/governance12` and `governance24` (names w
     form, in which the strongest phone settles the difference, did no better in the one
     setting it was run in (113 of 166 against 115): the strong phone reported nothing for 43
     of the 96 passages it read again. It was stopped there.
-12. How far this goes. The signal is the solid part: over the seasons with an audit or with
+12. The third reader and the audit together, in twelve members, where the audit was never
+    wrong (2 January; the two settings of altering phones, both sets). Others' correct of 333:
+    honest 267, nothing 200, the third reader 238, the audit 248, both together 256. Together
+    against nothing 75 tasks gained and 19 lost; against the third reader alone 37 and 19
+    (p = 0.02); against the audit alone 10 and 2 (p = 0.04); against the honest community 13
+    and 24 (p = 0.10). The altering phones were set aside at the same jobs as under the audit
+    alone (after 8 to 29), no honest phone was, and the honest community was unchanged (162
+    of 200). The third reader covers the jobs before a phone is found, and the audit the jobs
+    after. The wait is the audit's (33 s against 26 to 27 s).
+13. How far this goes. The signal is the solid part: over the seasons with an audit or with
     nothing, two honest phones shared no figure in 7 of 1,014 pairs, an altering and an honest
     phone in 516 of 564. A third reader uses it safely in both community sizes. Setting a
     phone aside on it is safe in the small community and not yet in the large one. Both rest
     on the altering phones being a minority of the phones one reads with and not agreeing
     among themselves against the honest ones: ours agree with each other (they shared none in
     7 of 99 pairs) only by altering alike. A change that leaves the figures alone (a name) is
-    not seen. The phone that writes the final answer is not covered. The third reader and the
-    audit together were not run. The third reader is a patch of the engine in the work
-    session (`settle.py` with the season scripts), not yet an option of the constitution.
+    not seen. The phone that writes the final answer is not covered. In twenty-four the two
+    together were not run, since the audit is not safe there. The third reader is a patch of
+    the engine in the work session (`settle.py` with the season scripts), not yet an option of
+    the constitution.
 
 ### What a community should adopt, as the results stand (31 December)
 
@@ -1047,11 +1057,13 @@ In the order of how sure the results are.
 6. If a reading phone may alter the figures it reports: compare the two reports of each
    passage, and where they share no figure have a third phone read it. Over five settings it
    brought 476 of 815 back to 566 (honest 639) for 1% more work and no longer wait, it cannot
-   wrong an honest phone, and it changes nothing when all are honest. Setting aside a phone
-   that differs from most of the phones it read with found every altering phone and did as
-   well (560), and is safe in twelve members; in twenty-four it also set aside an honest
-   phone in two of four new seasons. The heavier way is protection inside every job: the
-   check of findings and a second final answer.
+   wrong an honest phone, and it changes nothing when all are honest. In a small community
+   add the audit that sets aside a phone that differs from most of the phones it read with:
+   in twelve members it was never wrong, and the two together brought 200 of 333 back to 256
+   (honest 267). In twenty-four the audit alone found every altering phone and also set
+   aside an honest phone in two of four new seasons, so there the third reader alone. The
+   heavier way is protection inside every job: the check of findings and a second final
+   answer.
    All three protections together held against every single fault (126 to 130 against 132
    honest), at 2.2 times the work and twice the wait. A second reader alone makes that fault
    worse (112 to 95).
@@ -1063,8 +1075,7 @@ In the order of how sure the results are.
 
 Not known: real phones and real people; other kinds of jobs; a phone that is at fault part of
 the time; faults among the weak phones; the three protections, the lot and the audits all
-together; altering phones that agree among themselves, or that are half of the readers; the
-third reader and the audit together.
+together; altering phones that agree among themselves, or that are half of the readers.
 
 ## For Nimrod
 
