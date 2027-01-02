@@ -950,3 +950,13 @@ studio desktop, and how a bot person joins a group in the app store.
   server), and the after-push check covers the last.
 - Nothing left running. Server idle. Not pushed to main; backed up on nahil-wip.
 - Next: the closing session this evening, or his word to push before it.
+
+## 2 Jan, 16:40
+
+- For the closing: the numbers of the Hebrew summary's draft were read against the check of
+  this morning (all there); the Saturday instructions say that the session's own check runs
+  between the push and his first try; "For Nimrod" in RESULTS.md has the studio's scratch as
+  it is today (a read-only listing, job nahil-068: 7.3 GB under C:\claude\nahil, nothing
+  running, no listener).
+- No tournament, no season, nothing left running. Not pushed to main; backed up on nahil-wip.
+- Next: the closing summary at 19:30 Israel time; the cleaning of the relay repository after it.

@@ -1103,5 +1103,7 @@ Things that wait for a decision of his. Nothing here was done.
 5. The page. The experiments page runs the version of 29 December; the governance results are
    not in it. A live room for real phones is built and tested with browsers (LIVE.md) and is
    not on the server: it goes there with the one push of point 3, when he says so.
-6. The studio desktop holds scratch files of this week under `C:\claude\nahil`, and the relay
-   repository holds this week's jobs and results; both can be cleaned.
+6. The studio desktop holds scratch files of this week under `C:\claude\nahil` (7.3 GB on 2
+   January: four browser profile folders with models, 6.7 GB together; two clones; logs;
+   nothing of it runs). Deleting the folder is his to say. The relay repository's jobs and
+   results of this week are removed by the closing session in a normal commit.
